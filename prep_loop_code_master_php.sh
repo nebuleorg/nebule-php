@@ -5,7 +5,7 @@
 # License GNU GPLv3
 # Copyright Projet nebule
 # www.nebule.org
-# Version 020260714
+# Version 020261031
 
 echo ' > start'
 
@@ -425,11 +425,11 @@ function work_dev_deploy() {
   echo '   - code branch'
   link="nebule:link/2:0_0>${current_date}/l>${LIB_RID_CODE_BRANCH}>${NID_CODE_BRANCH}>${LIB_RID_CODE_BRANCH}"
   sign_write_link "${link}" "${code_authority1_develop_key_hash}" "${code_authority1_develop_pem_hash}" 256 "${CODE_MASTER_SPACE}"
-  write_archive_link "${link}" "${CODE_MASTER_EXPORT}" 'first'
+  #write_archive_link "${link}" "${CODE_MASTER_EXPORT}" 'first'
   echo '   - name'
   link="nebule:link/2:0_0>${current_date}/l>${NID_CODE_BRANCH}>${entityNameOID}>${nameRID}"
   sign_write_link "${link}" "${code_authority1_develop_key_hash}" "${code_authority1_develop_pem_hash}" 256 "${CODE_MASTER_SPACE}"
-  write_archive_link "${link}" "${CODE_MASTER_EXPORT}" 'first'
+  #write_archive_link "${link}" "${CODE_MASTER_EXPORT}" 'first'
 }
 
 function work_refresh() {
@@ -798,7 +798,7 @@ EOF
   do
     echo -n .
     sign_write_link "${link}" "${code_authority1_develop_key_hash}" "${code_authority1_develop_pem_hash}" 256 "${CODE_MASTER_SPACE}"
-    write_archive_link "${link}" "${CODE_MASTER_EXPORT}" 'first'
+    #write_archive_link "${link}" "${CODE_MASTER_EXPORT}" 'first'
   done
   links=(
     # type mime = application/x-httpd-php
