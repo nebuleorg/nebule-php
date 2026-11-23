@@ -16,7 +16,7 @@ const BOOTSTRAP_VERSION = '020261123';
 const BOOTSTRAP_LICENCE = 'GNU GPL v3 2010-2026';
 const BOOTSTRAP_WEBSITE = 'www.nebule.org';
 const BOOTSTRAP_CODING = 'application/x-httpd-php';
-const BOOTSTRAP_FUNCTION_VERSION = '020251230';
+const BOOTSTRAP_FUNCTION_VERSION = '020261123';
 // ------------------------------------------------------------------------------------------
 
 
