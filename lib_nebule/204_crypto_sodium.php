@@ -300,12 +300,10 @@ class CryptoSodium extends Crypto implements CryptoInterface
                     $size = ($translatedAlgo === 'sha3-256') ? 32 : 64;
                     return \sodium_bin2hex(\sodium_crypto_generichash($data, '', $size));
                 case 'blake2b':
-                    // For blake2b, we need to determine the size from algo
-                    if (str_contains($algo, '256')) {
-                        return \sodium_bin2hex(\sodium_crypto_generichash($data, '', \SODIUM_CRYPTO_GENERICHASH_BLAKE2B_SALSA20_16));
-                    } else {
-                        return \sodium_bin2hex(\sodium_crypto_generichash($data, '', \SODIUM_CRYPTO_GENERICHASH_BLAKE2B_SALSA20_32));
-                    }
+                    // Taille de sortie depuis l'algo : blake2b.256 -> 32 octets,
+                    // blake2b.512 -> 64 octets.
+                    $size = str_contains($algo, '512') ? 64 : 32;
+                    return \sodium_bin2hex(\sodium_crypto_generichash($data, '', $size));
                 default:
                     $this->_metrologyInstance->addLog(
                         'Unsupported hash algorithm in Sodium: ' . $algo,

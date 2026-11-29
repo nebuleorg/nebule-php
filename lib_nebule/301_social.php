@@ -44,7 +44,7 @@ class Social extends Functions implements SocialInterface
 //        $this->_metrologyInstance->addLog('track functions links=' . sizeof($links) . ' social=' . $socialClass, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($socialClass !== '' && isset($this->_listClasses[$socialClass]) && isset($this->_listInstances[$socialClass])) {
             $this->_listInstances[$socialClass]->arraySocialFilter($links, $socialClass);
-        } elseif (is_a($this->_defaultInstance, 'SocialInterface')) {
+        } elseif (is_a($this->_defaultInstance, 'Nebule\Library\SocialInterface')) {
             $this->_defaultInstance->arraySocialFilter($links, '');
         } else {
             $this->_metrologyInstance->addLog('warning no default social class', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'c04e8d5b');
@@ -63,7 +63,7 @@ class Social extends Functions implements SocialInterface
         $result = 0.0;
         if ($socialClass !== '') {
             $result = $this->_listInstances[$socialClass]->linkSocialScore($link, '');
-        } elseif (is_a($this->_defaultInstance, 'SocialInterface')) {
+        } elseif (is_a($this->_defaultInstance, 'Nebule\Library\SocialInterface')) {
             $result = $this->_defaultInstance->linkSocialScore($link, '');
         } else {
             $this->_metrologyInstance->addLog('warning no default social class', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '74686ed7');

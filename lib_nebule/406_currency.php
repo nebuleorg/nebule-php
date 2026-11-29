@@ -796,7 +796,7 @@ class Currency extends Node implements nodeInterface
         // La réponse.
         $result = null;
 
-        if (!is_a($this, 'Currency')) {
+        if (!is_a($this, 'Nebule\Library\Currency')) {
             return $result;
         }
 
@@ -1058,7 +1058,7 @@ class Currency extends Node implements nodeInterface
             $instance = $this->_cacheInstance->newNodeByType($id);
         }
 
-        if (is_a($instance, 'Node')
+        if (is_a($instance, 'Nebule\Library\Node')
             && $instance->getID() != '0'
         ) {
             // Extrait la valeur en fonction du type.

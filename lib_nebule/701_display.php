@@ -2306,7 +2306,7 @@ input[type=password], input[type=text], input[type=email] {
             } else
                 $result .= $this->getDisplayMessageError('::display:content:errorNotAvailable');
         } elseif ($isGroup) {
-            if (!is_a($object, 'Group')) {
+            if (!is_a($object, 'Nebule\Library\Group')) {
                 $object = $this->_cacheInstance->newGroup($object->getID());
             }
             $isClosed = $object->getMarkClosed();
@@ -2323,7 +2323,7 @@ input[type=password], input[type=text], input[type=email] {
 
             unset($isOpened, $isClosed);
         } elseif ($isConversation) {
-            if (!is_a($object, 'Conversation')) {
+            if (!is_a($object, 'Nebule\Library\Conversation')) {
                 $object = $this->_cacheInstance->newNodeByType($object->getID(), \Nebule\Library\Cache::TYPE_CONVERSATION);
             }
             $isClosed = $object->getMarkClosed();

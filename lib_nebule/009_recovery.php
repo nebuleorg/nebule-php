@@ -121,7 +121,7 @@ class Recovery extends Functions
 
     public function getIsRecoveryEntity($entity): bool
     {
-        if (is_a($entity, 'Node')) {
+        if (is_a($entity, 'Nebule\Library\Node')) {
             $entity = $entity->getID();
         }
         if ($entity == '0') {

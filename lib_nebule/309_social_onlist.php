@@ -67,22 +67,4 @@ class SocialOnList extends SocialMySelf implements SocialInterface
         }
         return 0;
     }
-
-    public function setList(array $listID, string $socialClass = ''): bool {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        foreach ($listID as $nid) {
-            if (is_string($nid)
-                && Node::checkNID($nid)
-            ) {
-                $this->_list[$nid] = $nid;
-            } elseif (is_a($nid, 'Entity')) {
-                $this->_list[$nid] = $nid->getID();
-            }
-        }
-
-        if (sizeof($this->_list) == 0) {
-            return false;
-        }
-        return true;
-    }
 }

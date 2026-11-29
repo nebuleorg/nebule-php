@@ -3341,6 +3341,9 @@ class ED25519Software
         if (strlen($privateKey) !== 128) {
             throw new \Exception('ED25519 private key must be 64 bytes (128 hex characters)');
         }
+        if (!ctype_xdigit($privateKey)) {
+            throw new \Exception('Invalid hex private key');
+        }
 
         // Extract seed (first 32 bytes) and public key (last 32 bytes) from private key
         $privateKeyBin = hex2bin($privateKey);
@@ -3408,6 +3411,9 @@ class ED25519Software
 
         if (strlen($publicKey) !== 64) {
             throw new \Exception('ED25519 public key must be 32 bytes (64 hex characters)');
+        }
+        if (!ctype_xdigit($signature) || !ctype_xdigit($publicKey)) {
+            throw new \Exception('Invalid hex signature or public key');
         }
 
         // Convert to binary

@@ -334,7 +334,13 @@ class ioDisk extends io implements ioInterface
 
         if ($signer === '0') {
             // If no specific signer requested, read all link files attached to the recipient entity.
-            $fileList = glob($this->_linksFolder . '/' . $entity . '-*', GLOB_NOSORT);
+            // glob() returns full paths while the reading loop prefixes the folder itself,
+            // so keep only the base names of files.
+            $globList = glob($this->_linksFolder . '/' . $entity . '-*', GLOB_NOSORT);
+            if ($globList === false) {
+                $globList = array();
+            }
+            $fileList = array_map('basename', $globList);
 
             // Check the validity of file names.
             /* TODO

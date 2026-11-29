@@ -44,7 +44,7 @@ class LinkRegister extends Functions implements linkInterface {
             return;
         }*/
 
-        $this->_maxRLUID = $this->_configurationInstance->getOptionAsInteger('linkMaxUIDbyRL'); // FIXME ne lit pas correctement la valeur.
+        $this->_maxRLUID = $this->_configurationInstance->getOptionAsInteger('linkMaxUIDbyRL');
         $this->_blocLink = $blocLink;
         $this->_rawLink = $rl;
         $this->_metrologyInstance->addLinkRead();

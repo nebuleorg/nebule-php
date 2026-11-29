@@ -64,6 +64,8 @@ class SocialMySelf extends Social implements SocialInterface {
      * Permet d'injecter une liste pour le calcul/filtrage social.
      * La liste doit contenir de préférence des ID d'objet et non des objets.
      * N'est utile que pour certains types de calculs sociaux.
+     * La liste remplace la liste précédente. Un appel avec une liste vide ou
+     * sans aucune entrée valide échoue et laisse la liste précédente intacte.
      *
      * @param array $listID
      * @param string $socialClass
@@ -71,19 +73,26 @@ class SocialMySelf extends Social implements SocialInterface {
      */
     public function setList(array $listID, string $socialClass = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (sizeof($listID) == 0) {
+            return false;
+        }
+
+        $list = array();
         foreach ($listID as $nid) {
             if (is_string($nid)
                 && Node::checkNID($nid)
             ) {
-                $this->_list[$nid] = $nid;
-            } elseif (is_a($nid, 'Entity')) {
-                $this->_list[$nid] = $nid->getID();
+                $list[$nid] = $nid;
+            } elseif (is_a($nid, 'Nebule\Library\Entity')) {
+                $id = $nid->getID();
+                $list[$id] = $id;
             }
         }
 
-        if (sizeof($this->_list) == 0) {
+        if (sizeof($list) == 0) {
             return false;
         }
+        $this->_list = $list;
         return true;
     }
 

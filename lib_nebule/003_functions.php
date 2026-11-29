@@ -44,7 +44,13 @@ class Functions
     //private ?Functions $_defaultInstance = null;
     protected bool $_ready = false;
 
-    public function __construct(nebule $nebuleInstance){}
+    public function __construct(nebule $nebuleInstance){
+        // La métrologie est posée dès la construction pour que les journaux
+        // ne fassent pas de fatale avant l'appel à setEnvironmentLibrary().
+        // Seule instance non concernée : Metrology elle-même, créée en premier
+        // par nebule et qui n'utilise pas ce membre en interne.
+        $this->_metrologyInstance = $nebuleInstance->getMetrologyInstance();
+    }
 
     public function __sleep() { return $this::SESSION_SAVED_VARS; }
 

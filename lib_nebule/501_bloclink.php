@@ -180,6 +180,7 @@ class BlocLink extends Functions implements blocLinkInterface
         }
 
         $this->_parsed['link'] = $link;
+        $this->_rawBlocLink = $link;
         $this->_validStructure = true;
         $this->_checkCompleted = true;
         if ($this->_signed) {
@@ -301,10 +302,11 @@ class BlocLink extends Functions implements blocLinkInterface
     public function getVersion(): string
     {
 //        $this->_metrologyInstance->addLog('LID=' . $this->_lid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!isset($this->_parsed['bl/rv'])) {
+        if (!isset($this->_parsed['bh/rv'])) {
             return '';
         }
-        return $this->_parsed['bl/rv'] ?: '';
+        // BH/RV est de la forme VER:SUB (ex: 2:0). La version est VER.
+        return strtok($this->_parsed['bh/rv'], ':') ?: '';
     }
 
     /**

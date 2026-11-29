@@ -1114,7 +1114,7 @@ class Configuration extends Functions
 
         // Si aucune valeur trouvée de l'entité de subordination, lit l'option pour l'entité en cours.
         if ($value == ''
-            && is_a($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance(), 'Entity')
+            && is_a($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance(), 'Nebule\Library\Entity')
         ) {
             $value = trim($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance()->getProperty($rid));
         }

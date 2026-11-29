@@ -1178,6 +1178,13 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
      * @see CryptoInterface::newAsymmetricKeys()
      */
     public function newAsymmetricKeys(string $password = '', string $algo = '', int $size = 2048): array {
+        // Un algo déjà completé ('rsa.1024') fournit sa propre taille.
+        if ($algo !== '' && str_contains($algo, '.')) {
+            $parts = explode('.', $algo);
+            $size = (int)end($parts);
+            $algo = $parts[0];
+        }
+
         if ($size <= 0) {
             $this->_metrologyInstance->addLog(
                 'Invalid key size for asymmetric key generation: ' . $size,
