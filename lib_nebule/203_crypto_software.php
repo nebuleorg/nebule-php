@@ -951,7 +951,7 @@ class SHA256Data extends hashData
     //      padded data
     var $chunks = null;
 
-    function SHA256Data($str)
+    function __construct($str)
     {
         $M = strlen($str);      //    number of bytes
         $L1 = ($M >> 28) & 0x0000000F;  //        top order bits
@@ -998,7 +998,7 @@ class SHA256Data extends hashData
 //      static class. Access via SHA256::hash()
 class SHA256 extends hash
 {
-    static function hashing($str, $mode = 'hex'): bool
+    static function hashing($str, $mode = 'hex'): string|false
     {
         static $modes = array( 'hex', 'bin', 'bit' );
         $ret = false;
@@ -1013,7 +1013,7 @@ class SHA256 extends hash
 
             SHA256::compute($data);
 
-            $func = array('SHA256', 'hash' . $mode);
+            $func = array(static::class, 'hash' . $mode);
             if(is_callable($func))
             {
                 $func = 'hash' . $mode;
@@ -1163,7 +1163,7 @@ class SHA256 extends hash
         reset($hashData->hash);
         do
         {
-            $str .= sprintf('%08x', current($hashData->hash));
+            $str .= sprintf('%08x', current($hashData->hash) & 0xFFFFFFFF);
         }
         while(next($hashData->hash));
 
@@ -1359,7 +1359,7 @@ class SHA224Data extends hashData
     var $buf = array();
     var $chunks = null;
 
-    function SHA224Data($str)
+    function __construct($str)
     {
         $M = strlen($str);
         $L1 = ($M >> 28) & 0x0000000F;
@@ -1388,7 +1388,7 @@ class SHA224Data extends hashData
 
 class SHA224 extends hash
 {
-    static function hashing($str, $mode = 'hex'): bool
+    static function hashing($str, $mode = 'hex'): string|false
     {
         static $modes = array( 'hex', 'bin', 'bit' );
         $ret = false;
@@ -1402,7 +1402,7 @@ class SHA224 extends hash
             $data = new SHA224Data($str);
             SHA256::compute($data); // Reuse SHA256 compute logic
 
-            $func = array('SHA224', 'hash' . $mode);
+            $func = array(static::class, 'hash' . $mode);
             if(is_callable($func))
             {
                 $func = 'hash' . $mode;
@@ -1423,7 +1423,7 @@ class SHA224 extends hash
         reset($hashData->hash);
         do
         {
-            $str .= sprintf('%08x', current($hashData->hash));
+            $str .= sprintf('%08x', current($hashData->hash) & 0xFFFFFFFF);
         }
         while(next($hashData->hash));
 
@@ -1458,7 +1458,7 @@ class SHA512Data extends hashData
     var $buf = array();
     var $chunks = null;
 
-    function SHA512Data($str)
+    function __construct($str)
     {
         $M = strlen($str);
         $L1 = ($M >> 56) & 0x00FF000000000000;
@@ -1499,7 +1499,7 @@ class SHA384Data extends hashData
     var $buf = array();
     var $chunks = null;
 
-    function SHA384Data($str)
+    function __construct($str)
     {
         $M = strlen($str);
         $L1 = ($M >> 56) & 0x00FF000000000000;
