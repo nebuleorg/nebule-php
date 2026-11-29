@@ -11,16 +11,16 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class nebule {
-    const NEBULE_NAME = 'library';
-    const NEBULE_SURNAME = 'nebule/library';
-    const NEBULE_VERSION = '020261123';
-    const NEBULE_AUTHOR = 'Project nebule';
-    const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
-    const NEBULE_WEBSITE = 'http://www.nebule.org/';
-    const NEBULE_CODING = 'application/x-httpd-php';
-    const NEBULE_FUNCTION_VERSION = '020261123';
+    public const NEBULE_NAME = 'library';
+    public const NEBULE_SURNAME = 'nebule/library';
+    public const NEBULE_VERSION = '020261123';
+    public const NEBULE_AUTHOR = 'Project nebule';
+    public const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
+    public const NEBULE_WEBSITE = 'http://www.nebule.org/';
+    public const NEBULE_CODING = 'application/x-httpd-php';
+    public const NEBULE_FUNCTION_VERSION = '020261123';
 
-    const SESSION_SAVED_VARS = array(
+    public const SESSION_SAVED_VARS = array(
         '_authoritiesInstance',
         '_recoveryInstance',
         '_cacheInstance',
@@ -52,7 +52,7 @@ class nebule {
         global $nebuleInstance ,$metrologyStartTime;
         $this->_nebuleInstance = $this;
         $nebuleInstance = $this;
-        \Nebule\Library\Metrology::log_reopen(nebule::NEBULE_NAME);
+        \Nebule\Library\Metrology::log_reopen(self::NEBULE_NAME);
         syslog(LOG_INFO, 'LogT=' . sprintf('%01.6f', microtime(true) - $metrologyStartTime) . ' LogL="info" LogI="1452ed72" LogF="include nebule library" LogM="Loading nebule library"');
 
         $this->_initialisation();
@@ -107,20 +107,19 @@ class nebule {
     private function _initMetrology(): void { $this->_metrologyInstance = new Metrology($this); }
     private function _initConfiguration(): void { $this->_configurationInstance = new Configuration($this); }
     private function _initRescue(): void { $this->_rescueInstance = new Rescue($this); }
-    private function _initSession(): void { if ($this->_sessionInstance === null) $this->_sessionInstance = new Session($this); }
-    private function _initCache(): void { if ($this->_cacheInstance === null) $this->_cacheInstance = new Cache($this); }
+    private function _initSession(): void { if ($this->_sessionInstance === null) { $this->_sessionInstance = new Session($this); } }
+    private function _initCache(): void { if ($this->_cacheInstance === null) { $this->_cacheInstance = new Cache($this); } }
     private function _initIO(): void { $this->_ioInstance = new io($this); }
-    private function _initCrypto(): void { if ($this->_cryptoInstance === null) $this->_cryptoInstance = new Crypto($this); }
+    private function _initCrypto(): void { if ($this->_cryptoInstance === null) { $this->_cryptoInstance = new Crypto($this); } }
     private function _initSocial(): void { $this->_socialInstance = new Social($this); }
-    private function _initAuthorities(): void { if ($this->_authoritiesInstance === null) $this->_authoritiesInstance = new Authorities($this); }
-    private function _initRecovery(): void { if ($this->_recoveryInstance === null) $this->_recoveryInstance = new Recovery($this); }
+    private function _initAuthorities(): void { if ($this->_authoritiesInstance === null) { $this->_authoritiesInstance = new Authorities($this); } }
+    private function _initRecovery(): void { if ($this->_recoveryInstance === null) { $this->_recoveryInstance = new Recovery($this); } }
     private function _initEntities(): void { $this->_entitiesInstance = new Entities($this); }
-    private function _initTokenize(): void { if ($this->_tokenizeInstance === null) $this->_tokenizeInstance = new Tokenize($this); }
-    private function _initRouter(): void { if ($this->_routerInstance === null) $this->_routerInstance = new Router($this); }
+    private function _initTokenize(): void { if ($this->_tokenizeInstance === null) { $this->_tokenizeInstance = new Tokenize($this); } }
+    private function _initRouter(): void { if ($this->_routerInstance === null) { $this->_routerInstance = new Router($this); } }
 
     /**
      * Reload all instances in all library components.
-     * TODO use vars by address instead for (null) instances.
      */
     private function _setEnvironmentInstances(): void {
         $this->_metrologyInstance->setEnvironmentLibrary($this);
@@ -203,12 +202,12 @@ class nebule {
      *
      */
     private function _checkWriteableIO(): void {
-        if ($this->_ioInstance->getMode() == 'RW') {
+        if ($this->_ioInstance->getMode() === 'RW') {
             if (!$this->_ioInstance->checkObjectsWrite()) {
-                $this->_configurationInstance->lockPermitWriteObject();;
+                $this->_configurationInstance->lockPermitWriteObject();
             }
             if (!$this->_ioInstance->checkLinksWrite()) {
-                $this->_configurationInstance->lockPermitWriteLink();;
+                $this->_configurationInstance->lockPermitWriteLink();
             }
         } else {
             $this->_configurationInstance->lockPermitWrite();
@@ -245,7 +244,7 @@ class nebule {
     private function _getArgCurrentNode(string $reference): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $arg = $this->_functions->getFilterInput($reference, FILTER_FLAG_ENCODE_LOW);
-        if ($arg != '') {
+        if ($arg !== '') {
             $this->_metrologyInstance->addLog('user input ' . $reference . '=' . $arg, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '8eb05394');
         }
         return $arg;
@@ -278,7 +277,7 @@ class nebule {
             $this->_sessionInstance->setSessionStoreAsString('nebuleSelectedObject', $arg);
         } else {
             $cache = $this->_sessionInstance->getSessionStoreAsString('nebuleSelectedObject');
-            if ($cache != '') {
+            if ($cache !== '') {
                 $this->_currentObject = $cache;
                 $this->_currentObjectInstance =$this->_cacheInstance->newNodeByType($cache);
             } else {
@@ -319,7 +318,7 @@ class nebule {
             $this->_sessionInstance->setSessionStoreAsString('nebuleSelectedEntity', $arg);
         } else {
             $cache = $this->_sessionInstance->getSessionStoreAsString('nebuleSelectedEntity');
-            if ($cache != '') {
+            if ($cache !== '') {
                 $this->_currentEntityID = $cache;
                 $this->_currentEntityInstance = $this->_cacheInstance->newEntity($cache);
             } else
@@ -345,7 +344,7 @@ class nebule {
         if (Node::checkNID($arg, false, true)
             && ($this->getIoInstance()->checkObjectPresent($arg)
                 || $this->getIoInstance()->checkLinkPresent($arg)
-                || $arg == '0'
+                || $arg === '0'
             )
         ) {
             $this->_currentGroupID = $arg;
@@ -353,7 +352,7 @@ class nebule {
             $this->_sessionInstance->setSessionStoreAsString('nebuleSelectedGroup', $arg);
         } else {
             $cache = $this->_sessionInstance->getSessionStoreAsString('nebuleSelectedGroup');
-            if ($cache != '') {
+            if ($cache !== '') {
                 $this->_currentGroupID = $cache;
                 $this->_currentGroupInstance = $this->_cacheInstance->newGroup($cache);
             } else
@@ -394,57 +393,57 @@ class nebule {
         if (!$this->_authoritiesInstance->getPuppetmasterInstance() instanceof \Nebule\Library\Entity) {
             return 1;
         }
-        if ($this->_authoritiesInstance->getPuppetmasterEID() == '0') {
+        if ($this->_authoritiesInstance->getPuppetmasterEID() === '0') {
             return 2;
         }
-        if ($this->_authoritiesInstance->getPuppetmasterEID() != $this->_configurationInstance->getOptionUntyped('puppetmaster')) {
+        if ($this->_authoritiesInstance->getPuppetmasterEID() !== $this->_configurationInstance->getOptionUntyped('puppetmaster')) {
             return 3;
         }
 
-        if (sizeof($this->_authoritiesInstance->getSecurityAuthoritiesInstance()) == 0) {
+        if (count($this->_authoritiesInstance->getSecurityAuthoritiesInstance()) === 0) {
             return 11;
         }
         foreach ($this->_authoritiesInstance->getSecurityAuthoritiesInstance() as $instance)  {
             if (!$instance instanceof \Nebule\Library\Entity) {
                 return 12;
             }
-            if ($instance->getID() == '0') {
+            if ($instance->getID() === '0') {
                 return 13;
             }
         }
 
-        if (sizeof($this->_authoritiesInstance->getCodeAuthoritiesInstance()) == 0) {
+        if (count($this->_authoritiesInstance->getCodeAuthoritiesInstance()) === 0) {
             return 21;
         }
         foreach ($this->_authoritiesInstance->getCodeAuthoritiesInstance() as $instance)  {
             if (!$instance instanceof \Nebule\Library\Entity) {
                 return 22;
             }
-            if ($instance->getID() == '0') {
+            if ($instance->getID() === '0') {
                 return 23;
             }
         }
 
-        if (sizeof($this->_authoritiesInstance->getDirectoryAuthoritiesInstance()) == 0) {
+        if (count($this->_authoritiesInstance->getDirectoryAuthoritiesInstance()) === 0) {
             return 31;
         }
         foreach ($this->_authoritiesInstance->getDirectoryAuthoritiesInstance() as $instance)  {
             if (!$instance instanceof \Nebule\Library\Entity) {
                 return 32;
             }
-            if ($instance->getID() == '0') {
+            if ($instance->getID() === '0') {
                 return 33;
             }
         }
 
-        if (sizeof($this->_authoritiesInstance->getTimeAuthoritiesInstance()) == 0) {
+        if (count($this->_authoritiesInstance->getTimeAuthoritiesInstance()) === 0) {
             return 41;
         }
         foreach ($this->_authoritiesInstance->getTimeAuthoritiesInstance() as $instance)  {
             if (!$instance instanceof \Nebule\Library\Entity) {
                 return 42;
             }
-            if ($instance->getID() == '0') {
+            if ($instance->getID() === '0') {
                 return 43;
             }
         }
@@ -452,21 +451,21 @@ class nebule {
         if (!$this->_entitiesInstance->getServerEntityInstance() instanceof \Nebule\Library\Entity) {
             return 51;
         }
-        if ($this->_entitiesInstance->getServerEntityEID() == '0') {
+        if ($this->_entitiesInstance->getServerEntityEID() === '0') {
             return 52;
         }
 
         if (!$this->_entitiesInstance->getDefaultEntityInstance() instanceof \Nebule\Library\Entity) {
             return 61;
         }
-        if ($this->_entitiesInstance->getDefaultEntityInstance()->getID() == '0') {
+        if ($this->_entitiesInstance->getDefaultEntityInstance()->getID() === '0') {
             return 62;
         }
 
         if (!$this->_entitiesInstance->getGhostEntityInstance() instanceof \Nebule\Library\Entity) {
             return 71;
         }
-        if ($this->_entitiesInstance->getGhostEntityInstance()->getID() == '0') {
+        if ($this->_entitiesInstance->getGhostEntityInstance()->getID() === '0') {
             return 72;
         }
 
@@ -566,10 +565,7 @@ class nebule {
             return false;
         }
         $this->_metrologyInstance->addLog('get input=' . $name, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '92c42c34');
-        if (filter_has_var(INPUT_GET, $name) || filter_has_var(INPUT_POST, $name)) {
-            return true;
-        }
-        return false;
+        return filter_has_var(INPUT_GET, $name) || filter_has_var(INPUT_POST, $name);
     }
 
 
