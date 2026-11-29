@@ -212,7 +212,7 @@ jmzbvh4fH38zMjLyLqhlcxyHnJycnG9vb39cXFz84A+4nh4mz/00iyzgv3sd/wY9bBdgOXr2vwAAAABJ
 
     protected function _initUrlLinks(): void
     {
-        $this->setUrlLinkPrefix('Nebule\Library\Node', '?a=4&l=');
+        $this->setUrlLinkPrefix('Nebule\Library\Node', '?a=4&lnk=');
         $this->setUrlLinkPrefix('Nebule\Library\Entity', '?a=' . $this->_applicationInstance::APPLICATION_NODE
             . '&'. self::COMMAND_DISPLAY_MODE . '=' . self::DEFAULT_DISPLAY_MODE
             . '&'. self::COMMAND_DISPLAY_VIEW . '=' . self::DEFAULT_DISPLAY_VIEW

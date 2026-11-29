@@ -210,26 +210,26 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
 
     protected bool $_unlocked = false;
     protected array $_urlLinkPrefix = array(
-        'Nebule\Library\Node' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Group' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Conversation' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Entity' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Currency' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\TokenPool' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Token' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Transaction' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'Nebule\Library\Wallet' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
-        'default' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&l=',
+        'Nebule\Library\Node' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Group' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Conversation' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Entity' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Currency' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\TokenPool' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Token' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Transaction' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'Nebule\Library\Wallet' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
+        'default' => '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=',
     );
-    protected string $_urlLinkObjectPrefix = '?a=4&l=';
-    protected string $_urlLinkGroupPrefix = '?a=4&l=';
-    protected string $_urlLinkConversationPrefix = '?a=4&l=';
-    protected string $_urlLinkEntityPrefix = '?a=4&l=';
-    protected string $_urlLinkCurrencyPrefix = '?a=4&l=';
-    protected string $_urlLinkTokenPoolPrefix = '?a=4&l=';
-    protected string $_urlLinkTokenPrefix = '?a=4&l=';
-    protected string $_urlLinkTransactionPrefix = '?a=4&l=';
-    protected string $_urlLinkWalletPrefix = '?a=4&l=';
+    protected string $_urlLinkObjectPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkGroupPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkConversationPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkEntityPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkCurrencyPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkTokenPoolPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkTokenPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkTransactionPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
+    protected string $_urlLinkWalletPrefix = '?a=4&' . \Nebule\Library\References::COMMAND_SELECT_LINK . '=';
 
 
 

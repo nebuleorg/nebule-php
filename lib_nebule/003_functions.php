@@ -160,7 +160,7 @@ class Functions
                 if ($protected) {
                     $instance = $this->_cacheInstance->newNode($instance->getID());
                 }
-                if ($instance->getType('all') == References::REFERENCE_OBJECT_ENTITY) {
+                if ($instance->getType('all') === References::REFERENCE_OBJECT_ENTITY) {
                     $instance = $this->_cacheInstance->newEntity($nid);
                 }
             }
@@ -169,50 +169,62 @@ class Functions
         return $instance;
     }
 
-    public function dateCompare($chr1, $mod1, $chr2, $mod2): int {
-        // FIXME comparateur universel sur multiples formats de dates...
-        if ($chr1 != '0') {
-            return 0;
-        }
-        if ($chr2 != '0') {
-            return 0;
-        }
-        if ($mod1 == '') {
-            return 0;
-        }
-        if ($mod2 == '') {
-            return 0;
-        }
-
-        if ($mod1 == $mod2) {
-            return 0;
-        }
-
-        if (strlen($mod1) > strlen($mod2)) {
-            $mod1 = substr($mod1, 0, strlen($mod2));
-        }
-        if (strlen($mod2) > strlen($mod1)) {
-            $mod2 = substr($mod2, 0, strlen($mod1));
+    /**
+     * Compare two nebule link dates (bl/rc : mod>chr).
+     * MOD is the date epoch ('0' for now) and CHR is the date value in that epoch.
+     * Same as the bootstrap function lnk_dateCompare().
+     * Returns -1 if the first date is older, 1 if newer, 0 if equal.
+     *
+     * @param string $mod1 Epoch of the first date.
+     * @param string $chr1 Value of the first date.
+     * @param string $mod2 Epoch of the second date.
+     * @param string $chr2 Value of the second date.
+     * @return integer
+     */
+    public function dateCompare(string $mod1, string $chr1, string $mod2, string $chr2): int {
+        // Convert first date.
+        if ($mod1 === '0') {
+            $numChr1 = (double)$chr1;
+        } else {
+            $numChr1 = (int)$chr1;
         }
 
-        if (extension_loaded('bcmath')) {
-            return bccomp($mod1, $mod2);
+        // Convert second date.
+        if ($mod2 === '0') {
+            $numChr2 = (double)$chr2;
+        } else {
+            $numChr2 = (int)$chr2;
         }
 
-        $mod1 = ltrim($mod1, '0') ?: '0';
-        $mod2 = ltrim($mod2, '0') ?: '0';
-        if (strlen($mod1) > strlen($mod2)) {
-            return 1;
-        } elseif (strlen($mod1) < strlen($mod2)) {
+        // Comparing
+        if ($numChr1 < $numChr2) {
             return -1;
         }
-        return strcmp($mod1, $mod2);
+        if ($numChr1 > $numChr2) {
+            return 1;
+        }
+        return 0;
     }
 
+    /**
+     * Get the youngest link of a list of links.
+     * The date used to compare links is the date of the bloc link (bl/rc) holding
+     * each link, as a link register has no date of its own. If several links share
+     * the youngest date, the first one is returned. Returns null if the list is empty.
+     *
+     * @param array $links List of LinkRegister instances.
+     * @return LinkRegister|null Youngest link, or null if the list is empty.
+     */
     public function getYoungestLink(array $links): ?LinkRegister {
-        $resultLink=$links[0];
+        if (count($links) === 0) {
+            return null;
+        }
+        $resultLink = $links[array_key_first($links)];
         foreach ($links as $link) {
-            if ($this->dateCompare($link->getParsed()['bl/rc/mod'],$link->getParsed()['bl/rc/chr'],$resultLink->getParsed()['bl/rc/mod'],$resultLink->getParsed()['bl/rc/chr']) > 0) {
+            if ($this->dateCompare($link->getBlocLink()->getParsed()['bl/rc/mod'],
+                    $link->getBlocLink()->getParsed()['bl/rc/chr'],
+                    $resultLink->getBlocLink()->getParsed()['bl/rc/mod'],
+                    $resultLink->getBlocLink()->getParsed()['bl/rc/chr']) > 0) {
                 $resultLink = $link;
             }
         }
@@ -228,10 +240,9 @@ class Functions
      * @param bool    $obfuscate
      * @return string
      */
-    public function createTextAsObject(string &$text, bool $protect = false, bool $obfuscate = false): string
-    {
+    public function createTextAsObject(string &$text, bool $protect = false, bool $obfuscate = false): string {
         if (!$this->_configurationInstance->checkBooleanOptions(array('unlocked','permitWrite','permitWriteObject','permitWriteLink'))
-            || strlen($text) == 0
+            || $text === ''
             || $protect // TODO
         ) {
             return '';
@@ -252,8 +263,7 @@ class Functions
         return $textOID;
     }
 
-    public function getNidFromData(string $data, string $algo = ''): string
-    {
+    public function getNidFromData(string $data, string $algo = ''): string {
         if ($algo === '') {
             $algo = $this->_configurationInstance->getOptionAsString('cryptoHashAlgorithm');
         }
@@ -295,7 +305,7 @@ class Functions
                 . '('  . $e->getLine() . ') : '  . $e->getMessage() . "\n"
                 . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '9afa9eda');
         }
-        if ($arg == '') {
+        if ($arg === '') {
             $type = 'GET';
             try {
                 if (filter_has_var(INPUT_GET, $name)) {
@@ -315,7 +325,7 @@ class Functions
                     . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '40aeb7cd');
             }
         }
-        if ($arg == '') {
+        if ($arg === '') {
             $this->_metrologyInstance->addLog("get filtered input '$name' not present", Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'd15e6dba');
         } else {
             $argContent = $arg;

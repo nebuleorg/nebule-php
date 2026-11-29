@@ -10,18 +10,17 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class App1 extends App0
-{
-    const APPLICATION_NAME = 'applis';
-    const APPLICATION_SURNAME = 'nebule/applis';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
-    const APPLICATION_CODING = 'application/x-httpd-php';
+class App1 extends App0 {
+    public const APPLICATION_NAME = 'applis';
+    public const APPLICATION_SURNAME = 'nebule/applis';
+    public const APPLICATION_AUTHOR = 'Projet nebule';
+    public const APPLICATION_VERSION = '020261129';
+    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    public const APPLICATION_CODING = 'application/x-httpd-php';
 
-    const COL = 7;
+    public const COL = 7;
 
     public function display(): void
     {
@@ -67,7 +66,7 @@ class App1 extends App0
             echo '<span class="appstitle">N3</span><br /><span class="appsname">doctec</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -79,7 +78,7 @@ class App1 extends App0
             echo '<span class="appstitle">N4</span><br /><span class="appsname">app 4</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -91,7 +90,7 @@ class App1 extends App0
             echo '<span class="appstitle">N5</span><br /><span class="appsname">app 5</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -103,7 +102,7 @@ class App1 extends App0
             echo '<span class="appstitle">N6</span><br /><span class="appsname">app 6</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -115,7 +114,7 @@ class App1 extends App0
             echo '<span class="appstitle">N7</span><br /><span class="appsname">app 7</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -127,7 +126,7 @@ class App1 extends App0
             echo '<span class="appstitle">N8</span><br /><span class="appsname">app 8</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -139,7 +138,7 @@ class App1 extends App0
             echo '<span class="appstitle">N9</span><br /><span class="appsname">sleep</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }
@@ -167,31 +166,31 @@ class App1 extends App0
             $instance = new Node($nebuleInstance, $application);
             $color = '#' . substr($application . '000000', 0, 6);
             $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'authority');
-            if ($title == '') {
+            if ($title === '') {
                 $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'self');
             }
-            if ($title == '') {
+            if ($title === '') {
                 $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'all');
             }
-            if ($title == '') {
+            if ($title === '') {
                 $title = $instance->getID();
             }
             $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'authority');
-            if ($shortName == '') {
+            if ($shortName === '') {
                 $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'self');
             }
-            if ($shortName == '') {
+            if ($shortName === '') {
                 $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'all');
             }
             $shortName = substr($shortName . '--', 0, 2);
-            $subName = strtoupper(substr($shortName, 0, 1)) . strtolower(substr($shortName, 1, 1));
+            $subName = strtoupper($shortName[0]) . strtolower($shortName[1]);
             $nebuleInstance->getMetrologyInstance()->addLog('app=' . $application . ' name=' . $title . ' sname=' . $shortName, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '9715d88e');
             echo '<a href="/?' . References::COMMAND_SWITCH_APPLICATION . '=' . $application . '">';
             echo '<div class="apps" style="background:' . $color . ';">';
             echo '<span class="appstitle">' . $subName . '</span><br /><span class="appsname">' . $title . '</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0) {
+            if (($count % self::COL) === 0) {
                 echo "<br />\n";
             }
         }

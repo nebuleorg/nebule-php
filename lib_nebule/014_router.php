@@ -69,7 +69,6 @@ class Router extends Functions
     public function getApplicationInstance(): ?Applications {return $this->_applicationInstance;}
     public function getApplicationNameSpace(): string {return $this->_applicationNameSpace;}
     public function getApplicationNoPreload(): bool {return $this->_applicationNoPreload;}
-    public function getReady(): bool {return $this->_ready;}
 
     /**
      * Get the code branch detected by bootstrap.
@@ -104,19 +103,19 @@ class Router extends Functions
     private function _findApplicationIID(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_applicationIID = $this->_findApplicationSleeping();
-        if ($this->_applicationIID == '') {
+        if ($this->_applicationIID === '') {
             $this->_applicationIID = $this->_checkApplicationIID($this->_findApplicationAsk());
         }
-        if ($this->_applicationIID == '') {
+        if ($this->_applicationIID === '') {
             $this->_applicationIID = $this->_checkApplicationIID($this->_findApplicationSession('bootstrapApplicationIID'));
         }
-        if ($this->_applicationIID == '') {
+        if ($this->_applicationIID === '') {
             $this->_applicationIID = $this->_checkApplicationIID($this->_findApplicationConfig());
         }
-        if (strlen($this->_applicationIID) != 1 && !$this->_getApplicationRelatedLink(References::RID_INTERFACE_APPLICATIONS_ACTIVE)) {
+        if (strlen($this->_applicationIID) !== 1 && !$this->_getApplicationRelatedLink(References::RID_INTERFACE_APPLICATIONS_ACTIVE)) {
             $this->_applicationIID = '';
         }
-        if ($this->_applicationIID == '') {
+        if ($this->_applicationIID === '') {
             $this->_applicationIID = $this->_findApplicationDefault();
         }
         $this->_metrologyInstance->addLog('find application IID=' . $this->_applicationIID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '5bb68dab');
@@ -125,18 +124,17 @@ class Router extends Functions
     private function _checkApplicationIID(string $iid): string {
 //        $this->_metrologyInstance->addLog('track functions IID=' . $iid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
-        if (strlen($iid) == 0) {
+        if ($iid === '') {
             $this->_metrologyInstance->addLog('empty', Metrology::LOG_LEVEL_ERROR, __METHOD__, '3f8451cb');
             return '';
         }
-        if (strlen($iid) == 1) {
+        if (strlen($iid) === 1) {
             $iid = preg_replace('/^([0-9])/', '$1', $iid);
             if ($this->_configurationInstance->getOptionAsBoolean('permitApplication' . $iid)) {
                 return $iid;
-            } else {
-                $this->_metrologyInstance->addLog('invalid short app', Metrology::LOG_LEVEL_ERROR, __METHOD__, '954a99c4');
-                return '';
             }
+            $this->_metrologyInstance->addLog('invalid short app', Metrology::LOG_LEVEL_ERROR, __METHOD__, '954a99c4');
+            return '';
         }
         if (!Node::checkVirtualNID($iid)) {
             $this->_metrologyInstance->addLog('invalid virtual IID', Metrology::LOG_LEVEL_ERROR, __METHOD__, '43e6baa9');
@@ -144,7 +142,7 @@ class Router extends Functions
         }
 
         $instance = $this->_cacheInstance->newNodeByType($iid);
-        if ($instance->getID() == '0') {
+        if ($instance->getID() === '0') {
             $this->_metrologyInstance->addLog('null instance', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ff07a565');
             return '';
         }
@@ -163,7 +161,7 @@ class Router extends Functions
             'bl/rl/nid5' => '',
         );
         $instance->getLinks($links, $filter, 'authority');
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             $this->_metrologyInstance->addLog('no definition link', Metrology::LOG_LEVEL_ERROR, __METHOD__, '081f9805');
             return '';
         }
@@ -172,46 +170,67 @@ class Router extends Functions
         return $iid;
     }
 
+    /**
+     * Find the application code object ID to use.
+     * If the application IID is short (single digit), the OID is the IID itself.
+     * Otherwise, candidates are checked in order: the OID saved on session if
+     * its IID matches the current one and no code update is asked, then the OID
+     * attached to the application code links, and finally the default application
+     * ('1' if permitted, else '0').
+     *
+     * @return void
+     */
     private function _findApplicationOID(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($this->_applicationIID) == 1) {
+        if (strlen($this->_applicationIID) === 1) {
             $this->_applicationOID = $this->_applicationIID;
         } else {
-            if (!$this->_needUpdate && $this->_findApplicationSession('bootstrapApplicationIID') == $this->_applicationIID) {
+            if (!$this->_needUpdate && $this->_findApplicationSession('bootstrapApplicationIID') === $this->_applicationIID) {
                 $this->_applicationOID = $this->_checkApplicationOID($this->_findApplicationSession('bootstrapApplicationOID'));
             }
-            if ($this->_applicationOID == '') {
+            if ($this->_applicationOID === '') {
                 $this->_applicationOID = $this->_checkApplicationOID($this->_findApplicationCode());
             }
-            if ($this->_applicationOID == '') {
+            if ($this->_applicationOID === '') {
                 $this->_applicationOID = $this->_findApplicationDefault();
             }
         }
         $this->_metrologyInstance->addLog('find application OID=' . $this->_applicationOID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '3e9b68d3');
     }
 
+    /**
+     * Check if an application code object ID is valid and usable.
+     * A short ID (single digit) is accepted if the matching config option
+     * 'permitApplicationN' allows it. A long OID is checked against its format,
+     * the existence of a node instance, the presence of at least one link and of
+     * the object content, a definition link from the application IID on the
+     * current code branch, and a type link marking the object as PHP application
+     * code. Returns the ID if valid, an empty string otherwise.
+     *
+     * @param string $oid Application code object ID to check.
+     * @return string Valid application code object ID, or empty string if invalid.
+     */
     private function _checkApplicationOID(string $oid): string {
 //        $this->_metrologyInstance->addLog('track functions OID=' . $oid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
-        if (strlen($oid) == 0) {
+        if ($oid === '') {
             $this->_metrologyInstance->addLog('empty', Metrology::LOG_LEVEL_ERROR, __METHOD__, '9e55ac4a');
             return '';
         }
-        if (strlen($oid) == 1) {
+        if (strlen($oid) === 1) {
             $oid = preg_replace('/^([0-9])/', '$1', $oid);
             if ($this->_configurationInstance->getOptionAsBoolean('permitApplication' . $oid)) {
                 return $oid;
-            } else {
-                $this->_metrologyInstance->addLog('invalid short app', Metrology::LOG_LEVEL_ERROR, __METHOD__, '953c5254');
-                return '';
             }
+            $this->_metrologyInstance->addLog('invalid short app', Metrology::LOG_LEVEL_ERROR, __METHOD__, '953c5254');
+            return '';
         }
         if (!Node::checkNID($oid)) {
             $this->_metrologyInstance->addLog('invalid OID', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'b5568936');
             return '';
         }
         $instance = $this->_cacheInstance->newNodeByType($oid);
-        if ($instance->getID() == '0') {
+        if ($instance->getID() === '0') {
             $this->_metrologyInstance->addLog('null instance', Metrology::LOG_LEVEL_ERROR, __METHOD__, '61d0b13c');
             return '';
         }
@@ -233,7 +252,7 @@ class Router extends Functions
             'bl/rl/nid4' => '',
         );
         $instance->getLinks($links, $filter, 'authority');
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             $this->_metrologyInstance->addLog('no definition link', Metrology::LOG_LEVEL_ERROR, __METHOD__, '4df6e410');
             return '';
         }
@@ -247,7 +266,7 @@ class Router extends Functions
             'bl/rl/nid4' => '',
         );
         $instance->getLinks($links, $filter, 'authority');
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             $this->_metrologyInstance->addLog('no type link', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a52b9363');
             return '';
         }
@@ -288,6 +307,14 @@ class Router extends Functions
         return ($this->_configurationInstance->getOptionAsBoolean('permitApplication1')) ? '1' : '0';
     }
 
+    /**
+     * Find the application code object ID from the application IID.
+     * Reads the definition links signed by the application IID on the current code
+     * branch and takes the youngest one. Also fills the application SID with the
+     * signer of that link. Returns the linked code object ID.
+     *
+     * @return string Application code object ID, or empty string if not found.
+     */
     private function _findApplicationCode(): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
@@ -563,7 +590,7 @@ class Router extends Functions
         }
 
         $this->_metrologyInstance->addLog('load application code OID=' . $bootstrapApplicationOID, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'aab236ff');
-        if (strlen($this->_applicationIID) == 1) {
+        if (strlen($this->_applicationIID) === 1) {
             $this->_displayLoadingAppX();
         } elseif ($this->_applicationNoPreload) {
             $this->_displayLoadingApplication();
@@ -576,7 +603,7 @@ class Router extends Functions
         global $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID;
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
-        if (!is_a($this->_nebuleInstance, 'Nebule\Library\nebule')) {
+        if (!$this->_nebuleInstance instanceof \Nebule\Library\nebule) {
             return;
         }
         $this->_metrologyInstance->addLog('serialize class \Nebule\Library\nebule', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '01fc1f8f');
@@ -597,7 +624,7 @@ class Router extends Functions
         $_SESSION['bootstrapApplicationIID'][0] = $this->_applicationIID;
         $_SESSION['bootstrapApplicationSID'][0] = $this->_applicationSID;
         $_SESSION['bootstrapApplicationIID'][$this->_applicationOID] = $this->_applicationOID;
-        if (is_a($this->_applicationInstance, 'Nebule\Library\Applications')) {
+        if ($this->_applicationInstance instanceof \Nebule\Library\Applications) {
             $_SESSION['bootstrapApplicationsInstances'][$this->_applicationOID] = serialize($this->_applicationInstance);
         }
         session_write_close();

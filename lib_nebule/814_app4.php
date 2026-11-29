@@ -10,22 +10,20 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class App4 extends App0
-{
-    const APPLICATION_NAME = 'app4';
-    const APPLICATION_SURNAME = 'nebule/app4';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
-    const APPLICATION_CODING = 'application/x-httpd-php';
+class App4 extends App0 {
+    public const APPLICATION_NAME = 'app4';
+    public const APPLICATION_SURNAME = 'nebule/app4';
+    public const APPLICATION_AUTHOR = 'Projet nebule';
+    public const APPLICATION_VERSION = '020261129';
+    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    public const APPLICATION_CODING = 'application/x-httpd-php';
 
-    const CUT_NID = 16;
-    const CUT_NID3 = 32;
+    public const CUT_NID = 16;
+    public const CUT_NID3 = 32;
 
-    public function display(): void
-    {
+    public function display(): void {
         $this->_metrologyInstance->log_reopen('app4');
         $this->_metrologyInstance->addLog('Loading', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'a1613ff2');
 
@@ -47,7 +45,7 @@ class App4 extends App0
             $nid = $arg;
         }
 
-        if ($nid == '') {
+        if ($nid === '') {
             echo 'invalid NID' . "\n";
         } else {
             if (\Nebule\Bootstrap\io_checkNodeHaveContent($nid)) {
@@ -59,11 +57,11 @@ class App4 extends App0
 
             $blocLinks = array();
             \Nebule\Bootstrap\io_blockLinksRead($nid, $blocLinks);
-            if (sizeof($blocLinks) == 0) {
+            if (count($blocLinks) === 0) {
                 echo 'not link for NID ' . $nid . "\n";
             } else {
                 foreach ($blocLinks as $bloc) {
-                    if (strlen($bloc) == 0) {
+                    if ((string)$bloc === '') {
                         continue;
                     }
                     $parsedBloc = \Nebule\Bootstrap\blk_parse($bloc);
@@ -72,7 +70,7 @@ class App4 extends App0
                     echo 'BL / RC=' . $parsedBloc['bl/rc'] . '<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RL=' . $parsedBloc['bl/rl/req'] . '>';
                     \Nebule\Bootstrap\bootstrap_echoLinkNID($parsedBloc['bl/rl/nid1'], $this->_seqNid($parsedBloc['bl/rl/nid1']));
                     $i = 2;
-                    while ($parsedBloc['bl/rl/nid'.$i] != '') {
+                    while ($parsedBloc['bl/rl/nid'.$i] !== '') {
                         echo '>';
                         \Nebule\Bootstrap\bootstrap_echoLinkNID($parsedBloc['bl/rl/nid'.$i], $this->_seqNid($parsedBloc['bl/rl/nid'.$i]));
                         $i++;
@@ -82,7 +80,7 @@ class App4 extends App0
                     }
 
                     $translate = $this->_translate($parsedBloc);
-                    if ($translate != '') {
+                    if ($translate !== '') {
                         echo '<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;> ' . $translate . "\n";
                     }
 
@@ -107,17 +105,16 @@ class App4 extends App0
         $this->_htmlBottom();
     }
 
-    private function _translate(array $parsedBloc): string
-    {
+    private function _translate(array $parsedBloc): string {
         $nid1 = $this->_seqNid($parsedBloc['bl/rl/nid1']);
         $nid2 = $this->_seqNid($parsedBloc['bl/rl/nid2']);
         //$nid3 = $this->_seqNid($parsedBloc['bl/rl/nid3']);
         foreach (References::NODE_REFERENCES as $ref) {
             $hash = \nebule\bootstrap\crypto_getDataHash($ref, 'sha2.256') . '.sha2.256';
             $nid3 = $parsedBloc['bl/rl/nid3'];
-            if ($nid3 == $hash) {
+            if ($nid3 === $hash) {
                 $val = \nebule\bootstrap\obj_getAsText1line($parsedBloc['bl/rl/nid2'], self::CUT_NID3);
-                if ($val == '') {
+                if ($val === '') {
                     $val = $nid2;
                 }
                 return "$nid1 have $ref = $val";
@@ -126,8 +123,8 @@ class App4 extends App0
         return '';
     }
 
-    private function _seqNid(string $nid): string
-    {
+    private function _seqNid(?string $nid): string {
+        if ( !is_string($nid)) { return 'unknown'; }
         return substr($nid, 0, self::CUT_NID);
     }
 }

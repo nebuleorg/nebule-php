@@ -57,7 +57,7 @@ class Metrology extends Functions
         return 'Metrology';
     }
 
-    static public function log_reopen(string $name): void
+    public static function log_reopen(string $name): void
     {
         global $loggerSessionID;
         closelog();

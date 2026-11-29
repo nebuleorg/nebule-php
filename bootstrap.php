@@ -471,6 +471,7 @@ const LIB_ARG_BOOTSTRAP_BREAK = 'b';
 const LIB_ARG_FLUSH_SESSION = 'f';
 const LIB_ARG_UPDATE_APPLICATION = 'u';
 const LIB_ARG_SWITCH_APPLICATION = 'a';
+const LIB_ARG_LINK = 'lnk';
 const LIB_ARG_RESCUE_MODE = 'r';
 const LIB_ARG_INLINE_DISPLAY = 'di';
 const LIB_ARG_FIRST_PUPPETMASTER_EID = 'bootstrapfirstpuppetmastereid';
@@ -5954,7 +5955,7 @@ function bootstrap_echoLinkNID(string $nid, string $name = ''): void {
         $name = $nid;
     }
     if (nod_checkNID($nid)) {
-        echo '<a href="?a=4&l=' . $nid . '">' . $name . '</a>';
+        echo '<a href="?' . LIB_ARG_SWITCH_APPLICATION . '=4&' . LIB_ARG_LINK . '=' . $nid . '">' . $name . '</a>';
     } else {
         echo $name;
     }
