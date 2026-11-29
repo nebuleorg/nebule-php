@@ -27,7 +27,7 @@ class ModuleTranslateDEDE extends ModuleTranslates
     const MODULE_NAME = '::translateModule:de-de:ModuleName';
     const MODULE_MENU_NAME = '::translateModule:de-de:MenuName';
     const MODULE_DESCRIPTION = '::translateModule:de-de:ModuleDescription';
-    const MODULE_VERSION = '020261123';
+    const MODULE_VERSION = '020261129';
     const MODULE_AUTHOR = 'Projet nebule';
     const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     const MODULE_LOGO = '66af532d9627b29e83e4a55d518eec5be73ebec31e82ec5d5d1315b32e68ad3f.sha2.256';

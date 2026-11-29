@@ -56,7 +56,7 @@ class Application extends Applications {
     const APPLICATION_NAME = 'atrium';
     const APPLICATION_SURNAME = 'nebule/atrium';
     const APPLICATION_AUTHOR = 'Project nebule';
-    const APPLICATION_VERSION = '020261123';
+    const APPLICATION_VERSION = '020261129';
     const APPLICATION_LICENCE = 'GNU GPL v3 2025-2026';
     const APPLICATION_WEBSITE = 'www.nebule.org';
     const APPLICATION_NODE = 'd09020c0df1b5746a11e2eb1446055526c84e85964ef86a53a5385122d2a90debda48270.none.288';
@@ -704,7 +704,7 @@ class Translate extends Translates {}
 
 class ModuleHelp extends ModelModuleHelp {
     const MODULE_TYPE = 'Application';
-    const MODULE_VERSION = '020261123';
+    const MODULE_VERSION = '020261129';
 
     CONST TRANSLATE_TABLE = [
             'fr-fr' => [
