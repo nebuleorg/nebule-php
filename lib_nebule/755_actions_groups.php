@@ -42,18 +42,24 @@ class ActionsGroups extends Actions implements ActionsInterface {
 
     public function initialisation(): void {}
     public function genericActions(): void {
-        if ($this->_nebuleInstance->getHaveInput(self::CREATE))
+        if ($this->_nebuleInstance->getHaveInput(self::CREATE)) {
             $this->_createGroup();
-        if ($this->_nebuleInstance->getHaveInput(self::DELETE))
+        }
+        if ($this->_nebuleInstance->getHaveInput(self::DELETE)) {
             $this->_deleteGroup();
-        if ($this->_nebuleInstance->getHaveInput(self::SYNCHRO))
+        }
+        if ($this->_nebuleInstance->getHaveInput(self::SYNCHRO)) {
             $this->_synchroGroup();
-        if ($this->_nebuleInstance->getHaveInput(self::ADD_MEMBER))
+        }
+        if ($this->_nebuleInstance->getHaveInput(self::ADD_MEMBER)) {
             $this->_addMember();
-        if ($this->_nebuleInstance->getHaveInput(self::REMOVE_MEMBER))
+        }
+        if ($this->_nebuleInstance->getHaveInput(self::REMOVE_MEMBER)) {
             $this->_removeMember();
-        if ($this->_nebuleInstance->getHaveInput(self::CREATE_MEMBER))
+        }
+        if ($this->_nebuleInstance->getHaveInput(self::CREATE_MEMBER)) {
             $this->_addCreateMember();
+        }
     }
     public function specialActions(): void {}
 
@@ -83,10 +89,12 @@ class ActionsGroups extends Actions implements ActionsInterface {
                 return;
             }
             $context = $this->getFilterInput(self::CREATE_CONTEXT, FILTER_FLAG_NO_ENCODE_QUOTES);
-            if (!Node::checkNID($context))
+            if (!Node::checkNID($context)) {
                 $context = '';
-            if ($context == '')
+            }
+            if ($context == '') {
                 $this->_metrologyInstance->addLog('create group context=' . $context, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'a4031625');
+            }
             $closed = $this->getHaveInput(self::CREATE_CLOSED);
             $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink') && $this->getHaveInput(self::CREATE_OBFUSCATED));
             $content = $this->getHaveInput(self::CREATE_WITH_CONTENT);
@@ -107,8 +115,9 @@ class ActionsGroups extends Actions implements ActionsInterface {
             $this->_metrologyInstance->addLog('create group name=' . $this->_createName . ' gid=' . $this->_createInstance->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'cf18d77f');
             $this->_createInstance->setAsGroup($obfuscated, $context);
             $this->_createInstance->setName($this->_createName);
-            if ($closed)
+            if ($closed) {
                 $this->_createInstance->setMarkClosed(null, $obfuscated);
+            }
             $this->_createGID = $this->_createInstance->getID();
             $this->_createError = ($this->_createInstance->getID() == '0');
         } catch (\Throwable $e) {
@@ -131,11 +140,13 @@ class ActionsGroups extends Actions implements ActionsInterface {
         try {
             $gid = $this->getFilterInput(self::DELETE, FILTER_FLAG_ENCODE_LOW);
             $instance = $this->_cacheInstance->newGroup($gid);
-            if ($instance->getID() == '0')
+            if ($instance->getID() == '0') {
                 return;
+            }
             $this->_metrologyInstance->addLog('delete group gid=' . $instance->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, '03a28196');
-            if ($instance->getMarkClosed())
+            if ($instance->getMarkClosed()) {
                 $instance->unsetMarkClosed();
+            }
             $this->_deleteGroup = true;
             $this->_deleteError = (!$instance->unsetAsGroup());
         } catch (\Throwable $e) {
@@ -181,15 +192,17 @@ class ActionsGroups extends Actions implements ActionsInterface {
         }
         try {
             $instance = $this->_nebuleInstance->getCurrentGroupInstance();
-            if ($instance === null || $instance->getID() == '0')
+            if ($instance === null || $instance->getID() == '0') {
                 return;
+            }
             $this->_actionAddMember = $this->getFilterInput(self::ADD_MEMBER, FILTER_FLAG_ENCODE_LOW);
             $typed = $this->getFilterInput(self::TYPED_MEMBER, FILTER_FLAG_ENCODE_LOW);
             $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink') && $this->getHaveInput(self::ADD_MEMBER_OBFUSCATED));
-            if ($typed == '')
+            if ($typed == '') {
                 $this->_actionAddMemberError = (!$instance->setAsMemberNID($this->_actionAddMember, $obfuscated));
-            else
+            } else {
                 $this->_actionAddMemberError = (!$instance->setAsTypedMemberNID($this->_actionAddMember, $typed, $obfuscated));
+            }
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog('catch error ('  . $e->getCode() . ') : ' . $e->getFile()
                 . '('  . $e->getLine() . ') : '  . $e->getMessage() . "\n"
@@ -209,14 +222,16 @@ class ActionsGroups extends Actions implements ActionsInterface {
         }
         try {
             $instance = $this->_nebuleInstance->getCurrentGroupInstance();
-            if ($instance === null || $instance->getID() == '0')
+            if ($instance === null || $instance->getID() == '0') {
                 return;
+            }
             $this->_actionRemoveMember = $this->getFilterInput(self::REMOVE_MEMBER, FILTER_FLAG_ENCODE_LOW);
             $typed = $this->getFilterInput(self::TYPED_MEMBER, FILTER_FLAG_ENCODE_LOW);
-            if ($typed == '')
+            if ($typed == '') {
                 $this->_actionRemoveMemberError = (!$instance->unsetAsMemberNID($this->_actionRemoveMember));
-            else
+            } else {
                 $this->_actionRemoveMemberError = (!$instance->unsetAsTypedMemberNID($this->_actionRemoveMember, $typed));
+            }
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog('catch error ('  . $e->getCode() . ') : ' . $e->getFile()
                 . '('  . $e->getLine() . ') : '  . $e->getMessage() . "\n"
@@ -236,8 +251,9 @@ class ActionsGroups extends Actions implements ActionsInterface {
         }
         try {
             $instanceGroup = $this->_nebuleInstance->getCurrentGroupInstance();
-            if ($instanceGroup === null || $instanceGroup->getID() == '0')
+            if ($instanceGroup === null || $instanceGroup->getID() == '0') {
                 return;
+            }
             $this->_actionAddCreateMember = $this->getFilterInput(self::CREATE_MEMBER, FILTER_FLAG_ENCODE_LOW);
             $name = $this->getFilterInput(self::CREATE_MEMBER_NAME, FILTER_FLAG_NO_ENCODE_QUOTES);
             $context = $this->getFilterInput(self::CREATE_MEMBER_CONTEXT, FILTER_FLAG_NO_ENCODE_QUOTES);
@@ -256,22 +272,26 @@ class ActionsGroups extends Actions implements ActionsInterface {
                 if ($index == '') {
                     $instance = new Node($this->_nebuleInstance, '');
                     $instance->setContent($content);
-                    if ($protected)
+                    if ($protected) {
                         $instance->setProtected($obfuscated);
+                    }
                     $instance->write();
-                    if ($typeMime != '')
+                    if ($typeMime != '') {
                         $instance->setType($typeMime);
+                    }
                     $nid = $instance->getID();
                     $this->_metrologyInstance->addLog('create group with content nid=' . $nid, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '4c921139');
                 } else {
                     $instance = new Group($this->_nebuleInstance, '');
                     $nodeContent = new Node($this->_nebuleInstance, '');
                     $nodeContent->setContent($content);
-                    if ($protected)
+                    if ($protected) {
                         $nodeContent->setProtected($obfuscated);
+                    }
                     $nodeContent->write();
-                    if ($typeMime != '')
+                    if ($typeMime != '') {
                         $nodeContent->setType($typeMime);
+                    }
                     $nid = $instance->getID();
                     $this->_metrologyInstance->addLog('create group gid=' . $nid . ' with content nid=' . $nodeContent->getID() . ' and index=' . $index, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '219474b1');
                     $instance->setAsMemberNID($nodeContent->getID(), $obfuscated, $index);
@@ -280,14 +300,17 @@ class ActionsGroups extends Actions implements ActionsInterface {
 
             $this->_createInstance = new Group($this->_nebuleInstance, $nid);
             $this->_metrologyInstance->addLog("create group name='" . $name . "' gid=" . $this->_createInstance->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'eff13303');
-            if ($name != '')
+            if ($name != '') {
                 $this->_createInstance->setName($name);
-            if ($isGroup)
+            }
+            if ($isGroup) {
                 $this->_createInstance->setAsGroup($obfuscated, $context);
-            if ($typed == '')
+            }
+            if ($typed == '') {
                 $this->_actionAddCreateMemberError = (!$instanceGroup->setAsMemberNID($this->_createInstance->getID(), $obfuscated));
-            else
+            } else {
                 $this->_actionAddCreateMemberError = (!$instanceGroup->setAsTypedMemberNID($this->_createInstance->getID(), $typed, $obfuscated));
+            }
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog('catch error ('  . $e->getCode() . ') : ' . $e->getFile()
                 . '('  . $e->getLine() . ') : '  . $e->getMessage() . "\n"

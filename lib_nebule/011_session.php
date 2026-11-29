@@ -36,7 +36,7 @@ class Session extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         session_start();
 
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionOptions') // FIXME this->_configurationInstance = null on wake up.
             || !isset($_SESSION['Options'][$name])
@@ -56,14 +56,15 @@ class Session extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         session_start();
 
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionOptions')
             || !isset($_SESSION['Options'][$name])
-        )
+        ) {
             $val = '';
-        else
+        } else {
             $val = $_SESSION['Options'][$name];
+        }
 
         session_write_close();
 
@@ -75,14 +76,15 @@ class Session extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         session_start();
 
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionOptions')
             || !isset($_SESSION['Options'][$name])
-        )
+        ) {
             $val = array();
-        else
+        } else {
             $val = $_SESSION['Options'][$name];
+        }
 
         session_write_close();
 
@@ -99,11 +101,12 @@ class Session extends Functions
     public function setSessionStore(string $name, int|bool|array|string|null $content): bool
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionOptions')
-        )
+        ) {
             return false;
+        }
 
         session_start();
         $_SESSION['Options'][$name] = $content;
@@ -114,11 +117,12 @@ class Session extends Functions
     public function setSessionStoreAsString(string $name, string $content): bool
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionOptions')
-        )
+        ) {
             return false;
+        }
 
         session_start();
         $_SESSION['Options'][$name] = $content;
@@ -129,11 +133,12 @@ class Session extends Functions
     public function setSessionStoreAsArray(string $name, array $content): bool
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionOptions')
-        )
+        ) {
             return false;
+        }
 
         session_start();
         $_SESSION['Options'][$name] = $content;
@@ -168,7 +173,7 @@ class Session extends Functions
     {
         session_start();
 
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')
             || !isset($_SESSION['Buffer'][$name])
@@ -193,11 +198,12 @@ class Session extends Functions
      */
     private function _setSessionBuffer(string $name, bool|int|string|null $content): bool
     {
-        if ($name == ''
+        if ($name === ''
             || $this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')
-        )
+        ) {
             return false;
+        }
 
         session_start();
         $_SESSION['Buffer'][$name] = serialize($content);
@@ -208,8 +214,9 @@ class Session extends Functions
     public function setSessionStoreAsEntity(string $name, ?Entity $instance): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($instance instanceof \Nebule\Library\Entity) // $instance !== null
+        if ($instance instanceof \Nebule\Library\Entity) { // $instance !== null
             $this->setSessionStoreAsString($name, serialize($instance));
+        }
     }
 
     public function getSessionStoreAsEntity(string $name): ?Entity {
@@ -225,8 +232,9 @@ class Session extends Functions
             $instance = null;
         }
         //$instance = $this->_getEntityFromSession($name);
-        if (!$instance instanceof \Nebule\Library\Entity)
+        if (!$instance instanceof \Nebule\Library\Entity) {
             $instance = new Entity($this->_nebuleInstance, '0');
+        }
         $this->_metrologyInstance->addLog('get entity for ' . $name . ' from session EID=' . $instance->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, '19f3e422');
         return $instance;
     }
@@ -235,13 +243,15 @@ class Session extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')
-        )
+        ) {
             return null;
+        }
         try {
             $value = $this->getSessionStoreAsString($name);
             $instance = unserialize($value);
-            if (!$instance instanceof \Nebule\Library\Entity)
+            if (!$instance instanceof \Nebule\Library\Entity) {
                 return null;
+            }
             $instance->setEnvironmentLibrary($this->_nebuleInstance);
             $instance->initialisation();
         } catch (\Throwable $e) {

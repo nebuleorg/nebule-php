@@ -97,15 +97,17 @@ class DisplayInformation extends DisplayItemIconMessageSizeable implements Displ
     public function getHTML(): string
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('get HTML content', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_message == '')
+        if ($this->_message == '') {
             return '';
+        }
 
         $result = $this->_getAloneStartHTML()
             . $this->_getLinkStartHTML();
-        if ($this->_sizeCSS == self::SIZE_TINY)
+        if ($this->_sizeCSS == self::SIZE_TINY) {
             $result .= $this->_getTinyHTML();
-        else
+        } else {
             $result .= $this->_getNotTinyHTML();
+        }
         $result .= $this->_getLinkEndHTML()
             . $this->_getAloneEndHTML()
             . "\n";
@@ -115,37 +117,42 @@ class DisplayInformation extends DisplayItemIconMessageSizeable implements Displ
 
     protected function _getAloneStartHTML(): string
     {
-        if ($this->_displayAlone)
+        if ($this->_displayAlone) {
             return '<div class="layoutAloneItem"><div class="aloneItemContent">';
+        }
         return '';
     }
 
     protected function _getAloneEndHTML(): string
     {
-        if ($this->_displayAlone)
+        if ($this->_displayAlone) {
             return '</div></div>';
+        }
         return '';
     }
 
     protected function _getLinkStartHTML(): string
     {
-        if ($this->_link != '' && $this->_linkEnable)
+        if ($this->_link != '' && $this->_linkEnable) {
             return '<a href="' . $this->_link . '">';
+        }
         return '';
     }
 
     protected function _getLinkEndHTML(): string
     {
-        if ($this->_link != '' && $this->_linkEnable)
+        if ($this->_link != '' && $this->_linkEnable) {
             return '</a>';
+        }
         return '';
     }
 
     protected function _getTinyHTML(): string
     {
         $result = '';
-        if ($this->_icon !== null)
+        if ($this->_icon !== null) {
             $result .= '<span style="font-size:1em" class="objectTitleIconsInline">' . $this->_getImageHTML($this->_icon, $this->_iconText) . '</span>';
+        }
         $result .= $this->_message;
         return $result;
     }

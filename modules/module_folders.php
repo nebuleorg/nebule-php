@@ -87,12 +87,14 @@ class ModuleFolders extends Module {
         $this->_unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
         $this->_socialClass = $this->getFilterInput(Displays::COMMAND_SOCIAL, FILTER_FLAG_ENCODE_LOW);
         $this->_getCurrentItem(self::COMMAND_SELECT_ROOT, 'Root', $this->_instanceCurrentRoot);
-        if (! is_a($this->_instanceCurrentRoot, 'Nebule\Library\Group') || $this->_instanceCurrentRoot->getID() == '0')
+        if (! is_a($this->_instanceCurrentRoot, 'Nebule\Library\Group') || $this->_instanceCurrentRoot->getID() == '0') {
             $this->_instanceCurrentRoot = null;
+        }
         if (is_a($this->_instanceCurrentRoot, 'Nebule\Library\Group')) {
             $this->_getCurrentItem(self::COMMAND_SELECT_FOLDER, 'Folder', $this->_instanceCurrentFolder, $this->_instanceCurrentRoot->getID());
-            if (!is_a($this->_instanceCurrentFolder, 'Nebule\Library\Group') || $this->_instanceCurrentFolder->getID() == '0')
+            if (!is_a($this->_instanceCurrentFolder, 'Nebule\Library\Group') || $this->_instanceCurrentFolder->getID() == '0') {
                 $this->_instanceCurrentFolder = $this->_instanceCurrentRoot;
+            }
         }
         $this->_getCurrentItemFounders($this->_instanceCurrentRoot);
         $this->_getCurrentItemSocialList($this->_instanceCurrentRoot);
@@ -101,13 +103,15 @@ class ModuleFolders extends Module {
     }
 
     protected function _setPath(): void {
-        if ($this->_instanceCurrentRoot === null)
+        if ($this->_instanceCurrentRoot === null) {
             return;
+        }
         $cache = $this->_sessionInstance->getSessionStore('module:folders:path');
-        if (is_array($cache))
+        if (is_array($cache)) {
             $this->_path = $cache;
-        else
+        } else {
             $this->_path = array(0 => $this->_instanceCurrentRoot->getID());
+        }
         if ($this->_instanceCurrentFolder->getID() != $this->_instanceCurrentRoot->getID()) {
             $inPath = false;
             foreach ($this->_path as $i => $nid) {
@@ -115,11 +119,13 @@ class ModuleFolders extends Module {
                     $inPath = true;
                     continue;
                 }
-                if ($inPath)
+                if ($inPath) {
                     unset($this->_path[$i]);
+                }
             }
-            if (!$inPath)
+            if (!$inPath) {
                 $this->_path[] = $this->_instanceCurrentFolder->getID();
+            }
         } else
             $this->_path = array(0 => $this->_instanceCurrentRoot->getID());
         $this->_sessionInstance->setSessionStore('module:folders:path', $this->_path);
@@ -130,8 +136,9 @@ class ModuleFolders extends Module {
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null):array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
         $hookArray = $this->getCommonHookList($hookName, $nid, 'RootFolders', 'RootFolder');
 
         switch ($hookName) {
@@ -190,8 +197,9 @@ class ModuleFolders extends Module {
 
             case 'typeRootFolder':
                 $rootID = $nid;
-                if ($this->_instanceCurrentRoot !== null)
+                if ($this->_instanceCurrentRoot !== null) {
                     $rootID = $this->_instanceCurrentRoot->getID();
+                }
                 $hookArray[] = array(
                     'name' => '::seeTheRootFolder',
                     'icon' => $this::MODULE_LOGO,
@@ -254,8 +262,9 @@ class ModuleFolders extends Module {
 
             case 'typeFolder':
                 $rootID = $nid;
-                if ($this->_instanceCurrentRoot !== null)
+                if ($this->_instanceCurrentRoot !== null) {
                     $rootID = $this->_instanceCurrentRoot->getID();
+                }
                 $hookArray[] = array(
                     'name' => '::seeTheFolder',
                     'icon' => $this::MODULE_LOGO,
@@ -285,8 +294,9 @@ class ModuleFolders extends Module {
 
             case 'typeFile':
                 $rootID = $nid;
-                if ($this->_instanceCurrentRoot !== null)
+                if ($this->_instanceCurrentRoot !== null) {
                     $rootID = $this->_instanceCurrentRoot->getID();
+                }
                 if ($this->_instanceCurrentFolder != null) {
                     $hookArray[] = array(
                         'name' => '::removeFile',
@@ -305,8 +315,9 @@ class ModuleFolders extends Module {
 
             case 'selfNode':
                 $rootID = $nid;
-                if ($this->_instanceCurrentRoot !== null)
+                if ($this->_instanceCurrentRoot !== null) {
                     $rootID = $this->_instanceCurrentRoot->getID();
+                }
                 if ($this->_instanceCurrentFolder != null) {
                     $hookArray[] = array(
                         'name' => '::seeTheFolder',
@@ -330,8 +341,9 @@ class ModuleFolders extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         switch ($hookName) {
             case 'displayRootFolders':
-                if (!\Nebule\Library\Node::checkNID($item))
+                if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
+                }
                 $instanceIcon = $this->_cacheInstance->newNode($this::MODULE_REGISTERED_ICONS[1]);
                 $node = $this->_cacheInstance->newNode($item);
                 $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -361,8 +373,9 @@ class ModuleFolders extends Module {
                 return $instance;
                 break;
             case 'displayFolderMembers':
-                if (!\Nebule\Library\Node::checkNID($item))
+                if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
+                }
                 if ($this->_listTypes[$item] == 'folder') {
                     $instanceIcon = $this->_cacheInstance->newNodeByType($this::MODULE_REGISTERED_ICONS[1]);
                     $node = $this->_cacheInstance->newNodeByType($item);
@@ -427,10 +440,11 @@ class ModuleFolders extends Module {
     public function displayModule(): void {
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0')
+                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0') {
                     $this->_displayItem('RootFolder');
-                else
+                } else {
                     $this->_displayListItems('RootFolder', 'RootFolders');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[2]:
                 $this->_displayItemCreateForm('RootFolder');
@@ -474,10 +488,11 @@ class ModuleFolders extends Module {
                 $this->_display_InlineMyItems('RootFolders');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0')
+                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0') {
                     $this->_display_InlineFolder();
-                else
+                } else {
                     $this->_display_InlineMyItems('RootFolders');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[7]:
                 $this->_display_InlineRightsItem('RootFolder');
@@ -490,12 +505,15 @@ class ModuleFolders extends Module {
     protected function _preDisplayItem(): void { $this->_displayPath(); }
     protected function _displayPath(): void {
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        if ($this->_instanceCurrentItem === null)
+        if ($this->_instanceCurrentItem === null) {
             return;
-        if ($this->_socialClass == '')
+        }
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
-        if (! $this->_instanceCurrentItem->getMarkClosed())
+        }
+        if (! $this->_instanceCurrentItem->getMarkClosed()) {
             $this->_socialClass = 'all';
+        }
         foreach ($this->_path as $nid) {
             $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $instancePath = $this->_cacheInstance->newNodeByType($nid);
@@ -529,11 +547,13 @@ class ModuleFolders extends Module {
             return;
         }
 
-        if ($this->_socialClass == '')
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
+        }
         $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-        if (! $this->_instanceCurrentItem->getMarkClosed())
+        if (! $this->_instanceCurrentItem->getMarkClosed()) {
             $this->_socialClass = 'all';
+        }
         $memberLinks = $this->_instanceCurrentItem->getListMembersLinks($this->_socialClass, $this->_currentItemWritersList);
 
         $list = array();
@@ -545,10 +565,11 @@ class ModuleFolders extends Module {
             $list[$nid] = $nid;
             $this->_listSigners[$nid] = $link->getSignersEID();
             $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-            if ($instance->getIsGroup($this->_socialClass, $this::FOLDER_CONTEXT))
+            if ($instance->getIsGroup($this->_socialClass, $this::FOLDER_CONTEXT)) {
                 $this->_listTypes[$nid] = 'folder';
-            else
+            } else {
                 $this->_listTypes[$nid] = 'object';
+            }
         }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
@@ -599,7 +620,7 @@ class ModuleFolders extends Module {
             $instance->setIconRID(\Nebule\Library\DisplayItemIconMessage::ICON_WARN_RID);
             $instanceList->addItem($instance);
 
-            if ($this::RESTRICTED_CONTEXT != '') {
+            if ($this::RESTRICTED_CONTEXT !== '') {
                 $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
                 $instance->setMessage('::limitedType', $this->_translateInstance->getTranslate('::' . $this::RESTRICTED_TYPE));
                 $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
@@ -788,12 +809,14 @@ class ModuleFolders extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $foldersNID = array();
         $this->_listSigners = array();
-        if ($this->_socialClass == '')
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
+        }
         foreach ($links as $link) {
             $nid = $link->getParsed()['bl/rl/nid1'];
-            if (!$this->_filterItemByType($nid))
+            if (!$this->_filterItemByType($nid)) {
                 continue;
+            }
             $signers = $link->getSignersEID(); // FIXME get all signers
             $foldersNID[$nid] = $nid;
             foreach ($signers as $signer) {

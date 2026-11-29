@@ -74,8 +74,9 @@ class Entity extends Node implements nodeInterface {
      */
     protected function _initialisation(): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id != '0')
+        if ($this->_id != '0') {
             $this->_loadEntity();
+        }
     }
 
     private function _loadEntity(): void {
@@ -89,8 +90,9 @@ class Entity extends Node implements nodeInterface {
 
         $this->_metrologyInstance->addLog('Load entity ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '2f5d9e5a');
 
-        if ($this->_publicKey == '')
+        if ($this->_publicKey == '') {
             $this->_findPublicKey();
+        }
     }
 
     public function createNewEntity(string $algo = 'rsa', int $size = 2048): void {
@@ -128,8 +130,9 @@ class Entity extends Node implements nodeInterface {
 
     public function setCreateWrite(): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_isNew || !$this->_newPrivateKey || $this->_id == '0')
+        if (!$this->_isNew || !$this->_newPrivateKey || $this->_id == '0') {
             return;
+        }
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateEntity')) {
             $this->_metrologyInstance->addLog('Write object no authorized', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ca6f5f59');
             return;
@@ -144,10 +147,12 @@ class Entity extends Node implements nodeInterface {
 
     private function _setCreateBlocLink(string $req, string $nid1, string $nid2 = '', string $nid3 = ''): void {
         $link = $req . '>' . $nid1;
-        if ($nid2 != '')
+        if ($nid2 !== '') {
             $link .= '>' . $nid2;
-        if ($nid3 != '')
+        }
+        if ($nid3 !== '') {
             $link .= '>' . $nid3;
+        }
         $instanceBL = new \Nebule\Library\BlocLink($this->_nebuleInstance, 'new');
         $instanceBL->addLink($link);
         $instanceBL->signWrite($this, '', $this->_privateKey, $this->_privateKeyPassword);
@@ -155,8 +160,9 @@ class Entity extends Node implements nodeInterface {
 
     public function setSelfProperty(string $type, string $property, bool $protect = false, bool $obfuscated = false): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_isNew || $this->_id == '0')
+        if (!$this->_isNew || $this->_id == '0') {
             return;
+        }
         $signer = array(
                 'eid' => $this,
                 'key' => $this->_privateKey,
@@ -177,11 +183,13 @@ class Entity extends Node implements nodeInterface {
         // Extrait le contenu de l'objet source.
         $objHead = $this->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
         // Vérifie si le contenu contient un entête de clé privée
-        if ((strstr($objHead, self::ENTITY_PRIVATE_HEADER)) !== false)
+        if ((strstr($objHead, self::ENTITY_PRIVATE_HEADER)) !== false) {
             $t = true;
+        }
         // Vérifie si le contenu contient un entête de clé publique
-        if ((strstr($objHead, self::ENTITY_PUBLIC_HEADER)) !== false)
+        if ((strstr($objHead, self::ENTITY_PUBLIC_HEADER)) !== false) {
             $t = true;
+        }
         unset($objHead);
 
         // TODO Faire une vérifications plus complète...
@@ -192,14 +200,16 @@ class Entity extends Node implements nodeInterface {
     private bool $_typeVerified = false;
 
     public function getEntityType(): string {
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return '';
+        }
         return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_TYPE, 'all');
     }
 
     public function getKeyType(): string {
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return '';
+        }
         return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME, 'all');
     }
 
@@ -214,8 +224,9 @@ class Entity extends Node implements nodeInterface {
         // Extrait le contenu de l'objet source.
         $objHead = $this->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
         // Vérifie si le contenu contient un entête de clé public
-        if ((strstr($objHead, self::ENTITY_PUBLIC_HEADER)) !== false)
+        if ((strstr($objHead, self::ENTITY_PUBLIC_HEADER)) !== false) {
             $t = true;
+        }
         unset($objHead);
         return $t;
     }
@@ -226,8 +237,9 @@ class Entity extends Node implements nodeInterface {
         // Extrait le contenu de l'objet source.
         $objHead = $this->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
         // Vérifie si le contenu contient un entête de clé public
-        if ((strstr($objHead, self::ENTITY_PRIVATE_HEADER)) !== false)
+        if ((strstr($objHead, self::ENTITY_PRIVATE_HEADER)) !== false) {
             $t = true;
+        }
         unset($objHead);
         return $t;
     }
@@ -239,8 +251,9 @@ class Entity extends Node implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($this->_id == '0'
                 || $this->_publicKey == ''
-        )
+        ) {
             return '';
+        }
         return $this->_publicKey;
     }
 
@@ -257,8 +270,9 @@ class Entity extends Node implements nodeInterface {
     // Get the OID of the private key.
     public function getHavePrivateKey(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_privateKeyOID != '0')
+        if ($this->_privateKeyOID != '0') {
             return true;
+        }
         return false;
     }
 
@@ -268,8 +282,9 @@ class Entity extends Node implements nodeInterface {
 
         $oidPKey = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_PRIVATE_KEY);
 
-        if ($this->_privateKeyOID != '0')
+        if ($this->_privateKeyOID != '0') {
             return;
+        }
 
         $links = array();
         $filter = array(
@@ -286,8 +301,9 @@ class Entity extends Node implements nodeInterface {
         $refDate = '0';
         foreach ($links as $link) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('try link ' . $link->getParsed()['bl/rl'], Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'bc321274');
-            if (!$link->getValid())
+            if (!$link->getValid()) {
                 continue;
+            }
 
             $nid2 = $link->getParsed()['bl/rl/nid2'];
             $line = $this->_ioInstance->getObject($nid2, self::ENTITY_MAX_SIZE);
@@ -315,16 +331,19 @@ class Entity extends Node implements nodeInterface {
      */
     private function _findPrivateKey(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_privateKey != '')
+        if ($this->_privateKey != '') {
             return true;
+        }
 
         $this->_findPrivateKeyOID();
-        if ($this->_privateKeyOID == '0')
+        if ($this->_privateKeyOID == '0') {
             return false;
+        }
 
         $content = $this->_ioInstance->getObject($this->_privateKeyOID, self::ENTITY_MAX_SIZE);
-        if ($content !== false)
+        if ($content !== false) {
             $this->_privateKey = $content;
+        }
         return true;
     }
 
@@ -360,8 +379,9 @@ class Entity extends Node implements nodeInterface {
      */
     public function unsetPrivateKeyPassword(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return false;
+        }
         /** @noinspection PhpFieldImmediatelyRewrittenInspection */
         $this->_privateKeyPassword = $this->_privateKeyPasswordSalt;
         $this->_privateKeyPassword = null;
@@ -376,21 +396,25 @@ class Entity extends Node implements nodeInterface {
 
     public function setNewPrivateKeyPassword(string $newPasswd): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return false;
+        }
         // Vérifie que le mot de passe actuel est présent.
-        if (!$this->_isSetPrivateKeyPassword)
+        if (!$this->_isSetPrivateKeyPassword) {
             return false;
+        }
 
         $this->_metrologyInstance->addLog('change entity password - old ' . $this->_privateKeyOID, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '38022519');
         $oldPrivateKeyID = $this->_privateKeyOID;
 
-        if (!$this->_cryptoInstance->checkPrivateKeyPassword($this->_privateKey, $this->_privateKeyPassword))
+        if (!$this->_cryptoInstance->checkPrivateKeyPassword($this->_privateKey, $this->_privateKeyPassword)) {
             return false;
+        }
 
         $newKey = $this->_cryptoInstance->changePrivateKeyPassword($this->_privateKey, $this->_privateKeyPassword, $newPasswd);
-        if ($newKey == '')
+        if ($newKey == '') {
             return false;
+        }
 
         $this->_privateKeyPasswordSalt = $this->_cryptoInstance->getRandom(self::ENTITY_PASSWORD_SALT_SIZE, Crypto::RANDOM_STRONG);
         // À faire... le chiffrement du mot de passe avec le sel et l'ID de session php...
@@ -439,7 +463,7 @@ class Entity extends Node implements nodeInterface {
      */
     public function signLink(string $link, string $algo = '', string $privateKey = '', string $password = ''): ?string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($privateKey == '') {
+        if ($privateKey === '') {
             if ($this->_privateKey == '') {
                 $this->_metrologyInstance->addLog('no private key', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '91353b7d');
                 return null;
@@ -451,8 +475,9 @@ class Entity extends Node implements nodeInterface {
             $privateKey = $this->_privateKey;
             $password = $this->_privateKeyPassword;
         }
-        if ($algo == '')
+        if ($algo === '') {
             $algo = $this->_configurationInstance->getOptionAsString('cryptoHashAlgorithm');
+        }
 
         $hash = $this->_cryptoInstance->hash($link, $algo);
         return $this->_cryptoInstance->sign($hash, $privateKey, $password) . '.' . $algo;
@@ -487,13 +512,15 @@ class Entity extends Node implements nodeInterface {
 
     public function getName(string $socialClass = '', string $context = ''): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($socialClass == '')
+        if ($socialClass === '') {
             $socialClass = 'self';
+        }
 
         $refPropertyID = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_NOM);
         $name = $this->getProperty($refPropertyID, $socialClass, $context);
-        if ($name == '')
+        if ($name == '') {
             $name = $this->_id;
+        }
         return $name;
     }
 
@@ -507,12 +534,15 @@ class Entity extends Node implements nodeInterface {
      */
     public function getFullName(string $socialClass = '', string $context = ''): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return '';
-        if (isset($this->_fullName) && trim($this->_fullName) != '')
+        }
+        if (isset($this->_fullName) && trim($this->_fullName) != '') {
             return $this->_fullName;
-        if ($socialClass == '')
+        }
+        if ($socialClass === '') {
             $socialClass = 'self';
+        }
 
         $name = $this->getName($socialClass, $context);
         $prefix = $this->getPrefixName($socialClass, $context);
@@ -521,14 +551,18 @@ class Entity extends Node implements nodeInterface {
         $surname = $this->getSurname($socialClass, $context);
 
         $fullname = $name;
-        if ($surname != '')
+        if ($surname != '') {
             $fullname = '&ldquo;' . $surname . '&rdquo; ' . $fullname;
-        if ($firstname != '')
+        }
+        if ($firstname != '') {
             $fullname = $firstname . ' ' . $fullname;
-        if ($prefix != '')
+        }
+        if ($prefix != '') {
             $fullname = $prefix . ' ' . $fullname;
-        if ($suffix != '')
+        }
+        if ($suffix != '') {
             $fullname = $fullname . ' ' . $suffix;
+        }
         $this->_fullName = $fullname;
 
         return $fullname;
@@ -536,26 +570,30 @@ class Entity extends Node implements nodeInterface {
 
     // Retourne les localisations de l'entité.
     public function getLocations(string $socialClass = '', string $context = ''): array {
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return array();
+        }
         return $this->getProperties(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass, $context);
     }
 
     public function getLocalisationsID(string $socialClass = ''): array {
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return array();
+        }
         return $this->getPropertiesID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass);
     }
 
     public function getLocation(string $socialClass = '', string $context = ''): string {
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return '';
+        }
         return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass, $context);
     }
 
     public function getLocalisationID(string $socialClass = ''): string {
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return '';
+        }
         return $this->getPropertyID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass);
     }
 
@@ -567,18 +605,22 @@ class Entity extends Node implements nodeInterface {
      */
     public function getFaceID(int $size = 400): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id == '0')
+        if ($this->_id == '0') {
             return '';
-        if ($size == '0')
+        }
+        if ($size == '0') {
             return '';
+        }
 
         $ximg = (int)($this->getProperty('EXIF/ImageWidth', 'all'));
-        if ($ximg == 0)
+        if ($ximg == 0) {
             $ximg = (int)($this->getProperty('COMPUTED.Width', 'all'));
+        }
 
         $yimg = (int)($this->getProperty('EXIF/ImageHeight', 'all'));
-        if ($yimg == 0)
+        if ($yimg == 0) {
             $yimg = (int)($this->getProperty('COMPUTED.Height', 'all'));
+        }
 
         if ($ximg == 0 || $yimg == 0) // Si pas de dimensions trouvées, continue avec des valeurs par défaut.
         {
@@ -588,8 +630,9 @@ class Entity extends Node implements nodeInterface {
 
         // Si l'objet est plus petit que la 'miniature' demandée, retourne 0.
         $xyimg = sqrt($ximg * $yimg);
-        if ($size >= $xyimg)
+        if ($size >= $xyimg) {
             return '0';
+        }
 
         $list = array();
         $links = array();
@@ -603,11 +646,13 @@ class Entity extends Node implements nodeInterface {
                     && $instance6->checkPresent()
             ) {
                 $xsize = (int)($instance6->getProperty('EXIF/ImageWidth', 'all'));
-                if ($xsize == 0)
+                if ($xsize == 0) {
                     $xsize = (int)($instance6->getProperty('COMPUTED.Width', 'all'));
+                }
                 $ysize = (int)($instance6->getProperty('EXIF/ImageHeight', 'all'));
-                if ($ysize == 0)
+                if ($ysize == 0) {
                     $ysize = (int)($instance6->getProperty('COMPUTED.Width', 'all'));
+                }
                 if ($xsize != ''
                         && $ysize != ''
                         && $xsize != '0'
@@ -630,11 +675,14 @@ class Entity extends Node implements nodeInterface {
                 }
             }
         }
-        if ($bestimg != $this->_id && $xyimg < $best)
+        if ($bestimg != $this->_id && $xyimg < $best) {
             return '0';
-        if ($bestimg != $this->_id)
+        }
+        if ($bestimg != $this->_id) {
             return $bestimg;
-        else // Si pas trouvé d'objet aux dimmensions intéressantes, recherche si ça ne marche pas mieux avec l'objet parent.
+        } else {
+            // Si pas trouvé d'objet aux dimmensions intéressantes, recherche si ça ne marche pas mieux avec l'objet parent.
+        }
         {
             $uplinks = array();
             //_l_fnd($this->_id, $uplinks, 'f', '', $this->_id, '0');							// @todo Vérifier le bon fonctionnement.
@@ -654,11 +702,13 @@ class Entity extends Node implements nodeInterface {
                                 || $type == 'image/jpeg'
                         ) {
                             $xsize = (int)($instance6->getProperty('EXIF/ImageWidth', 'all'));
-                            if ($xsize == 0)
+                            if ($xsize == 0) {
                                 $xsize = (int)($instance6->getProperty('COMPUTED.Width', 'all'));
+                            }
                             $ysize = (int)($instance6->getProperty('EXIF/ImageHeight', 'all'));
-                            if ($ysize == 0)
+                            if ($ysize == 0) {
                                 $ysize = (int)($instance6->getProperty('COMPUTED.Width', 'all'));
+                            }
                             if ($xsize != ''
                                     && $ysize != ''
                                     && $xsize != '0'
@@ -680,8 +730,9 @@ class Entity extends Node implements nodeInterface {
                 }
             }
         }
-        if ($xyimg < $best)
+        if ($xyimg < $best) {
             return '0';
+        }
         return $bestimg;
     }
 

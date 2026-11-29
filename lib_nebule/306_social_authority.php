@@ -55,8 +55,9 @@ class SocialAuthority extends SocialMySelf implements SocialInterface
         }
 
         // Sinon par défaut retourne la valeur sociale 0.
-        foreach ($link->getSignersEID() as $signer)
+        foreach ($link->getSignersEID() as $signer) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('Link social=strict score 0 for ' . $signer, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '10d4a3fc');
+        }
         return 0;
     }
 }

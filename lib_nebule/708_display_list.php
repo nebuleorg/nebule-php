@@ -45,8 +45,9 @@ class DisplayList extends DisplayItem implements DisplayInterface {
             return '';
         } else {
             $result = '<div class="layoutList">' . "\n";
-            if ($this->_onePerLine)
+            if ($this->_onePerLine) {
                 $this->_pageColumns = 1;
+            }
             $result .= '<div class="listNavigate">' . "\n";
             $result .= $this->_getPageNavigateHTML();
             $result .= '</div>' . "\n";
@@ -85,8 +86,9 @@ class DisplayList extends DisplayItem implements DisplayInterface {
                     }
                 } elseif ($item instanceof DisplayBlankLine)
                     $result .= $item->getHTML();
-                else
+                else {
                     continue;
+                }
                 $result .= '</div>' . "\n";
             }
             $result .= '</div>' . "\n";
@@ -99,10 +101,11 @@ class DisplayList extends DisplayItem implements DisplayInterface {
     }
 
     protected function _getLayoutSize(): int { // FIXME pour toutes les sizeCSS. FIXME bugg
-        if ( $this->_fullSize > $this->_pageColumns)
+        if ( $this->_fullSize > $this->_pageColumns) {
             return 2 + ($this->_pageColumns * 384 + 4) + 2;
-        else
+        } else {
             return 2 + ($this->_fullSize * 384 + 4) + 2;
+        }
     }
 
     protected function _getPageNavigateHTML(): string {
@@ -125,7 +128,9 @@ class DisplayList extends DisplayItem implements DisplayInterface {
             $instance->setType(DisplayItemIconMessage::TYPE_MESSAGE);
             $first = ($this->_currentPage * $this->_listSize) - $this->_listSize + 1;
             $last = $this->_currentPage * $this->_listSize;
-            if ($last > $this->_fullSize) $last = $this->_fullSize;
+            if ($last > $this->_fullSize) {
+                $last = $this->_fullSize;
+            }
             $instance->setMessage('::page%s%s%s%s%s', (string)$this->_currentPage, (string)$this->_lastPage, (string)$first, (string)$last, (string)$this->_fullSize);
             $instance->setRatio(DisplayItem::RATIO_SHORT);
             $instance->setSize(DisplayItem::SIZE_SMALL);
@@ -152,10 +157,11 @@ class DisplayList extends DisplayItem implements DisplayInterface {
             || $item instanceof DisplayObject
             || $item instanceof DisplaySecurity // and DisplayQuery
             || $item instanceof DisplayBlankLine
-        )
+        ) {
             $this->_listAdd[] = $item;
-        else
+        } else {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('invalid instance ' . get_class($item) . ' to add on display list', Metrology::LOG_LEVEL_ERROR, __METHOD__, '93aa0cae');
+        }
     }
 
     protected bool $_enableWarnIfEmpty = false;
@@ -177,17 +183,20 @@ class DisplayList extends DisplayItem implements DisplayInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $infos = array();
         $this->_currentPage = $this->_displayInstance->getCurrentPage();
-        if ($this->_currentPage < 1)
+        if ($this->_currentPage < 1) {
             $this->_currentPage = 1;
+        }
         $this->_fullSize = sizeof($this->_listItems) + sizeof($this->_listAdd);
         $this->_lastPage = ceil($this->_fullSize / $this->_listSize);
-        if ($this->_currentPage > $this->_lastPage)
+        if ($this->_currentPage > $this->_lastPage) {
             $this->_currentPage = $this->_lastPage;
+        }
 
         $count = 0;
         foreach ($this->_listAdd as $instance) {
-            if (intval($count / $this->_listSize) == ($this->_currentPage - 1))
+            if (intval($count / $this->_listSize) == ($this->_currentPage - 1)) {
                 $this->_fullList[$count] = $instance;
+            }
             $count++;
         }
         foreach ($this->_listItems as $item) {
@@ -200,8 +209,9 @@ class DisplayList extends DisplayItem implements DisplayInterface {
                             . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'efa38425');
                     $instance = null;
                 }
-                if ($instance != null)
+                if ($instance != null) {
                     $this->_fullList[$count] = $instance;
+                }
             }
             $count++;
         }
@@ -213,13 +223,16 @@ class DisplayList extends DisplayItem implements DisplayInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $url = '?';
         foreach ($_GET as $key => $value) {
-            if (str_starts_with($key, 'action_') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE)
+            if (str_starts_with($key, 'action_') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE) {
                 continue;
-            if ($url != '?')
+            }
+            if ($url != '?') {
                 $url .= '&';
+            }
             $url .= $key;
-            if ($value != '')
+            if ($value != '') {
                 $url .= '=' . $value;
+            }
         }
         return $url;
     }

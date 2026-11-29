@@ -203,8 +203,9 @@ abstract class Actions extends Functions implements ActionsInterface {
 
     public function genericActions(): void {
         $this->_metrologyInstance->addLog('call generic actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '84b627f1');
-        if (!$this->_tokenizeInstance->checkActionToken() || !$this->_entitiesInstance->getConnectedEntityIsUnlocked())
+        if (!$this->_tokenizeInstance->checkActionToken() || !$this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
             return; // Do not accept action without a valid token or an unlocked entity.
+        }
         try {
             $this->_metrologyInstance->addLog('call generic actions links', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '2c57d443');
             $this->_instanceActionsLinks->genericActions();
@@ -268,8 +269,9 @@ abstract class Actions extends Functions implements ActionsInterface {
 
     public function modulesActions():void {
         $this->_nebuleInstance->getMetrologyInstance()->addLog('call modules actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '9476cec8');
-        if (!$this->_tokenizeInstance->checkActionToken())
+        if (!$this->_tokenizeInstance->checkActionToken()) {
             return; // Do not accept module action without a valid token.
+        }
         $module = $this->_applicationInstance->getApplicationModulesInstance()->getCurrentModuleInstance();
         if ($module::MODULE_COMMAND_NAME == $this->_displayInstance->getCurrentDisplayMode()) {
             try {
@@ -290,8 +292,9 @@ abstract class Actions extends Functions implements ActionsInterface {
     // Common functions for subclasses
     protected function _changeProperty(string $nameInput, string $nameProperty, string $social = 'self'): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')) {
             return false;
+        }
         $instance = $this->_nebuleInstance->getCurrentEntityInstance();
         $oldValue = match ($nameProperty) {
             References::REFERENCE_NEBULE_OBJET_NOM => $instance->getName($social),
@@ -317,8 +320,9 @@ abstract class Actions extends Functions implements ActionsInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $instance = $this->_nebuleInstance->getCurrentEntityInstance();
         $inputLinks = $instance->getPropertiesLinks($name, 'all');
-        if (sizeof($inputLinks) == 0)
+        if (sizeof($inputLinks) == 0) {
             return false;
+        }
         $this->_metrologyInstance->addLog('delete property ' . $name, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'c92cb974');
         foreach ($inputLinks as $inputLink) {
             $blocLink = new BlocLink($this->_nebuleInstance, 'new');

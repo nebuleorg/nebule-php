@@ -62,8 +62,9 @@ class ModuleObjects extends Module {
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null): array
     {
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
 
         $hookArray = array();
 
@@ -453,8 +454,9 @@ class ModuleObjects extends Module {
         $startLinkSigne = $this->_nebuleInstance->getDisplayNextObject_obsolete();
         $displayCount = 0;
         $okDisplay = false;
-        if ($startLinkSigne == '')
+        if ($startLinkSigne == '') {
             $okDisplay = true;
+        }
         $displayNext = false;
         $nextLinkSigne = '';
 
@@ -495,12 +497,14 @@ class ModuleObjects extends Module {
 
             foreach ($links as $i => $link) {
                 // Vérifie si la signature de lien est celle de départ de l'affichage.
-                if ($link->getRaw() == $startLinkSigne)
+                if ($link->getRaw() == $startLinkSigne) {
                     $okDisplay = true;
+                }
 
                 // Enregistre le message suivant à afficher si le compteur d'affichage est dépassé.
-                if ($displayNext && $nextLinkSigne == '')
+                if ($displayNext && $nextLinkSigne == '') {
                     $nextLinkSigne = $link->getRaw();
+                }
 
                 // Si l'affichage est permis.
                 if ($okDisplay) {

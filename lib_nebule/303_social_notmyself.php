@@ -50,8 +50,9 @@ class SocialNotMyself extends SocialMySelf implements SocialInterface {
         }
 
         // Sinon par défaut retourne la valeur sociale 0.
-        foreach ($link->getSignersEID() as $signer)
+        foreach ($link->getSignersEID() as $signer) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('Link social=notmyself score 0 for ' . $signer, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00c8aa17');
+        }
         return 0;
     }
 }

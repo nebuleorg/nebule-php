@@ -302,14 +302,16 @@ abstract class Module extends Functions implements ModuleInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $return = '';
 
-        if ($this->_commandActionDisplayModuleCache != null)
+        if ($this->_commandActionDisplayModuleCache != null) {
             return $this->_commandActionDisplayModuleCache;
+        }
 
         if ($this->_displayInstance->getCurrentDisplayView() == $this::MODULE_REGISTERED_VIEWS[1]) {
             $arg = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_DISPLAY_MODULE);
 
-            if ($arg != '')
+            if ($arg != '') {
                 $return = $arg;
+            }
 
             unset($arg);
         }
@@ -365,14 +367,17 @@ abstract class Module extends Functions implements ModuleInterface {
     public function getTranslate(string $text, string $lang = ''): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $result = $text;
-        if ($this->_translateInstance === null)
+        if ($this->_translateInstance === null) {
             $this->_translateInstance = $this->_applicationInstance->getTranslateInstance();
+        }
 
-        if ($lang == '')
+        if ($lang === '') {
             $lang = $this->_translateInstance->getCurrentLanguage();
+        }
 
-        if (isset($this::TRANSLATE_TABLE[$lang][$text]))
+        if (isset($this::TRANSLATE_TABLE[$lang][$text])) {
             $result = $this::TRANSLATE_TABLE[$lang][$text];
+        }
         return $result;
     }
 
@@ -399,8 +404,9 @@ abstract class Module extends Functions implements ModuleInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $instance = new \Nebule\Library\DisplayTitle($this->_applicationInstance);
         $instance->setTitle($title);
-        if ($icon != '')
+        if ($icon !== '') {
             $instance->setIconRID($icon);
+        }
         $instance->display();
     }
 
@@ -439,12 +445,15 @@ abstract class Module extends Functions implements ModuleInterface {
     protected function _getCurrentItem(string $command, string $name, ?\Nebule\Library\Group &$instance, string $defaultNID = ''): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->getFilterInput($command, FILTER_FLAG_ENCODE_LOW);
-        if ($nid == '')
+        if ($nid == '') {
             $nid = $this->_sessionInstance->getSessionStoreAsString('instanceCurrent' . $name);
-        if ($nid == '' && \Nebule\Library\Node::checkNID($defaultNID))
+        }
+        if ($nid == '' && \Nebule\Library\Node::checkNID($defaultNID)) {
             $nid = $defaultNID;
-        if ($nid == '')
+        }
+        if ($nid == '') {
             return;
+        }
         $instance = $this->_cacheInstance->newGroup($nid);
         $this->_sessionInstance->setSessionStoreAsString('instanceCurrent' . $name, $nid);
         $this->_metrologyInstance->addLog('extract current ' . $name . ' nid=' . $instance->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, '565f123c');
@@ -581,11 +590,13 @@ abstract class Module extends Functions implements ModuleInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (is_a($this->_instanceCurrentItem, 'Nebule\Library\Group')) {
             $this->_preDisplayItem();
-            if ($this->_socialClass == '')
+            if ($this->_socialClass == '') {
                 $this->_socialClass = 'onlist';
+            }
             $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-            if (! $this->_instanceCurrentItem->getMarkClosed())
+            if (! $this->_instanceCurrentItem->getMarkClosed()) {
                 $this->_socialClass = 'all';
+            }
             $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
             $instance->setSocial($this->_socialClass);
@@ -638,8 +649,9 @@ abstract class Module extends Functions implements ModuleInterface {
                 . '&' . \Nebule\Library\ActionsGroups::CREATE_CONTEXT . '=' . $this::RESTRICTED_CONTEXT
                 . '&' . References::COMMAND_SELECT_ENTITY . '=' . $this->_entitiesInstance->getGhostEntityEID()
                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
-            if ($withContent)
+            if ($withContent) {
                 $commonLink .= '&' . \Nebule\Library\ActionsGroups::CREATE_WITH_CONTENT;
+            }
 
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
 
@@ -655,7 +667,7 @@ abstract class Module extends Functions implements ModuleInterface {
             $instance->setIconRID(\Nebule\Library\DisplayItemIconMessage::ICON_WARN_RID);
             $instanceList->addItem($instance);
 
-            if ($this::RESTRICTED_CONTEXT != '') {
+            if ($this::RESTRICTED_CONTEXT !== '') {
                 $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
                 $instance->setMessage('::limitedType', $this->_translateInstance->getTranslate('::' . $this::RESTRICTED_TYPE));
                 $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
@@ -828,10 +840,11 @@ abstract class Module extends Functions implements ModuleInterface {
     protected function _displayModifyItem(string $name, int $icon = 3, int $returnView = 1): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_displayBackItemOrLogin($name, $returnView);
-        if ($this->_unlocked)
+        if ($this->_unlocked) {
             $this->_displayNotImplemented(); // TODO
-        else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
 
@@ -848,8 +861,9 @@ abstract class Module extends Functions implements ModuleInterface {
         $link = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
                 . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[$returnView]
                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID();
-                if ($this->_instanceCurrentItem !== null)
+                if ($this->_instanceCurrentItem !== null) {
                         $link .= '&' . $this::COMMAND_SELECT_ITEM . '=' . $this->_instanceCurrentItem->getID();
+                }
         $instance->setLink($link);
         $instanceList->addItem($instance);
         if (is_a($this->_instanceCurrentItem, 'Nebule\Library\Group')) {
@@ -883,8 +897,9 @@ abstract class Module extends Functions implements ModuleInterface {
                 $link = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME // FIXME
                         . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[$returnView]
                         . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID();
-                if ($this->_instanceCurrentItem !== null)
+                if ($this->_instanceCurrentItem !== null) {
                         $link .= '&' . $this::COMMAND_SELECT_ITEM . '=' . $this->_instanceCurrentItem->getID();
+                }
                 $instance->setLink($link);
                 $instanceList->addItem($instance);
             } else {
@@ -964,9 +979,9 @@ abstract class Module extends Functions implements ModuleInterface {
             $instanceList->setOnePerLine();
             $instanceList->display();
 
-        }
-        else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
 
@@ -974,10 +989,11 @@ abstract class Module extends Functions implements ModuleInterface {
     protected function _displaySynchroItem(string $name, string $commandNID, int $icon = 8, int $returnView = 1): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_displayBackItemOrLogin($name, $returnView);
-        if ($this->_unlocked)
+        if ($this->_unlocked) {
             $this->_displayNotImplemented(); // TODO
-        else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
 
@@ -989,28 +1005,34 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _getCurrentItemFounders(?\Nebule\Library\Node $currentItem): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($currentItem == null)
+        if ($currentItem == null) {
             return;
+        }
         $oid = $currentItem->getID();
-        if ($oid == '0')
+        if ($oid == '0') {
             return;
+        }
         $content = $this->_ioInstance->getObject($oid);
-        if ($content == '')
+        if ($content == '') {
             return;
+        }
         $eid = '';
         foreach (explode("\n", $content) as $line) {
             $l = trim($line);
 
-            if ($l == '' || str_starts_with($l, '#'))
+            if ($l == '' || str_starts_with($l, '#')) {
                 continue;
+            }
 
             $nameOnFile = trim((string)htmlspecialchars(strtok($l, '=')));
             $value = trim((string)htmlspecialchars(strtok('=')));
-            if ($nameOnFile == 'eid')
+            if ($nameOnFile == 'eid') {
                 $eid = $value;
+            }
         }
-        if (! \Nebule\Library\Node::checkNID($eid, false, false))
+        if (! \Nebule\Library\Node::checkNID($eid, false, false)) {
             return;
+        }
         $this->_metrologyInstance->addLog('extract current group founder eid=' . $eid, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '0cdd6bb5');
         $this->_currentItemListFounders = array($eid => $eid);
         $this->_currentItemListOwners = array($eid => $eid);
@@ -1020,27 +1042,32 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _getCurrentItemSocialList(?\Nebule\Library\Node $currentItem): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($currentItem == null)
+        if ($currentItem == null) {
             return;
-        if (sizeof($this->_currentItemListFounders) == 0)
+        }
+        if (sizeof($this->_currentItemListFounders) == 0) {
             return;
+        }
 
         $instance = new \Nebule\Library\Group($this->_nebuleInstance, $currentItem->getID());
         //if (!$instance->getMarkClosedGroup())
         //    return;
         $this->_currentItemListOwners = $instance->getListTypedMembersID(References::RID_OWNER, 'onlist', $this->_currentItemListFounders);
-        foreach ($this->_currentItemListFounders as $eid)
+        foreach ($this->_currentItemListFounders as $eid) {
             $this->_currentItemListOwners[$eid] = $eid;
+        }
         //foreach ($this->_currentItemListOwners as $eid)
         //    $this->_metrologyInstance->addLog('DEBUGGING group owner eid=' . $eid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
         $this->_currentItemWritersList = $instance->getListTypedMembersID(References::RID_WRITER, 'onlist', $this->_currentItemListOwners);
-        foreach ($this->_currentItemListOwners as $eid)
+        foreach ($this->_currentItemListOwners as $eid) {
             $this->_currentItemWritersList[$eid] = $eid;
+        }
         //foreach ($this->_currentItemWritersList as $eid)
         //    $this->_metrologyInstance->addLog('DEBUGGING group writer eid=' . $eid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
         $this->_currentItemFollowersList = $instance->getListTypedMembersID(References::RID_FOLLOWER, 'onlist', $this->_currentItemListOwners);
-        foreach ($this->_currentItemWritersList as $eid)
+        foreach ($this->_currentItemWritersList as $eid) {
             $this->_currentItemFollowersList[$eid] = $eid;
+        }
         //foreach ($this->_currentItemFollowersList as $eid)
         //    $this->_metrologyInstance->addLog('DEBUGGING group follower eid=' . $eid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
     }
@@ -1078,21 +1105,18 @@ abstract class Module extends Functions implements ModuleInterface {
                 if (isset($this->_currentItemListFounders[$eid])) {
                     $instance->setSelfHookName('rightsFounder');
                     $instance->setStatus('::founder');
-                }
-                elseif (isset($this->_currentItemListOwners[$eid])) {
+                } elseif (isset($this->_currentItemListOwners[$eid])) {
                     $instance->setSelfHookName('rightsOwner');
                     $instance->setStatus('::owner');
-                }
-                elseif (isset($this->_currentItemWritersList[$eid])) {
+                } elseif (isset($this->_currentItemWritersList[$eid])) {
                     $instance->setSelfHookName('rightsWriter');
                     $instance->setStatus('::writer');
-                }
-                elseif (isset($this->_currentItemFollowersList[$eid])) {
+                } elseif (isset($this->_currentItemFollowersList[$eid])) {
                     $instance->setSelfHookName('rightsFollower');
                     $instance->setStatus('::follower');
-                }
-                else
+                } else {
                     $instance->setSelfHookName('rightsAny');
+                }
                 $instance->setSocial('self');
                 $instanceList->addItem($instance);
             }
@@ -1112,8 +1136,9 @@ abstract class Module extends Functions implements ModuleInterface {
                 . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[$returnView]
                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                 . $addURL;
-        if ($this->_instanceCurrentItem !== null)
+        if ($this->_instanceCurrentItem !== null) {
             $link .= '&' . $this::COMMAND_SELECT_ITEM . '=' . $this->_instanceCurrentItem->getID();
+        }
         $instance->setLink($link);
         $instanceList->addItem($instance);
         if (!$this->_unlocked) {
@@ -1147,8 +1172,9 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _getDefaultItem(string $rid): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (! is_a($this->_entitiesInstance->getGhostEntityInstance(), '\Nebule\Library\Node'))
+        if (! is_a($this->_entitiesInstance->getGhostEntityInstance(), '\Nebule\Library\Node')) {
             return '';
+        }
         return $this->_entitiesInstance->getGhostEntityInstance()->getPropertyID($rid, 'self');
     }
 

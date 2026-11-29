@@ -40,28 +40,32 @@ class App4 extends App0
 
         $nid = '';
         $arg = '';
-        if (filter_has_var(INPUT_GET, References::COMMAND_SELECT_LINK))
+        if (filter_has_var(INPUT_GET, References::COMMAND_SELECT_LINK)) {
             $arg = $this->getFilterInput(References::COMMAND_SELECT_LINK, FILTER_FLAG_ENCODE_LOW);
-        if (\Nebule\Bootstrap\nod_checkNID($arg))
+        }
+        if (\Nebule\Bootstrap\nod_checkNID($arg)) {
             $nid = $arg;
+        }
 
-        if ($nid == '')
+        if ($nid == '') {
             echo 'invalid NID' . "\n";
-        else {
-            if (\Nebule\Bootstrap\io_checkNodeHaveContent($nid))
+        } else {
+            if (\Nebule\Bootstrap\io_checkNodeHaveContent($nid)) {
                 echo 'NID=<a href="o/' . $nid . '">' . $nid . '</a>';
-            else
+            } else {
                 echo 'NID=' . $nid;
+            }
             echo '<br />hyper-graph:<br /><br />' . "\n";
 
             $blocLinks = array();
             \Nebule\Bootstrap\io_blockLinksRead($nid, $blocLinks);
-            if (sizeof($blocLinks) == 0)
+            if (sizeof($blocLinks) == 0) {
                 echo 'not link for NID ' . $nid . "\n";
-            else {
+            } else {
                 foreach ($blocLinks as $bloc) {
-                    if (strlen($bloc) == 0)
+                    if (strlen($bloc) == 0) {
                         continue;
+                    }
                     $parsedBloc = \Nebule\Bootstrap\blk_parse($bloc);
 
                     echo 'BH / RF=' . $parsedBloc['bh/rf'] . ' RV=' . $parsedBloc['bh/rv'] . "<br />\n";
@@ -72,22 +76,25 @@ class App4 extends App0
                         echo '>';
                         \Nebule\Bootstrap\bootstrap_echoLinkNID($parsedBloc['bl/rl/nid'.$i], $this->_seqNid($parsedBloc['bl/rl/nid'.$i]));
                         $i++;
-                        if ($i > $this->_configurationInstance->getOptionAsString('linkMaxUIDbyRL'))
+                        if ($i > $this->_configurationInstance->getOptionAsString('linkMaxUIDbyRL')) {
                             break;
+                        }
                     }
 
                     $translate = $this->_translate($parsedBloc);
-                    if ($translate != '')
+                    if ($translate != '') {
                         echo '<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;> ' . $translate . "\n";
+                    }
 
                     echo "<br />\n";
                     echo 'BS / EID=';
                     \Nebule\Bootstrap\bootstrap_echoLinkNID($parsedBloc['bs/rs1/eid'], $this->_seqNid($parsedBloc['bs/rs1/eid']));
                     echo ' SIG=' . $this->_seqNid($parsedBloc['bs/rs1/sig']) . ' ';
-                    if (\Nebule\Bootstrap\blk_verify($bloc)) // FIXME
+                    if (\Nebule\Bootstrap\blk_verify($bloc)) { // FIXME
                         echo 'OK';
-                    else
+                    } else {
                         echo 'NOK';
+                    }
                     echo "<br /><br />\n";
                 }
             }
@@ -110,8 +117,9 @@ class App4 extends App0
             $nid3 = $parsedBloc['bl/rl/nid3'];
             if ($nid3 == $hash) {
                 $val = \nebule\bootstrap\obj_getAsText1line($parsedBloc['bl/rl/nid2'], self::CUT_NID3);
-                if ($val == '')
+                if ($val == '') {
                     $val = $nid2;
+                }
                 return "$nid1 have $ref = $val";
             }
         }

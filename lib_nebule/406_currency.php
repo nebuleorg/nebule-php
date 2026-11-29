@@ -167,11 +167,13 @@ class Currency extends Node implements nodeInterface
             $this->_isNew = false;
             return;
         }
-        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node'))
+        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node')) {
             $this->_cacheCurrentEntityUnlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
+        }
 
-        if ($this->_id != '0')
+        if ($this->_id != '0') {
             $this->_loadCurrency($this->_id);
+        }
     }
 
     /**
@@ -240,8 +242,9 @@ class Currency extends Node implements nodeInterface
             || ( get_class($this) != 'Currency'
                 && get_class($this) != 'Nebule\Library\Currency'
             )
-        )
+        ) {
             return false;
+        }
 
         // Vérifie que l'on puisse créer une monnaie.
         if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')
@@ -1337,8 +1340,9 @@ class Currency extends Node implements nodeInterface
             $id = '';
         } elseif (get_class($this) == 'TokenPool')
             $id = $this->_getParam('FID', (int)$this->_propertiesList['tokenpool']['PoolForgeID']['limit']);
-        elseif (get_class($this) == 'Token')
+        elseif (get_class($this) == 'Token') {
             $id = $this->_getParam('FID', (int)$this->_propertiesList['token']['TokenForgeID']['limit']);
+        }
         $this->_metrologyInstance->addLog('set FID by param', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Vérifie l'ID.
@@ -1369,8 +1373,9 @@ class Currency extends Node implements nodeInterface
     protected function _createLink(string $signer, string $req, string $nid1, string $nid2, string $nid3, bool $obfuscate = false): bool
     {
         $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        if (!$newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3, $obfuscate))
+        if (!$newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3, $obfuscate)) {
             return false;
+        }
 
         // Signe le lien.
         $instance = $this->_cacheInstance->newNodeByType($signer, Cache::TYPE_ENTITY);
@@ -1393,13 +1398,15 @@ class Currency extends Node implements nodeInterface
 
         if (!isset($this->_propertiesForced['CAP'])
             || sizeof($this->_propertiesForced['CAP']) == 0
-        )
+        ) {
             return;
+        }
 
         $value = $this->_propertiesForced['CAP'];
         $subitems = explode(' ', $value);
-        foreach ($subitems as $subitem)
+        foreach ($subitems as $subitem) {
             $this->_CAParray[$subitem] = $subitem;
+        }
     }
 
     /**

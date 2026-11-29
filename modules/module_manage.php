@@ -82,8 +82,9 @@ class ModuleManage extends Module
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null): array
     {
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
 
         $listModulesRID = $this->_applicationInstance->getModulesListRID();
 
@@ -353,8 +354,9 @@ class ModuleManage extends Module
             // Vérification du minimum pour la création.
             if ($this->_actionAddModuleRID != ''
                 && $this->_actionAddModuleID != ''
-            )
+            ) {
                 $this->_actionAddModuleCode = true;
+            }
         }
     }
 
@@ -493,8 +495,9 @@ class ModuleManage extends Module
                         if (isset($listModulesRID[$className])
                             && $listModulesRID[$className] != ''
                             && $listModulesRID[$className] != '0'
-                        )
+                        ) {
                             $rid = $listModulesRID[$className];
+                        }
 
                         $param = array(
                             'enableDisplayColor' => false,
@@ -526,17 +529,19 @@ class ModuleManage extends Module
                         if (isset($listModulesSignerRID[$className])
                             && $listModulesSignerRID[$className] != ''
                             && $listModulesSignerRID[$className] != '0'
-                        )
+                        ) {
                             $param['objectRefs'][] = $listModulesSignerRID[$className];
+                        }
 
                         // Module (non) intégré à l'application.
                         if (isset($listModulesRID[$className])
                             && $listModulesRID[$className] != ''
                             && $listModulesRID[$className] != '0'
-                        )
+                        ) {
                             $param['enableDisplayFlagState'] = true;
-                        else
+                        } else {
                             $param['enableDisplayFlagState'] = false;
+                        }
 
                         // Module valide (si non intégré).
                         if ($param['enableDisplayFlagState']) {

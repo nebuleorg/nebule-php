@@ -204,20 +204,24 @@ class nebule {
      */
     private function _checkWriteableIO(): void {
         if ($this->_ioInstance->getMode() == 'RW') {
-            if (!$this->_ioInstance->checkObjectsWrite())
+            if (!$this->_ioInstance->checkObjectsWrite()) {
                 $this->_configurationInstance->lockPermitWriteObject();;
-            if (!$this->_ioInstance->checkLinksWrite())
+            }
+            if (!$this->_ioInstance->checkLinksWrite()) {
                 $this->_configurationInstance->lockPermitWriteLink();;
+            }
         } else {
             $this->_configurationInstance->lockPermitWrite();
             $this->_configurationInstance->lockPermitWriteObject();
             $this->_configurationInstance->lockPermitWriteLink();
         }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitWriteObject'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitWriteObject')) {
             $this->_metrologyInstance->addLog('objects ro not rw', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '865076e1');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitWriteLink'))
+        }
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')) {
             $this->_metrologyInstance->addLog('links ro not rw', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f2e738b1');
+        }
     }
 
 
@@ -230,8 +234,9 @@ class nebule {
      */
     public function getFromDataNID(string $data, string $algo = ''): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($algo == '')
+        if ($algo === '') {
             $algo = $this->_configurationInstance->getOptionAsString('cryptoHashAlgorithm');
+        }
         return $this->_cryptoInstance->hash($data, $algo) . '.' . $algo;
     }
 
@@ -240,8 +245,9 @@ class nebule {
     private function _getArgCurrentNode(string $reference): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $arg = $this->_functions->getFilterInput($reference, FILTER_FLAG_ENCODE_LOW);
-        if ($arg != '')
+        if ($arg != '') {
             $this->_metrologyInstance->addLog('user input ' . $reference . '=' . $arg, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '8eb05394');
+        }
         return $arg;
     }
 
@@ -385,42 +391,84 @@ class nebule {
      */
     public function checkInstances(): int
     {
-        if (!$this->_authoritiesInstance->getPuppetmasterInstance() instanceof \Nebule\Library\Entity) return 1;
-        if ($this->_authoritiesInstance->getPuppetmasterEID() == '0') return 2;
-        if ($this->_authoritiesInstance->getPuppetmasterEID() != $this->_configurationInstance->getOptionUntyped('puppetmaster')) return 3;
+        if (!$this->_authoritiesInstance->getPuppetmasterInstance() instanceof \Nebule\Library\Entity) {
+            return 1;
+        }
+        if ($this->_authoritiesInstance->getPuppetmasterEID() == '0') {
+            return 2;
+        }
+        if ($this->_authoritiesInstance->getPuppetmasterEID() != $this->_configurationInstance->getOptionUntyped('puppetmaster')) {
+            return 3;
+        }
 
-        if (sizeof($this->_authoritiesInstance->getSecurityAuthoritiesInstance()) == 0) return 11;
+        if (sizeof($this->_authoritiesInstance->getSecurityAuthoritiesInstance()) == 0) {
+            return 11;
+        }
         foreach ($this->_authoritiesInstance->getSecurityAuthoritiesInstance() as $instance)  {
-            if (!$instance instanceof \Nebule\Library\Entity) return 12;
-            if ($instance->getID() == '0') return 13;
+            if (!$instance instanceof \Nebule\Library\Entity) {
+                return 12;
+            }
+            if ($instance->getID() == '0') {
+                return 13;
+            }
         }
 
-        if (sizeof($this->_authoritiesInstance->getCodeAuthoritiesInstance()) == 0) return 21;
+        if (sizeof($this->_authoritiesInstance->getCodeAuthoritiesInstance()) == 0) {
+            return 21;
+        }
         foreach ($this->_authoritiesInstance->getCodeAuthoritiesInstance() as $instance)  {
-            if (!$instance instanceof \Nebule\Library\Entity) return 22;
-            if ($instance->getID() == '0') return 23;
+            if (!$instance instanceof \Nebule\Library\Entity) {
+                return 22;
+            }
+            if ($instance->getID() == '0') {
+                return 23;
+            }
         }
 
-        if (sizeof($this->_authoritiesInstance->getDirectoryAuthoritiesInstance()) == 0) return 31;
+        if (sizeof($this->_authoritiesInstance->getDirectoryAuthoritiesInstance()) == 0) {
+            return 31;
+        }
         foreach ($this->_authoritiesInstance->getDirectoryAuthoritiesInstance() as $instance)  {
-            if (!$instance instanceof \Nebule\Library\Entity) return 32;
-            if ($instance->getID() == '0') return 33;
+            if (!$instance instanceof \Nebule\Library\Entity) {
+                return 32;
+            }
+            if ($instance->getID() == '0') {
+                return 33;
+            }
         }
 
-        if (sizeof($this->_authoritiesInstance->getTimeAuthoritiesInstance()) == 0) return 41;
+        if (sizeof($this->_authoritiesInstance->getTimeAuthoritiesInstance()) == 0) {
+            return 41;
+        }
         foreach ($this->_authoritiesInstance->getTimeAuthoritiesInstance() as $instance)  {
-            if (!$instance instanceof \Nebule\Library\Entity) return 42;
-            if ($instance->getID() == '0') return 43;
+            if (!$instance instanceof \Nebule\Library\Entity) {
+                return 42;
+            }
+            if ($instance->getID() == '0') {
+                return 43;
+            }
         }
 
-        if (!$this->_entitiesInstance->getServerEntityInstance() instanceof \Nebule\Library\Entity) return 51;
-        if ($this->_entitiesInstance->getServerEntityEID() == '0') return 52;
+        if (!$this->_entitiesInstance->getServerEntityInstance() instanceof \Nebule\Library\Entity) {
+            return 51;
+        }
+        if ($this->_entitiesInstance->getServerEntityEID() == '0') {
+            return 52;
+        }
 
-        if (!$this->_entitiesInstance->getDefaultEntityInstance() instanceof \Nebule\Library\Entity) return 61;
-        if ($this->_entitiesInstance->getDefaultEntityInstance()->getID() == '0') return 62;
+        if (!$this->_entitiesInstance->getDefaultEntityInstance() instanceof \Nebule\Library\Entity) {
+            return 61;
+        }
+        if ($this->_entitiesInstance->getDefaultEntityInstance()->getID() == '0') {
+            return 62;
+        }
 
-        if (!$this->_entitiesInstance->getGhostEntityInstance() instanceof \Nebule\Library\Entity) return 71;
-        if ($this->_entitiesInstance->getGhostEntityInstance()->getID() == '0') return 72;
+        if (!$this->_entitiesInstance->getGhostEntityInstance() instanceof \Nebule\Library\Entity) {
+            return 71;
+        }
+        if ($this->_entitiesInstance->getGhostEntityInstance()->getID() == '0') {
+            return 72;
+        }
 
         return 128;
     }
@@ -438,10 +486,12 @@ class nebule {
      * @return array:Link
      */
     public function getListLinksByType(string $type, string $context = '', string $socialClass = '', array $socialListID = array()): array {
-        if (! Node::checkNID($type))
+        if (! Node::checkNID($type)) {
             $type = $this->getFromDataNID($type, References::REFERENCE_CRYPTO_HASH_ALGORITHM);
-        if ($type == '0')
+        }
+        if ($type === '0') {
             return array();
+        }
 
         $instance = $this->_cacheInstance->newNode($type);
         $result = $instance->getLinksOnFields(
@@ -475,8 +525,9 @@ class nebule {
         $result = $this->getListLinksByType($type, $context, $socialClass, $socialListID);
 
         // Extrait les ID.
-        foreach ($result as $i => $l)
+        foreach ($result as $i => $l) {
             $result[$i] = $l->getParsed()['bl/rl/nid1'];
+        }
 
         // retourne le résultat.
         return $result;
@@ -511,11 +562,13 @@ class nebule {
 
 
     public function getHaveInput(string $name): bool {
-        if ($name == '')
+        if ($name === '') {
             return false;
+        }
         $this->_metrologyInstance->addLog('get input=' . $name, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '92c42c34');
-        if (filter_has_var(INPUT_GET, $name) || filter_has_var(INPUT_POST, $name))
+        if (filter_has_var(INPUT_GET, $name) || filter_has_var(INPUT_POST, $name)) {
             return true;
+        }
         return false;
     }
 
@@ -531,15 +584,17 @@ class nebule {
     public function getDisplayNextObject_obsolete(): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $arg = $this->_functions->getFilterInput(Displays::COMMAND_NEXT, FILTER_FLAG_ENCODE_LOW);
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             return $arg;
+        }
         return '';
     }
 
     public function getNodeIsRID(Node $node): bool { return $this->getIsRID($node->getID()); }
     public function getIsRID(string $nid): bool {
-        if (!Node::checkNID($nid))
+        if (!Node::checkNID($nid)) {
             return false;
+        }
         return str_contains($nid, '.none');
     }
 

@@ -128,12 +128,14 @@ class ModelModuleHelp extends \Nebule\Library\Module {
      */
     private function _displayHlpAbout(): void {
         $linkApplicationWebsite = $this->_applicationInstance::APPLICATION_WEBSITE;
-        if (!str_contains($this->_applicationInstance::APPLICATION_WEBSITE, '://'))
+        if (!str_contains($this->_applicationInstance::APPLICATION_WEBSITE, '://')) {
             $linkApplicationWebsite = 'https://' . $this->_applicationInstance::APPLICATION_WEBSITE;
+        }
 
         $linkBootstrapWebsite = \Nebule\Bootstrap\BOOTSTRAP_WEBSITE;
-        if (!str_contains(\Nebule\Bootstrap\BOOTSTRAP_WEBSITE, '://'))
+        if (!str_contains(\Nebule\Bootstrap\BOOTSTRAP_WEBSITE, '://')) {
             $linkBootstrapWebsite = 'https://' . \Nebule\Bootstrap\BOOTSTRAP_WEBSITE;
+        }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);

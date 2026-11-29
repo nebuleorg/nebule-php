@@ -50,8 +50,9 @@ class Router extends Functions
 
     public function router(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_nebuleInstance->getLoadingStatus() || !$this->_initStatus)
+        if (!$this->_nebuleInstance->getLoadingStatus() || !$this->_initStatus) {
             return;
+        }
 
         $this->_displayRouter();
         $this->_saveLibrarySession();
@@ -103,16 +104,21 @@ class Router extends Functions
     private function _findApplicationIID(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_applicationIID = $this->_findApplicationSleeping();
-        if ($this->_applicationIID == '')
+        if ($this->_applicationIID == '') {
             $this->_applicationIID = $this->_checkApplicationIID($this->_findApplicationAsk());
-        if ($this->_applicationIID == '')
+        }
+        if ($this->_applicationIID == '') {
             $this->_applicationIID = $this->_checkApplicationIID($this->_findApplicationSession('bootstrapApplicationIID'));
-        if ($this->_applicationIID == '')
+        }
+        if ($this->_applicationIID == '') {
             $this->_applicationIID = $this->_checkApplicationIID($this->_findApplicationConfig());
-        if (strlen($this->_applicationIID) != 1 && !$this->_getApplicationRelatedLink(References::RID_INTERFACE_APPLICATIONS_ACTIVE))
+        }
+        if (strlen($this->_applicationIID) != 1 && !$this->_getApplicationRelatedLink(References::RID_INTERFACE_APPLICATIONS_ACTIVE)) {
             $this->_applicationIID = '';
-        if ($this->_applicationIID == '')
+        }
+        if ($this->_applicationIID == '') {
             $this->_applicationIID = $this->_findApplicationDefault();
+        }
         $this->_metrologyInstance->addLog('find application IID=' . $this->_applicationIID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '5bb68dab');
     }
 
@@ -125,9 +131,9 @@ class Router extends Functions
         }
         if (strlen($iid) == 1) {
             $iid = preg_replace('/^([0-9])/', '$1', $iid);
-            if ($this->_configurationInstance->getOptionAsBoolean('permitApplication' . $iid))
+            if ($this->_configurationInstance->getOptionAsBoolean('permitApplication' . $iid)) {
                 return $iid;
-            else {
+            } else {
                 $this->_metrologyInstance->addLog('invalid short app', Metrology::LOG_LEVEL_ERROR, __METHOD__, '954a99c4');
                 return '';
             }
@@ -168,15 +174,18 @@ class Router extends Functions
 
     private function _findApplicationOID(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($this->_applicationIID) == 1)
+        if (strlen($this->_applicationIID) == 1) {
             $this->_applicationOID = $this->_applicationIID;
-        else {
-            if (!$this->_needUpdate && $this->_findApplicationSession('bootstrapApplicationIID') == $this->_applicationIID)
+        } else {
+            if (!$this->_needUpdate && $this->_findApplicationSession('bootstrapApplicationIID') == $this->_applicationIID) {
                 $this->_applicationOID = $this->_checkApplicationOID($this->_findApplicationSession('bootstrapApplicationOID'));
-            if ($this->_applicationOID == '')
+            }
+            if ($this->_applicationOID == '') {
                 $this->_applicationOID = $this->_checkApplicationOID($this->_findApplicationCode());
-            if ($this->_applicationOID == '')
+            }
+            if ($this->_applicationOID == '') {
                 $this->_applicationOID = $this->_findApplicationDefault();
+            }
         }
         $this->_metrologyInstance->addLog('find application OID=' . $this->_applicationOID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '3e9b68d3');
     }
@@ -190,9 +199,9 @@ class Router extends Functions
         }
         if (strlen($oid) == 1) {
             $oid = preg_replace('/^([0-9])/', '$1', $oid);
-            if ($this->_configurationInstance->getOptionAsBoolean('permitApplication' . $oid))
+            if ($this->_configurationInstance->getOptionAsBoolean('permitApplication' . $oid)) {
                 return $oid;
-            else {
+            } else {
                 $this->_metrologyInstance->addLog('invalid short app', Metrology::LOG_LEVEL_ERROR, __METHOD__, '953c5254');
                 return '';
             }
@@ -250,8 +259,9 @@ class Router extends Functions
     private function _findApplicationSleeping(): string {
         if (file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::EXTERNAL_SLEEP_STATE)
             || file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)
-        )
+        ) {
             return '9';
+        }
         return '';
     }
 
@@ -307,8 +317,9 @@ class Router extends Functions
         $content = $this->_ioInstance->getObject($this->_applicationOID, 10000);
         foreach (preg_split("/((\r?\n)|(\r\n?))/", $content) as $line) {
             $l = trim($line);
-            if (str_starts_with($l, "#"))
+            if (str_starts_with($l, "#")) {
                 continue;
+            }
             $name = trim((string)htmlspecialchars((string)strtok($l, ' ')));
             $value = trim(substr_replace(htmlspecialchars((string)strtok(' ')), '', -1));
             if ($name == 'namespace') {
@@ -321,15 +332,17 @@ class Router extends Functions
 
     private function _getApplicationPreload(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_getApplicationPreloadSession())
+        if ($this->_getApplicationPreloadSession()) {
             $this->_applicationNoPreload = true;
-        elseif (strlen($this->_applicationIID) == 1)
+        } elseif (strlen($this->_applicationIID) == 1) {
             $this->_applicationNoPreload = true;
-        elseif (!$this->_applicationNoPreload)
+        } elseif (!$this->_applicationNoPreload) {
             $this->_applicationNoPreload = $this->_getApplicationRelatedLink(References::RID_INTERFACE_APPLICATIONS_DIRECT);
+        }
 
-        if ($this->_applicationNoPreload)
+        if ($this->_applicationNoPreload) {
             $this->_metrologyInstance->addLog('do not preload application', Metrology::LOG_LEVEL_AUDIT, __METHOD__, '0ac7d800');
+        }
     }
 
     private function _getApplicationPreloadSession(): bool {
@@ -353,15 +366,17 @@ class Router extends Functions
             'bl/rl/nid4' => '',
         );
         $instance->getLinks($links, $filter, 'authority');
-        if (sizeof($links) > 0)
+        if (sizeof($links) > 0) {
             return true;
+        }
         return false;
     }
 
     private function _includeApplicationFile(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($this->_applicationIID) == 1)
+        if (strlen($this->_applicationIID) == 1) {
             return;
+        }
         $this->_metrologyInstance->addLog('include application code OID=' . $this->_applicationOID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '8683e195');
         if ($this->_applicationOID == '' || $this->_applicationIID == '') {
             \Nebule\Bootstrap\bootstrap_setBreak('45', __METHOD__);
@@ -377,8 +392,9 @@ class Router extends Functions
     private function _instancingApplication(): void {
         global $nebuleInstance, $libraryPPCheckOK, $applicationInstance, $applicationNameSpace, $bootstrapApplicationOID;
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($this->_applicationIID) == 1)
+        if (strlen($this->_applicationIID) == 1) {
             return;
+        }
 
         $nameSpace = $this->_applicationNameSpace;
         $nameSpaceApplication = $nameSpace.'\\Application';
@@ -400,16 +416,16 @@ class Router extends Functions
         $bootstrapApplicationInstanceSleep = '';
         session_start();
         if (isset($_SESSION['bootstrapApplicationsInstances'][$this->_applicationOID])
-            && $_SESSION['bootstrapApplicationsInstances'][$this->_applicationOID] != '')
+            && $_SESSION['bootstrapApplicationsInstances'][$this->_applicationOID] != '') {
             $bootstrapApplicationInstanceSleep = $_SESSION['bootstrapApplicationsInstances'][$this->_applicationOID];
+        }
         session_abort();
 
         try {
             if ($bootstrapApplicationInstanceSleep == '') {
                 $this->_metrologyInstance->addLog('application load new instance', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '397ce035');
                 $this->_applicationInstance = new $nameSpaceApplication($this->_nebuleInstance);
-            }
-            else {
+            } else {
                 $this->_metrologyInstance->addLog('application load serialized instance', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'b5f2f3f2');
                 $this->_applicationInstance = unserialize($bootstrapApplicationInstanceSleep);
             }
@@ -424,8 +440,9 @@ class Router extends Functions
 
     private function _initialisationApplication(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($this->_applicationIID) == 1)
+        if (strlen($this->_applicationIID) == 1) {
             return;
+        }
 
         if (! is_a($this->_applicationInstance, 'Nebule\Library\Applications')) {
             $this->_metrologyInstance->addLog('error init application', Metrology::LOG_LEVEL_ERROR, __METHOD__, '41ba02a9');
@@ -458,8 +475,9 @@ class Router extends Functions
             $ioReadMaxData = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
             $content = (string)file_get_contents(References::LOCAL_ENTITY_FILE, false, null, 0, $ioReadMaxData);
         }
-        if ($content == '')
+        if ($content == '') {
             $content = 'undefined';
+        }
         echo $content;
     }
 
@@ -498,8 +516,9 @@ class Router extends Functions
 
     public function instancingApplication(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (is_a($this->_applicationInstance, 'Nebule\Library\Applications'))
+        if (is_a($this->_applicationInstance, 'Nebule\Library\Applications')) {
             return;
+        }
         $this->_includeApplicationFile();
         $this->_instancingApplication();
         $this->_initialisationApplication();
@@ -544,20 +563,22 @@ class Router extends Functions
         }
 
         $this->_metrologyInstance->addLog('load application code OID=' . $bootstrapApplicationOID, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'aab236ff');
-        if (strlen($this->_applicationIID) == 1)
+        if (strlen($this->_applicationIID) == 1) {
             $this->_displayLoadingAppX();
-        elseif ($this->_applicationNoPreload)
+        } elseif ($this->_applicationNoPreload) {
             $this->_displayLoadingApplication();
-        else
+        } else {
             $this->_displayPreloadingApplication();
+        }
     }
 
     private function _saveLibrarySession(): void {
         global $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID;
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
-        if (!is_a($this->_nebuleInstance, 'Nebule\Library\nebule'))
+        if (!is_a($this->_nebuleInstance, 'Nebule\Library\nebule')) {
             return;
+        }
         $this->_metrologyInstance->addLog('serialize class \Nebule\Library\nebule', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '01fc1f8f');
 
         session_start();
@@ -576,8 +597,9 @@ class Router extends Functions
         $_SESSION['bootstrapApplicationIID'][0] = $this->_applicationIID;
         $_SESSION['bootstrapApplicationSID'][0] = $this->_applicationSID;
         $_SESSION['bootstrapApplicationIID'][$this->_applicationOID] = $this->_applicationOID;
-        if (is_a($this->_applicationInstance, 'Nebule\Library\Applications'))
+        if (is_a($this->_applicationInstance, 'Nebule\Library\Applications')) {
             $_SESSION['bootstrapApplicationsInstances'][$this->_applicationOID] = serialize($this->_applicationInstance);
+        }
         session_write_close();
     }
 }

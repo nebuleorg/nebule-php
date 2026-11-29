@@ -687,8 +687,9 @@ class Crypto extends Functions implements CryptoInterface
      */
     public function hash(string $data, string $algo = ''): string
     {
-        if ($algo == '')
+        if ($algo === '') {
             $algo = \Nebule\Library\References::REFERENCE_CRYPTO_HASH_ALGORITHM;
+        }
         $instance = $this->_getBestInstanceForFunction('hash', $algo);
         return $instance->hash($data, $algo);
     }

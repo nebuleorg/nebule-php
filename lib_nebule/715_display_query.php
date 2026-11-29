@@ -104,12 +104,14 @@ class DisplayQuery extends DisplayInformation implements DisplayInterface {
 
     protected function _getNotTinyHTML(): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_type == '')
+        if ($this->_type == '') {
             return '';
+        }
         $padding = 0;
         $result  = '';
-        if ($this->_withFormOpen)
+        if ($this->_withFormOpen) {
             $result .= '<form enctype="multipart/form-data" method="post" action="' . $this->_link . '">' . "\n";
+        }
         $result .= '<div class="layoutObject layoutInformation">';
         $result .= ' <div class="objectTitle objectDisplay' . $this->_sizeCSS . $this->_ratioCSS . ' queryDisplay queryDisplay' . $this->_sizeCSS . ' queryDisplay' . $this->_type . '">';
         $result .= '  <div class="objectTitleIcons queryTitleIcons queryTitleIcons' . $this->_type . '">';
@@ -121,30 +123,36 @@ class DisplayQuery extends DisplayInformation implements DisplayInterface {
         $result .= '  <div class="objectTitleText' . $padding . ' queryTitleText queryTitle' . $this->_sizeCSS . 'Text">' . "\n";
         $result .= '    <div class="objectTitleRefs objectTitle' . $this->_sizeCSS . 'Refs queryTitleRefs queryTitleRefs"><label for="' . $this->_inputName . '">' .  $this->_iconText . '</label></div>' . "\n";
         $result .= '    <div class="queryTitleName queryTitleName' . $this->_type . ' queryTitle' . $this->_sizeCSS . 'Name">' . "\n";
-        if ($this->_hiddenName1 != '')
+        if ($this->_hiddenName1 != '') {
             $result .= '     <input type="hidden" name="' . $this->_hiddenName1 . '" value="' . $this->_hiddenValue1 . '" />' . "\n";
-        if ($this->_hiddenName2 != '')
+        }
+        if ($this->_hiddenName2 != '') {
             $result .= '     <input type="hidden" name="' . $this->_hiddenName2 . '" value="' . $this->_hiddenValue2 . '" />' . "\n";
-        if ($this->_type == 'Query' || $this->_type == 'Password')
+        }
+        if ($this->_type == 'Query' || $this->_type == 'Password') {
             $result .= '     <input type="' . $this->_inputType . '" name="' . $this->_inputName . '" id="' . $this->_inputName . '" value="' . $this->_inputValue . '" />' . "\n";
-        elseif ($this->_type == 'Boolean')
+        } elseif ($this->_type == 'Boolean') {
             $result .= '     <input type="' . $this->_inputType . '" name="' . $this->_inputName . '" id="' . $this->_inputName . '" value="' . $this->_inputValue . '" /> ' . $this->_message . "\n"; // FIXME
-        elseif ($this->_type == 'Select') {
+        } elseif ($this->_type == 'Select') {
             $result .= '     <select name="' . $this->_inputName . '" id="' . $this->_inputName . '">' . "\n";
-            foreach ($this->_selectList as $key => $value)
+            foreach ($this->_selectList as $key => $value) {
                 $result .= '      <option value="' . $key . '">' . $value . '</option>' . "\n";
+            }
             $result .= '     </select>' . "\n";
         } elseif ($this->_type == 'File')
             $result .= '     <input type="file" name="' . $this->_inputName . '" id="' . $this->_inputName . '"/>' . "\n";
-        elseif ($this->_type == 'Textarea')
+        elseif ($this->_type == 'Textarea') {
             $result .= '     <textarea class="text" rows="' . $this->_textareaRows . '" cols="' . $this->_textareaCols . '" name="' . $this->_inputName . '" id="' . $this->_inputName . '"></textarea>' . "\n";
-        else
+        } else {
             $result .= $this->_message . "\n";
-        if ($this->_withSubmit)
+        }
+        if ($this->_withSubmit) {
             $result .= '     <input type="submit" value="&gt;">' . "\n";
+        }
         $result .= '</div></div></div></div>' . "\n";
-        if ($this->_withFormClose)
+        if ($this->_withFormClose) {
             $result .= '</form>' . "\n";
+        }
         return $result;
     }
 

@@ -100,8 +100,9 @@ class ModuleEntities extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($instance !== null) {
             $nid = $instance->getID();
-            if (!$instance instanceof \Nebule\Library\Entity && $instance->getIsEntity())
+            if (!$instance instanceof \Nebule\Library\Entity && $instance->getIsEntity()) {
                 $instance = $this->_cacheInstance->newNodeByType($nid, \Nebule\Library\cache::TYPE_ENTITY);
+            }
         } else
             $nid = $this->_nebuleInstance->getCurrentObjectOID();
 
@@ -818,9 +819,9 @@ input {
 
     private function _findDisplayEntity(): void {
         $this->_displayEntityEID = $this->_nebuleInstance->getCurrentEntityEID();
-        if ($this->_displayEntityEID != '0')
+        if ($this->_displayEntityEID != '0') {
             $this->_displayEntityInstance = $this->_nebuleInstance->getCurrentEntityInstance();
-        else {
+        } else {
             $this->_displayEntityEID = $this->_entitiesInstance->getGhostEntityEID();
             $this->_displayEntityInstance = $this->_entitiesInstance->getGhostEntityInstance();
         }
@@ -836,8 +837,9 @@ input {
 
         if ($arg != ''
             && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject', 'permitWriteLink', 'permitSynchronizeObject', 'permitSynchronizeLink', 'unlocked'))
-        )
+        ) {
             $this->_synchronizeEntity = true;
+        }
         unset($arg);
     }
 
@@ -870,8 +872,9 @@ input {
         $arg_url = $this->getFilterInput('srchurl', FILTER_FLAG_ENCODE_LOW);
         if ($arg_url != ''
             && strlen($arg_url) >= 8
-        )
+        ) {
             $this->_searchEntityURL = $arg_url;
+        }
 
         $arg_id = filter_var($this->getFilterInput('srchid', FILTER_FLAG_ENCODE_LOW), FILTER_SANITIZE_URL);
         if (\Nebule\Library\Node::checkNID($arg_id)
@@ -937,22 +940,30 @@ input {
             $entity = $this->_displayEntityInstance;
             $messages = array();
             $entityType = $entity->getKeyType();
-            if ($entityType != '')
+            if ($entityType != '') {
                 $messages[] = 'Type: ' . $entityType;
-            if ($this->_authoritiesInstance->getIsGlobalAuthority($entity))
+            }
+            if ($this->_authoritiesInstance->getIsGlobalAuthority($entity)) {
                 $messages[] = 'Global authority';
-            if ($this->_authoritiesInstance->getIsLocalAuthority($entity))
+            }
+            if ($this->_authoritiesInstance->getIsLocalAuthority($entity)) {
                 $messages[] = 'Local authority';
-            if ($this->_authoritiesInstance->getIsPuppetMaster($entity))
+            }
+            if ($this->_authoritiesInstance->getIsPuppetMaster($entity)) {
                 $messages[] = 'Master of all';
-            if ($this->_authoritiesInstance->getIsSecurityMaster($entity))
+            }
+            if ($this->_authoritiesInstance->getIsSecurityMaster($entity)) {
                 $messages[] = 'Master of security';
-            if ($this->_authoritiesInstance->getIsCodeMaster($entity))
+            }
+            if ($this->_authoritiesInstance->getIsCodeMaster($entity)) {
                 $messages[] = 'Master of code';
-            if ($this->_authoritiesInstance->getIsDirectoryMaster($entity))
+            }
+            if ($this->_authoritiesInstance->getIsDirectoryMaster($entity)) {
                 $messages[] = 'Master of directory';
-            if ($this->_authoritiesInstance->getIsTimeMaster($entity))
+            }
+            if ($this->_authoritiesInstance->getIsTimeMaster($entity)) {
                 $messages[] = 'Master of time';
+            }
             $instanceIcon = $this->_cacheInstance->newNodeByType(Displays::DEFAULT_ICON_USER);
             $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $instance->setSocial('self');
@@ -966,8 +977,9 @@ input {
             $instance->setFlagUnlocked($entity->getHavePrivateKeyPassword());
             $instance->setEnableFlagState(true);
             $instance->setEnableFlagEmotions(true);
-            if (sizeof($messages) > 0)
+            if (sizeof($messages) > 0) {
                 $instance->setFlagMessageList($messages);
+            }
             $instance->setEnableContent(false);
             $instance->setEnableJS(false);
             $instance->setSelfHookName('typeMenuEntity');
@@ -1530,8 +1542,9 @@ input {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $listOkEntities = $this->_authoritiesInstance->getSpecialEntitiesID();
         $links = $this->_entitiesInstance->getKnownEntitiesLinks();
-        foreach ($links as $link)
+        foreach ($links as $link) {
             $listOkEntities[$link->getParsed()['bl/rl/nid2']] = $link->getParsed()['bl/rl/nid2'];
+        }
         $listOkEntities[$this->_entitiesInstance->getGhostEntityEID()] = $this->_entitiesInstance->getGhostEntityEID();
         $this->_displayEntitiesList($this->_entitiesInstance->getListEntitiesInstances(), \Nebule\Library\DisplayItem::SIZE_LARGE, $listOkEntities, array(), array(), false, true, true);
     }
@@ -1580,38 +1593,49 @@ input {
         if (sizeof($refs) != 0) {
             $instance->setEnableRefs(true);
             $instance->setRefs($refs[$entity->getID()]);
-        }
-        else
+        } else {
             $instance->setEnableRefs(false);
+        }
         $instance->setSelfHookName('::DisplayAuthorityEntities');
         $messages = array();
         $entityType = $entity->getKeyType();
-        if ($entityType != '')
+        if ($entityType != '') {
             $messages[] = 'Type: ' . $entityType;
-        if ($this->_authoritiesInstance->getIsGlobalAuthority($entity))
+        }
+        if ($this->_authoritiesInstance->getIsGlobalAuthority($entity)) {
             $messages[] = 'Global authority';
-        if ($this->_authoritiesInstance->getIsLocalAuthority($entity))
+        }
+        if ($this->_authoritiesInstance->getIsLocalAuthority($entity)) {
             $messages[] = 'Local authority';
-        if ($this->_authoritiesInstance->getIsPuppetMaster($entity))
+        }
+        if ($this->_authoritiesInstance->getIsPuppetMaster($entity)) {
             $messages[] = 'Master of all';
-        if ($this->_authoritiesInstance->getIsSecurityMaster($entity))
+        }
+        if ($this->_authoritiesInstance->getIsSecurityMaster($entity)) {
             $messages[] = 'Master of security';
-        if ($this->_authoritiesInstance->getIsCodeMaster($entity))
+        }
+        if ($this->_authoritiesInstance->getIsCodeMaster($entity)) {
             $messages[] = 'Master of code';
-        if ($this->_authoritiesInstance->getIsDirectoryMaster($entity))
+        }
+        if ($this->_authoritiesInstance->getIsDirectoryMaster($entity)) {
             $messages[] = 'Master of directory';
-        if ($this->_authoritiesInstance->getIsTimeMaster($entity))
+        }
+        if ($this->_authoritiesInstance->getIsTimeMaster($entity)) {
             $messages[] = 'Master of time';
-        if ($this->_entitiesInstance->getServerEntityEID() == $entity->getID())
+        }
+        if ($this->_entitiesInstance->getServerEntityEID() == $entity->getID()) {
             $messages[] = 'Server entity';
-        if ($this->_entitiesInstance->getDefaultEntityEID() == $entity->getID())
+        }
+        if ($this->_entitiesInstance->getDefaultEntityEID() == $entity->getID()) {
             $messages[] = 'Default entity';
+        }
         //if ($this->_entitiesInstance->getGhostEntityEID() == $entity->getID())
         //    $messages[] = 'Ghost entity';
         //if ($this->_entitiesInstance->getConnectedEntityEID() == $entity->getID())
         //    $messages[] = 'Connected entity';
-        if (sizeof($messages) > 0)
+        if (sizeof($messages) > 0) {
             $instance->setFlagMessageList($messages);
+        }
         return $instance;
     }
 
@@ -1845,8 +1869,9 @@ input {
             $instance->setInputName(\Nebule\Library\ActionsEntities::CREATE_ALGORITHM);
             $instance->setIconText('::CreateEntityAlgorithm');
             $list = array();
-            foreach ($this->_cryptoInstance->getAlgorithmList(\Nebule\Library\Crypto::TYPE_ASYMMETRIC) as $algo)
+            foreach ($this->_cryptoInstance->getAlgorithmList(\Nebule\Library\Crypto::TYPE_ASYMMETRIC) as $algo) {
                 $list[$algo] = $algo;
+            }
             $instance->setSelectList($list);
             $instance->setWithFormOpen(false);
             $instance->setWithFormClose(false);
@@ -2159,8 +2184,9 @@ input {
             if ((isset($listOkEntities[$eid]) && !$allowDouble)
                 || !$entity->getTypeVerify()
                 || !$entity->getIsPublicKey()
-            )
+            ) {
                 continue;
+            }
             $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $instance->setSocial('self');
             $instance->setNID($entity);
@@ -2176,8 +2202,9 @@ input {
             $instance->setEnableContent(false);
             $instance->setEnableJS(true);
             $instance->setEnableRefs(true);
-            if (isset($listSigners[$i]))
+            if (isset($listSigners[$i])) {
                 $instance->setRefs($listSigners[$i]);
+            }
             $instance->setSelfHookName($hookName);
             if (isset($listDesc[$i])) {
                 $instance->setEnableStatus(true);

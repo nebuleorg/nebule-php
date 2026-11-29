@@ -84,8 +84,9 @@ class ModuleGroups extends Module {
         $this->_hashGroupClosed = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_GROUPE_FERME);
         $this->_hashGroupClosedObject = $this->_cacheInstance->newNodeByType($this->_hashGroupClosed);
         $this->_getCurrentItem(References::COMMAND_SELECT_GROUP, 'Group', $this->_instanceCurrentGroup);
-        if (! is_a($this->_instanceCurrentGroup, 'Nebule\Library\Node') || $this->_instanceCurrentGroup->getID() == '0')
+        if (! is_a($this->_instanceCurrentGroup, 'Nebule\Library\Node') || $this->_instanceCurrentGroup->getID() == '0') {
             $this->_instanceCurrentGroup = null;
+        }
         $this->_getCurrentItemFounders($this->_instanceCurrentGroup);
         $this->_getCurrentItemSocialList($this->_instanceCurrentGroup);
         $this->_instanceCurrentItem = $this->_instanceCurrentGroup;
@@ -96,8 +97,9 @@ class ModuleGroups extends Module {
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null):array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
         $hookArray = $this->getCommonHookList($hookName, $nid, 'Groups' . $this::RESTRICTED_TYPE, 'Group' . $this::RESTRICTED_TYPE);
 
         switch ($hookName) {
@@ -248,7 +250,7 @@ class ModuleGroups extends Module {
                         . '&' . References::COMMAND_SELECT_GROUP . '=' . $nid
                         . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
                 );
-                if ($this->_unlocked && is_a($nid, 'Nebule\Library\Node'))
+                if ($this->_unlocked && is_a($nid, 'Nebule\Library\Node')) {
                     $hookArray[] = array(
                         'name' => '::deleteGroup' . $this::RESTRICTED_TYPE,
                         'icon' => Displays::DEFAULT_ICON_LX,
@@ -260,6 +262,7 @@ class ModuleGroups extends Module {
                             . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                             . $this->_tokenizeInstance->getActionTokenCommand(),
                     );
+                }
                 break;
 
             case 'notMyGroups':
@@ -273,7 +276,7 @@ class ModuleGroups extends Module {
                         . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
                 );
                 if ($this->_unlocked) {
-                    if (is_a($nid, 'Nebule\Library\Node') && $nid->getIsGroup('myself')) // FIXME
+                    if (is_a($nid, 'Nebule\Library\Node') && $nid->getIsGroup('myself')) { // FIXME
                         $hookArray[] = array(
                             'name' => '::refuseGroup' . $this::RESTRICTED_TYPE,
                             'icon' => Displays::DEFAULT_ICON_LX,
@@ -285,7 +288,7 @@ class ModuleGroups extends Module {
                                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                                 . $this->_tokenizeInstance->getActionTokenCommand(),
                         );
-                    else
+                    } else {
                         $hookArray[] = array(
                             'name' => '::thisIsGroup4me',
                             'icon' => $this::MODULE_REGISTERED_ICONS[1],
@@ -296,6 +299,7 @@ class ModuleGroups extends Module {
                                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                                 . $this->_tokenizeInstance->getActionTokenCommand(),
                         );
+                    }
                 }
                 break;
 
@@ -349,7 +353,7 @@ class ModuleGroups extends Module {
                 $instance->setNID($node);
                 $instance->setEnableColor(true);
                 $instance->setEnableIcon(true);
-                if ($this::RESTRICTED_TYPE == 'Entity') {
+                if ($this::RESTRICTED_TYPE === 'Entity') {
                     $instanceIcon = $this->_cacheInstance->newNodeByType(Displays::DEFAULT_ICON_USER);
                     $instance->setIcon($instanceIcon);
                 }
@@ -378,7 +382,7 @@ class ModuleGroups extends Module {
                 $this->_displayItem('Group' . $this::RESTRICTED_TYPE);
                 break;
             case $this::MODULE_REGISTERED_VIEWS[2]:
-                $this->_displayItemCreateForm('Group' . $this::RESTRICTED_TYPE, 0, 1, ($this::RESTRICTED_CONTEXT != ''));
+                $this->_displayItemCreateForm('Group' . $this::RESTRICTED_TYPE, 0, 1, ($this::RESTRICTED_CONTEXT !== ''));
                 break;
             case $this::MODULE_REGISTERED_VIEWS[3]:
                 $this->_displayModifyItem('Group' . $this::RESTRICTED_TYPE);
@@ -439,14 +443,16 @@ class ModuleGroups extends Module {
             return;
         }
 
-        if ($this->_instanceCurrentItem->getMarkClosed())
+        if ($this->_instanceCurrentItem->getMarkClosed()) {
             $memberLinks = $this->_instanceCurrentItem->getListTypedMembersLinks(References::REFERENCE_NEBULE_OBJET_GROUPE, 'myself');
-        else
+        } else {
             $memberLinks = $this->_instanceCurrentItem->getListTypedMembersLinks(References::REFERENCE_NEBULE_OBJET_GROUPE, 'all');
+        }
 
         $list = array();
-        foreach ($memberLinks as $link)
+        foreach ($memberLinks as $link) {
             $list[$link->getParsed()['bl/rl/nid1']] = $link->getSignersEID();
+        }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         foreach ($list as $nid => $signers) {
@@ -527,8 +533,9 @@ class ModuleGroups extends Module {
 
     protected function _displayAddMembers(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!is_a($this->_instanceCurrentGroup, 'Nebule\Library\Node'))
+        if (!is_a($this->_instanceCurrentGroup, 'Nebule\Library\Node')) {
             $this->_displayNotSupported();
+        }
 
         $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
         $instance->setSocial('self');
@@ -585,8 +592,9 @@ class ModuleGroups extends Module {
         $groupsSigners = array();
         foreach ($links as $link) {
             $gid = $link->getParsed()['bl/rl/nid1'];
-            if (!$this->_filterItemByType($gid))
+            if (!$this->_filterItemByType($gid)) {
                 continue;
+            }
             $signers = $link->getSignersEID(); // FIXME get all signers
             $groupsGID[$gid] = $gid;
             foreach ($signers as $signer) {

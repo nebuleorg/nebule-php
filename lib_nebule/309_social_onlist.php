@@ -62,8 +62,9 @@ class SocialOnList extends SocialMySelf implements SocialInterface
         }
 
         // Sinon par défaut retourne la valeur sociale 0.
-        foreach ($link->getSignersEID() as $signer)
+        foreach ($link->getSignersEID() as $signer) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('Link social=onlist score 0 for ' . $signer, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'bab20bf3');
+        }
         return 0;
     }
 
@@ -72,14 +73,16 @@ class SocialOnList extends SocialMySelf implements SocialInterface
         foreach ($listID as $nid) {
             if (is_string($nid)
                 && Node::checkNID($nid)
-            )
+            ) {
                 $this->_list[$nid] = $nid;
-            elseif (is_a($nid, 'Entity'))
+            } elseif (is_a($nid, 'Entity')) {
                 $this->_list[$nid] = $nid->getID();
+            }
         }
 
-        if (sizeof($this->_list) == 0)
+        if (sizeof($this->_list) == 0) {
             return false;
+        }
         return true;
     }
 }

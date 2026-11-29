@@ -48,8 +48,9 @@ class Group extends Node implements nodeInterface {
 
     protected function _initialisation(): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_isNew)
+        if ($this->_isNew) {
             $this->_createNew();
+        }
         $this->_isGroup = true;
         $className = explode('\\', get_class($this));
         $this->_short_class_name = end($className);
@@ -85,12 +86,14 @@ class Group extends Node implements nodeInterface {
 
     public function setAsGroup(bool $obfuscated = false, string $context = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
+        }
         $this->_isGroup = true;
         $this->_metrologyInstance->addLog('set nid=' . $this->_id . ' as group (' . $this->_short_class_name . ') with context=' . $context, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '763e0c40');
-        if ($context != '')
+        if ($context !== '') {
             $context = '>' . $context;
+        }
         return $this->addLink(
             'l>' . $this->_id
             . '>' . References::RID_OBJECT_GROUP
@@ -101,13 +104,15 @@ class Group extends Node implements nodeInterface {
 
     public function unsetAsGroup(bool $obfuscated = false, string $context = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
+        }
         $this->_isGroup = false;
         // TODO detect previously obfuscated link.
         $this->_metrologyInstance->addLog('unset nid=' . $this->_id . ' as group (' . $this->_short_class_name . ') with context=' . $context, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'ae79d237');
-        if ($context != '')
+        if ($context !== '') {
             $context = '>' . $context;
+        }
         return $this->addLink(
             'x>' . $this->_id
             . '>' . References::RID_OBJECT_GROUP
@@ -118,16 +123,18 @@ class Group extends Node implements nodeInterface {
 
     public function setAsGroupOfEntities(bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name, 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name, 'unlocked'))) {
             return false;
+        }
         $this->_metrologyInstance->addLog('set nid=' . $this->_id . ' as group of entities', Metrology::LOG_LEVEL_AUDIT, __METHOD__, '6636179a');
         return ($this->setAsGroup($obfuscated, References::RID_OBJECT_GROUP_ENTITY));
     }
 
     public function unsetAsGroupOfEntities(bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
+        }
         $this->_metrologyInstance->addLog('unset nid=' . $this->_id . ' as group of entities', Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'de5c0565');
         return ($this->unsetAsGroup($obfuscated, References::RID_OBJECT_GROUP_ENTITY));
     }
@@ -138,8 +145,9 @@ class Group extends Node implements nodeInterface {
 
     public function getMarkClosed(string $socialClass = 'myself', array $socialListID = array()): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_isMarkClosed)
+        if ($this->_isMarkClosed) {
             return true;
+        }
         $links = $this->getLinksOnFields(
             '',
             '',
@@ -162,16 +170,20 @@ class Group extends Node implements nodeInterface {
 
     public function setMarkClosed(?Entity $entity = null, bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
-        if ($this->getMarkObfuscated())
+        }
+        if ($this->getMarkObfuscated()) {
             $obfuscated = true;
-        if ($entity != null)
+        }
+        if ($entity != null) {
             $id = $entity->getID();
-        else
+        } else {
             $id = $this->_entitiesInstance->getGhostEntityEID();
-        if ($this->getMarkClosed())
+        }
+        if ($this->getMarkClosed()) {
             return true;
+        }
         $this->_metrologyInstance->addLog('set group=' . $this->_id . ' as close', Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'd5a5dcc0');
         $this->_isMarkClosed = true;
         return $this->addLink(
@@ -189,14 +201,17 @@ class Group extends Node implements nodeInterface {
      */
     public function unsetMarkClosed(?Entity $entity = null, bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
-        if ($entity != null)
+        }
+        if ($entity != null) {
             $id = $entity->getID();
-        else
+        } else {
             $id = $this->_entitiesInstance->getGhostEntityEID();
-        if (!$this->getMarkClosed())
+        }
+        if (!$this->getMarkClosed()) {
             return true;
+        }
         $this->_metrologyInstance->addLog('set group=' . $this->_id . ' as open', Metrology::LOG_LEVEL_AUDIT, __METHOD__, '27c698ab');
         return $this->addLink('x>' . $this->_id . '>' . $id . '>' . $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_FERME), $obfuscated);
     }
@@ -207,10 +222,12 @@ class Group extends Node implements nodeInterface {
 
     public function getMarkProtected(string $socialClass = 'myself', array $socialListID = array()): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
             return false;
-        if ($this->_isMarkProtected)
+        }
+        if ($this->_isMarkProtected) {
             return true;
+        }
         $links = $this->getLinksOnFields(
             '',
             '',
@@ -224,8 +241,7 @@ class Group extends Node implements nodeInterface {
         if (sizeof($links) != 0) {
             $this->_metrologyInstance->addLog('group ' . $this->_id . ' is protected', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '6c89868a');
             $this->_isMarkProtected = true;
-        }
-        else {
+        } else {
             $this->_metrologyInstance->addLog('group ' . $this->_id . ' is not protected', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '780fd82a');
             $this->_isMarkProtected = false;
         }
@@ -239,16 +255,20 @@ class Group extends Node implements nodeInterface {
      */
     public function setMarkProtected(?Entity $entity = null, bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
-        if ($this->getMarkObfuscated())
+        }
+        if ($this->getMarkObfuscated()) {
             $obfuscated = true;
-        if ($entity != null)
+        }
+        if ($entity != null) {
             $id = $entity->getID();
-        else
+        } else {
             $id = $this->_entitiesInstance->getGhostEntityEID();
-        if ($this->getMarkProtected())
+        }
+        if ($this->getMarkProtected()) {
             return true;
+        }
         $this->_isMarkProtected = true;
         return $this->addLink(
             'l>' . $this->_id . '>' . $id . '>' . $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_PROTEGE),
@@ -265,14 +285,17 @@ class Group extends Node implements nodeInterface {
      */
     public function unsetMarkProtected(?Entity $entity = null, bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
-        if ($entity != null)
+        }
+        if ($entity != null) {
             $id = $entity->getID();
-        else
+        } else {
             $id = $this->_entitiesInstance->getGhostEntityEID();
-        if (!$this->getMarkProtected())
+        }
+        if (!$this->getMarkProtected()) {
             return true;
+        }
         $this->_isMarkProtected = false;
         return $this->addLink('x>' . $this->_id . '>' . $id . '>' . $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_PROTEGE), $obfuscated);
     }
@@ -283,10 +306,12 @@ class Group extends Node implements nodeInterface {
 
     public function getMarkObfuscated(string $socialClass = 'myself', array $socialListID = array()): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
             return false;
-        if ($this->_isMarkObfuscated)
+        }
+        if ($this->_isMarkObfuscated) {
             return true;
+        }
         $links = $this->getLinksOnFields(
             '',
             '',
@@ -300,8 +325,7 @@ class Group extends Node implements nodeInterface {
         if (sizeof($links) != 0) {
             $this->_metrologyInstance->addLog('group ' . $this->_id . ' is obfuscated', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'fa06c443');
             $this->_isMarkObfuscated = true;
-        }
-        else {
+        } else {
             $this->_metrologyInstance->addLog('group ' . $this->_id . ' is not obfuscated', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'b10ec132');
             $this->_isMarkObfuscated = false;
         }
@@ -315,16 +339,20 @@ class Group extends Node implements nodeInterface {
      */
     public function setMarkObfuscated(?Entity $entity = null, bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitObfuscatedLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitObfuscatedLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
-        if ($this->getMarkObfuscated())
+        }
+        if ($this->getMarkObfuscated()) {
             $obfuscated = true;
-        if ($entity != null)
+        }
+        if ($entity != null) {
             $id = $entity->getID();
-        else
+        } else {
             $id = $this->_entitiesInstance->getGhostEntityEID();
-        if ($this->getMarkObfuscated())
+        }
+        if ($this->getMarkObfuscated()) {
             return true;
+        }
         $this->_isMarkObfuscated = true;
         return $this->addLink(
             'l>' . $this->_id . '>' . $id . '>' . $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_DISSIMULE),
@@ -341,14 +369,17 @@ class Group extends Node implements nodeInterface {
      */
     public function unsetMarkObfuscated(?Entity $entity = null, bool $obfuscated = false): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitObfuscatedLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitObfuscatedLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
-        if ($entity != null)
+        }
+        if ($entity != null) {
             $id = $entity->getID();
-        else
+        } else {
             $id = $this->_entitiesInstance->getGhostEntityEID();
-        if (!$this->getMarkObfuscated())
+        }
+        if (!$this->getMarkObfuscated()) {
             return true;
+        }
         $this->_isMarkObfuscated = false;
         return $this->addLink('x>' . $this->_id . '>' . $id . '>' . $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_DISSIMULE), $obfuscated);
     }
@@ -385,8 +416,9 @@ class Group extends Node implements nodeInterface {
             $index,
         );
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
-        if (sizeof($links) != 0)
+        if (sizeof($links) != 0) {
             return true;
+        }
         return false;
     }
 
@@ -401,8 +433,9 @@ class Group extends Node implements nodeInterface {
      */
     public function setAsTypedMemberNID(string $nid, string $type, bool $obfuscated = false, string $index = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
+        }
         if (!Node::checkNID($nid)) {
             $this->_metrologyInstance->addLog('nid=' . $nid . ' not valid', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd340eb03');
             return false;
@@ -415,10 +448,12 @@ class Group extends Node implements nodeInterface {
             $this->_metrologyInstance->addLog('index nid=' . $index . ' not valid', Metrology::LOG_LEVEL_ERROR, __METHOD__, '4b9d4a4f');
             return false;
         }
-        if ($index != '')
+        if ($index !== '') {
             $index = '>' . $index;
-        if ($this->getMarkObfuscated())
+        }
+        if ($this->getMarkObfuscated()) {
             $obfuscated = true;
+        }
         $this->_metrologyInstance->addLog('add member=' . $nid . ' to group=' . $this->_id . ' with type=' . $type, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '695d463e');
         return $this->addLink(
             'f>' . $this->_id . '>' . $nid . '>' . $type . $index,
@@ -436,8 +471,9 @@ class Group extends Node implements nodeInterface {
      */
     public function unsetAsTypedMemberNID(string $nid, string $type, bool $obfuscated = false, string $index = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked')))
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'permitWriteGroup', 'permitWrite' . $this->_short_class_name , 'unlocked'))) {
             return false;
+        }
         if (!Node::checkNID($nid)) {
             $this->_metrologyInstance->addLog('nid=' . $nid . ' not valid', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd2fb1fef');
             return false;
@@ -450,10 +486,12 @@ class Group extends Node implements nodeInterface {
             $this->_metrologyInstance->addLog('index nid=' . $index . ' not valid', Metrology::LOG_LEVEL_ERROR, __METHOD__, '90d82779');
             return false;
         }
-        if ($index != '')
+        if ($index !== '') {
             $index = '>' . $index;
-        if ($this->getMarkObfuscated())
+        }
+        if ($this->getMarkObfuscated()) {
             $obfuscated = true;
+        }
         // TODO detect previously obfuscated link.
         $this->_metrologyInstance->addLog('remove member=' . $nid . ' to group=' . $this->_id . ' with type=' . $type, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'c23f3303');
         return $this->addLink(
@@ -482,8 +520,9 @@ class Group extends Node implements nodeInterface {
      */
     public function getListTypedMembersLinks(string $type, string $socialClass = '', array $socialListID = array()): array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!Node::checkNID($type))
+        if (!Node::checkNID($type)) {
             return array();
+        }
         $links = $this->getLinksOnFields(
                 '',
                 '',
@@ -508,12 +547,14 @@ class Group extends Node implements nodeInterface {
      */
     public function getListTypedMembersID(string $type,string $socialClass = '', array $socialListID = array()): array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!Node::checkNID($type))
+        if (!Node::checkNID($type)) {
             return array();
+        }
         $links = $this->getListTypedMembersLinks($type, $socialClass, $socialListID);
         $list = array();
-        foreach ($links as $link)
+        foreach ($links as $link) {
             $list[$link->getParsed()['bl/rl/nid2']] = $link->getParsed()['bl/rl/nid2'];
+        }
         return $list;
     }
     public function getListMembersID(string $socialClass = '', array $socialListID = array()): array { return $this->getListTypedMembersID($this->_id, $socialClass, $socialListID); }
@@ -533,8 +574,9 @@ class Group extends Node implements nodeInterface {
      */
     protected function _getListFollowersLinks(string $reference, string $socialClass = '', array $socialListID = array()): array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!Node::checkNID($reference))
+        if (!Node::checkNID($reference)) {
             $reference = $this->_nebuleInstance->getFromDataNID($reference);
+        }
         $links = $this->getLinksOnFields(
                 '',
                 '',
@@ -560,8 +602,9 @@ class Group extends Node implements nodeInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $links = $this->_getListFollowersLinks($this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_SUIVI), $socialClass, $socialListID);
         $list = array();
-        foreach ($links as $link)
+        foreach ($links as $link) {
             $list[$link->getParsed()['bl/rl/nid1']] = $link->getParsed()['bl/rl/nid1'];
+        }
         return $list;
     }
 }

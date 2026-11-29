@@ -53,9 +53,15 @@ class App0 extends Functions
     <head>
         <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
         <title><?php echo nebule::NEBULE_NAME;
-            if ($title != '') echo ' - ' . $title;
-            if ($bootstrapFlush) echo ' - flush mode';
-            if ($libraryRescueMode) echo ' - rescue mode'; ?></title>
+            if ($title !== '') {
+                echo ' - ' . $title;
+            }
+            if ($bootstrapFlush) {
+                echo ' - flush mode';
+            }
+            if ($libraryRescueMode) {
+                echo ' - rescue mode';
+            } ?></title>
         <link rel="icon" type="image/png" href="favicon.png"/>
         <?php if ($refresh) { ?>
             <meta http-equiv="refresh" content="<?php echo $refreshTimer; ?>; url=<?php echo $refreshLink; ?>">
@@ -550,11 +556,13 @@ class App0 extends Functions
         $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1111c0de');
 
         $name = \Nebule\Bootstrap\ent_getFullName($nebuleServerEntity);
-        if ($name == $nebuleServerEntity)
+        if ($name == $nebuleServerEntity) {
             $name = '/';
+        }
         $defaultApp = '0';
-        if ($this->_configurationInstance->getOptionAsBoolean('permitApplication1'))
+        if ($this->_configurationInstance->getOptionAsBoolean('permitApplication1')) {
             $defaultApp = '1';
+        }
 
         ?>
         <body>
@@ -592,8 +600,9 @@ class App0 extends Functions
 
     protected function _partDisplayReloadPage(bool $ok = true, int $delay = 0): void {
         $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1111c0de');
-        if ($delay == 0)
+        if ($delay === 0) {
             $delay = self::DEFAULT_FIRST_RELOAD_DELAY;
+        }
 
         echo '<div id="reload">' . "\n";
         if ($ok) {

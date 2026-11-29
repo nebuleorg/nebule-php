@@ -61,8 +61,9 @@ abstract class DisplayItem extends Functions implements DisplayInterface
                 break;
             }
         }
-        if ($this->_social == '')
+        if ($this->_social == '') {
             $this->_social = 'authority';
+        }
     }
 
     public function setSize(string $size = ''): void
@@ -124,10 +125,11 @@ abstract class DisplayItemIconable extends DisplayItemCSS
     public function setIconRID(string $rid, bool $update = true): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->_cacheInstance->newNodeByType($rid);
-        if ($this->_nebuleInstance->getNodeIsRID($nid))
+        if ($this->_nebuleInstance->getNodeIsRID($nid)) {
             $oid = $nid->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        else
+        } else {
             $oid = $nid;
+        }
         $this->setIcon($oid, $update);
     }
 
@@ -136,10 +138,11 @@ abstract class DisplayItemIconable extends DisplayItemCSS
         if (is_a($oid, 'Nebule\Library\Node')
             && $oid->getID() != '0'
             && $oid->checkPresent()
-        )
+        ) {
             $this->_icon = $oid;
-        else
+        } else {
             $this->_icon = null;
+        }
 
         $this->_iconUpdate = $update;
     }
@@ -158,23 +161,26 @@ abstract class DisplayItemIconable extends DisplayItemCSS
         if ($nid === null
             || $icon === null
             || !$icon->checkPresent()
-        )
+        ) {
             $icon = $this->_getNidDefaultIcon($nid);
+        }
 
         $iconOid = $this->_getIconUpdate($icon);
 
-        if ($this->_nebuleInstance->getIoInstance()->checkObjectPresent($iconOid))
+        if ($this->_nebuleInstance->getIoInstance()->checkObjectPresent($iconOid)) {
             return References::OBJECTS_FOLDER . '/' . $iconOid;
+        }
         return '?' . References::OBJECTS_FOLDER . '=' . $iconOid;
     }
 
     protected function _getNidDefaultIcon(?Node $rid): Node
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (is_a($rid, 'Nebule\Library\Node'))
+        if (is_a($rid, 'Nebule\Library\Node')) {
             $oid = $rid::DEFAULT_ICON_RID;
-        else
+        } else {
             $oid = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Node::DEFAULT_ICON_RID))->getID();
+        }
         return $this->_cacheInstance->newNodeByType($oid);
     }
 
@@ -183,37 +189,44 @@ abstract class DisplayItemIconable extends DisplayItemCSS
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($this->_iconUpdate) {
             $updateIcon = $nid->getUpdateNID(true, false, $this->_social);
-            if ($updateIcon == '')
+            if ($updateIcon == '') {
                 $updateIcon = $nid->getID();
-            if ($this->_nebuleInstance->getNodeIsRID($nid))
+            }
+            if ($this->_nebuleInstance->getNodeIsRID($nid)) {
                 $updateIcon = Displays::DEFAULT_ICON_LO;
+            }
             return $updateIcon;
-        }
-        else
+        } else {
             return $nid->getID();
+        }
     }
 
     protected function _getImageHTML(Node $oid, string $alt = '', string $class = '', string $id = '', string $args = ''): string
     {
-        if ($oid->getID() == '0')
+        if ($oid->getID() == '0') {
             return '';
+        }
 
         $result = '<img src="/' . References::OBJECTS_FOLDER . '/' . $oid->getID() . '"';
 
-        if ($alt == '')
+        if ($alt === '') {
             $alt = $oid->getID();
-        else
+        } else {
             $alt = $this->_translateInstance->getTranslate($alt);
+        }
         $result .= ' alt="' . $alt . '" title="' . $alt . '"';
 
-        if ($class != '')
+        if ($class !== '') {
             $result .= ' class="' . $class . '"';
+        }
 
-        if ($id != '')
+        if ($id !== '') {
             $result .= ' id="' . $id . '"';
+        }
 
-        if ($args != '')
+        if ($args !== '') {
             $result .= ' ' . $args;
+        }
 
         $result .= ' />';
         return $result;

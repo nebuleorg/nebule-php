@@ -91,19 +91,23 @@ class ModuleLang extends Module
         foreach ($list as $moduleName) {
             try {
                 $lang = $moduleName::MODULE_LANGUAGE;
-                if ($lang != '' && strlen($lang) != 5 && substr($lang, 2, 1) != '-')
+                if ($lang != '' && strlen($lang) != 5 && substr($lang, 2, 1) != '-') {
                     continue;
+                }
                 $name = $moduleName::TRANSLATE_TABLE[$lang][$moduleName::MODULE_NAME];
-                if (!is_string($name) || $name == '')
+                if (!is_string($name) || $name == '') {
                     continue;
+                }
                 $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-                if ($lang == $this->_translateInstance->getCurrentLanguage())
+                if ($lang == $this->_translateInstance->getCurrentLanguage()) {
                     $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
-                else
+                } else {
                     $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+                }
                 $instanceIcon = $this->_cacheInstance->newNodeByType($moduleName::MODULE_LOGO);
-                if ($instanceIcon == '0')
+                if ($instanceIcon == '0') {
                     continue;
+                }
                 $instance->setIcon($instanceIcon);
                 $instance->setIconText($lang);
                 $instance->setMessage($name);

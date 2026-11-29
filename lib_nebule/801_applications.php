@@ -39,8 +39,9 @@ abstract class Applications extends Functions implements ApplicationInterface
 
         $this->_findEnvironment();
 
-        if ($this->_findAskDownload())
+        if ($this->_findAskDownload()) {
             return; // Do nothing more on app.
+        }
 
         $displayName = $this->_applicationNamespace . '\Display';
         $this->_metrologyInstance->addLog('instancing application display ' . $displayName, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '9d8c59bb');
@@ -175,10 +176,11 @@ abstract class Applications extends Functions implements ApplicationInterface
     {
         if (isset($_SERVER['HTTPS'])
                 && $_SERVER['HTTPS']
-        )
+        ) {
             $this->_urlProtocol = 'https';
-        else
+        } else {
             $this->_urlProtocol = 'http';
+        }
         //$this->_urlHost	= $_SERVER['HTTP_HOST'];
         $this->_urlHost = $this->_configurationInstance->getOptionUntyped('hostURL');
         $explodeBaseName = explode('/', $_SERVER['REQUEST_URI']);
@@ -377,9 +379,9 @@ abstract class Applications extends Functions implements ApplicationInterface
     {
         $this->_metrologyInstance->addLog('running application', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cd5ec83d');
 
-        if ($this->_askDownload)
+        if ($this->_askDownload) {
             $this->_download();
-        else {
+        } else {
             $this->_metrologyInstance->addLog('running display', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '13cb1fd7');
             try {
                 $this->_displayInstance->display();
@@ -700,8 +702,9 @@ abstract class Applications extends Functions implements ApplicationInterface
     public function getMarkObject(string $object): bool
     {
         $list = $this->_sessionInstance->getSessionStoreAsArray('objectsMarkList');
-        if (isset($list[$object]))
+        if (isset($list[$object])) {
             return true;
+        }
         return false;
     }
 

@@ -11,8 +11,9 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
     }
 
     public function getHTML(): string {
-        if ($this->_nid === null)
+        if ($this->_nid === null) {
             return '';
+        }
 
         $result = '';
         $this->_ratioCSS = 'Square'; // Forced here. TODO to remove.
@@ -20,10 +21,11 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
         $htLinkOpen = '';
         $htLinkClose = '';
         if ($this->_displayLink) {
-            if ($this->_link != '')
+            if ($this->_link != '') {
                 $htLinkOpen = '<a href="' . $this->_link . '">';
-            else
+            } else {
                 $htLinkOpen = '<a href="' . $this->_displayInstance->prepareDefaultObjectOrGroupOrEntityHtlink($this->_nid) . '">';
+            }
             $htLinkClose = '</a>';
         }
 
@@ -32,10 +34,11 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
         $objectContentFlag = '';
 
         if ($this->_type == References::REFERENCE_OBJECT_JPEG || $this->_type == References::REFERENCE_OBJECT_PNG) {
-            if ($this->_ioInstance->checkObjectPresent($this->_nid->getID()))
+            if ($this->_ioInstance->checkObjectPresent($this->_nid->getID())) {
                 $objectContent = '<img src="/o/' . $this->_nid . '" alt="I" class="objectSquareContent" title="' . $this->_nid->getFullName() . '" />';
-            else
+            } else {
                 $objectContent = '<img src="?o=' . $this->_nid . '" alt="I" class="objectSquareContent" title="' . $this->_nid->getFullName() . '" />';
+            }
         } elseif ($this->_type == References::REFERENCE_OBJECT_TEXT) {
             $objectContent = '<div class="objectSquareContent"><p>' . $this->_nid->readAsText() . '</p></div>';
         } else {
@@ -44,8 +47,9 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
             $iconInstance = $this->_cacheInstance->newNode(References::REF_IMG['lstobj']);
             $objectContent = '<div class="objectSquareContent"><p>' . $this->_displayInstance->convertUpdateImage($this->_displayInstance->getImageByReference($iconInstance)) . '</p><p>' . $this->_nid->getFullName() . '</p></div>';
         }
-        if ($this->_displayName)
+        if ($this->_displayName) {
             $objectContent .= '<div class="objectSquareTitle">' . $this->_nid->getFullName() . '</div>';
+        }
         if ($this->_displayFlags) {
             if ($this->_nid->getMarkDanger()) {
                 $objectContentFlag .= '<div class="objectMenuContentMsg objectMenuContentMsgError">';
@@ -57,18 +61,20 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
                 $objectContentFlag .= $this->_translateInstance->getTranslate('::display:content:warningTaggedWarning');
                 $objectContentFlag .= '</div>' . "\n";
             }
-            if ($this->_displayType)
+            if ($this->_displayType) {
                 $objectContentFlag .= $this->_translateInstance->getTranslate($this->_type);
+            }
             if ($this->_displayFlagState) {
                 $objectContentFlag .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                if ($this->_flagState == 'e')
+                if ($this->_flagState == 'e') {
                     $objectContentFlag .= 'Error';
-                elseif ($this->_flagState == 'w')
+                } elseif ($this->_flagState == 'w') {
                     $objectContentFlag .= 'Warn';
-                elseif ($this->_flagState == 'n')
+                } elseif ($this->_flagState == 'n') {
                     $objectContentFlag .= 'Error';
-                else
+                } else {
                     $objectContentFlag .= 'OK';
+                }
                 $objectContentFlag .= '">';
                 $objectContentFlag .= $this->_getObjectFlagHTML(
                     false,
@@ -79,13 +85,15 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
                 $objectContentFlag .= '</div>' . "\n";
             }
             if ($this->_displayFlagProtection) {
-                if ($this->_flagProtectionLink != '')
+                if ($this->_flagProtectionLink != '') {
                     $objectContentFlag .= '<a href="' . $this->_flagProtectionLink . '">';
+                }
                 $objectContentFlag .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                if ($this->_flagProtection)
+                if ($this->_flagProtection) {
                     $objectContentFlag .= 'OK';
-                else
+                } else {
                     $objectContentFlag .= 'Info';
+                }
                 $objectContentFlag .= '">';
                 $objectContentFlag .= $this->_getObjectFlagHTML(
                         $this->_flagProtection,
@@ -94,17 +102,20 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
                         $this->_flagProtectionText);
                 $objectContentFlag .= $this->_translateInstance->getTranslate($this->_flagProtectionText);
                 $objectContentFlag .= '</div>' . "\n";
-                if ($this->_flagProtectionLink != '')
+                if ($this->_flagProtectionLink != '') {
                     $objectContentFlag .= '</a>';
+                }
             }
             if ($this->_displayFlagObfuscate) {
-                if ($this->_flagObfuscateLink != '')
+                if ($this->_flagObfuscateLink != '') {
                     $objectContentFlag .= '<a href="' . $this->_flagObfuscateLink . '">';
+                }
                 $objectContentFlag .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                if ($this->_flagObfuscate)
+                if ($this->_flagObfuscate) {
                     $objectContentFlag .= 'OK';
-                else
+                } else {
                     $objectContentFlag .= 'Info';
+                }
                 $objectContentFlag .= '">';
                 $objectContentFlag .= $this->_getObjectFlagHTML(
                         $this->_flagObfuscate,
@@ -113,18 +124,24 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
                         $this->_flagObfuscateText);
                 $objectContentFlag .= $this->_translateInstance->getTranslate($this->_flagObfuscateText);
                 $objectContentFlag .= '</div>' . "\n";
-                if ($this->_flagObfuscateLink != '')
+                if ($this->_flagObfuscateLink != '') {
                     $objectContentFlag .= '</a>';
+                }
             }
             if ($this->_displayNID) {
                 //if ($objectContentFlag != '') $objectContentFlag .= '<br />';
-                if ($this->_displayColor) $objectContentFlag .= $this->_displayInstance->prepareObjectColor($this->_nid);
-                if ($this->_displayIcon) $objectContentFlag .= $this->_displayInstance->prepareObjectFace($this->_nid);
+                if ($this->_displayColor) {
+                    $objectContentFlag .= $this->_displayInstance->prepareObjectColor($this->_nid);
+                }
+                if ($this->_displayIcon) {
+                    $objectContentFlag .= $this->_displayInstance->prepareObjectFace($this->_nid);
+                }
                 $objectContentFlag .= $this->_nid->getID();
             }
         }
-        if ($objectContentFlag != '')
+        if ($objectContentFlag != '') {
             $objectContent .= '<div class="objectSquareFlags">' . $objectContentFlag .'</div>';
+        }
 
         // Prepare result to display.
         $result = '<div class="layoutObject">' . "\n";
@@ -136,17 +153,21 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
 
     protected function _solveConflicts():void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
             $this->_displayFlagProtection = false;
+        }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
             $this->_displayFlagObfuscate = false;
+        }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitJavaScript'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitJavaScript')) {
             $this->_displayJS = false;
+        }
 
-        if ($this->_sizeCSS == 'Tiny')
+        if ($this->_sizeCSS == 'Tiny') {
             $this->_sizeCSS = 'Small';
+        }
 
         if ($this->_sizeCSS == 'Small') {
             $this->_displayFlags = false;
@@ -161,8 +182,9 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
         if (!$this->_displayColor
             && !$this->_displayIcon
             && !$this->_displayIconApp
-        )
+        ) {
             $this->_displayActions = false;
+        }
 
         /*if (!$this->_displayName) {
             $this->_displayRefs = false;
@@ -170,15 +192,17 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
             $this->_displayStatus = false;
         }*/
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('displayEmotions'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('displayEmotions')) {
             $this->_displayFlagEmotions = false;
+        }
 
         if ($this->_sizeCSS == self::SIZE_TINY
             || $this->_sizeCSS == self::SIZE_SMALL
             || ($this->_sizeCSS == self::SIZE_MEDIUM && $this->_displayFlags)
             || !$this->_displayName
-        )
+        ) {
             $this->_displayNID = false;
+        }
     }
 
     public static function displayCSS(): void {

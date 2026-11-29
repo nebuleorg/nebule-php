@@ -86,18 +86,20 @@ class ApplicationModules
                     . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '993617b1');
                 $classImplement = array();
             }
-            if (! is_array($classImplement))
+            if (! is_array($classImplement)) {
                 $classImplement = array();
+            }
 
             if (str_starts_with($moduleName, 'ModuleTranslate')
                 && in_array('Nebule\Library\ModuleTranslateInterface', $classImplement)
                 && get_parent_class($moduleFullName) == 'Nebule\Library\ModuleTranslates'
-            )
+            ) {
                 $this->_initInternalModuleTranslate($moduleName, $moduleFullName);
-            elseif (str_starts_with($moduleName, 'Module') && in_array('Nebule\Library\ModuleInterface', $classImplement))
+            } elseif (str_starts_with($moduleName, 'Module') && in_array('Nebule\Library\ModuleInterface', $classImplement)) {
                 $this->_initInternalModuleApplication($moduleName, $moduleFullName);
-            else
+            } else {
                 $this->_metrologyInstance->addLog('unsupported module ' . $moduleFullName . ' (' . $moduleName . ')', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e8543fd4');
+            }
         }
         $this->_metrologyInstance->addLog('internal modules loaded', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '050783df');
     }
@@ -164,21 +166,24 @@ class ApplicationModules
             || !$this->_applicationInstance::USE_MODULES_EXTERNAL
             || !$this->_configurationInstance->getOptionAsBoolean('permitApplicationModules')
             || !$this->_configurationInstance->getOptionAsBoolean('permitApplicationModulesExternal')
-        )
+        ) {
             return;
+        }
 //        $this->_metrologyInstance->addLog('load external modules on NameSpace=' . $this->_applicationNamespace, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $instanceRID = $this->_cacheInstance->newNodeByType(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES);
         $links = $instanceRID->getReferencedLinks(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'authority');
         foreach ($links as $link) {
             $moduleInstanceRID = $this->_cacheInstance->newNodeByType($link->getParsed()['bl/rl/nid2']);
-            if ($moduleInstanceRID->getID() == '0')
+            if ($moduleInstanceRID->getID() == '0') {
                 continue;
+            }
             $moduleInstanceOID = $this->_cacheInstance->newNodeByType($moduleInstanceRID->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES));
             if ($moduleInstanceOID->getID() == '0'
                 || !$moduleInstanceOID->checkPresent()
-            )
+            ) {
                 continue;
+            }
             $moduleID = $moduleInstanceOID->getID();
             $this->_metrologyInstance->addLog('Load external module ' . $moduleID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '06a13897');
             try {
@@ -199,8 +204,9 @@ class ApplicationModules
             || !$this->_applicationInstance::USE_MODULES_TRANSLATE
             || !$this->_configurationInstance->getOptionAsBoolean('permitApplicationModules')
             || !$this->_configurationInstance->getOptionAsBoolean('permitApplicationModulesTranslate')
-        )
+        ) {
             return;
+        }
 //        $this->_metrologyInstance->addLog('load translate modules on NameSpace=' . $this->_applicationNamespace, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $instanceRID = $this->_cacheInstance->newNodeByType(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES);
@@ -211,8 +217,9 @@ class ApplicationModules
             if ($moduleInstanceRID->getID() == '0'
                 || $moduleInstanceOID->getID() == '0'
                 || !$moduleInstanceOID->checkPresent()
-            )
+            ) {
                 continue;
+            }
             $moduleID = $moduleInstanceOID->getID();
             $this->_metrologyInstance->addLog('Load translate module ' . $moduleID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '6d2f16cb');
             try {
@@ -236,8 +243,9 @@ class ApplicationModules
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         global $bootstrapApplicationIID;
 
-        if (!$this->_applicationInstance::USE_MODULES || !$this->_applicationInstance::USE_MODULES_EXTERNAL)
+        if (!$this->_applicationInstance::USE_MODULES || !$this->_applicationInstance::USE_MODULES_EXTERNAL) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('Find option modules', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '226ce8be');
 
@@ -267,8 +275,9 @@ class ApplicationModules
 
     protected function _findModulesUpdateID(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_applicationInstance::USE_MODULES || !$this->_applicationInstance::USE_MODULES_EXTERNAL)
+        if (!$this->_applicationInstance::USE_MODULES || !$this->_applicationInstance::USE_MODULES_EXTERNAL) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('Find modules updates', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '19029717');
 
@@ -276,8 +285,9 @@ class ApplicationModules
         $listed = array();
         foreach ($this->_listModulesInitRID as $moduleID) {
             // Vérifie l'ID. Un module chargé par défaut est déjà chargé et à un ID = 0.
-            if ($moduleID == '0' || $moduleID == '' )
+            if ($moduleID == '0' || $moduleID == '' ) {
                 continue;
+            }
 
             $moduleRID = $moduleID;
 
@@ -399,8 +409,9 @@ class ApplicationModules
      */
     protected function _initModules(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_applicationInstance::USE_MODULES || !$this->_applicationInstance::USE_MODULES_EXTERNAL)
+        if (!$this->_applicationInstance::USE_MODULES || !$this->_applicationInstance::USE_MODULES_EXTERNAL) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('load optionals modules on NameSpace=' . $this->_applicationNamespace, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '2df08836');
 
@@ -434,7 +445,7 @@ class ApplicationModules
                     $this->_listModulesName[$moduleName] = $moduleFullName;
                     $this->_listModulesInstance[$moduleFullName] = $instance;
                     $this->_listModulesEnabled[$moduleFullName] = true; // @todo à revoir...
-                    if ($instance::MODULE_TYPE == 'Traduction') {
+                    if ($instance::MODULE_TYPE === 'Traduction') {
                         $this->_metrologyInstance->addLog('add translate module', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '6770ac3f');
                         //$this->_listModulesTranslateInstance[$moduleFullName] = $instance; // FIXME do no load translate module as instance
                     }
@@ -448,9 +459,11 @@ class ApplicationModules
     public function getIsModuleActivated(Node $module): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $linksList = $module->getLinksOnFields('', '', 'f', $module->getID(), References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE, $module->getID());
-        foreach ($linksList as $link)
-            if ($this->_authoritiesInstance->getIsLocalAuthorityEID($link->getParsed()['bs/rs1/eid']))
+        foreach ($linksList as $link) {
+            if ($this->_authoritiesInstance->getIsLocalAuthorityEID($link->getParsed()['bs/rs1/eid'])) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -472,20 +485,23 @@ class ApplicationModules
      */
     public function getIsModuleLoaded(string $name): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_applicationInstance::USE_MODULES)
+        if (!$this->_applicationInstance::USE_MODULES) {
             return false;
+        }
 
-        if ($name == ''
+        if ($name === ''
             || !str_starts_with($name, 'Module')
-            || $name == 'Modules'
-        )
+            || $name === 'Modules'
+        ) {
             return false;
+        }
 
         $classes = get_declared_classes();
 
         $fullname = substr($this->_applicationNamespace, 1) . '\\' . $name;
-        if (in_array($fullname, $classes))
+        if (in_array($fullname, $classes)) {
             return true;
+        }
         return false;
     }
 
@@ -509,13 +525,15 @@ class ApplicationModules
      */
     public function getCurrentModuleInstance(): ?Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_applicationInstance::USE_MODULES)
+        if (!$this->_applicationInstance::USE_MODULES) {
             return null;
+        }
 
         if ($this->_currentModuleInstance != null
             && is_a($this->_currentModuleInstance, 'Nebule\Library\Module')
-        )
+        ) {
             return $this->_currentModuleInstance;
+        }
 
         $result = null;
         foreach ($this->_listModulesInstance as $module) {
@@ -537,8 +555,9 @@ class ApplicationModules
      */
     public function getModule(string $name): ?Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_applicationInstance::USE_MODULES || $name == '')
+        if (!$this->_applicationInstance::USE_MODULES || $name === '') {
             return null;
+        }
 
         // Try with long name.
         if (isset($this->_listModulesInstance[$name]))
@@ -547,8 +566,9 @@ class ApplicationModules
             return $this->_listModulesInstance[$name];
         }
         // Search on list with short name
-        if (!isset($this->_listModulesName[$name]))
+        if (!isset($this->_listModulesName[$name])) {
             return null;
+        }
         $moduleName = $this->_listModulesName[$name];
         // Try with long name extract from short name.
         if (isset($this->_listModulesInstance[$moduleName]))

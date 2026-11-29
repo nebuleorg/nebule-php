@@ -175,20 +175,23 @@ abstract class Translates extends Functions
         if ($arg_lang == ''
             || strlen($arg_lang) != 5
             || substr($arg_lang, 2, 1) != '-'
-        )
+        ) {
             $arg_lang = '';
-        foreach ($this->_languageList as $lang) {
-            if ($arg_lang == $lang)
-                $ok_lang = $arg_lang;
         }
-        if ($ok_lang != '')
+        foreach ($this->_languageList as $lang) {
+            if ($arg_lang == $lang) {
+                $ok_lang = $arg_lang;
+            }
+        }
+        if ($ok_lang != '') {
             $this->_setLanguage($arg_lang);
-        else {
+        } else {
             $cache = $this->_sessionInstance->getSessionStoreAsString('DisplayLanguage');
-            if ($cache != '')
+            if ($cache != '') {
                 $this->_currentLanguage = $cache;
-            else
+            } else {
                 $this->_setLanguage($this->_defaultLanguage);
+            }
         }
         $this->_metrologyInstance->addLog('current language : ' . $this->_currentLanguage, Metrology::LOG_LEVEL_DEVELOP, __METHOD__, '0edc11b2');
     }
@@ -213,46 +216,57 @@ abstract class Translates extends Functions
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         //$this->_nebuleInstance->getMetrologyInstance()->addLog('ask translate (' . $lang .  ') : ' . strtok(substr($text, 0, 100), "\n"), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
-        if ($lang == '')
+        if ($lang === '') {
             $lang = $this->_currentLanguage;
+        }
 
-        if (str_starts_with($text, '<'))
+        if (str_starts_with($text, '<')) {
             return $text;
+        }
 
         $classAppTranslate = $this->_applicationInstance->getNamespace() . '\\' . 'Translate';
 
-        if (isset(Translates::TRANSLATE_TABLE[$lang][$text]))
+        if (isset(Translates::TRANSLATE_TABLE[$lang][$text])) {
             return Translates::TRANSLATE_TABLE[$lang][$text];
+        }
         if (is_a($this->_applicationModulesInstance->getCurrentModuleInstance(), '\Nebule\Library\Module')
             && isset($this->_applicationModulesInstance->getCurrentModuleInstance()::TRANSLATE_TABLE[$lang][$text])
-        )
+        ) {
             return $this->_applicationModulesInstance->getCurrentModuleInstance()::TRANSLATE_TABLE[$lang][$text];
+        }
 
         foreach ($this->_applicationModulesInstance->getModulesTranslateListName() as $module) {
-            if (isset($module::TRANSLATE_TABLE[$lang][$text]))
+            if (isset($module::TRANSLATE_TABLE[$lang][$text])) {
                 return $module::TRANSLATE_TABLE[$lang][$text];
+            }
         }
         foreach ($this->_applicationModulesInstance->getModulesListInstances() as $instance) {
-            if (isset($instance::TRANSLATE_TABLE[$lang][$text]))
+            if (isset($instance::TRANSLATE_TABLE[$lang][$text])) {
                 return $instance::TRANSLATE_TABLE[$lang][$text];
+            }
         }
 
-        if (isset(Translates::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text]))
+        if (isset(Translates::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text])) {
             return Translates::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text];
-        if (isset($classAppTranslate::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text]))
+        }
+        if (isset($classAppTranslate::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text])) {
             return $classAppTranslate::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text];
+        }
         if (is_a($this->_applicationModulesInstance->getCurrentModuleInstance(), '\Nebule\Library\Module')
             && isset($this->_applicationModulesInstance->getCurrentModuleInstance()::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text])
-        )
+        ) {
             return $this->_applicationModulesInstance->getCurrentModuleInstance()::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text];
+        }
 
         foreach ($this->_applicationModulesInstance->getModulesTranslateListName() as $module) {
-            if (isset($module::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text]))
+            if (isset($module::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text])) {
                 return $module::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text];
+            }
         }
         foreach ($this->_applicationModulesInstance->getModulesListInstances() as $instance) {
-            if (isset($instance::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text]))
+            if (isset($instance::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text])) {
                 return $instance::TRANSLATE_TABLE[self::DEFAULT_LANGUAGE][$text];
+            }
         }
 
         $this->_metrologyInstance->addLog('no translate, keep same value : ' . strtok(substr($text, 0, 100), "\n"), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '74bd1f3a');
@@ -264,7 +278,7 @@ abstract class Translates extends Functions
         //$this->_nebuleInstance->getMetrologyInstance()->addLog('ask translate (' . $lang .  ') : ' . strtok(substr($text, 0, 100), "\n"), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
         $result = '';
         foreach ($this->_applicationModulesInstance->getModulesTranslateListName() as $module) {
-            if ($module::MODULE_LANGUAGE == $lang && isset($module::TRANSLATE_TABLE[$lang][$text])) {
+            if ($module::MODULE_LANGUAGE === $lang && isset($module::TRANSLATE_TABLE[$lang][$text])) {
                 $result = $module::TRANSLATE_TABLE[$lang][$text];
                 //$this->_metrologyInstance->addLog('find translate : ' . strtok(substr($result, 0, 100), "\n"), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '65349a7b');
             }

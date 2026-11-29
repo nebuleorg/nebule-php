@@ -61,8 +61,9 @@ class Entities extends Functions
     private function _findServerEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $instance = $this->_cacheInstance->newEntity($this->_findServerEntityFromFileOID());
-        if (!$instance->getIsEntity() || $instance->getID() == '0')
+        if (!$instance->getIsEntity() || $instance->getID() == '0') {
             $instance = $this->_authoritiesInstance->getPuppetmasterInstance();
+        }
         $this->_serverEntityInstance = $instance;
         $this->_serverEntityEID = $instance->getID();
         $this->_metrologyInstance->addLog('server entity eid=' . $this->_serverEntityEID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'cdfd0e02');
@@ -71,19 +72,23 @@ class Entities extends Functions
     private function _findServerEntityFromFileOID(): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $content = file_get_contents(References::COMMAND_LOCAL_ENTITY_FILE);
-        if (is_bool($content))
+        if (is_bool($content)) {
             return '0';
+        }
         $content = strtok($content, "\n");
-        if (is_bool($content))
+        if (is_bool($content)) {
             return '0';
+        }
         $oid = htmlspecialchars(trim($content), FILTER_FLAG_ENCODE_LOW);
-        if (is_bool($oid) || $oid == '')
+        if (is_bool($oid) || $oid == '') {
             return '0';
+        }
         if (!Node::checkNID($oid, false, false)
             || !$this->_ioInstance->checkObjectPresent($oid)
             || !$this->_ioInstance->checkLinkPresent($oid)
-        )
+        ) {
             return '0';
+        }
         $this->_metrologyInstance->addLog('find server entity from file eid=' . $oid, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '811a12be');
         return $oid;
     }
@@ -124,16 +129,19 @@ class Entities extends Functions
     private function _findDefaultEntityFromOptionOID(): String {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $content = $this->_configurationInstance->getOptionFromEnvironmentAsString('defaultEntity');
-        if ($content == '')
+        if ($content == '') {
             return '0';
+        }
         $oid = htmlspecialchars(trim($content), FILTER_FLAG_ENCODE_LOW);
-        if (is_bool($oid) || $oid == '')
+        if (is_bool($oid) || $oid == '') {
             return '0';
+        }
         if (!Node::checkNID($oid, false, false)
             || !$this->_ioInstance->checkObjectPresent($oid)
             || !$this->_ioInstance->checkLinkPresent($oid)
-        )
+        ) {
             return '0';
+        }
         $this->_metrologyInstance->addLog('find default entity from config file eid=' . $oid, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'cf459003');
         return $oid;
     }
@@ -157,10 +165,12 @@ class Entities extends Functions
     private function _findGhostEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $instance = $this->_cacheInstance->newEntity($this->getFilterInput(References::COMMAND_SWITCH_GHOST, FILTER_FLAG_ENCODE_LOW));
-        if (!$instance->getIsEntity() || $instance->getID() == '0')
+        if (!$instance->getIsEntity() || $instance->getID() == '0') {
             $instance = $this->_cacheInstance->newEntity($this->_sessionInstance->getSessionStoreAsString('nebuleGhostEntityInstance'));
-        if (!$instance->getIsEntity() || $instance->getID() == '0')
+        }
+        if (!$instance->getIsEntity() || $instance->getID() == '0') {
             $instance = $this->_defaultEntityInstance;
+        }
         $this->setGhostEntity($instance);
     }
 
@@ -180,8 +190,9 @@ class Entities extends Functions
     public function setGhostEntityPrivateKeyInstance(Node $oid): bool
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($oid->getID() == '0')
+        if ($oid->getID() == '0') {
             return false;
+        }
         $this->_ghostEntityPrivateKeyInstance = $oid;
         $this->_ghostEntityPrivateKeyOID = $oid->getID();
         return true;
@@ -220,15 +231,17 @@ class Entities extends Functions
             return;
         }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitAuthenticateEntity') || $this->_ghostEntityInstance->getHavePrivateKeyPassword())
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitAuthenticateEntity') || $this->_ghostEntityInstance->getHavePrivateKeyPassword()) {
             return;
+        }
 
-        if (filter_has_var(INPUT_POST, References::COMMAND_PASSWORD))
+        if (filter_has_var(INPUT_POST, References::COMMAND_PASSWORD)) {
             $arg_pwd = $this->getFilterInput(References::COMMAND_PASSWORD);
-        elseif (filter_has_var(INPUT_GET, References::COMMAND_PASSWORD))
+        } elseif (filter_has_var(INPUT_GET, References::COMMAND_PASSWORD)) {
             $arg_pwd = htmlspecialchars(hex2bin($this->getFilterInput(References::COMMAND_PASSWORD)));
-        else
+        } else {
             return;
+        }
 
         $this->setGhostEntityPassword($arg_pwd);
     }
@@ -272,10 +285,12 @@ class Entities extends Functions
     private function _findConnectedEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $instance = $this->_cacheInstance->newEntity($this->getFilterInput(References::COMMAND_SWITCH_CONNECTED, FILTER_FLAG_ENCODE_LOW));
-        if (!$instance->getIsEntity() || $instance->getID() == '0' || !$instance->getIsUnlocked())
+        if (!$instance->getIsEntity() || $instance->getID() == '0' || !$instance->getIsUnlocked()) {
             $instance = $this->_cacheInstance->newEntity($this->_sessionInstance->getSessionStoreAsString('nebuleConnectedEntityInstance'));
-        if (!$instance->getIsEntity() || $instance->getID() == '0' || !$instance->getIsUnlocked())
+        }
+        if (!$instance->getIsEntity() || $instance->getID() == '0' || !$instance->getIsUnlocked()) {
             $instance = $this->_ghostEntityInstance;
+        }
         $this->setConnectedEntity($instance);
     }
 
@@ -311,8 +326,9 @@ class Entities extends Functions
         foreach ($this->getListEntitiesLinks() as $link) {
             $nid = $link->getParsed()['bl/rl/nid1'];
             $instance = $this->_cacheInstance->newEntity($nid);
-            if ($instance->getIsPublicKey())
+            if ($instance->getIsPublicKey()) {
                 $result[$nid] = $instance;
+            }
         }
         return $result;
     }
@@ -322,8 +338,9 @@ class Entities extends Functions
         $result = array();
         foreach ($this->getListEntitiesLinks() as $link) {
             $nid = $link->getParsed()['bl/rl/nid1'];
-            if (Node::checkNID($nid))
+            if (Node::checkNID($nid)) {
                 $result[$nid] = $nid;
+            }
         }
         return $result;
     }
@@ -344,8 +361,9 @@ class Entities extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $links = $this->getKnownEntitiesLinks();
         foreach ($links as $link) {
-            if ($link->getParsed()['bl/rl/nid2'] == $nid)
+            if ($link->getParsed()['bl/rl/nid2'] == $nid) {
                 return true;
+            }
         }
         return false;
     }
@@ -364,9 +382,11 @@ class Entities extends Functions
     public function getIsKnownByEntity(string $nid): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $links = $this->getKnownByEntitiesLinks();
-        foreach ($links as $link)
-            if ($link->getParsed()['bl/rl/nid1'] == $nid)
+        foreach ($links as $link) {
+            if ($link->getParsed()['bl/rl/nid1'] == $nid) {
                 return true;
+            }
+        }
         return false;
     }
 }

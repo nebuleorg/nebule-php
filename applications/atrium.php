@@ -166,8 +166,9 @@ jmzbvh4fH38zMjLyLqhlcxyHnJycnG9vb39cXFz84A+4nh4mz/00iyzgv3sd/wY9bBdgOXr2vwAAAABJ
 
     public function displayCSS(): void {
         $backgroundObject = $this->_cacheInstance->newNodeByType($this::DEFAULT_CSS_BACKGROUND);
-        if ($this->_nebuleInstance->getNodeIsRID($backgroundObject))
+        if ($this->_nebuleInstance->getNodeIsRID($backgroundObject)) {
             $backgroundObject = $backgroundObject->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
+        }
         $background = $backgroundObject->getUpdateNID();
         ?>
 

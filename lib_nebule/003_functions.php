@@ -52,8 +52,9 @@ class Functions
 
     public function setEnvironmentLibrary(nebule $nebuleInstance): void {
 //        $nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, $this::class . '::' . __METHOD__, '1111c0de');
-        if ($this->_environmentLibrarySet)
+        if ($this->_environmentLibrarySet) {
             return;
+        }
         $this->_environmentLibrarySet = true;
 
         $this->_nebuleInstance = $nebuleInstance;
@@ -74,8 +75,9 @@ class Functions
 
     public function setEnvironmentApplication(Applications $applicationInstance): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, $this::class . '::' . __METHOD__, '1111c0de');
-        if ($this->_environmentApplicationSet)
+        if ($this->_environmentApplicationSet) {
             return;
+        }
         $this->_environmentApplicationSet = true;
 
         $this->_applicationInstance = $applicationInstance;
@@ -90,8 +92,9 @@ class Functions
      */
     public function initialisation(): void {
 //        $this->_metrologyInstance->addLog('track functions ' . get_class($this), Metrology::LOG_LEVEL_FUNCTION, $this::class . '::' . __METHOD__, '1111c0de');
-        if ($this->_initialisationSet)
+        if ($this->_initialisationSet) {
             return;
+        }
         $this->_initialisationSet = true;
 
         $this->_initialisation();
@@ -140,24 +143,26 @@ class Functions
     public function getTypedInstanceFromNID(string $nid): Node {
         $social = 'all';
 
-        if ($nid == '0'
-            || $nid == ''
-        )
+        if ($nid === '0'
+            || $nid === ''
+        ) {
             $instance = $this->_cacheInstance->newNodeByType('0');
-        else {
+        } else {
             $instance = $this->_cacheInstance->newNode($nid);
-            if ($instance->getIsEntity($social))
+            if ($instance->getIsEntity($social)) {
                 $instance = $this->_cacheInstance->newEntity($nid);
-            elseif ($instance->getIsConversation($social))
+            } elseif ($instance->getIsConversation($social)) {
                 $instance = $this->_cacheInstance->newNodeByType($nid, \Nebule\Library\Cache::TYPE_CONVERSATION);
-            elseif ($instance->getIsGroup($social))
+            } elseif ($instance->getIsGroup($social)) {
                 $instance = $this->_cacheInstance->newGroup($nid);
-            else {
+            } else {
                 $protected = $instance->getMarkProtected();
-                if ($protected)
+                if ($protected) {
                     $instance = $this->_cacheInstance->newNode($instance->getID());
-                if ($instance->getType('all') == References::REFERENCE_OBJECT_ENTITY)
+                }
+                if ($instance->getType('all') == References::REFERENCE_OBJECT_ENTITY) {
                     $instance = $this->_cacheInstance->newEntity($nid);
+                }
             }
         }
 
@@ -166,33 +171,51 @@ class Functions
 
     public function dateCompare($chr1, $mod1, $chr2, $mod2): int {
         // FIXME comparateur universel sur multiples formats de dates...
-        if ($chr1 != '0') return 0;
-        if ($chr2 != '0') return 0;
-        if ($mod1 == '') return 0;
-        if ($mod2 == '') return 0;
+        if ($chr1 != '0') {
+            return 0;
+        }
+        if ($chr2 != '0') {
+            return 0;
+        }
+        if ($mod1 == '') {
+            return 0;
+        }
+        if ($mod2 == '') {
+            return 0;
+        }
 
-        if ($mod1 == $mod2) return 0;
+        if ($mod1 == $mod2) {
+            return 0;
+        }
 
-        if (strlen($mod1) > strlen($mod2)) $mod1 = substr($mod1, 0, strlen($mod2));
-        if (strlen($mod2) > strlen($mod1)) $mod2 = substr($mod2, 0, strlen($mod1));
+        if (strlen($mod1) > strlen($mod2)) {
+            $mod1 = substr($mod1, 0, strlen($mod2));
+        }
+        if (strlen($mod2) > strlen($mod1)) {
+            $mod2 = substr($mod2, 0, strlen($mod1));
+        }
 
-        if (extension_loaded('bcmath'))
+        if (extension_loaded('bcmath')) {
             return bccomp($mod1, $mod2);
+        }
 
         $mod1 = ltrim($mod1, '0') ?: '0';
         $mod2 = ltrim($mod2, '0') ?: '0';
-        if (strlen($mod1) > strlen($mod2))
+        if (strlen($mod1) > strlen($mod2)) {
             return 1;
-        elseif (strlen($mod1) < strlen($mod2))
+        } elseif (strlen($mod1) < strlen($mod2)) {
             return -1;
+        }
         return strcmp($mod1, $mod2);
     }
 
     public function getYoungestLink(array $links): ?LinkRegister {
         $resultLink=$links[0];
-        foreach ($links as $link)
-            if ($this->dateCompare($link->getParsed()['bl/rc/mod'],$link->getParsed()['bl/rc/chr'],$resultLink->getParsed()['bl/rc/mod'],$resultLink->getParsed()['bl/rc/chr']) > 0)
+        foreach ($links as $link) {
+            if ($this->dateCompare($link->getParsed()['bl/rc/mod'],$link->getParsed()['bl/rc/chr'],$resultLink->getParsed()['bl/rc/mod'],$resultLink->getParsed()['bl/rc/chr']) > 0) {
                 $resultLink = $link;
+            }
+        }
         return $resultLink;
     }
 
@@ -210,8 +233,9 @@ class Functions
         if (!$this->_configurationInstance->checkBooleanOptions(array('unlocked','permitWrite','permitWriteObject','permitWriteLink'))
             || strlen($text) == 0
             || $protect // TODO
-        )
+        ) {
             return '';
+        }
 
         $textOID = $this->getNidFromData($text);
         $this->_ioInstance->setObject($textOID, $text);
@@ -220,8 +244,9 @@ class Functions
         $link = 'l>' . $textOID . '>' . $propertyOID . '>' . $propertyRID;
         $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
         $newLink = new LinkRegister($this->_nebuleInstance, $link, $newBlockLink);
-        if ($obfuscate && !$newLink->setObfuscate())
+        if ($obfuscate && !$newLink->setObfuscate()) {
             return '';
+        }
         $newBlockLink->signwrite($this->_entitiesInstance->getGhostEntityInstance());
 
         return $textOID;
@@ -229,8 +254,9 @@ class Functions
 
     public function getNidFromData(string $data, string $algo = ''): string
     {
-        if ($algo == '')
+        if ($algo === '') {
             $algo = $this->_configurationInstance->getOptionAsString('cryptoHashAlgorithm');
+        }
         return $this->_cryptoInstance->hash($data, $algo) . '.' . $algo;
     }
 
@@ -247,18 +273,21 @@ class Functions
      * @return string
      */
     public function getFilterInput(string $name, int $flag=0, bool $logContent=true, bool $noTrim = false): string {
-        if ($name == '')
+        if ($name === '') {
             return '';
+        }
         $arg = '';
         $type = 'POST';
         try {
             if (filter_has_var(INPUT_POST, $name)) {
                 $arg = filter_input(INPUT_POST, $name, FILTER_SANITIZE_STRING, $flag);
                 //$this->_nebuleInstance->getMetrologyInstance()->addLog('DEBUGGING POST name=' . $name . ' arg=' . $arg, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-                if ($arg === false || $arg === null)
+                if ($arg === false || $arg === null) {
                     $arg = '';
-                if (! $noTrim)
+                }
+                if (! $noTrim) {
                     $arg = trim($arg);
+                }
             }
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog("error reading '$name' on POST "
@@ -272,10 +301,12 @@ class Functions
                 if (filter_has_var(INPUT_GET, $name)) {
                     $arg = filter_input(INPUT_GET, $name, FILTER_SANITIZE_STRING, $flag);
                     //$this->_nebuleInstance->getMetrologyInstance()->addLog('DEBUGGING GET name=' . $name . ' arg=' . $arg, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-                    if ($arg === false || $arg === null)
+                    if ($arg === false || $arg === null) {
                         $arg = '';
-                    if (! $noTrim)
+                    }
+                    if (! $noTrim) {
                         $arg = trim($arg);
+                    }
                 }
             } catch (\Throwable $e) {
                 $this->_metrologyInstance->addLog("error reading '$name' on GET "
@@ -284,12 +315,13 @@ class Functions
                     . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '40aeb7cd');
             }
         }
-        if ($arg == '')
+        if ($arg == '') {
             $this->_metrologyInstance->addLog("get filtered input '$name' not present", Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'd15e6dba');
-        else {
+        } else {
             $argContent = $arg;
-            if (!$logContent)
+            if (!$logContent) {
                 $argContent = '-censored-';
+            }
             $this->_metrologyInstance->addLog("get filtered input '$name' type $type result=$argContent", Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'cf05e78e');
         }
         return $arg;

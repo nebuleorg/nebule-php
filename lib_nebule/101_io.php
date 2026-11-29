@@ -84,16 +84,19 @@ class io extends Functions implements ioInterface {
      * @see ioInterface::getLocation()
      */
     public function getLocation(): string {
-        if (get_class($this)::LOCALISATION == '' && ! is_null($this->_defaultInstance))
+        if (get_class($this)::LOCALISATION == '' && ! is_null($this->_defaultInstance)) {
             return $this->_defaultInstance->getLocation();
+        }
         return get_class($this)::LOCALISATION;
     }
 
     private function _getInstanceByURL(string $url): ioInterface {
         $return = $this->_defaultInstance;
-        foreach ($this->_listFilterStrings as $type => $pattern)
-            if (preg_match($pattern, $url))
+        foreach ($this->_listFilterStrings as $type => $pattern) {
+            if (preg_match($pattern, $url)) {
                 $return =  $this->_listInstances[$type];
+            }
+        }
         if (!is_a($return, 'Nebule\Library\io')) {
             $return = $this;
         }
@@ -103,8 +106,9 @@ class io extends Functions implements ioInterface {
     public function getModulesList(): array { return $this->_listTypes; }
 
     public function getModuleByType(string $type): ioInterface {
-        if (isset($this->_listInstances[$type]))
+        if (isset($this->_listInstances[$type])) {
             return $this->_listInstances[$type];
+        }
         return $this->_defaultInstance;
     }
 
@@ -119,8 +123,9 @@ class io extends Functions implements ioInterface {
      * @see ioInterface::setFilesTranscodeKey()
      */
     public function setFilesTranscodeKey(string &$key): void {
-        foreach ($this->_listClasses as $instance)
+        foreach ($this->_listClasses as $instance) {
             $instance->setFilesTranscodeKey($key);
+        }
     }
 
     /**
@@ -128,8 +133,9 @@ class io extends Functions implements ioInterface {
      * @see ioInterface::unsetFilesTranscodeKey()
      */
     public function unsetFilesTranscodeKey(): void {
-        foreach ($this->_listClasses as $instance)
+        foreach ($this->_listClasses as $instance) {
             $instance->unsetFilesTranscodeKey();
+        }
     }
 
     /**

@@ -328,12 +328,13 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
         if ($this->_applicationInstance::USE_MODULES) {
             // Extract list of modules, must not be empty.
             $listModules = $this->_applicationInstance->getModulesListInstances();
-            if (sizeof($listModules) == 0)
+            if (sizeof($listModules) == 0) {
                 return;
+            }
             // Extract names of commands on these modules.
             $this->_listDisplayModes = array(0 => $displayClass::DEFAULT_DISPLAY_MODE);
             foreach ($listModules as $module) {
-                if ($module::MODULE_COMMAND_NAME != ''
+                if ($module::MODULE_COMMAND_NAME !== ''
                     && strtolower($module::MODULE_TYPE) == 'application'
                 ) {
                     $mode = $module::MODULE_COMMAND_NAME;
@@ -346,8 +347,9 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
         $modeARG = $this->getFilterInput(self::COMMAND_DISPLAY_MODE, FILTER_FLAG_ENCODE_LOW);
         $okModeARG = false;
         foreach ($this->_listDisplayModes as $name) {
-            if ($modeARG == $name)
+            if ($modeARG == $name) {
                 $okModeARG = true;
+            }
         }
         if ($okModeARG) {
             $this->_metrologyInstance->addLog('ask mode : ' . $modeARG, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '43714573');
@@ -355,20 +357,23 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
         } else {
             $cache = $this->_sessionInstance->getSessionStoreAsString($this->_applicationInstance::APPLICATION_NAME . 'DisplayMode');
             if ($cache !== false
-                && $cache != '')
+                && $cache != '') {
                 $this->_currentDisplayMode = $cache;
-            else
+            } else {
                 $this->_currentDisplayMode = $displayClass::DEFAULT_DISPLAY_MODE;
+            }
         }
 
         // Verify mode
         $okMode = false;
         foreach ($this->_listDisplayModes as $name) {
-            if ($modeARG == $name)
+            if ($modeARG == $name) {
                 $okMode = true;
+            }
         }
-        if (! $okMode)
+        if (! $okMode) {
             $this->_currentDisplayMode = $displayClass::DEFAULT_DISPLAY_MODE;
+        }
 
         $this->_sessionInstance->setSessionStoreAsString($this->_applicationInstance::APPLICATION_NAME . 'DisplayMode', $this->_currentDisplayMode);
         $this->_metrologyInstance->addLog('current mode : ' . $this->_currentDisplayMode, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'bda64a7b');
@@ -440,21 +445,25 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
             // Lit les vues déclarées.
             $list_views_names = $this->_currentModuleInstance::MODULE_REGISTERED_VIEWS;
             // Si demande la vue par défaut.
-            if ($arg_view == 'default')
+            if ($arg_view == 'default') {
                 $arg_view = $this->_currentModuleInstance::MODULE_DEFAULT_VIEW;
+            }
         } else {
-            foreach ($this->_listDisplayViews as $view)
+            foreach ($this->_listDisplayViews as $view) {
                 $list_views_names[$view] = $view;
+            }
         }
 
         // Recherche une vue connue.
         $ok_view = false;
         foreach ($list_views_names as $name) {
-            if ($arg_view == $name)
+            if ($arg_view == $name) {
                 $ok_view = true;
+            }
         }
-        if ($arg_view == 'menu')
+        if ($arg_view == 'menu') {
             $ok_view = true;
+        }
 
         if ($ok_view) // Si la vue est connue.
         {
@@ -467,15 +476,18 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
             // S'il existe une variable de session pour la vue, la lit.
             if ($cache !== false
                 && $cache != ''
-            )
+            ) {
                 $this->_currentDisplayView = $cache;
-            else // Sinon active la vue par defaut.
+            } else {
+                // Sinon active la vue par defaut.
+            }
             {
                 // Si activé, extrait les modes.
-                if ($this->_applicationInstance::USE_MODULES && is_a($this->_currentModuleInstance, 'Nebule\Library\Module'))
+                if ($this->_applicationInstance::USE_MODULES && is_a($this->_currentModuleInstance, 'Nebule\Library\Module')) {
                     $this->_currentDisplayView = $this->_currentModuleInstance::MODULE_DEFAULT_VIEW;
-                else
+                } else {
                     $this->_currentDisplayView = self::DEFAULT_DISPLAY_VIEW;
+                }
                 // Ecrit dans le cache.
                 $this->_sessionInstance->setSessionStoreAsString($this->_applicationInstance::APPLICATION_NAME . 'DisplayView', $this->_currentDisplayView);
             }
@@ -495,8 +507,9 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
      */
     protected function _findInlineContentID(): void {
         $arg_id = $this->getFilterInput(self::COMMAND_INLINE_CONTENT, FILTER_FLAG_ENCODE_LOW);
-        if ($arg_id != '')
+        if ($arg_id != '') {
             $this->_inlineContentID = $arg_id;
+        }
 
         $this->_metrologyInstance->addLog('find sub display : ' . $this->_inlineContentID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '046d378a');
     }
@@ -523,10 +536,11 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
      * @return boolean
      */
     public function registerInlineContentID(string $id, string $options = ''): bool {
-        if ($id == ''
-            || $id == '0'
-        )
+        if ($id === ''
+            || $id === '0'
+        ) {
             return false;
+        }
 
         $this->_inlineContentIndex[$id] = $id;
         $this->_inlineContentOptions[$id] = $options;
@@ -542,28 +556,33 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
     }
 
     protected function _displayInlineContentID(): bool {
-        if (sizeof($this->_inlineContentIndex) == 0)
+        if (sizeof($this->_inlineContentIndex) == 0) {
             return true;
+        }
 
         echo "<script language=\"javascript\" type=\"text/javascript\">\n<!--\n";
         //$url = '?' . self::COMMAND_DISPLAY_MODE . '=' . $this->_currentDisplayMode
         //    . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_currentDisplayView;
         $url = '?';
         foreach ($_GET as $key => $value) {
-            if (str_starts_with($key, 'action_') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE)
+            if (str_starts_with($key, 'action_') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE) {
                 continue;
-            if ($url != '?')
+            }
+            if ($url != '?') {
                 $url .= '&';
+            }
             $url .= $key;
-            if ($value != '')
+            if ($value != '') {
                 $url .= '=' . $value;
+            }
         }
         foreach ($this->_inlineContentIndex as $id) {
             $option = '';
             if (isset($this->_inlineContentOptions[$id])
                 && $this->_inlineContentOptions[$id] != ''
-            )
+            ) {
                 $option = '&' . $this->_inlineContentOptions[$id];
+            }
             echo "setTimeout(replaceInlineContentFromURL('" . $id . "', '" . $url
                 . '&' . self::COMMAND_INLINE . '&' . self::COMMAND_INLINE_CONTENT . '=' . $id
                 . $option . "'), 20);\n";
@@ -1483,8 +1502,9 @@ input[type=password], input[type=text], input[type=email] {
 
 
     public function commonScripts(): void {
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitJavaScript'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitJavaScript')) {
             return;
+        }
         ?>
 
         <script language="javascript" type="text/javascript">
@@ -1666,12 +1686,13 @@ input[type=password], input[type=text], input[type=email] {
         //$this->_configureLinks();
         $this->_preDisplay();
 
-        if ($this->getHaveInput(self::COMMAND_CSS))
+        if ($this->getHaveInput(self::COMMAND_CSS)) {
             $this->_displayCSS();
-        elseif ($this->getHaveInput(self::COMMAND_INLINE))
+        } elseif ($this->getHaveInput(self::COMMAND_INLINE)) {
             $this->_displayInline();
-        else
+        } else {
             $this->_displayFull();
+        }
     }
 
     protected function _displayFull(): void {
@@ -1768,10 +1789,11 @@ input[type=password], input[type=text], input[type=email] {
     }
 
     protected function _displayActions(): void {
-        if ($this->_entitiesInstance->getConnectedEntityIsUnlocked())
+        if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
             echo '<div class="layout-footer footerUnlock">' . "\n";
-        else
+        } else {
             echo '<div class="layout-footer footer">' . "\n";
+        }
         $this->_displayClassifications();
         $this->displayInlineLastAction();
         echo '</div>' . "\n";
@@ -1782,11 +1804,13 @@ input[type=password], input[type=text], input[type=email] {
         $classification = $this->_configurationInstance->getOptionAsString('displayClassification');
         if ( $classification != '' ) {
             $fg = preg_replace('/[^0-9a-f]/', '', $this->_configurationInstance->getOptionAsString('displayClassificationFG'));
-            if (strlen($fg) != 6)
+            if (strlen($fg) != 6) {
                 $fg = 'ff0000';
+            }
             $bg = preg_replace('/[^0-9a-f]/', '', $this->_configurationInstance->getOptionAsString('displayClassificationBG'));
-            if (strlen($bg) != 6)
+            if (strlen($bg) != 6) {
                 $bg = 'ffffff';
+            }
             $style = 'color: #' . $fg . '; background-color: #' . $bg . ';';
             echo '<p style="' . $style . '">' . $classification . "</p>\n";
         }
@@ -1814,10 +1838,11 @@ input[type=password], input[type=text], input[type=email] {
 
 
     protected function _displayHeader(): void {
-        if ($this->_entitiesInstance->getConnectedEntityIsUnlocked())
+        if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
             echo '<div class="layout-header headerUnlock">' . "\n";
-        else
+        } else {
             echo '<div class="layout-header header">' . "\n";
+        }
         echo '<div class="header-left">' . "\n";
         $this->_displayHeaderLeft();
         echo '</div>' . "\n";
@@ -1863,8 +1888,9 @@ input[type=password], input[type=text], input[type=email] {
 
     protected function _displayMenuApplications(): void {
         $linkApplicationWebsite = $this->_applicationInstance::APPLICATION_WEBSITE;
-        if (strpos($this->_applicationInstance::APPLICATION_WEBSITE, '://') === false)
+        if (strpos($this->_applicationInstance::APPLICATION_WEBSITE, '://') === false) {
             $linkApplicationWebsite = 'http://' . $this->_applicationInstance::APPLICATION_WEBSITE;
+        }
         ?>
 
         <div class="layout-menu-applications" id="layout-menu-applications">
@@ -1924,8 +1950,9 @@ input[type=password], input[type=text], input[type=email] {
 
         // Call for actions of the current module for this display mode
         foreach ($modules as $module) {
-            if ($module::MODULE_COMMAND_NAME != $this->_currentDisplayMode)
+            if ($module::MODULE_COMMAND_NAME != $this->_currentDisplayMode) {
                 continue;
+            }
             $moduleName = $module->getTranslate($module::MODULE_MENU_NAME);
             $currentModuleName = $module::MODULE_MENU_NAME;
             $appHookList = $module->getHookList('selfMenu', $this->_nebuleInstance->getCurrentObjectInstance());
@@ -1933,13 +1960,16 @@ input[type=password], input[type=text], input[type=email] {
                 foreach ($appHookList as $appHook) {
                     if ($appHook['name'] != '') {
                         $icon = $appHook['icon'];
-                        if ($icon == '')
+                        if ($icon == '') {
                             $icon = $module::MODULE_LOGO;
-                        if ($icon == '')
+                        }
+                        if ($icon == '') {
                             $icon = self::DEFAULT_ICON_IMLOG;
+                        }
                         $desc = $this->_translateInstance->getTranslate($appHook['desc']);
-                        if ($desc == '')
+                        if ($desc == '') {
                             $desc = '&nbsp;';
+                        }
                         $list[] = array(
                                 'icon' => $icon,
                                 'title' => $this->_translateInstance->getTranslate($appHook['name']),
@@ -1956,21 +1986,25 @@ input[type=password], input[type=text], input[type=email] {
 
         // Call for actions of the others modules for this display mode
         foreach ($modules as $module) {
-            if ($module::MODULE_COMMAND_NAME == $this->_currentDisplayMode)
+            if ($module::MODULE_COMMAND_NAME == $this->_currentDisplayMode) {
                 continue;
+            }
             $moduleName = $module->getTranslate($module::MODULE_MENU_NAME);
             $appHookList = $module->getHookList($currentModuleName . 'SelfMenu', $this->_nebuleInstance->getCurrentObjectInstance());
             if (sizeof($appHookList) != 0) {
                 foreach ($appHookList as $appHook) {
                     if ($appHook['name'] != '') {
                         $icon = $appHook['icon'];
-                        if ($icon == '')
+                        if ($icon == '') {
                             $icon = $module::MODULE_LOGO;
-                        if ($icon == '')
+                        }
+                        if ($icon == '') {
                             $icon = self::DEFAULT_ICON_IMLOG;
+                        }
                         $desc = $module->getTranslate($appHook['desc']);
-                        if ($desc == '')
+                        if ($desc == '') {
                             $desc = '&nbsp;';
+                        }
                         $list[] = array(
                                 'icon' => $icon,
                                 'title' => $module->getTranslate($appHook['name']),
@@ -2026,13 +2060,16 @@ input[type=password], input[type=text], input[type=email] {
                     $appViewList = $module::MODULE_APP_VIEW_LIST;
                     for ($i = 0; $i < sizeof($appTitleList); $i++) {
                         $icon = $appIconList[$i];
-                        if ($icon == '')
+                        if ($icon == '') {
                             $icon = $module::MODULE_LOGO;
-                        if ($icon == '')
+                        }
+                        if ($icon == '') {
                             $icon = self::DEFAULT_ICON_LSTOBJ;
+                        }
                         $desc = $module->getTranslate($appDescList[$i]);
-                        if ($desc == '')
+                        if ($desc == '') {
                             $desc = '&nbsp;';
+                        }
                         $list[] = array(
                                 'icon' => $icon,
                                 'title' => $module->getTranslate($appTitleList[$i]),
@@ -2069,8 +2106,9 @@ input[type=password], input[type=text], input[type=email] {
                     }
                 }
             }
-            if (! $ok)
+            if (! $ok) {
                 $this->_displayErrorModuleContent();
+            }
         }
         $this->_displayInlineContentID();
     }
@@ -2141,8 +2179,9 @@ input[type=password], input[type=text], input[type=email] {
 
     public function setUrlLinkPrefix(string $type, string $prefixURL): void
     {
-        if ($type == '')
+        if ($type === '') {
             return;
+        }
         $this->_urlLinkPrefix[$type] = $prefixURL;
     }
 
@@ -2212,11 +2251,12 @@ input[type=password], input[type=text], input[type=email] {
     {
         $result = '';
         $unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
-        if ($size != 'full'
-            && $size != 'half'
-            && $size != 'small'
-        )
+        if ($size !== 'full'
+            && $size !== 'half'
+            && $size !== 'small'
+        ) {
             $size = 'half';
+        }
 
         // Détermine si c'est un groupe.
         $isGroup = $object->getIsGroup('all');
@@ -2266,32 +2306,36 @@ input[type=password], input[type=text], input[type=email] {
             } else
                 $result .= $this->getDisplayMessageError('::display:content:errorNotAvailable');
         } elseif ($isGroup) {
-            if (!is_a($object, 'Group'))
+            if (!is_a($object, 'Group')) {
                 $object = $this->_cacheInstance->newGroup($object->getID());
+            }
             $isClosed = $object->getMarkClosed();
 
             $result = '<div class="text">' . "\n\t<p>"
                 . sprintf($this->_translateInstance->getTranslate('::UniqueID'),
                     $this->convertInlineObjectColorIcon($object) . ' ' . '<b>' . $object->getID() . "</b>\n");
-            if ($isClosed)
+            if ($isClosed) {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::closeGroup') . ".\n";
-            else
+            } else {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::openGroup') . ".\n";
+            }
             $result .= "\t</p>\n</div>\n";
 
             unset($isOpened, $isClosed);
         } elseif ($isConversation) {
-            if (!is_a($object, 'Conversation'))
+            if (!is_a($object, 'Conversation')) {
                 $object = $this->_cacheInstance->newNodeByType($object->getID(), \Nebule\Library\Cache::TYPE_CONVERSATION);
+            }
             $isClosed = $object->getMarkClosed();
 
             $result = '<div class="text">' . "\n\t<p>"
                 . sprintf($this->_translateInstance->getTranslate('::UniqueID'),
                     $this->convertInlineObjectColorIcon($object) . ' ' . '<b>' . $object->getID() . "</b>\n");
-            if ($isClosed)
+            if ($isClosed) {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::closeConversation') . ".\n";
-            else
+            } else {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::openConversation') . ".\n";
+            }
             $result .= "\t</p>\n</div>\n";
 
             unset($isClosed);
@@ -2317,11 +2361,12 @@ input[type=password], input[type=text], input[type=email] {
     {
         $result = '';
         $unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
-        if ($size != 'full'
-            && $size != 'half'
-            && $size != 'small'
-        )
+        if ($size !== 'full'
+            && $size !== 'half'
+            && $size !== 'small'
+        ) {
             $size = 'half';
+        }
 
         $nid = $object->getID();
 
@@ -2337,9 +2382,9 @@ input[type=password], input[type=text], input[type=email] {
         $type = $this->_translateInstance->getTranslate($typemime);
 
         // Affichage du contenu.
-        if ($danger)
+        if ($danger) {
             $result .= $this->getDisplayMessageError('::display:content:errorBan');
-        elseif ($protected
+        } elseif ($protected
             && $nid == $object->getProtectedID()
         ) {
             $result .= $this->getDisplayMessageWarning('::display:content:warningObjectProtected');
@@ -2359,38 +2404,42 @@ input[type=password], input[type=text], input[type=email] {
             $result .= "</div>\n";
             unset($unprotectedObject, $unprotectedName, $unprotectedTypemime, $htlink);
         } elseif ($ispresent) {
-            if ($warning)
+            if ($warning) {
                 $result .= $this->getDisplayMessageWarning('::display:content:warningTaggedWarning');
+            }
             if ($protected
                 && $unlocked
                 && $permitWarnProtected
-            )
+            ) {
                 $result .= $this->getDisplayMessageWarning('::display:content:warningObjectProtected');
+            }
             $divOpen = "<div class=\"textcontent" . $size . "\">\n\t";
             $divClose = "\n</div>\n";
             switch ($typemime) {
                 case References::REFERENCE_OBJECT_PNG :
                 case References::REFERENCE_OBJECT_JPEG :
                     $content = $object->getContent(0);
-                    if ($content != null)
+                    if ($content != null) {
                         $result = $result . $divOpen . '<img src="?o=' . $nid
                             . '" alt="Image ' . $nid . '">' . $divClose;
-                    else {
-                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash'))
+                    } else {
+                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash')) {
                             $result .= $this->getDisplayMessageWarning('::display:content:warningTooBig');
-                        else
+                        } else {
                             $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
+                        }
                     }
                     break;
                 case References::REFERENCE_OBJECT_TEXT :
                     $content = htmlspecialchars($object->getContent(0));
-                    if ($content != null)
+                    if ($content != null) {
                         $result = $result . $divOpen . '<p>' . $content . '</p>' . $divClose;
-                    else {
-                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash'))
+                    } else {
+                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash')) {
                             $result .= $this->getDisplayMessageWarning('::display:content:warningTooBig');
-                        else
+                        } else {
                             $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
+                        }
                     }
                     unset($content);
                     break;
@@ -2400,36 +2449,39 @@ input[type=password], input[type=text], input[type=email] {
                 case References::REFERENCE_OBJECT_APP_PHP :
                 case References::REFERENCE_OBJECT_PHP :
                     $content = htmlspecialchars($object->getContent(0));
-                    if ($content != null)
+                    if ($content != null) {
                         $result = $result . $divOpen . '<pre>' . $content . '</pre>' . $divClose;
-                    else {
-                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash'))
+                    } else {
+                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash')) {
                             $result .= $this->getDisplayMessageWarning('::display:content:warningTooBig');
-                        else
+                        } else {
                             $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
+                        }
                     }
                     unset($content);
                     break;
                 case References::REFERENCE_OBJECT_MP3 :
                     $content = $object->getContent(0);
-                    if ($content != null)
+                    if ($content != null) {
                         $result = $result . $divOpen . '<br /><audio controls><source src="?o=' . $nid . '" type="audio/mp3" />' . $this->_translateInstance->getTranslate('::warn_NoAudioTagSupport') . '</audio><br />' . $divClose;
-                    else {
-                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash'))
+                    } else {
+                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash')) {
                             $result .= $this->getDisplayMessageWarning('::display:content:warningTooBig');
-                        else
+                        } else {
                             $result .= $this->getDisplayMessageError('::display:content:errorNotAvailable');
+                        }
                     }
                     break;
                 case References::REFERENCE_OBJECT_OGG :
                     $content = $object->getContent(0);
-                    if ($content != null)
+                    if ($content != null) {
                         $result = $result . $divOpen . '<br /><audio controls><source src="?o=' . $nid . '" type="audio/ogg" />' . $this->_translateInstance->getTranslate('::warn_NoAudioTagSupport') . '</audio><br />' . $divClose;
-                    else {
-                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash'))
+                    } else {
+                        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckObjectHash')) {
                             $result .= $this->getDisplayMessageWarning('::display:content:warningTooBig');
-                        else
+                        } else {
                             $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
+                        }
                     }
                     break;
                 case References::REFERENCE_OBJECT_CRYPT_RSA :
@@ -2458,24 +2510,29 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function convertImage(Node $oid, string $alt = '', string $class = '', string $id = '', string $args = ''): string
     {
-        if ($oid->getID() == '0')
+        if ($oid->getID() == '0') {
             return '';
+        }
 
         $result = '<img src="/' . References::OBJECTS_FOLDER . '/' . $oid->getID() . '"';
 
-        if ($alt == '')
+        if ($alt === '') {
             $alt = $oid->getID();
+        }
         $alt = $this->_translateInstance->getTranslate($alt);
         $result .= ' alt="' . $alt . '" title="' . $alt . '"';
 
-        if ($class != '')
+        if ($class !== '') {
             $result .= ' class="' . $class . '"';
+        }
 
-        if ($id != '')
+        if ($id !== '') {
             $result .= ' id="' . $id . '"';
+        }
 
-        if ($args != '')
+        if ($args !== '') {
             $result .= ' ' . $args;
+        }
 
         $result .= ' />';
         return $result;
@@ -2489,8 +2546,9 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function convertImageURL(Node $oid): string
     {
-        if ($oid->getID() == '0')
+        if ($oid->getID() == '0') {
             return '';
+        }
 
         $obj = $oid->getID();
         return References::OBJECTS_FOLDER . '/' . $obj;
@@ -2528,18 +2586,21 @@ input[type=password], input[type=text], input[type=email] {
     {
         $nid = $oid->getID();
 
-        if ($nid == '0')
+        if ($nid == '0') {
             return '';
+        }
 
-        if ($this->_nebuleInstance->getNodeIsRID($oid))
+        if ($this->_nebuleInstance->getNodeIsRID($oid)) {
             $oid = $oid->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
+        }
 
         $uid = $this->_getImageUpdate($oid);
 
-        if ($uid == $nid)
+        if ($uid == $nid) {
             $newObjectInstance = $oid;
-        else
+        } else {
             $newObjectInstance = $this->_cacheInstance->newNodeByType($uid);
+        }
 
         return $this->convertImage($newObjectInstance, $alt, $class, $id, $args);
     }
@@ -2574,15 +2635,17 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function convertReferenceImage(Node $oid, string $alt = '', string $class = '', string $id = '', string $args = ''): string
     {
-        if ($oid->getID() == '0')
+        if ($oid->getID() == '0') {
             return '';
+        }
 
         $uid = $this->getImageByReference($oid);
 
-        if ($uid->getID() == $oid->getID())
+        if ($uid->getID() == $oid->getID()) {
             $newObjectInstance = $oid;
-        else
+        } else {
             $newObjectInstance = $this->_cacheInstance->newNodeByType($uid->getID());
+        }
 
         return $this->convertImage($newObjectInstance, $alt, $class, $id, $args);
     }
@@ -2631,12 +2694,15 @@ input[type=password], input[type=text], input[type=email] {
      */
     private function _truncateName(string $name, int $maxsize = 0): string
     {
-        if ($maxsize == 0 || $maxsize > $this->_configurationInstance->getOptionUntyped('displayNameSize'))
+        if ($maxsize === 0 || $maxsize > $this->_configurationInstance->getOptionUntyped('displayNameSize')) {
             $maxsize = $this->_configurationInstance->getOptionUntyped('displayNameSize');
-        if ($maxsize < 4)
+        }
+        if ($maxsize < 4) {
             $maxsize = 4;
-        if (strlen($name) > $maxsize)
+        }
+        if (strlen($name) > $maxsize) {
             $name = substr($name, 0, ($maxsize - 3)) . '...';
+        }
         return $name;
     }
 
@@ -2661,10 +2727,12 @@ input[type=password], input[type=text], input[type=email] {
      */
     private function _prepareDefaultNodeLinkURL(Node $object, string $linkURL = ''): string
     {
-        if ($linkURL != '')
+        if ($linkURL !== '') {
             return $linkURL;
-        if (isset($this->_urlLinkPrefix[get_class($object)]))
+        }
+        if (isset($this->_urlLinkPrefix[get_class($object)])) {
             return $this->_urlLinkPrefix[get_class($object)] . $object->getID();
+        }
         return $this->_urlLinkPrefix['default'] . $object->getID();
 
         /*if (is_a($object, 'Nebule\Library\Entity')) // TODO switch !
@@ -2704,20 +2772,25 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function convertHypertextLink(string $text, string $htlink, string $color = '', string $class = '', string $id = ''): string
     {
-        if ($text == '')
+        if ($text === '') {
             return '';
+        }
 
-        if ($htlink == '')
+        if ($htlink === '') {
             return $text;
+        }
 
-        if ($color != '')
+        if ($color !== '') {
             $color = ' style="background:' . $color . ';"';
+        }
 
-        if ($class != '')
+        if ($class !== '') {
             $class = ' class="' . $class . '"';
+        }
 
-        if ($id != '')
+        if ($id !== '') {
             $id = ' id="' . $id . '"';
+        }
 
         $text = $this->_translateInstance->getTranslate($text);
         return '<a href="' . $htlink . '"' . $color . $class . $id . '>' . $text . '</a>';
@@ -2746,12 +2819,13 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function convertDate(string $date): string
     {
-        if (substr($date, 10, 1) == 'T')
+        if (substr($date, 10, 1) == 'T') {
             $ret = substr($date, 8, 2) . '/' . substr($date, 5, 2) . '/' . substr($date, 0, 4) . ' ' . substr($date, 11, 2) . 'h' . substr($date, 14, 2) . "'<sub>" . substr($date, 17, 2) . "''</sub>";
-        elseif (substr($date, 4, 1) == '-')
+        } elseif (substr($date, 4, 1) == '-') {
             $ret = substr($date, 8, 2) . '/' . substr($date, 5, 2) . '/' . substr($date, 0, 4);
-        else
+        } else {
             $ret = substr($date, 6, 2) . '/' . substr($date, 4, 2) . '/' . substr($date, 0, 4) . ' ' . substr($date, 8, 2) . 'h' . substr($date, 10, 2) . "'<sub>" . substr($date, 12, 2) . "''</sub>";
+        }
         return $ret;
     }
 
@@ -2789,27 +2863,32 @@ input[type=password], input[type=text], input[type=email] {
      */
     private function _getImageUpdate($object, bool $useBuffer = true): string
     {
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')) {
             $useBuffer = false;
+        }
 
         // Récupère une instance de l'objet.
-        if (!is_a($object, 'Nebule\Library\Node'))
+        if (!is_a($object, 'Nebule\Library\Node')) {
             $object = $this->_cacheInstance->newNodeByType($object);
+        }
 
-        if ($object->getID() == '0')
+        if ($object->getID() == '0') {
             return '';
+        }
 
         // Si présent dans le cache, utilise la valeur stockée.
         if ($useBuffer
             && isset($this->_cacheIconUpdate[$object->getID()])
-        )
+        ) {
             return $this->_cacheIconUpdate[$object->getID()];
+        }
 
         $update = $object->getUpdateNID(true, false);
 
         // Mémorise le résultat.
-        if ($useBuffer)
+        if ($useBuffer) {
             $this->_cacheIconUpdate[$object->getID()] = $update;
+        }
 
         return $update;
     }
@@ -2826,23 +2905,29 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function getImageByReference(Node $rid, bool $useBuffer = true): Node
     {
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')) {
             $useBuffer = false;
+        }
 
-        if ($rid->getID() == '0')
+        if ($rid->getID() == '0') {
             return $rid;
+        }
 
-        if ($useBuffer && isset($this->_cacheIconByReference[$rid->getID()]))
+        if ($useBuffer && isset($this->_cacheIconByReference[$rid->getID()])) {
             return new Node($this->_nebuleInstance, $this->_cacheIconByReference[$rid->getID()]);
+        }
 
         $uid = $rid->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'myself');
-        if ($uid == $rid->getID())
+        if ($uid == $rid->getID()) {
             $uid = $rid->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        if ($uid == $rid->getID())
+        }
+        if ($uid == $rid->getID()) {
             $uid = $rid->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'all'); // FIXME peut-être trop...
+        }
 
-        if ($useBuffer)
+        if ($useBuffer) {
             $this->_cacheIconByReference[$rid->getID()] = $uid;
+        }
 
         return new Node($this->_nebuleInstance, $uid);
     }
@@ -2858,8 +2943,9 @@ input[type=password], input[type=text], input[type=email] {
     public function prepareIcon(string $icon): string
     {
         $updateIcon = $this->_getImageUpdate($icon);
-        if ($this->_ioInstance->checkObjectPresent($updateIcon))
+        if ($this->_ioInstance->checkObjectPresent($updateIcon)) {
             return References::OBJECTS_FOLDER . '/' . $icon;
+        }
         return '?' . References::OBJECTS_FOLDER . '=' . $updateIcon;
     }
 
@@ -2887,10 +2973,12 @@ input[type=password], input[type=text], input[type=email] {
     public function convertIcon(string $icon, string $title = '', string $class = ''): string
     {
         $image = $this->prepareIcon($icon);
-        if ($title != '')
+        if ($title !== '') {
             $title = 'title="' . $title . '" ';
-        if ($class != '')
+        }
+        if ($class !== '') {
             $class = 'class="' . $class . '" ';
+        }
         return '<img ' . $title . 'alt="[]" src="' . $image . '" ' . $class . '/>';
     }
 
@@ -2956,19 +3044,22 @@ input[type=password], input[type=text], input[type=email] {
         $title = $nid->getFullName('all');
         if (is_a($nid, 'Nebule\Library\Entity')) {
             $faceID = $nid->getFaceID(64);
-            if ($faceID != '0')
+            if ($faceID != '0') {
                 $image = '?o=' . $faceID;
-            else
+            } else {
                 $image = 'o/' . $this->_getImageUpdate(self::DEFAULT_ICON_USER);
+            }
             unset($faceID);
         } elseif (is_a($nid, 'Nebule\Library\Conversation'))
             $image = 'o/' . $this->_getImageUpdate(self::DEFAULT_ICON_CVTOBJ);
-        elseif (is_a($nid, 'Nebule\Library\Group'))
+        elseif (is_a($nid, 'Nebule\Library\Group')) {
             $image = 'o/' . $this->_getImageUpdate(self::DEFAULT_ICON_GRPOBJ);
-        else
+        } else {
             $image = 'o/' . $this->_getImageUpdate(self::DEFAULT_ICON_LO);
-        if ($class != '')
+        }
+        if ($class !== '') {
             $class = 'class="' . $class . '" ';
+        }
         return '<img title="' . $title . '" style="background:#' . $color . ';" alt="[]" src="' . $image . '" ' . $class . '/>';
     }
 
@@ -3292,112 +3383,164 @@ input[type=password], input[type=text], input[type=email] {
     {
         $instance = new DisplayObject($this->_applicationInstance);
         $instance->setNID($nid);
-        if (isset($param['enableDisplayColor']))
+        if (isset($param['enableDisplayColor'])) {
             $instance->setEnableColor($param['enableDisplayColor']);
-        if (isset($param['enableDisplayIconApp']))
+        }
+        if (isset($param['enableDisplayIconApp'])) {
             $instance->setEnableIconApp($param['enableDisplayIconApp']);
-        if (isset($param['enableDisplayRefs']))
+        }
+        if (isset($param['enableDisplayRefs'])) {
             $instance->setEnableRefs($param['enableDisplayRefs']);
-        if (isset($param['enableDisplayName']))
+        }
+        if (isset($param['enableDisplayName'])) {
             $instance->setEnableName($param['enableDisplayName']);
-        if (isset($param['enableDisplayID']))
+        }
+        if (isset($param['enableDisplayID'])) {
             $instance->setEnableNID($param['enableDisplayID']);
-        if (isset($param['enableDisplayFlags']))
+        }
+        if (isset($param['enableDisplayFlags'])) {
             $instance->setEnableFlags($param['enableDisplayFlags']);
-        if (isset($param['enableDisplayFlagEmotions']))
+        }
+        if (isset($param['enableDisplayFlagEmotions'])) {
             $instance->setEnableFlagEmotions($param['enableDisplayFlagEmotions']);
-        if (isset($param['enableDisplayFlagProtection']))
+        }
+        if (isset($param['enableDisplayFlagProtection'])) {
             $instance->setEnableFlagProtection($param['enableDisplayFlagProtection']);
-        if (isset($param['enableDisplayFlagObfuscate']))
+        }
+        if (isset($param['enableDisplayFlagObfuscate'])) {
             $instance->setEnableFlagObfuscate($param['enableDisplayFlagObfuscate']);
-        if (isset($param['enableDisplayFlagUnlocked']))
+        }
+        if (isset($param['enableDisplayFlagUnlocked'])) {
             $instance->setEnableFlagUnlocked($param['enableDisplayFlagUnlocked']);
-        if (isset($param['enableDisplayFlagActivated']))
+        }
+        if (isset($param['enableDisplayFlagActivated'])) {
             $instance->setEnableFlagActivated($param['enableDisplayFlagActivated']);
-        if (isset($param['enableDisplayFlagState']))
+        }
+        if (isset($param['enableDisplayFlagState'])) {
             $instance->setEnableFlagState($param['enableDisplayFlagState']);
-        if (isset($param['enableDisplayStatus']))
+        }
+        if (isset($param['enableDisplayStatus'])) {
             $instance->setEnableStatus($param['enableDisplayStatus']);
-        if (isset($param['enableDisplayContent']))
+        }
+        if (isset($param['enableDisplayContent'])) {
             $instance->setEnableContent($param['enableDisplayContent']);
-        if (isset($param['enableDisplayLink2Object']))
+        }
+        if (isset($param['enableDisplayLink2Object'])) {
             $instance->setEnableLink($param['enableDisplayLink2Object']);
-        if (isset($param['enableDisplayObjectActions']))
+        }
+        if (isset($param['enableDisplayObjectActions'])) {
             $instance->setEnableActions($param['enableDisplayObjectActions']);
-        if (isset($param['enableDisplayLink2Refs']))
+        }
+        if (isset($param['enableDisplayLink2Refs'])) {
             $instance->setEnableLink2Refs($param['enableDisplayLink2Refs']);
-        if (isset($param['enableDisplaySelfHook']))
+        }
+        if (isset($param['enableDisplaySelfHook'])) {
             $instance->setEnableSelfHook($param['enableDisplaySelfHook']);
-        if (isset($param['enableDisplayTypeHook']))
+        }
+        if (isset($param['enableDisplayTypeHook'])) {
             $instance->setEnableTypeHook($param['enableDisplayTypeHook']);
-        if (isset($param['enableDisplayJS']))
+        }
+        if (isset($param['enableDisplayJS'])) {
             $instance->setEnableJS($param['enableDisplayJS']);
-        if (isset($param['social']))
+        }
+        if (isset($param['social'])) {
             $instance->setSocial($param['social']);
-        if (isset($param['objectType']))
+        }
+        if (isset($param['objectType'])) {
             $instance->setType($param['objectType']);
-        if (isset($param['objectName']))
+        }
+        if (isset($param['objectName'])) {
             $instance->setName($param['objectName']);
-        if (isset($param['objectAppShortName']))
+        }
+        if (isset($param['objectAppShortName'])) {
             $instance->setAppShortName($param['objectAppShortName']);
-        if (isset($param['icon']))
+        }
+        if (isset($param['icon'])) {
             $instance->setIcon($param['icon']);
-        if (isset($param['enableDisplayIcon']))
+        }
+        if (isset($param['enableDisplayIcon'])) {
             $instance->setEnableIcon($param['enableDisplayIcon']);
-        else
+        } else {
             $instance->setEnableIcon(false);
-        if (isset($param['objectRefs']))
+        }
+        if (isset($param['objectRefs'])) {
             $instance->setRefs($param['objectRefs']);
-        if (isset($param['link2Object']))
+        }
+        if (isset($param['link2Object'])) {
             $instance->setLink($param['link2Object']);
-        if (isset($param['flagProtection']))
+        }
+        if (isset($param['flagProtection'])) {
             $instance->setFlagProtection($param['flagProtection']);
-        if (isset($param['flagProtectionIcon']))
+        }
+        if (isset($param['flagProtectionIcon'])) {
             $instance->setFlagProtectionIcon($param['flagProtectionIcon']);
-        if (isset($param['flagProtectionText']))
+        }
+        if (isset($param['flagProtectionText'])) {
             $instance->setFlagProtectionText($param['flagProtectionText']);
-        if (isset($param['flagProtectionLink']))
+        }
+        if (isset($param['flagProtectionLink'])) {
             $instance->setFlagProtectionLink($param['flagProtectionLink']);
-        if (isset($param['flagObfuscate']))
+        }
+        if (isset($param['flagObfuscate'])) {
             $instance->setFlagObfuscate($param['flagObfuscate']);
-        if (isset($param['flagObfuscateIcon']))
+        }
+        if (isset($param['flagObfuscateIcon'])) {
             $instance->setFlagObfuscateIcon($param['flagObfuscateIcon']);
-        if (isset($param['flagObfuscateText']))
+        }
+        if (isset($param['flagObfuscateText'])) {
             $instance->setFlagObfuscateText($param['flagObfuscateText']);
-        if (isset($param['flagObfuscateLink']))
+        }
+        if (isset($param['flagObfuscateLink'])) {
             $instance->setFlagObfuscateLink($param['flagObfuscateLink']);
-        if (isset($param['flagUnlocked']))
+        }
+        if (isset($param['flagUnlocked'])) {
             $instance->setFlagUnlocked($param['flagUnlocked']);
-        if (isset($param['flagUnlockedIcon']))
+        }
+        if (isset($param['flagUnlockedIcon'])) {
             $instance->setFlagUnlockedIcon($param['flagUnlockedIcon']);
-        if (isset($param['flagUnlockedText']))
+        }
+        if (isset($param['flagUnlockedText'])) {
             $instance->setFlagUnlockedText($param['flagUnlockedText']);
-        if (isset($param['flagUnlockedLink']))
+        }
+        if (isset($param['flagUnlockedLink'])) {
             $instance->setFlagUnlockedLink($param['flagUnlockedLink']);
-        if (isset($param['flagActivated']))
+        }
+        if (isset($param['flagActivated'])) {
             $instance->setActivated($param['flagActivated']);
-        if (isset($param['flagActivatedDesc']))
+        }
+        if (isset($param['flagActivatedDesc'])) {
             $instance->setActivatedText($param['flagActivatedDesc']);
-        if (isset($param['flagState']))
+        }
+        if (isset($param['flagState'])) {
             $instance->setFlagState($param['flagState']);
-        if (isset($param['flagStateDesc']))
+        }
+        if (isset($param['flagStateDesc'])) {
             $instance->setFlagStateText($param['flagStateDesc']);
-        if (isset($param['flagMessage']))
+        }
+        if (isset($param['flagMessage'])) {
             $instance->setFlagMessage($param['flagMessage']);
-        if (isset($param['flagTargetObject']))
+        }
+        if (isset($param['flagTargetObject'])) {
             $instance->setFlagTargetObject($param['flagTargetObject']);
-        if (isset($param['status']))
+        }
+        if (isset($param['status'])) {
             $instance->setStatus($param['status']);
-        if (isset($param['displaySize']))
+        }
+        if (isset($param['displaySize'])) {
             $instance->setSize($param['displaySize']);
-        if (isset($param['displayRatio']))
+        }
+        if (isset($param['displayRatio'])) {
             $instance->setRatio($param['displayRatio']);
-        if (isset($param['selfHookList']))
+        }
+        if (isset($param['selfHookList'])) {
             $instance->setSelfHookList($param['selfHookList']);
-        if (isset($param['selfHookName']))
+        }
+        if (isset($param['selfHookName'])) {
             $instance->setSelfHookName($param['selfHookName']);
-        if (isset($param['typeHookName']))
+        }
+        if (isset($param['typeHookName'])) {
             $instance->setTypeHookName($param['typeHookName']);
+        }
         return $instance->getHTML();
     }
 
@@ -3414,8 +3557,9 @@ input[type=password], input[type=text], input[type=email] {
     {
         $result = '';
 
-        if (sizeof($list) == 0)
+        if (sizeof($list) == 0) {
             return '';
+        }
 
         $size = sizeof($list);
         $count = 0;
@@ -3425,14 +3569,17 @@ input[type=password], input[type=text], input[type=email] {
             $htlink = $this->_prepareDefaultNodeLinkURL($object);
             $color = $this->_prepareObjectColor_DEPRECATED($object);
             $icon = '';
-            if ($size < 11)
+            if ($size < 11) {
                 $icon = $this->_prepareObjectFace($object);
+            }
             $name = '';
-            if ($size < 3)
+            if ($size < 3) {
                 $name = $this->_truncateName($object->getFullName('all'), 0);
+            }
             $result .= $this->convertHypertextLink($color . $icon . $name, $htlink);
-            if ($size < 11)
+            if ($size < 11) {
                 $result .= ' ';
+            }
 
             $count++;
             if ($count > 30) {
@@ -3459,13 +3606,15 @@ input[type=password], input[type=text], input[type=email] {
         $result = '';
 
         $image = $this->prepareIcon($image);
-        if ($on)
+        if ($on) {
             $desc = $this->_translateInstance->getTranslate($descOn);
-        else
+        } else {
             $desc = $this->_translateInstance->getTranslate($descOff);
+        }
         $result .= '<img title="' . $desc . '" ';
-        if ($on)
+        if ($on) {
             $result .= 'class="objectFlagOn" ';
+        }
         $result .= 'alt="[C]" src="' . $image . '" />';
 
         return $result;
@@ -3482,8 +3631,9 @@ input[type=password], input[type=text], input[type=email] {
     private function _getDisplayObjectFlagEmotions(Node $object, bool $counts = false): string
     {
         // Vérifie si les émotions doivent être affichées.
-        if (!$this->_configurationInstance->getOptionUntyped('displayEmotions'))
+        if (!$this->_configurationInstance->getOptionUntyped('displayEmotions')) {
             return '';
+        }
         $result = '';
 
         $listEmotions = array(
@@ -3547,16 +3697,18 @@ input[type=password], input[type=text], input[type=email] {
             if ($this->_unlocked
                 && $this->_configurationInstance->getOptionAsBoolean('permitWrite')
                 && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-            )
+            ) {
                 $result .= $this->convertHypertextLink($icon, $httpLink);
-            else
+            } else {
                 $result .= $icon;
+            }
 
             // Détermine le nombre d'entités qui ont marqué cette émotion.
             if ($counts) {
                 $count = $object->getMarkEmotionSize($emotion, 'all');
-                if ($count > 0)
+                if ($count > 0) {
                     $result .= $count . ' ';
+                }
             }
         }
 
@@ -3592,102 +3744,120 @@ input[type=password], input[type=text], input[type=email] {
         // Prépare les paramètres d'activation de contenus.
         if (!isset($param['enableDisplayColor'])
             || $param['enableDisplayColor'] !== false
-        )
+        ) {
             $param['enableDisplayColor'] = true; // Par défaut à true.
+        }
 
         if (!isset($param['enableDisplayIcon'])
             || $param['enableDisplayIcon'] !== false
-        )
+        ) {
             $param['enableDisplayIcon'] = true; // Par défaut à true.
+        }
 
         if (!isset($param['enableDisplayRefs'])
             || $param['enableDisplayRefs'] !== false
-        )
+        ) {
             $param['enableDisplayRefs'] = true; // Par défaut à true.
+        }
 
         if (!isset($param['objectRefs'])
             || sizeof($param['objectRefs']) == 0
-        )
+        ) {
             $param['objectRefs'] = array($signerInstance);
+        }
 
         if (!isset($param['enableDisplayFlagProtection'])
             || $param['enableDisplayFlagProtection'] !== true
             || !$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')
-        )
+        ) {
             $param['enableDisplayFlagProtection'] = false; // Par défaut à false.
+        }
 
         if (!isset($param['enableDisplayFlagObfuscate'])
             || $param['enableDisplayFlagObfuscate'] !== true
             || !$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
-        )
+        ) {
             $param['enableDisplayFlagObfuscate'] = false; // Par défaut à false.
+        }
 
         if (!isset($param['enableDisplayFlagState'])
             || $param['enableDisplayFlagState'] !== false
-        )
+        ) {
             $param['enableDisplayFlagState'] = true; // Par défaut à true.
+        }
 
 
         if ($param['enableDisplayFlagProtection']) {
             if (!isset($param['flagProtection'])
                 || !is_bool($param['flagProtection'])
-            )
+            ) {
                 $param['flagProtection'] = $messageInstance->getMarkProtected();
+            }
 
             if (!isset($param['flagProtectionIcon'])
                 || $param['flagProtectionIcon'] == ''
                 || !Node::checkNID($param['flagProtectionIcon'])
                 || !$this->_ioInstance->checkLinkPresent($param['flagProtectionIcon'])
-            )
+            ) {
                 $param['flagProtectionIcon'] = self::DEFAULT_ICON_LK;
-            if (isset($param['flagProtectionText']))
+            }
+            if (isset($param['flagProtectionText'])) {
                 $param['flagProtectionText'] = trim((string)htmlspecialchars($param['flagProtectionText']));
+            }
             if (!isset($param['flagProtectionText'])
                 || trim($param['flagProtectionText']) == ''
             ) {
-                if ($param['flagProtection'])
+                if ($param['flagProtection']) {
                     $param['flagProtectionText'] = '::display:object:flag:protected';
-                else
+                } else {
                     $param['flagProtectionText'] = '::display:object:flag:unprotected';
+                }
             }
-            if (isset($param['flagProtectionLink']))
+            if (isset($param['flagProtectionLink'])) {
                 $param['flagProtectionLink'] = trim((string)filter_var($param['flagProtectionLink'], FILTER_SANITIZE_URL));
+            }
             if (!isset($param['flagProtectionLink'])
                 || trim($param['flagProtectionLink']) == ''
-            )
+            ) {
                 $param['flagProtectionLink'] = null;
+            }
         }
 
 
         if ($param['enableDisplayFlagObfuscate']) {
             if (!isset($param['flagObfuscate'])
                 || !is_bool($param['flagObfuscate'])
-            )
+            ) {
                 $param['flagObfuscate'] = $link->getObfuscated();
+            }
 
             if (!isset($param['flagObfuscateIcon'])
                 || $param['flagObfuscateIcon'] == ''
                 || !Node::checkNID($param['flagObfuscateIcon'])
                 || !$this->_ioInstance->checkLinkPresent($param['flagObfuscateIcon'])
-            )
+            ) {
                 $param['flagObfuscateIcon'] = self::DEFAULT_ICON_LC;
+            }
             if (isset($param['flagObfuscateText'])) {
                 $param['flagObfuscateText'] = trim((string)htmlspecialchars($param['flagObfuscateText']));
             }
             if (!isset($param['flagObfuscateText'])
                 || trim($param['flagObfuscateText']) == ''
             ) {
-                if ($param['flagObfuscate'])
+                if ($param['flagObfuscate']) {
                     $param['flagObfuscateText'] = '::display:object:flag:obfuscated';
-                else
+                } else {
                     $param['flagObfuscateText'] = '::display:object:flag:unobfuscated';
+                }
             }
-            if (isset($param['flagObfuscateLink']))
+            if (isset($param['flagObfuscateLink'])) {
                 $param['flagObfuscateLink'] = trim((string)filter_var($param['flagObfuscateLink'], FILTER_SANITIZE_URL));
+            }
             if (!isset($param['flagObfuscateLink'])
                 || trim($param['flagObfuscateLink']) == ''
-            )
+            ) {
                 $param['flagObfuscateLink'] = null;
+            }
         } else
             $param['flagObfuscate'] = false;
 
@@ -3923,18 +4093,21 @@ input[type=password], input[type=text], input[type=email] {
         // Ajoute le lien.
         if (isset($param['link2Object'])
             && $param['link2Object'] != null
-        )
+        ) {
             $result .= '<a href="' . $param['link2Object'] . '">';
-        else
+        } else {
             $result .= '<a href="' . $this->_prepareDefaultNodeLinkURL($messageInstance) . '">';
+        }
 
         // Ajoute la couleur de l'objet.
-        if (isset($param['enableDisplayColor']))
+        if (isset($param['enableDisplayColor'])) {
             $result .= $this->_prepareObjectColor_DEPRECATED($messageInstance);
+        }
 
         // Ajoute l'image de l'objet.
-        if (isset($param['enableDisplayIcon']))
+        if (isset($param['enableDisplayIcon'])) {
             $result .= $this->_prepareObjectIcon_DEPRECATED($messageInstance, self::DEFAULT_ICON_CVTOBJ);
+        }
         $result .= '</a></span>';
 
         // Prépare les flags.
@@ -3945,10 +4118,11 @@ input[type=password], input[type=text], input[type=email] {
                 if (!isset($param['flagState'])
                     || strlen(trim($param['flagState'])) == 0
                 ) {
-                    if ($link->getValid())
+                    if ($link->getValid()) {
                         $param['flagState'] = 'o';
-                    else
+                    } else {
                         $param['flagState'] = 'e';
+                    }
                 }
 
                 if ($param['flagState'] == 'o') {
@@ -3967,26 +4141,30 @@ input[type=password], input[type=text], input[type=email] {
             }
 
             if ($param['enableDisplayFlagProtection']) {
-                if ($param['flagProtectionLink'] != '')
+                if ($param['flagProtectionLink'] != '') {
                     $result .= '<a href="' . $param['flagProtectionLink'] . '">';
+                }
                 $result .= $this->_getDisplayObjectFlag(
                     $param['flagProtection'],
                     $param['flagProtectionIcon'],
                     $param['flagProtectionText'],
                     $param['flagProtectionText']);
-                if ($param['flagProtectionLink'] != '')
+                if ($param['flagProtectionLink'] != '') {
                     $result .= '</a>';
+                }
             }
             if ($param['enableDisplayFlagObfuscate']) {
-                if ($param['flagObfuscateLink'] != '')
+                if ($param['flagObfuscateLink'] != '') {
                     $result .= '<a href="' . $param['flagObfuscateLink'] . '">';
+                }
                 $result .= $this->_getDisplayObjectFlag(
                     $param['flagObfuscate'],
                     $param['flagObfuscateIcon'],
                     $param['flagObfuscateText'],
                     $param['flagObfuscateText']);
-                if ($param['flagObfuscateLink'] != '')
+                if ($param['flagObfuscateLink'] != '') {
                     $result .= '</a>';
+                }
             }
             $result .= '</span>' . "\n";
         }
@@ -4003,8 +4181,9 @@ input[type=password], input[type=text], input[type=email] {
         $modules = $this->_applicationInstance->getModulesListInstances();
 
         $iconNoJS = 'NoJS';
-        if ($enableDisplayJS)
+        if ($enableDisplayJS) {
             $iconNoJS = '';
+        }
         $i = 0;
 
         // Ajoute les actions demandées spécifiquement et individuellement.
@@ -4013,16 +4192,18 @@ input[type=password], input[type=text], input[type=email] {
                 $dispHookList[$i]['moduleName'] = '&nbsp;';
                 $dispHookList[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                 $dispHookList[$i]['icon'] = $appHook['icon'];
-                if ($dispHookList[$i]['icon'] == '')
+                if ($dispHookList[$i]['icon'] == '') {
                     $dispHookList[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
+                }
                 $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
                 $dispHookList[$i]['link'] = $appHook['link'];
                 if (isset($appHook['css'])
                     && $appHook['css'] != ''
-                )
+                ) {
                     $dispHookList[$i]['cssid'] = 'id="' . $appHook['css'] . '"';
-                else
+                } else {
                     $dispHookList[$i]['cssid'] = 'id="' . $selfHookName . '"';
+                }
                 $dispHookList[$i]['hookType'] = 'Self';
                 $i++;
             }
@@ -4043,16 +4224,18 @@ input[type=password], input[type=text], input[type=email] {
                         $dispHookList[$i]['moduleName'] = $this->_translateInstance->getTranslate($module::TRANSLATE_TABLE['en-en'][$module::MODULE_NAME]);
                         $dispHookList[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                         $dispHookList[$i]['icon'] = $appHook['icon'];
-                        if ($dispHookList[$i]['icon'] == '')
+                        if ($dispHookList[$i]['icon'] == '') {
                             $dispHookList[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
+                        }
                         $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
                         $dispHookList[$i]['link'] = $appHook['link'];
                         if (isset($appHook['css'])
                             && $appHook['css'] != ''
-                        )
+                        ) {
                             $dispHookList[$i]['cssid'] = 'id="' . $appHook['css'] . '"';
-                        else
+                        } else {
                             $dispHookList[$i]['cssid'] = 'id="' . $selfHookName . $i . '"';
+                        }
                         $dispHookList[$i]['hookType'] = 'Self';
                         $i++;
                     }
@@ -4075,16 +4258,18 @@ input[type=password], input[type=text], input[type=email] {
                         $dispHookList[$i]['moduleName'] = $this->_translateInstance->getTranslate($module::TRANSLATE_TABLE['en-en'][$module::MODULE_NAME]);
                         $dispHookList[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                         $dispHookList[$i]['icon'] = $appHook['icon'];
-                        if ($dispHookList[$i]['icon'] == '')
+                        if ($dispHookList[$i]['icon'] == '') {
                             $dispHookList[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
+                        }
                         $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
                         $dispHookList[$i]['link'] = $appHook['link'];
                         if (isset($appHook['css'])
                             && $appHook['css'] != ''
-                        )
+                        ) {
                             $dispHookList[$i]['cssid'] = 'id="' . $appHook['css'] . '"';
-                        else
+                        } else {
                             $dispHookList[$i]['cssid'] = 'id="' . $selfHookName . $i . '"';
+                        }
                         $dispHookList[$i]['hookType'] = 'Self';
                         $i++;
                     }
@@ -4107,26 +4292,30 @@ input[type=password], input[type=text], input[type=email] {
                     $dispHookListT[$i]['moduleName'] = $this->_translateInstance->getTranslate($module::TRANSLATE_TABLE['en-en'][$module::MODULE_NAME]);
                     $dispHookListT[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                     $dispHookListT[$i]['icon'] = $appHook['icon'];
-                    if ($dispHookListT[$i]['icon'] == '')
+                    if ($dispHookListT[$i]['icon'] == '') {
                         $dispHookListT[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
+                    }
                     $dispHookListT[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
                     $dispHookListT[$i]['link'] = $appHook['link'];
                     if (isset($appHook['css'])
                         && $appHook['css'] != ''
-                    )
+                    ) {
                         $dispHookListT[$i]['cssid'] = 'id="' . $appHook['css'] . '"';
-                    else
+                    } else {
                         $dispHookListT[$i]['cssid'] = 'id="' . $typeHookName . $i . '"';
+                    }
                     $dispHookListT[$i]['hookType'] = 'Type';
                     $i++;
                 }
             }
         }
 
-        foreach ($dispHookList as $dispHook)
+        foreach ($dispHookList as $dispHook) {
             $result .= $this->_getDisplayHookAction($dispHook, $enableDisplayJS, $size);
-        foreach ($dispHookListT as $dispHook)
+        }
+        foreach ($dispHookListT as $dispHook) {
             $result .= $this->_getDisplayHookAction($dispHook, $enableDisplayJS, $size);
+        }
 
         return $result;
     }
@@ -4160,28 +4349,37 @@ input[type=password], input[type=text], input[type=email] {
         $result = '';
 
         $iconNoJS = 'NoJS';
-        if ($enableDisplayJS)
+        if ($enableDisplayJS) {
             $iconNoJS = '';
+        }
 
         // Verifications
-        if (!isset($dispHook['link']))
+        if (!isset($dispHook['link'])) {
             $dispHook['link'] = '';
-        if (!isset($dispHook['hookType']))
+        }
+        if (!isset($dispHook['hookType'])) {
             $dispHook['hookType'] = '';
-        if (!isset($dispHook['icon']))
+        }
+        if (!isset($dispHook['icon'])) {
             $dispHook['icon'] = Node::DEFAULT_ICON_RID;
-        if (!isset($dispHook['name']))
+        }
+        if (!isset($dispHook['name'])) {
             $dispHook['name'] = '';
-        if (!isset($dispHook['moduleName']))
+        }
+        if (!isset($dispHook['moduleName'])) {
             $dispHook['moduleName'] = '';
-        if (!isset($dispHook['desc']))
+        }
+        if (!isset($dispHook['desc'])) {
             $dispHook['desc'] = '';
+        }
 
-        if (!is_a($dispHook['icon'], 'Nebule\Library\Node'))
+        if (!is_a($dispHook['icon'], 'Nebule\Library\Node')) {
             $dispHook['icon'] = $this->_cacheInstance->newNodeByType($dispHook['icon']);
+        }
 
-        if ($dispHook['link'] != '')
+        if ($dispHook['link'] != '') {
             $result .= ' <a href="' . $dispHook['link'] . '">' . "\n";
+        }
         $result .= '  <div class="objectMenuContentAction' . $iconNoJS . ' objectMenuContentAction' . $size . ' objectMenuContentAction' . $dispHook['hookType'] . '">' . "\n";
         $result .= '   <div class="objectMenuContentAction-icon' . $iconNoJS . '">';
         $result .= $this->convertUpdateImage($dispHook['icon'], $dispHook['name']);
@@ -4195,12 +4393,14 @@ input[type=password], input[type=text], input[type=email] {
         $result .= '   <div class="objectMenuContentAction-text">';
         if ($enableDisplayJS
             && $dispHook['desc'] != ''
-        )
+        ) {
             $result .= '<p>' . $dispHook['desc'] . '&nbsp;</p>';
+        }
         $result .= '</div>' . "\n";
         $result .= '  </div>' . "\n";
-        if ($dispHook['link'] != '')
+        if ($dispHook['link'] != '') {
             $result .= ' </a>' . "\n";
+        }
 
         return $result;
     }
@@ -4219,18 +4419,20 @@ input[type=password], input[type=text], input[type=email] {
     public function getDisplayObjectContent(Node $object, string $sizeCSS = 'medium', string $ratioCSS = 'short', bool $permitWarnProtected = true): string {
         $result = '';
 
-        if ($sizeCSS != 'full'
-            && $sizeCSS != 'large'
-            && $sizeCSS != 'medium'
-            && $sizeCSS != 'small'
-            && $sizeCSS != 'tiny'
-        )
+        if ($sizeCSS !== 'full'
+            && $sizeCSS !== 'large'
+            && $sizeCSS !== 'medium'
+            && $sizeCSS !== 'small'
+            && $sizeCSS !== 'tiny'
+        ) {
             $sizeCSS = 'medium';
+        }
 
-        if ($ratioCSS != 'short'
-            && $ratioCSS != 'long'
-        )
+        if ($ratioCSS !== 'short'
+            && $ratioCSS !== 'long'
+        ) {
             $ratioCSS = 'short';
+        }
 
         $id = $object->getID();
         $type = $object->getType('all');
@@ -4271,19 +4473,21 @@ input[type=password], input[type=text], input[type=email] {
             $result .= '<div class="objectContentGroup">' . "\n\t<p>"
                 . sprintf($this->_translateInstance->getTranslate('::UniqueID'),
                     $this->convertInlineObjectColorIcon($object) . ' ' . '<b>' . $object->getID() . "</b>\n");
-            if ($object->getMarkClosed())
+            if ($object->getMarkClosed()) {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::closeGroup') . ".\n";
-            else
+            } else {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::openGroup') . ".\n";
+            }
             $result .= "\t</p>\n</div>\n";
         } elseif (is_a($object, 'Nebule\Library\Conversation')) {
             $result .= '<div class="objectContentConversation">' . "\n\t<p>"
                 . sprintf($this->_translateInstance->getTranslate('::UniqueID'),
                     $this->convertInlineObjectColorIcon($object) . ' ' . '<b>' . $object->getID() . "</b>\n");
-            if ($object->getMarkClosed())
+            if ($object->getMarkClosed()) {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::closeConversation') . ".\n";
-            else
+            } else {
                 $result .= "<br />\n" . $this->_translateInstance->getTranslate('::openConversation') . ".\n";
+            }
             $result .= "\t</p>\n</div>\n";
         } else
             $result .= $this->getDisplayAsObjectContent($object, $sizeCSS, $ratioCSS, $permitWarnProtected);
@@ -4308,18 +4512,20 @@ input[type=password], input[type=text], input[type=email] {
     {
         $result = '';
 
-        if ($sizeCSS != 'full'
-            && $sizeCSS != 'large'
-            && $sizeCSS != 'medium'
-            && $sizeCSS != 'small'
-            && $sizeCSS != 'tiny'
-        )
+        if ($sizeCSS !== 'full'
+            && $sizeCSS !== 'large'
+            && $sizeCSS !== 'medium'
+            && $sizeCSS !== 'small'
+            && $sizeCSS !== 'tiny'
+        ) {
             $sizeCSS = 'medium';
+        }
 
-        if ($ratioCSS != 'short'
-            && $ratioCSS != 'long'
-        )
+        if ($ratioCSS !== 'short'
+            && $ratioCSS !== 'long'
+        ) {
             $ratioCSS = 'short';
+        }
 
         $id = $object->getID();
 
@@ -4406,9 +4612,9 @@ input[type=password], input[type=text], input[type=email] {
                 case References::REFERENCE_NEBULE_OBJET_MONNAIE_SAC :
                 case References::REFERENCE_NEBULE_OBJET_MONNAIE_JETON :
                     $content = htmlspecialchars($object->getContent(0));
-                    if ($content != null)
+                    if ($content != null) {
                         $result .= '<div class="objectContentObject objectContentCode"><pre>' . $content . '</pre></div>' . "\n";
-                    else {
+                    } else {
                         //$param['informationType'] = 'error';
                         //$result .= $this->getDisplayInformation_DEPRECATED('::display:content:errorNotDisplayable', $param);
                         $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
@@ -4417,9 +4623,9 @@ input[type=password], input[type=text], input[type=email] {
                     break;
                 case References::REFERENCE_OBJECT_MP3 :
                     $content = $object->getContent(0);
-                    if ($content != null)
+                    if ($content != null) {
                         $result .= '<div class="objectContentObject objectContentAudio"><audio controls><source src="?o=' . $id . '" type="audio/mp3" />' . $this->_translateInstance->getTranslate('::warn_NoAudioTagSupport') . '</audio></div>' . "\n";
-                    else {
+                    } else {
                         //$param['informationType'] = 'error';
                         //$result .= $this->getDisplayInformation_DEPRECATED('::display:content:errorNotDisplayable', $param);
                         $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
@@ -4427,9 +4633,9 @@ input[type=password], input[type=text], input[type=email] {
                     break;
                 case References::REFERENCE_OBJECT_OGG :
                     $content = $object->getContent(0);
-                    if ($content != null)
+                    if ($content != null) {
                         $result .= '<div class="objectContentObject objectContentAudio"><audio controls><source src="?o=' . $id . '" type="audio/ogg" />' . $this->_translateInstance->getTranslate('::warn_NoAudioTagSupport') . '</audio></div>' . "\n";
-                    else {
+                    } else {
                         //$param['informationType'] = 'error';
                         //$result .= $this->getDisplayInformation_DEPRECATED('::display:content:errorNotDisplayable', $param);
                         $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
@@ -4505,8 +4711,9 @@ input[type=password], input[type=text], input[type=email] {
             if (isset($item['object'])
                 || isset($item['information'])
                 || isset($item['link'])
-            )
+            ) {
                 $noObject = false;
+            }
         }
         if ($noObject
             && !$displayNoObject
@@ -4522,26 +4729,28 @@ input[type=password], input[type=text], input[type=email] {
             $param = $item['param'];
             $param['displaySize'] = $size;
 
-            if (isset($param['icon']) && (is_string($param['icon'])))
+            if (isset($param['icon']) && (is_string($param['icon']))) {
                 $param['icon'] = $this->_cacheInstance->newNodeByType($param['icon']);
+            }
 
             // Détermine si c'est un objet ou un message à afficher.
             if (isset($item['object'])
                 && (is_a($item['object'], 'Nebule\Library\Node')
                     || $item['object'] != ''
                 )
-            )
+            ) {
                 $result .= $this->getDisplayObject_DEPRECATED($item['object'], $param);
-            elseif (isset($param['informationType'])
+            } elseif (isset($param['informationType'])
                 && isset($item['information'])
                 && $param['informationType'] != ''
                 && $item['information'] != ''
-            )
+            ) {
                 $result .= $this->getDisplayInformation_DEPRECATED($item['information'], $param);
-            elseif (isset($item['link'])
+            } elseif (isset($item['link'])
                 && is_a($item['link'], 'Nebule\Library\LinkRegister')
-            )
+            ) {
                 $result .= $this->getDisplayMessage($item['link'], $param);
+            }
             // Sinon n'affiche rien.
         }
         unset($param, $item);
@@ -4577,28 +4786,35 @@ input[type=password], input[type=text], input[type=email] {
     {
         $result = '';
 
-        if (sizeof($list) == 0)
+        if (sizeof($list) == 0) {
             return '';
+        }
 
         foreach ($list as $i => $item) {
             if (!isset($item['icon']) || $item['icon'] == ''
                 || !isset($item['title']) || $item['title'] == ''
                 || !isset($item['htlink']) || $item['htlink'] == ''
-            )
+            ) {
                 unset($list[$i]);
-            if (!isset($item['class']) || $item['class'] == '')
+            }
+            if (!isset($item['class']) || $item['class'] == '') {
                 $list[$i]['class'] = 'menuListContentActionHooks';
-            if (!isset($item['ref']) || $item['ref'] == '')
+            }
+            if (!isset($item['ref']) || $item['ref'] == '') {
                 $list[$i]['ref'] = '&nbsp;';
-            if (!isset($item['desc']) || $item['desc'] == '')
+            }
+            if (!isset($item['desc']) || $item['desc'] == '') {
                 $list[$i]['desc'] = '&nbsp;';
+            }
         }
 
-        if (sizeof($list) == 0)
+        if (sizeof($list) == 0) {
             return '';
+        }
 
-        if ($size != 'Small' && $size != 'Medium' && $size != 'Large')
+        if ($size !== 'Small' && $size !== 'Medium' && $size !== 'Large') {
             $size = 'Medium';
+        }
 
         $result .= '<div class="layoutMenuList">' . "\n";
         $result .= '<div class="menuListContent">' . "\n";
@@ -4609,14 +4825,15 @@ input[type=password], input[type=text], input[type=email] {
 
             $result .= ' <div class="menuListContentAction menuListContentAction' . $size . ' ' . $item['class'] . '">' . "\n";
             $result .= '  <div class="menuListContentAction-icon">';
-            if (is_a($item['icon'], 'Nebule\Library\Node'))
+            if (is_a($item['icon'], 'Nebule\Library\Node')) {
                 $icon = $item['icon'];
-            else {
+            } else {
                 $iconTmp = $this->_cacheInstance->newNodeByType((string)$item['icon']);
-                if ($this->getNodeIsRID($iconTmp))
+                if ($this->getNodeIsRID($iconTmp)) {
                     $icon = $this->getImageByReference($iconTmp);
-                else
+                } else {
                     $icon = $iconTmp;
+                }
             }
             $result .= $this->convertUpdateImage($icon, $item['title']);
             $result .= '</div>' . "\n";
@@ -4669,16 +4886,18 @@ input[type=password], input[type=text], input[type=email] {
                     $list[$i]['ref'] = $module->getTraduction($module::MODULE_NAME);
                     $list[$i]['title'] = $module->getTraduction($appHook['name']);
                     $list[$i]['icon'] = $appHook['icon'];
-                    if ($list[$i]['icon'] == '')
+                    if ($list[$i]['icon'] == '') {
                         $list[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
+                    }
                     $list[$i]['desc'] = $module->getTraduction($appHook['desc']);
                     $list[$i]['htlink'] = $appHook['link'];
                     if (isset($appHook['css'])
                         && $appHook['css'] != ''
-                    )
+                    ) {
                         $list[$i]['class'] = $appHook['css'];
-                    else
+                    } else {
                         $list[$i]['class'] = $hook;
+                    }
                     $i++;
                 }
             }
@@ -4771,24 +4990,33 @@ input[type=password], input[type=text], input[type=email] {
     {
         $instance = new DisplayInformation($this->_applicationInstance);
         $instance->setMessage($message, $arg1, $arg2, $arg3, $arg4, $arg5);
-        if (isset($param['enableDisplayAlone']))
+        if (isset($param['enableDisplayAlone'])) {
             $instance->setDisplayAlone($param['enableDisplayAlone']);
-        if (isset($param['informationType']))
+        }
+        if (isset($param['informationType'])) {
             $instance->setType($param['informationType']);
-        if (isset($param['informationTypeName']))
+        }
+        if (isset($param['informationTypeName'])) {
             $instance->setIconText($param['informationTypeName']);
-        if (isset($param['displaySize']))
+        }
+        if (isset($param['displaySize'])) {
             $instance->setSize($param['displaySize']);
-        if (isset($param['displayRatio']))
+        }
+        if (isset($param['displayRatio'])) {
             $instance->setRatio($param['displayRatio']);
-        if (isset($param['icon']))
-            if (is_string($param['icon']))
+        }
+        if (isset($param['icon'])) {
+            if (is_string($param['icon'])) {
                 $param['icon'] = $this->_cacheInstance->newNodeByType($param['icon']);
-            $instance->setIcon($param['icon']);
-        if (isset($param['htlink']))
+            }
+        }
+        $instance->setIcon($param['icon']);
+        if (isset($param['htlink'])) {
             $instance->setLink($param['htlink']);
-        if (isset($param['enableDisplayIcon']) && $param['enableDisplayIcon'] === false)
+        }
+        if (isset($param['enableDisplayIcon']) && $param['enableDisplayIcon'] === false) {
             $instance->setIcon(null);
+        }
         return $instance->getHTML();
     }
 
@@ -4827,16 +5055,18 @@ input[type=password], input[type=text], input[type=email] {
         $instance = null;
 
         // Prépare le lien.
-        if (is_a($link, 'Nebule\Library\LinkRegister'))
+        if (is_a($link, 'Nebule\Library\LinkRegister')) {
             $instance = $link;
-        elseif (is_string($link))
+        } elseif (is_string($link)) {
             $instance = $this->_cacheInstance->newBlockLink($link);
+        }
 
         // Teste la validité du lien.
         if ($instance == null
             || !is_a($instance, 'Nebule\Library\LinkRegister')
-        )
+        ) {
             return '';
+        }
 
         $sizeCSS = 'Medium';
         if (!isset($param['displaySize'])) {
@@ -5040,10 +5270,11 @@ input[type=password], input[type=text], input[type=email] {
     {
         $object = $this->getTypedInstanceFromNID($object->getID());
         $htlink = $this->_prepareDefaultNodeLinkURL($object, $htlink);
-        if ($icon != '')
+        if ($icon !== '') {
             $icon = $this->_prepareObjectIcon_DEPRECATED($object, $icon, 'iconNormalDisplay');
-        else
+        } else {
             $icon = $this->_prepareObjectFace($object, 'iconNormalDisplay');
+        }
         return $this->convertHypertextLink($icon, $htlink);
     }
 
@@ -5073,10 +5304,11 @@ input[type=password], input[type=text], input[type=email] {
         $object = $this->getTypedInstanceFromNID($object->getID());
         $htlink = $this->_prepareDefaultNodeLinkURL($object, $htlink);
         $color = $this->_prepareObjectColor_DEPRECATED($object, 'iconNormalDisplay');
-        if ($icon != '')
+        if ($icon !== '') {
             $icon = $this->_prepareObjectIcon_DEPRECATED($object, $icon, 'iconNormalDisplay');
-        else
+        } else {
             $icon = $this->_prepareObjectFace($object, 'iconNormalDisplay');
+        }
         return $this->convertHypertextLink($color . $icon, $htlink);
     }
 
@@ -5146,8 +5378,9 @@ input[type=password], input[type=text], input[type=email] {
     public function convertInlineObjectColorText(Node $object, string $text = '', string $htlink = ''): string
     {
         $object = $this->getTypedInstanceFromNID($object->getID());
-        if ($text == '')
+        if ($text === '') {
             $text = $object->getFullName('all');
+        }
         $text = $this->_truncateName($text, 0);
         $htlink = $this->_prepareDefaultNodeLinkURL($object, $htlink);
         $color = $this->_prepareObjectColor_DEPRECATED($object, 'iconInlineDisplay');
@@ -5272,12 +5505,15 @@ input[type=password], input[type=text], input[type=email] {
 
     public function convertInlineLinkFace($link): string
     {
-        if ($link == '')
+        if ($link == '') {
             return '';
-        if (!is_a($link, 'Nebule\Library\LinkRegister'))
+        }
+        if (!is_a($link, 'Nebule\Library\LinkRegister')) {
             $link = $this->_cacheInstance->newBlockLink($link);
-        if (!$link->getValid())
+        }
+        if (!$link->getValid()) {
             return '';
+        }
 
         switch ($link->getParsed()['bl/rl/req']) {
             case 'f':
@@ -5323,8 +5559,9 @@ input[type=password], input[type=text], input[type=email] {
 
         // Prépare le contenu à afficher.
         $return = '';
-        foreach ($link->getSignersEID() as $signer)
+        foreach ($link->getSignersEID() as $signer) {
             $return .= $this->convertInlineObjectColor($this->_cacheInstance->newNodeByType($signer), \Nebule\Library\Cache::TYPE_ENTITY);
+        }
         $return .= $colorDate;
         $return .= $iconUpdate;
         $return .= $this->convertInlineObjectColor($link->getParsed()['bl/rl/nid1']);
@@ -5341,16 +5578,18 @@ input[type=password], input[type=text], input[type=email] {
 
     public function convertInlineIconFace(string $iconName): string
     {
-        if (Node::checkNID($iconName) && $this->_nebuleInstance->getIoInstance()->checkLinkPresent($iconName))
+        if (Node::checkNID($iconName) && $this->_nebuleInstance->getIoInstance()->checkLinkPresent($iconName)) {
             $iconID = $iconName;
-        elseif (defined('self::' . $iconName))
+        } elseif (defined('self::' . $iconName)) {
             $iconID = constant('self::' . $iconName);
-        else
+        } else {
             $iconID = self::DEFAULT_ICON_LO;
+        }
 
         $instance = $this->_cacheInstance->newNodeByType($iconID);
-        if ($instance->getID() == '0')
+        if ($instance->getID() == '0') {
             return '';
+        }
 
         return $this->convertUpdateImage($instance, $this->_translateInstance->getTranslate($instance->getName('all')), 'iconInlineDisplay');
     }
@@ -5522,8 +5761,9 @@ input[type=password], input[type=text], input[type=email] {
     public function convertInlineEmotions(string $object): string
     {
         // Vérifie si les émotions doivent être affichées.
-        if (!$this->_configurationInstance->getOptionUntyped('displayEmotions'))
+        if (!$this->_configurationInstance->getOptionUntyped('displayEmotions')) {
             return '';
+        }
 
         $object = $this->getTypedInstanceFromNID($object);
 
@@ -5598,15 +5838,17 @@ input[type=password], input[type=text], input[type=email] {
             if ($this->_unlocked
                 && $this->_configurationInstance->getOptionAsBoolean('permitWrite')
                 && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-            )
+            ) {
                 $result .= $this->convertHypertextLink($icon, $htlink);
-            else
+            } else {
                 $result .= $icon;
+            }
 
             // Détermine le nombre d'entités qui ont marqué cette émotion.
             $count = $object->getMarkEmotionSize($emotion, 'all');
-            if ($count > 0)
+            if ($count > 0) {
                 $result .= $count . ' ';
+            }
         }
 
         // Fermeture de la DIV.
@@ -5626,12 +5868,15 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function displayButtonNextObject(string $ref, string $url, string $text): bool
     {
-        if ($ref == '')
+        if ($ref === '') {
             return false;
-        if ($url == '')
+        }
+        if ($url === '') {
             return false;
-        if ($text == '')
+        }
+        if ($text === '') {
             return false;
+        }
 
         echo "<div class=\"inlinecontent\" id=\"$ref\">\n";
         echo "<p class=\"inlinecontentnext\" onclick=\"replaceNextContentFromURL('$ref', '$url')\">$text</p>\n";
@@ -5648,16 +5893,18 @@ input[type=password], input[type=text], input[type=email] {
      */
     public function displayItemList(array $list): void
     {
-        if (sizeof($list) == 0)
+        if (sizeof($list) == 0) {
             return;
+        }
         ?>
 
         <div class="textAction">
             <?php
             foreach ($list as $item) {
                 // Affichage.
-                if (is_a($item['object'], 'Nebule\Library\Node'))
+                if (is_a($item['object'], 'Nebule\Library\Node')) {
                     $this->_displayArboItem($item);
+                }
             }
             unset($name, $icon, $desc, $link);
             ?>
@@ -5675,8 +5922,9 @@ input[type=password], input[type=text], input[type=email] {
      */
     private function _displayArboItem(array $item): void
     {
-        if (sizeof($item) == 0)
+        if (sizeof($item) == 0) {
             return;
+        }
         if (!is_a($item['object'], 'Nebule\Library\Node')
             && !is_a($item['object'], 'Nebule\Library\Entity')
             && !is_a($item['object'], 'Nebule\Library\Group')
@@ -5686,8 +5934,9 @@ input[type=password], input[type=text], input[type=email] {
             && !is_a($item['object'], 'Nebule\Library\Token')
             && !is_a($item['object'], 'Nebule\Library\Transaction')
             && !is_a($item['object'], 'Nebule\Library\Wallet')
-        )
+        ) {
             return;
+        }
 
         // Extraction.
         $object = $item['object'];
@@ -5703,27 +5952,32 @@ input[type=password], input[type=text], input[type=email] {
         }
 
         $htlink = '';
-        if (isset($item['link']))
+        if (isset($item['link'])) {
             $htlink = $item['link'];
+        }
 
         $desc = '';
-        if (isset($item['desc']))
+        if (isset($item['desc'])) {
             $desc = $this->_translateInstance->getTranslate($item['desc']);
+        }
 
         $icon = '';
-        if (isset($item['icon']))
+        if (isset($item['icon'])) {
             $icon = $item['icon'];
+        }
 
         $type = $object->getType('all');
         // Extrait un nom d'objet à afficher de façon correcte.
         $entityName = '';
-        if ($entityID != '0')
+        if ($entityID != '0') {
             $entityName = $entity->getFullName('all');
+        }
 
-        if ($object->getIsEntity('all'))
+        if ($object->getIsEntity('all')) {
             $name = $object->getFullName('all');
-        else
+        } else {
             $name = $object->getName('all');
+        }
         $namesize = 21;
         $shortname = $name;
 
@@ -5732,10 +5986,11 @@ input[type=password], input[type=text], input[type=email] {
         ?>
 
         <div class="oneActionItem" id="<?php
-        if ($entityID == $this->_entitiesInstance->getGhostEntityEID())
+        if ($entityID == $this->_entitiesInstance->getGhostEntityEID()) {
             echo 'selfEntity';
-        else
+        } else {
             echo 'otherEntity';
+        }
         ?>">
             <div class="oneActionItem-top">
                 <div class="oneAction-icon">
@@ -5834,10 +6089,11 @@ input[type=password], input[type=text], input[type=email] {
                         <div class="oneAction-actions">
                             <?php
                             foreach ($item['actions'] as $action) {
-                                if (is_a($action['icon'], 'Nebule\Library\Node'))
+                                if (is_a($action['icon'], 'Nebule\Library\Node')) {
                                     $icon = $action['icon'];
-                                else
+                                } else {
                                     $icon = $this->_cacheInstance->newNodeByType($action['icon']);
+                                }
                                 $actionIcon = $this->convertUpdateImage($icon, $action['name'], 'iconInlineDisplay');
                                 $actionName = $this->_translateInstance->getTranslate($action['name']);
                                 echo '<p>' . $actionIcon . ' ' . $this->convertHypertextLink($actionName, $action['link']) . "</p>\n";
@@ -6012,8 +6268,8 @@ input[type=password], input[type=text], input[type=email] {
     static public function docDispTitle(int $level, string $href, string $title): void {
         if ($level > 7
             || $level < 1
-            || $href == ''
-            || $title == ''
+            || $href === ''
+            || $title === ''
         ) {
             echo "\n<br /><br /><i>Invalid title!</i><br /><br />";
             return;
@@ -6087,11 +6343,11 @@ input[type=password], input[type=text], input[type=email] {
 
         <div class="textTitle">
             <?php
-            if ($title != '') {
+            if ($title !== '') {
                 $title = $this->_applicationInstance->getTranslateInstance()->getTranslate($title);
             }
 
-            if ($desc == '') {
+            if ($desc === '') {
                 $desc = '-';
             } else {
                 $desc = $this->_applicationInstance->getTranslateInstance()->getTranslate($desc);
@@ -6126,11 +6382,11 @@ input[type=password], input[type=text], input[type=email] {
 
         <div class="textTitle2">
             <?php
-            if ($title != '') {
+            if ($title !== '') {
                 $title = $this->_applicationInstance->getTranslateInstance()->getTranslate($title);
             }
 
-            if ($desc == '') {
+            if ($desc === '') {
                 $desc = '-';
             } else {
                 $desc = $this->_applicationInstance->getTranslateInstance()->getTranslate($desc);

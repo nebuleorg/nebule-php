@@ -68,11 +68,13 @@ class Token extends TokenPool implements nodeInterface
             $this->_isNew = false;
             return;
         }
-        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node'))
+        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node')) {
             $this->_cacheCurrentEntityUnlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
+        }
 
-        if ($this->_id != '0')
+        if ($this->_id != '0') {
             $this->_loadToken($this->_id);
+        }
     }
 
     /**
@@ -138,8 +140,9 @@ class Token extends TokenPool implements nodeInterface
             || (get_class($this) != 'Token'
                 && get_class($this) != 'Nebule\Library\Token'
             )
-        )
+        ) {
             return false;
+        }
 
         // Vérifie que l'on puisse créer un jeton.
         if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')

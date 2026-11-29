@@ -46,38 +46,48 @@ class ActionsEntities extends Actions implements ActionsInterface {
 
     public function initialisation(): void {}
     public function genericActions(): void {
-        if ($this->getHaveInput(self::SYNCHRONIZE))
+        if ($this->getHaveInput(self::SYNCHRONIZE)) {
             $this->_synchronize();
-        if ($this->getHaveInput(self::CHANGE_NAME))
+        }
+        if ($this->getHaveInput(self::CHANGE_NAME)) {
             $this->_changeName();
-        if ($this->getHaveInput(self::CHANGE_PREFIX))
+        }
+        if ($this->getHaveInput(self::CHANGE_PREFIX)) {
             $this->_changePrefix();
-        if ($this->getHaveInput(self::CHANGE_SUFFIX))
+        }
+        if ($this->getHaveInput(self::CHANGE_SUFFIX)) {
             $this->_changeSuffix();
-        if ($this->getHaveInput(self::CHANGE_FIRSTNAME))
+        }
+        if ($this->getHaveInput(self::CHANGE_FIRSTNAME)) {
             $this->_changeFirstname();
-        if ($this->getHaveInput(self::CHANGE_NICKNAME))
+        }
+        if ($this->getHaveInput(self::CHANGE_NICKNAME)) {
             $this->_changeNickname();
-        if ($this->getHaveInput(self::CHANGE_PASSWORD))
+        }
+        if ($this->getHaveInput(self::CHANGE_PASSWORD)) {
             $this->_changePassword();
+        }
         if ($this->getHaveInput(self::DELETE_NAME)
             || $this->getHaveInput(self::DELETE_PREFIX)
             || $this->getHaveInput(self::DELETE_SUFFIX)
             || $this->getHaveInput(self::DELETE_FIRSTNAME)
             || $this->getHaveInput(self::DELETE_NICKNAME)
-        )
+        ) {
             $this->_deleteProperties();
+        }
 
         $this->_extractActionSynchronizeNewEntity();
-        if ($this->_actionSynchronizeNewEntityID != '')
+        if ($this->_actionSynchronizeNewEntityID != '') {
             $this->_SynchronizeNew();
+        }
     }
     public function specialActions(): void {
         if (($this->_configurationInstance->getOptionAsBoolean('permitPublicCreateEntity')
             || $this->_entitiesInstance->getConnectedEntityIsUnlocked())
             && $this->getHaveInput(self::CREATE)
-        )
+        ) {
             $this->_create();
+        }
     }
 
 
@@ -131,8 +141,9 @@ class ActionsEntities extends Actions implements ActionsInterface {
     public function getSynchronizeNewEntityInstance(): ?Entity { return $this->_actionSynchronizeNewEntityInstance; }
     private function _extractActionSynchronizeNewEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeNewEntity'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeNewEntity')) {
             return;
+        }
 
 
         // TODO DISABLED for refactor
@@ -347,23 +358,29 @@ class ActionsEntities extends Actions implements ActionsInterface {
     private function _deleteProperties(): void { // TODO do the same on 753_actions_objects.php
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_deletePropertyTry = true;
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')) {
             return;
+        }
         $deleteName = $this->getHaveInput(self::DELETE_NAME);
         $deletePrefix = $this->getHaveInput(self::DELETE_PREFIX);
         $deleteSuffix = $this->getHaveInput(self::DELETE_SUFFIX);
         $deleteFirstname = $this->getHaveInput(self::DELETE_FIRSTNAME);
         $deleteNickname = $this->getHaveInput(self::DELETE_NICKNAME);
-        if ($deleteName)
+        if ($deleteName) {
             $this->_deletePropertyOk = $this->_deleteProperty(References::REFERENCE_NEBULE_OBJET_NOM);
-        if ($deletePrefix)
+        }
+        if ($deletePrefix) {
             $this->_deletePropertyOk = $this->_deleteProperty(References::REFERENCE_NEBULE_OBJET_PREFIX);
-        if ($deleteSuffix)
+        }
+        if ($deleteSuffix) {
             $this->_deletePropertyOk = $this->_deleteProperty(References::REFERENCE_NEBULE_OBJET_SUFFIX);
-        if ($deleteFirstname)
+        }
+        if ($deleteFirstname) {
             $this->_deletePropertyOk = $this->_deleteProperty(References::REFERENCE_NEBULE_OBJET_PRENOM);
-        if ($deleteNickname)
+        }
+        if ($deleteNickname) {
             $this->_deletePropertyOk = $this->_deleteProperty(References::REFERENCE_NEBULE_OBJET_SURNOM);
+        }
     }
 
 
@@ -375,8 +392,9 @@ class ActionsEntities extends Actions implements ActionsInterface {
     private function _changePassword(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changePasswordTry = true;
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateEntityAction'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateEntityAction')) {
             return;
+        }
         $instance = $this->_entitiesInstance->getConnectedEntityInstance();
         $_changePassword1 = $this->getFilterInput(self::CHANGE_PASSWORD1, FILTER_FLAG_NO_ENCODE_QUOTES);
         $_changePassword2 = $this->getFilterInput(self::CHANGE_PASSWORD2, FILTER_FLAG_NO_ENCODE_QUOTES);
@@ -415,8 +433,9 @@ class ActionsEntities extends Actions implements ActionsInterface {
         if ((!$this->_entitiesInstance->getConnectedEntityIsUnlocked() && !$this->_configurationInstance->getOptionAsBoolean('permitPublicCreateEntity'))
             || !$this->_tokenizeInstance->checkActionToken()
             || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateEntityAction')
-        )
+        ) {
             return;
+        }
 
         if ($this->getHaveInput(self::CREATE)) {
             $this->_create = true;
@@ -430,26 +449,30 @@ class ActionsEntities extends Actions implements ActionsInterface {
             $createType = $this->getFilterInput(self::CREATE_TYPE, FILTER_FLAG_NO_ENCODE_QUOTES);
             $createAlgo = $this->getFilterInput(self::CREATE_ALGORITHM, FILTER_FLAG_NO_ENCODE_QUOTES); // FIXME
 
-            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
                 $this->_createObfuscated = filter_has_var(INPUT_POST, self::CREATE_OBFUSCATE_LINKS);
-            else
+            } else {
                 $this->_createObfuscated = false;
+            }
 
-            if ($argPasswd1 == $argPasswd2)
+            if ($argPasswd1 == $argPasswd2) {
                 $this->_createPassword = $argPasswd1;
-            else {
+            } else {
                 $this->_metrologyInstance->addLog('passwords not match', Metrology::LOG_LEVEL_ERROR, __METHOD__, '9d57a71d');
                 $this->_createError = true;
                 $this->_createErrorMessage = 'passwords not match';
             }
 
-            if ($createType != 'human' && $createType != 'robot')
+            if ($createType != 'human' && $createType != 'robot') {
                 $createType = '';
+            }
 
-            if (! in_array($createAlgo, $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC)))
+            if (! in_array($createAlgo, $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC))) {
                 $createAlgo = $this->_configurationInstance->getOptionAsString('cryptoAsymmetricAlgorithm');
-            if (! in_array($createAlgo, $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC)))
+            }
+            if (! in_array($createAlgo, $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC))) {
                 $createAlgo = $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC)[0];
+            }
 
             $this->_metrologyInstance->addLog('create entity algo=' . $createAlgo, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'ea998a6d');
             $algoArray = explode('.', $createAlgo);
@@ -518,7 +541,7 @@ class ActionsEntities extends Actions implements ActionsInterface {
     }
     private function _writeEntitySelfProperty(Entity $instance, string $reference, string $content): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($content != '') {
+        if ($content !== '') {
             $this->_metrologyInstance->addLog('set entity ' . $reference . '=' . $content, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '81385b9d');
             $instance->setSelfProperty($reference, $content);
         }

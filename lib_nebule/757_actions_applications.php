@@ -21,8 +21,9 @@ class ActionsApplications extends Actions implements ActionsInterface {
     public function initialisation(): void {}
     public function genericActions(): void {
         $this->_extractActionSynchronizeApplication();
-        if ($this->_actionSynchronizeApplicationInstance != '')
+        if ($this->_actionSynchronizeApplicationInstance != '') {
             $this->_actionSynchronizeApplication();
+        }
     }
     public function specialActions(): void {}
 
@@ -43,8 +44,9 @@ class ActionsApplications extends Actions implements ActionsInterface {
         ) {
             $arg = $this->getFilterInput(self::SYNCHRONIZE, FILTER_FLAG_ENCODE_LOW);
 
-            if (Node::checkNID($arg))
+            if (Node::checkNID($arg)) {
                 $this->_actionSynchronizeApplicationInstance = $this->_cacheInstance->newNodeByType($arg);
+            }
         }
     }
     protected function _actionSynchronizeApplication(): void

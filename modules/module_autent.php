@@ -50,8 +50,9 @@ class ModuleAutent extends Module {
 
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null): array {
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
 
         $hookArray = array();
 
@@ -71,11 +72,12 @@ class ModuleAutent extends Module {
         if (filter_has_var(INPUT_GET, References::COMMAND_APPLICATION_BACK)) {
             $this->_comebackAppId = $this->getFilterInput(References::COMMAND_APPLICATION_BACK, FILTER_FLAG_ENCODE_LOW);
             $this->_metrologyInstance->addLog('input ' . References::COMMAND_APPLICATION_BACK . ' ask application to come back rid=' . $this->_comebackAppId, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'dade09c2');
+        } else {
+            $this->_comebackAppId = '1';
         }
-        else
+        if ($this->_comebackAppId == '') {
             $this->_comebackAppId = '1';
-        if ($this->_comebackAppId == '')
-            $this->_comebackAppId = '1';
+        }
 
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[1]:
@@ -129,11 +131,13 @@ class ModuleAutent extends Module {
         $this->_displayAddSecurity($instanceList, false);
         $this->_addBlankLine($instanceList);
         $this->_displayAddEID($instanceList, $this->_entitiesInstance->getGhostEntityInstance(), false);
-        if (!$this->_unlocked)
+        if (!$this->_unlocked) {
             $this->_displayAddButton($instanceList, $title, $type, $urlLink, '::connexion');
+        }
         $this->_displayAddButton($instanceList, '::return', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK, '/?'. References::COMMAND_SWITCH_APPLICATION . '=' . $this->_comebackAppId);
-        if ($this->_unlocked)
+        if ($this->_unlocked) {
             $this->_displayAddButton($instanceList, $title, $type, $urlLink, '::connexion');
+        }
         $instanceList->setOnePerLine();
         $instanceList->display();
     }
@@ -153,7 +157,7 @@ class ModuleAutent extends Module {
         if ($this->_entitiesInstance->getGhostEntityPrivateKeyOID() != '0') {
             $this->_displayAddEID($instanceList, $this->_entitiesInstance->getGhostEntityPrivateKeyInstance(), true);
             if ($this->_configurationInstance->getOptionAsBoolean('permitAuthenticateEntity')
-                && $this->_applicationInstance->getCheckSecurityAll() == 'OK')
+                && $this->_applicationInstance->getCheckSecurityAll() == 'OK') {
                 $this->_displayAddButtonQuery($instanceList,
                     '::Password',
                     \Nebule\Library\DisplayQuery::QUERY_PASSWORD,
@@ -163,8 +167,9 @@ class ModuleAutent extends Module {
                     . '&' . References::COMMAND_SWITCH_GHOST . '=' . $this->_entitiesInstance->getGhostEntityEID()
                     . '&' . References::COMMAND_SELECT_ENTITY . '=' . $this->_entitiesInstance->getGhostEntityEID(),
                     References::COMMAND_PASSWORD);
-            else
+            } else {
                 $this->_displayAddButton($instanceList, '::err_NotPermit', \Nebule\Library\DisplayItemIconMessage::TYPE_ERROR, '');
+            }
         } else
             $this->_displayAddButton($instanceList, '::err_NoPrivKey', \Nebule\Library\DisplayItemIconMessage::TYPE_ERROR, '');
         $this->_addBlankLine($instanceList);
@@ -258,8 +263,9 @@ class ModuleAutent extends Module {
         $instance->setType($type);
         $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
         $instance->setLink($link);
-        if ($title != '')
+        if ($title !== '') {
             $instance->setIconText($title);
+        }
         $instanceList->addItem($instance);
     }
 

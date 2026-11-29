@@ -40,8 +40,9 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
     public function initialisation(): void {}
     public function genericActions(): void {
-        if ($this->_nebuleInstance->getHaveInput(self::UPLOAD_FILE))
+        if ($this->_nebuleInstance->getHaveInput(self::UPLOAD_FILE)) {
             $this->_uploadFile();
+        }
 
 
 
@@ -59,32 +60,41 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         if ($this->_actionDeleteObject
             && is_a($this->_actionDeleteObjectInstance, 'Nebule\Library\Node')
-        )
+        ) {
             $this->_actionDeleteObject();
+        }
 
         if ($this->_actionProtectObjectInstance != ''
             && is_a($this->_actionProtectObjectInstance, 'Nebule\Library\Node')
-        )
+        ) {
             $this->_actionProtectObject();
+        }
         if ($this->_actionUnprotectObjectInstance != ''
             && is_a($this->_actionUnprotectObjectInstance, 'Nebule\Library\Node')
-        )
+        ) {
             $this->_actionUnprotectObject();
-        if ($this->_actionShareProtectObjectToEntity != '')
+        }
+        if ($this->_actionShareProtectObjectToEntity != '') {
             $this->_actionShareProtectObjectToEntity();
-        if ($this->_actionShareProtectObjectToGroupOpened != '')
+        }
+        if ($this->_actionShareProtectObjectToGroupOpened != '') {
             $this->_actionShareProtectObjectToGroupOpened();
-        if ($this->_actionShareProtectObjectToGroupClosed != '')
+        }
+        if ($this->_actionShareProtectObjectToGroupClosed != '') {
             $this->_actionShareProtectObjectToGroupClosed();
-        if ($this->_actionCancelShareProtectObjectToEntity != '')
+        }
+        if ($this->_actionCancelShareProtectObjectToEntity != '') {
             $this->_actionCancelShareProtectObjectToEntity();
+        }
 
-        if ($this->_actionSynchronizeObjectInstance != '')
+        if ($this->_actionSynchronizeObjectInstance != '') {
             $this->_actionSynchronizeObject();
+        }
         //if ($this->_uploadFile)
         //    $this->_actionUploadFile();
-        if ($this->_actionUploadText)
+        if ($this->_actionUploadText) {
             $this->_actionUploadText();
+        }
     }
     public function specialActions(): void {}
 
@@ -99,8 +109,9 @@ class ActionsObjects extends Actions implements ActionsInterface {
     public function getDeleteObjectID(): string { return $this->_actionDeleteObjectID; }
     protected function _extractActionDeleteObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteObject'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteObject')) {
             return;
+        }
 
         $argObject = $this->getFilterInput(self::DELETE, FILTER_FLAG_ENCODE_LOW);
         $argForce = filter_has_var(INPUT_GET, self::DELETE_FORCE);
@@ -114,35 +125,40 @@ class ActionsObjects extends Actions implements ActionsInterface {
         }
 
         // Extraction si la suppression doit être forcée.
-        if ($argForce)
+        if ($argForce) {
             $this->_actionDeleteObjectForce = true;
+        }
 
         // Extraction si la suppression doit être cachée.
         if ($argObfuscate
             && $this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
-        )
+        ) {
             $this->_actionDeleteObjectObfuscate = true;
+        }
     }
     protected function _actionDeleteObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         // Suppression de l'objet.
-        if ($this->_actionDeleteObjectForce)
+        if ($this->_actionDeleteObjectForce) {
             $this->_actionDeleteObjectInstance->deleteForceObject();
-        else
+        } else {
             $this->_actionDeleteObjectInstance->deleteObject();
+        }
     }
 
     protected ?Node $_actionProtectObjectInstance = null;
     protected function _extractActionProtectObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupProtectObject'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupProtectObject')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::PROTECT, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionProtectObjectInstance = $this->_cacheInstance->newNodeByType($arg);
+        }
     }
     protected function _actionProtectObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -154,13 +170,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected ?Node $_actionUnprotectObjectInstance = null;
     protected function _extractActionUnprotectObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUnprotectObject'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUnprotectObject')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::UNPROTECT, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionUnprotectObjectInstance = $this->_cacheInstance->newNodeByType($arg);
+        }
     }
     protected function _actionUnprotectObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -172,13 +190,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected string $_actionShareProtectObjectToEntity = '';
     protected function _extractActionShareProtectObjectToEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToEntity'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToEntity')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::SHARE_PROTECT_TO_ENTITY, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionShareProtectObjectToEntity = $arg;
+        }
     }
     protected function _actionShareProtectObjectToEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -190,13 +210,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected string $_actionShareProtectObjectToGroupOpened = '';
     protected function _extractActionShareProtectObjectToGroupOpened(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToGroupOpened'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToGroupOpened')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::SHARE_PROTECT_TO_GROUP_OPENED, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionShareProtectObjectToGroupOpened = $arg;
+        }
     }
     protected function _actionShareProtectObjectToGroupOpened(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -212,13 +234,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected string $_actionShareProtectObjectToGroupClosed = '';
     protected function _extractActionShareProtectObjectToGroupClosed(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToGroupClosed'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToGroupClosed')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::SHARE_PROTECT_TO_GROUP_CLOSED, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionShareProtectObjectToGroupClosed = $arg;
+        }
     }
     protected function _actionShareProtectObjectToGroupClosed(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -234,13 +258,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected string $_actionCancelShareProtectObjectToEntity = '';
     protected function _extractActionCancelShareProtectObjectToEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCancelShareProtectObjectToEntity'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCancelShareProtectObjectToEntity')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::CANCEL_SHARE_PROTECT_TO_ENTITY, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionCancelShareProtectObjectToEntity = $arg;
+        }
     }
     protected function _actionCancelShareProtectObjectToEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -253,13 +279,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     public function getSynchronizeObjectInstance(): ?Node { return $this->_actionSynchronizeObjectInstance; }
     protected function _extractActionSynchronizeObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObject'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObject')) {
             return;
+        }
 
         $arg = $this->getFilterInput(self::SYNCHRONIZE, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionSynchronizeObjectInstance = $this->_cacheInstance->newNodeByType($arg);
+        }
     }
     protected function _actionSynchronizeObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -293,16 +321,19 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected function _getFilenameTypeMime(string $f): string {
         $m = '/etc/mime.types';
         $e = substr(strrchr($f, '.'), 1);
-        if (empty($e))
+        if (empty($e)) {
             return 'application/octet-stream';
+        }
         $r = "/^([\w\+\-\.\/]+)\s+(\w+\s)*($e\s)/i";
         $ls = file($m);
         foreach ($ls as $l) {
-            if (substr($l, 0, 1) == '#')
+            if (substr($l, 0, 1) == '#') {
                 continue;
+            }
             $l = rtrim($l) . ' ';
-            if (!preg_match($r, $l, $m))
+            if (!preg_match($r, $l, $m)) {
                 continue;
+            }
             return $m[1];
         }
         return 'application/octet-stream';
@@ -313,18 +344,20 @@ class ActionsObjects extends Actions implements ActionsInterface {
             $this->_metrologyInstance->addLog('unauthorised to upload file', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c063ad79');
             return;
         }
-        if (!isset($_FILES[self::UPLOAD_FILE]))
+        if (!isset($_FILES[self::UPLOAD_FILE])) {
             return;
+        }
         $this->_uploadFile = true;
 
         try {
             switch ($_FILES[self::UPLOAD_FILE]['error']) {
                 case UPLOAD_ERR_OK:
                     $filename = strtok(trim((string)htmlspecialchars($_FILES[self::UPLOAD_FILE]['name'])), "\n");
-                    if (extension_loaded('mbstring'))
+                    if (extension_loaded('mbstring')) {
                         $filename = mb_convert_encoding($filename, 'UTF-8');
-                    else
+                    } else {
                         $this->_metrologyInstance->addLog('mbstring extension not installed or activated!', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ce685199');
+                    }
                     $fileInfo = pathinfo($filename);
                     $this->_uploadFileExtension = $fileInfo['extension'];
                     $this->_uploadFileName = basename($filename, '.' . $this->_uploadFileExtension);
@@ -369,10 +402,11 @@ class ActionsObjects extends Actions implements ActionsInterface {
                             }
                             if ($this->_uploadFileGroup != '' && \Nebule\Library\Node::checkNID($this->_uploadFileGroup)) {
                                 $group = $this->_cacheInstance->newGroup($this->_uploadFileGroup);
-                                if ($this->_uploadFileGroupTyped == '')
+                                if ($this->_uploadFileGroupTyped == '') {
                                     $group->setAsMemberNID($this->_uploadFileID, $this->_uploadFileObfuscate);
-                                else
+                                } else {
                                     $group->setAsTypedMemberNID($this->_uploadFileID, $this->_uploadFileGroupTyped, $this->_uploadFileObfuscate);
+                                }
                             }
                         } else {
                             $this->_metrologyInstance->addLog('ioReadMaxData exceeded '  .$this->_uploadFileSize . '/' . $ioReadMaxUpload, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7e720681');
@@ -444,8 +478,9 @@ class ActionsObjects extends Actions implements ActionsInterface {
     public function getUploadTextErrorMessage(): string { return $this->_actionUploadTextErrorMessage; }
     protected function _extractActionUploadText(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadText'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadText')) {
             return;
+        }
 
         $arg = filter_has_var(INPUT_POST, self::UPLOAD_TEXT);
 
@@ -463,15 +498,18 @@ class ActionsObjects extends Actions implements ActionsInterface {
                 $this->_actionUploadText = true;
                 $this->_actionUploadTextContent = $argText;
                 $this->_actionUploadTextName = $argName;
-                if ($argType != '')
+                if ($argType != '') {
                     $this->_actionUploadTextType = $argType;
-                else
+                } else {
                     $this->_actionUploadTextType = References::REFERENCE_OBJECT_TEXT;
+                }
 
-                if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+                if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
                     $this->_actionUploadTextProtect = $argPrt;
-                if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+                }
+                if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
                     $this->_actionUploadTextObfuscateLinks = $argObf;
+                }
             }
         }
     }

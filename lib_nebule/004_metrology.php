@@ -153,14 +153,15 @@ class Metrology extends Functions
     private function _getPermitLogs(): void
     {
         $getPermitLogs = Configuration::getOptionFromEnvironmentAsStringStatic('permitLogs');
-        if ($getPermitLogs == 'true')
+        if ($getPermitLogs == 'true') {
             $this->_permitLogs = true;
-        elseif ($getPermitLogs == 'false')
+        } elseif ($getPermitLogs == 'false') {
             $this->_permitLogs = false;
-        elseif (Configuration::OPTIONS_DEFAULT_VALUE['permitLogs'] == 'true')
+        } elseif (Configuration::OPTIONS_DEFAULT_VALUE['permitLogs'] == 'true') {
             $this->_permitLogs = true;
-        else
+        } else {
             $this->_permitLogs = false;
+        }
 
         $this->_addLog('permitLogs=' . (string)$this->_permitLogs, self::LOG_LEVEL_DEBUG, __METHOD__, '10c133be');
     }
@@ -168,8 +169,9 @@ class Metrology extends Functions
     private function _getDefaultLogsLevel(): void
     {
         $level = Configuration::getOptionFromEnvironmentAsStringStatic('logsLevel');
-        if ($level == '')
+        if ($level == '') {
             $level = Configuration::OPTIONS_DEFAULT_VALUE['logsLevel'];
+        }
 
         $this->setLogsLevel($level);
     }
@@ -227,31 +229,36 @@ class Metrology extends Functions
      */
     public function addLog(string $message, int $level = self::LOG_LEVEL_ERROR, string $function = '', string $luid = '00000000'): void
     {
-        if (!$this->_permitLogs)
+        if (!$this->_permitLogs) {
             return;
+        }
         $this->_addLog($message, $level, $function, $luid);
     }
 
     private function _addLog(string $message, int $level = self::LOG_LEVEL_ERROR, string $function = '', string $luid = '00000000'): void
     {
         $levelName = 'normal';
-        foreach (self::LOG_LEVEL_NAMES as $i => $l)
-            if (($level / $i) >= 1)
+        foreach (self::LOG_LEVEL_NAMES as $i => $l) {
+            if (($level / $i) >= 1) {
                 $levelName = $l;
+            }
+        }
 
         if ($level <= $this->_logsLevel) {
             $logM = 'LogT=' . sprintf('%01.6f', (float)microtime(true) - $this->_timeStart) . ' LogL="' . $levelName . '(' . $level . ')" LogI="' . $luid . '" LogF="' . $function . '" LogM="' . $message . '"';
 
-            if ($level == self::LOG_LEVEL_DEBUG)
+            if ($level === self::LOG_LEVEL_DEBUG) {
                 $logM = $logM . ' LogMem="' . memory_get_usage() . '"';
+            }
 
             syslog(LOG_INFO, $logM);
         }
 
         if ($this->_permitLogsOnDebugFile) {
             $logM = 'LogT=' . sprintf('%01.6f', (float)microtime(true) - $this->_timeStart) . ' LogL="' . $levelName . '(' . $level . ')" LogI="' . $luid . '" LogF="' . $function . '" LogM="' . $message . '"';
-            if (file_exists(References::OBJECTS_FOLDER . '/' . Metrology::DEFAULT_DEBUG_FILE))
+            if (file_exists(References::OBJECTS_FOLDER . '/' . Metrology::DEFAULT_DEBUG_FILE)) {
                 file_put_contents(References::OBJECTS_FOLDER . '/' . Metrology::DEFAULT_DEBUG_FILE, $logM . "\n", FILE_APPEND);
+            }
         }
     }
 
@@ -265,8 +272,9 @@ class Metrology extends Functions
      */
     public function addAction(string $type, string $action, bool $result): void
     {
-        if ($this->_actionCount >= self::DEFAULT_ACTION_STATE_SIZE)
+        if ($this->_actionCount >= self::DEFAULT_ACTION_STATE_SIZE) {
             $this->getFirstAction();
+        }
 
         $this->_actionArray[$this->_actionCount]['type'] = $type;
         $this->_actionArray[$this->_actionCount]['action'] = $action;
@@ -284,8 +292,9 @@ class Metrology extends Functions
 
     public function getLastAction(): array
     {
-        if ($this->_actionCount == 0)
+        if ($this->_actionCount == 0) {
             return array();
+        }
 
         $this->_actionCount--;
         $r = $this->_actionArray[$this->_actionCount];
@@ -295,13 +304,15 @@ class Metrology extends Functions
 
     public function getFirstAction(): array
     {
-        if ($this->_actionCount == 0)
+        if ($this->_actionCount == 0) {
             return array();
+        }
 
         $this->_actionCount--;
         $r = $this->_actionArray[0];
-        for ($i = 0; $i < $this->_actionCount; $i++)
+        for ($i = 0; $i < $this->_actionCount; $i++) {
             $this->_actionArray[$i] = $this->_actionArray[$i + 1];
+        }
         return $r;
     }
 }

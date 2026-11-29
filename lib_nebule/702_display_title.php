@@ -31,8 +31,9 @@ class DisplayTitle extends DisplayItemIconable implements DisplayInterface
     public function getHTML(): string
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('get HTML content', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_title == '')
+        if ($this->_title == '') {
             return '';
+        }
 
         $result = '<div class="layoutTitle">' . "\n";
         $result .= ' <div class="titleContent">' . "\n";
@@ -49,8 +50,9 @@ class DisplayTitle extends DisplayItemIconable implements DisplayInterface
 
     private function _getIconHTML(&$result): void
     {
-        if ($this->_icon === null || $this->_icon->getID() == '0')
+        if ($this->_icon === null || $this->_icon->getID() == '0') {
             return;
+        }
 
         $result .= '<div class="titleContentIcon">';
         $result .= $this->_displayInstance->convertUpdateImage($this->_icon, $this->_title);

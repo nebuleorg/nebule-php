@@ -29,8 +29,9 @@ class DisplaySecurity extends DisplayItemIconMessageSizeable implements DisplayI
         $result = '';
         $error = 'ok';
 
-        if ($this->_displayAlone)
+        if ($this->_displayAlone) {
             $result .= '<div class="layoutList"><div class="listContent">';
+        }
 
         $instance = new DisplayInformation($this->_applicationInstance);
         $instance->setSocial($this->_social);
@@ -157,8 +158,9 @@ class DisplaySecurity extends DisplayItemIconMessageSizeable implements DisplayI
             $result .= $instance->getHTML();
         }
 
-        if ($this->_displayAlone)
+        if ($this->_displayAlone) {
             $result .= '</div></div>';
+        }
 
         return $result;
     }

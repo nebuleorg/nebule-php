@@ -149,8 +149,9 @@ class ModuleNeblog extends Module
         $this->_instanceBlogNodeRID = $this->_cacheInstance->newNodeByType(self::RID_BLOG_NODE);
 
         $this->_getCurrentItem(self::COMMAND_SELECT_BLOG, 'Blog', $this->_instanceCurrentBlog, $this->_getDefaultItem($this::RID_BLOG_DEFAULT));
-        if (! is_a($this->_instanceCurrentBlog, 'Nebule\Library\Node') || $this->_instanceCurrentBlog->getID() == '0')
+        if (! is_a($this->_instanceCurrentBlog, 'Nebule\Library\Node') || $this->_instanceCurrentBlog->getID() == '0') {
             $this->_instanceCurrentBlog = null;
+        }
         $this->_getCurrentBlogPost();
         $this->_getCurrentBlogPage();
         $this->_getCurrentItemFounders($this->_instanceCurrentBlog);
@@ -160,13 +161,16 @@ class ModuleNeblog extends Module
 
     protected function _getCurrentBlogPost(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (! is_a($this->_instanceCurrentBlog, 'Nebule\Library\Node'))
+        if (! is_a($this->_instanceCurrentBlog, 'Nebule\Library\Node')) {
             return;
+        }
         $nid = $this->getFilterInput(self::COMMAND_SELECT_POST);
-        if ($nid == '')
+        if ($nid == '') {
             $nid = $this->_sessionInstance->getSessionStoreAsString('instanceCurrentBlogPost');
-        if ($nid == '')
+        }
+        if ($nid == '') {
             return;
+        }
         $this->_instanceCurrentBlogPost = $this->_cacheInstance->newGroup($nid);
         $this->_metrologyInstance->addLog('extract current blog post nid=' . $this->_instanceCurrentBlogPost->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'df3fcf87');
         $this->_sessionInstance->setSessionStoreAsString('instanceCurrentBlogPost', $nid);
@@ -174,13 +178,16 @@ class ModuleNeblog extends Module
 
     protected function _getCurrentBlogPage(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (! is_a($this->_instanceCurrentBlog, 'Nebule\Library\Node'))
+        if (! is_a($this->_instanceCurrentBlog, 'Nebule\Library\Node')) {
             return;
+        }
         $nid = $this->getFilterInput(self::COMMAND_SELECT_PAGE);
-        if ($nid == '')
+        if ($nid == '') {
             $nid = $this->_sessionInstance->getSessionStoreAsString('instanceCurrentBlogPage');
-        if ($nid == '')
+        }
+        if ($nid == '') {
             return;
+        }
         $this->_instanceCurrentBlogPage = $this->_cacheInstance->newGroup($nid);
         $this->_metrologyInstance->addLog('extract current blog page nid=' . $this->_instanceCurrentBlogPage->getID(), Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'c7298189');
         $this->_sessionInstance->setSessionStoreAsString('instanceCurrentBlogPage', $nid);
@@ -191,11 +198,13 @@ class ModuleNeblog extends Module
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null): array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
         $blogNID = '0';
-        if ($this->_instanceCurrentBlog !== null)
+        if ($this->_instanceCurrentBlog !== null) {
             $blogNID = $this->_instanceCurrentBlog->getID();
+        }
         $hookArray = $this->getCommonHookList($hookName, $nid, 'Blogs', 'Blog');
         switch ($hookName) {
             case 'selfMenu':
@@ -453,8 +462,9 @@ class ModuleNeblog extends Module
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         switch ($hookName) {
             case 'displayBlogMembers':
-                if (!\Nebule\Library\Node::checkNID($item))
+                if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
+                }
                 $instanceIcon = $this->_cacheInstance->newNodeByType($this::MODULE_REGISTERED_ICONS[1]);
                 $node = $this->_cacheInstance->newNodeByType($item);
                 $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -482,8 +492,9 @@ class ModuleNeblog extends Module
                 return $instance;
                 break;
             case 'displayPageMembers':
-                if (!\Nebule\Library\Node::checkNID($item))
+                if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
+                }
                 $instanceIcon = $this->_cacheInstance->newNodeByType($this::MODULE_REGISTERED_ICONS[1]);
                 $node = $this->_cacheInstance->newNodeByType($item);
                 $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -520,10 +531,11 @@ class ModuleNeblog extends Module
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentBlog !== null && $this->_instanceCurrentBlog->getID() != '0')
+                if ($this->_instanceCurrentBlog !== null && $this->_instanceCurrentBlog->getID() != '0') {
                     $this->_displayItem('Blog');
-                else
+                } else {
                     $this->_displayListItems('Blog', 'Blogs');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[2]:
                 $this->_displayItemCreateForm('Blog');
@@ -586,10 +598,11 @@ class ModuleNeblog extends Module
                 $this->_display_InlineMyItems('Blogs');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentBlog !== null && $this->_instanceCurrentBlog->getID() != '0')
+                if ($this->_instanceCurrentBlog !== null && $this->_instanceCurrentBlog->getID() != '0') {
                     $this->_display_InlineBlog();
-                else
+                } else {
                     $this->_display_InlineMyItems('Blogs');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[9]:
                 $this->_display_InlinePost();
@@ -638,11 +651,13 @@ class ModuleNeblog extends Module
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_displaySimpleTitle('::posts', $this::MODULE_REGISTERED_ICONS[1]);
 
-        if ($this->_socialClass == '')
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
+        }
         $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-        if (! $this->_instanceCurrentBlog->getMarkClosed())
+        if (! $this->_instanceCurrentBlog->getMarkClosed()) {
             $this->_socialClass = 'all';
+        }
         $memberLinks = $this->_instanceCurrentBlog->getListTypedMembersLinks($this::RID_BLOG_POST, $this->_socialClass, $this->_currentItemWritersList);
 
         $list = array();
@@ -670,8 +685,9 @@ class ModuleNeblog extends Module
         $blogsSigners = array();
         foreach ($links as $link) {
             $nid = $link->getParsed()['bl/rl/nid1'];
-            if (!$this->_filterItemByType($nid))
+            if (!$this->_filterItemByType($nid)) {
                 continue;
+            }
             $signers = $link->getSignersEID(); // FIXME get all signers
             $blogsNID[$nid] = $nid;
             foreach ($signers as $signer) {
@@ -729,8 +745,9 @@ class ModuleNeblog extends Module
 
     private function _displayPost(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPost !== null)
+        if ($this->_instanceCurrentBlogPost !== null) {
             $this->_displaySimpleTitle($this->_instanceCurrentBlogPost->getName('all'), $this::MODULE_REGISTERED_ICONS[0]); // FIXME not all
+        }
         $this->_displayBackOrLoginLocal('::returnToBlog', $this::MODULE_REGISTERED_VIEWS[1], true);
         $this->_applicationInstance->getDisplayInstance()->registerInlineContentID('post');
     }
@@ -747,10 +764,11 @@ class ModuleNeblog extends Module
     private function _displayNewPostOrPage(string $type): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_displaySimpleTitle('::' . strtolower($type) . ':new', $this::MODULE_REGISTERED_ICONS[2]);
-        if ($type == 'Post')
+        if ($type === 'Post') {
             $this->_displayBackOrLoginLocal('::post:list', $this::MODULE_REGISTERED_VIEWS[1], true);
-        else
+        } else {
             $this->_displayBackOrLoginLocal('::page:list', $this::MODULE_REGISTERED_VIEWS[14], true);
+        }
 
         if ($this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitWriteObject', 'unlocked'))
             && $this->_instanceCurrentBlog !== null) {
@@ -771,14 +789,15 @@ class ModuleNeblog extends Module
                 . '&' . \Nebule\Library\ActionsGroups::CREATE_MEMBER_TYPE_MIME . '=' . References::REFERENCE_OBJECT_TEXT
                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
-            if ($type == 'Post')
+            if ($type === 'Post') {
                 $link .= '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[1]
                     . '&' . \Nebule\Library\ActionsGroups::CREATE_MEMBER_GROUP_TYPED . '=' . $this::RID_BLOG_POST
                     . '&' . \Nebule\Library\ActionsGroups::CREATE_MEMBER_CONTEXT . '=' . $this::POST_CONTEXT;
-            else
+            } else {
                 $link .= '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[14]
                     . '&' . \Nebule\Library\ActionsGroups::CREATE_MEMBER_GROUP_TYPED . '=' . $this::RID_BLOG_PAGE
                     . '&' . \Nebule\Library\ActionsGroups::CREATE_MEMBER_CONTEXT . '=' . $this::PAGE_CONTEXT;
+            }
             $instance->setLink($link);
             $instance->setWithSubmit(false);
             $instance->setIconRID(\Nebule\Library\DisplayItemIconMessage::ICON_WARN_RID);
@@ -847,18 +866,20 @@ class ModuleNeblog extends Module
 
     private function _displayModPost(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPost !== null)
+        if ($this->_instanceCurrentBlogPost !== null) {
             $this->_displaySimpleTitle($this->_instanceCurrentBlogPost->getName('all'), $this::MODULE_REGISTERED_ICONS[3]); // FIXME not all
+        }
         $this->_displayBackOrLoginLocal('::returnToBlog', $this::MODULE_REGISTERED_VIEWS[9], true);
         $this->_applicationInstance->getDisplayInstance()->registerInlineContentID('post');
     }
 
     private function _display_InlineModPost(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPost !== null)
+        if ($this->_instanceCurrentBlogPost !== null) {
             $this->_displayContent($this->_instanceCurrentBlogPost, 'selfMenuPost', 'post', true);
-        else
+        } else {
             $this->_displayNotSupported();
+        }
     }
 
     private function _displayDelPost(): void {
@@ -870,18 +891,20 @@ class ModuleNeblog extends Module
 
     private function _displayPage(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPage !== null)
+        if ($this->_instanceCurrentBlogPage !== null) {
             $this->_displaySimpleTitle($this->_instanceCurrentBlogPage->getName('all'), $this::MODULE_REGISTERED_ICONS[0]); // FIXME not all
+        }
         $this->_displayBackOrLoginLocal('::page:list', $this::MODULE_REGISTERED_VIEWS[14], true);
         $this->_applicationInstance->getDisplayInstance()->registerInlineContentID('page');
     }
 
     private function _display_InlinePage(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPage !== null)
+        if ($this->_instanceCurrentBlogPage !== null) {
             $this->_displayContent($this->_instanceCurrentBlogPage, 'selfMenuPage', 'page');
-        else
+        } else {
             $this->_displayNotSupported();
+        }
     }
 
     private function _displayPages(): void {
@@ -889,8 +912,9 @@ class ModuleNeblog extends Module
         $this->_displaySimpleTitle('::page:list', $this::MODULE_REGISTERED_ICONS[4]);
 
         $blogNID = '0';
-        if ($this->_instanceCurrentBlog !== null)
+        if ($this->_instanceCurrentBlog !== null) {
             $blogNID = $this->_instanceCurrentBlog->getID();
+        }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $this->_displayAddButton($instanceList, '::returnToBlog', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
@@ -926,11 +950,13 @@ class ModuleNeblog extends Module
 
     private function _display_InlinePages(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_socialClass == '')
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
+        }
         $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-        if (! $this->_instanceCurrentBlog->getMarkClosed())
+        if (! $this->_instanceCurrentBlog->getMarkClosed()) {
             $this->_socialClass = 'all';
+        }
         $memberLinks = $this->_instanceCurrentBlog->getListTypedMembersLinks($this::RID_BLOG_PAGE, $this->_socialClass, $this->_currentItemWritersList);
 
         $list = array();
@@ -953,18 +979,20 @@ class ModuleNeblog extends Module
 
     private function _displayModPage(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPage !== null)
+        if ($this->_instanceCurrentBlogPage !== null) {
             $this->_displaySimpleTitle($this->_instanceCurrentBlogPage->getName('all'), $this::MODULE_REGISTERED_ICONS[3]); // FIXME not all
+        }
         $this->_displayBackOrLoginLocal('::page:list', $this::MODULE_REGISTERED_VIEWS[14], true);
         $this->_applicationInstance->getDisplayInstance()->registerInlineContentID('page');
     }
 
     private function _display_InlineModPage(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_instanceCurrentBlogPage !== null)
+        if ($this->_instanceCurrentBlogPage !== null) {
             $this->_displayContent($this->_instanceCurrentBlogPage, 'selfMenuPage', 'page', true);
-        else
+        } else {
             $this->_displayNotSupported();
+        }
     }
 
     private function _displayDelPage(): void {
@@ -989,11 +1017,13 @@ class ModuleNeblog extends Module
             unset($filter['bl/rl/nid4']);
             $filter['bl/rl/nid5'] = '';
         }
-        if ($socialClass == 'onlist')
+        if ($socialClass === 'onlist') {
             $this->_socialInstance->setList(array($this->_entitiesInstance->getGhostEntityEID()), 'onlist');
+        }
         $nid1->getLinks($links, $filter, $socialClass);
-        if ($socialClass == 'onlist')
+        if ($socialClass === 'onlist') {
             $this->_socialInstance->unsetList('onlist');
+        }
     }
 
     private function _getOnLinksNID2(array &$links): array {
@@ -1001,8 +1031,9 @@ class ModuleNeblog extends Module
         foreach ($links as $link) {
             $oid = $link->getParsed()['bl/rl/nid2'];
             $nid = $oid;
-            if (isset($link->getParsed()['bl/rl/nid4']))
+            if (isset($link->getParsed()['bl/rl/nid4'])) {
                 $nid = $link->getParsed()['bl/rl/nid4'];
+            }
             $list[$nid] = $oid;
         }
         return $list;
@@ -1013,11 +1044,13 @@ class ModuleNeblog extends Module
         $addURL = '';
 
         $blogNID = '0';
-        if ($this->_instanceCurrentBlog !== null)
+        if ($this->_instanceCurrentBlog !== null) {
             $blogNID = $this->_instanceCurrentBlog->getID();
+        }
 
-        if ($addBlog)
+        if ($addBlog) {
             $addURL = '&' . self::COMMAND_SELECT_BLOG . '=' . $blogNID;
+        }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
@@ -1048,8 +1081,9 @@ class ModuleNeblog extends Module
         $instance->setType($type);
         $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
         $instance->setLink($link);
-        if ($title != '')
+        if ($title !== '') {
             $instance->setIconText($title);
+        }
         $instanceList->addItem($instance);
     }
 
@@ -1069,7 +1103,7 @@ class ModuleNeblog extends Module
             $instance->setEnableFlagState(false);
             $instance->setEnableFlagEmotions(false);
             $instance->setEnableStatus(true);
-            $typeName = ($type == 'post') ? '::post' : '::page';
+            $typeName = ($type === 'post') ? '::post' : '::page';
             $instance->setStatus($typeName);
             $instance->setEnableContent(false);
             $instance->setEnableJS(false);

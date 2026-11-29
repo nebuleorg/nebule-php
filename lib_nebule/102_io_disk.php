@@ -34,10 +34,12 @@ class ioDisk extends io implements ioInterface
             $this->_objectsFolder = References::OBJECTS_FOLDER;
         }
         
-        if (!file_exists($this->_linksFolder))
+        if (!file_exists($this->_linksFolder)) {
             mkdir($this->_linksFolder);
-        if (!file_exists($this->_objectsFolder))
+        }
+        if (!file_exists($this->_objectsFolder)) {
             mkdir($this->_objectsFolder);
+        }
 
         $this->_maxLink = $this->_configurationInstance->getOptionAsInteger('ioReadMaxLinks');
         $this->_maxData = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
@@ -91,8 +93,9 @@ class ioDisk extends io implements ioInterface
             $this->_mode = 'RO';
             if ($this->checkObjectsWrite()
                 && $this->checkLinksWrite()
-            )
+            ) {
                 $this->_mode = 'RW';
+            }
         }
         return $this->_mode;
     }
@@ -135,8 +138,9 @@ class ioDisk extends io implements ioInterface
     public function checkLinksDirectory(string $url = ''): bool {
         if (!file_exists($this->_linksFolder)
             || !is_dir($this->_linksFolder)
-        )
+        ) {
             return false;
+        }
         return true;
     }
 
@@ -147,8 +151,9 @@ class ioDisk extends io implements ioInterface
     public function checkObjectsDirectory(string $url = ''): bool {
         if (!file_exists($this->_objectsFolder)
             || !is_dir($this->_objectsFolder)
-        )
+        ) {
             return false;
+        }
         return true;
     }
 
@@ -159,11 +164,13 @@ class ioDisk extends io implements ioInterface
     public function checkLinksRead(string $url = ''): bool {
         $file = $this->_linksFolder . '/' . $this->_configurationInstance->getOptionAsString('puppetmaster');
 
-        if (!file_exists($file))
+        if (!file_exists($file)) {
             return false;
+        }
         $data = file_get_contents($file, false, null, 0, 16);
-        if ($data === false)
+        if ($data === false) {
             return false;
+        }
         return true;
     }
 
@@ -175,18 +182,20 @@ class ioDisk extends io implements ioInterface
         $file = $this->_linksFolder . '/0';
         $resultDelete = false;
 
-        if (file_exists($file))
+        if (file_exists($file)) {
             $resultCreate = true;
-        else {
+        } else {
             $resultCreate = file_put_contents(
                 $file,
                 'checkLinksWrite');
         }
 
-        if (file_exists($file))
+        if (file_exists($file)) {
             unlink($file);
-        if (!file_exists($file))
+        }
+        if (!file_exists($file)) {
             $resultDelete = true;
+        }
 
         return ($resultCreate && $resultDelete);
     }
@@ -198,11 +207,13 @@ class ioDisk extends io implements ioInterface
     public function checkObjectsRead(string $url = ''): bool {
         $file = $this->_objectsFolder . '/' . $this->_configurationInstance->getOptionAsString('puppetmaster');
 
-        if (!file_exists($file))
+        if (!file_exists($file)) {
             return false;
+        }
         $data = file_get_contents($file, false, null, 0, 16);
-        if ($data === false)
+        if ($data === false) {
             return false;
+        }
         return true;
     }
 
@@ -215,19 +226,21 @@ class ioDisk extends io implements ioInterface
         $resultDelete = false;
 
         // Check if the object is already present.
-        if (file_exists($file))
+        if (file_exists($file)) {
             $resultCreate = true;
-        else {
+        } else {
             $resultCreate = file_put_contents(
                 $file,
                 'checkObjectsWrite');
         }
 
         // Test la suppression si le fichier a pu être créé.
-        if (file_exists($file))
+        if (file_exists($file)) {
             unlink($file);
-        if (!file_exists($file))
+        }
+        if (!file_exists($file)) {
             $resultDelete = true;
+        }
 
         return ($resultCreate && $resultDelete);
     }
@@ -240,8 +253,9 @@ class ioDisk extends io implements ioInterface
         if (!Node::checkNID($oid, false)
             || !file_exists($this->_linksFolder . '/' . $oid)
             || is_dir($this->_linksFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
         return true;
     }
 
@@ -253,8 +267,9 @@ class ioDisk extends io implements ioInterface
         if (!Node::checkNID($oid, false)
             || !file_exists($this->_objectsFolder . '/' . $oid)
             || is_dir($this->_objectsFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
         return true;
     }
 
@@ -269,16 +284,18 @@ class ioDisk extends io implements ioInterface
         if (!Node::checkNID($oid, false)
             || !file_exists($this->_linksFolder . '/' . $oid)
             || is_dir($this->_linksFolder . '/' . $oid)
-        )
+        ) {
             return array();
+        }
 
         $file = file($this->_linksFolder . '/' . $oid);
         foreach ($file as $link) {
             $linkList[$linkRead] = $link;
             // Vérifie que le nombre maximum de liens à lire n'est pas dépassé.
             $linkRead++;
-            if ($linkRead > $this->_maxLink)
+            if ($linkRead > $this->_maxLink) {
                 break 1;
+            }
         }
 
         return $linkList;
@@ -294,25 +311,28 @@ class ioDisk extends io implements ioInterface
         $linksList = array();
 
         // Check if there is a file name transcoding key.
-        if ($this->_filesTranscodeKey == '')
+        if ($this->_filesTranscodeKey == '') {
             return $linksList;
+        }
 
         // Check the entity recipient of the hidden links.
         if (!Node::checkNID($entity, false)
             || !file_exists($this->_linksFolder . '/' . $entity)
             || is_dir($this->_linksFolder . '/' . $entity)
-        )
+        ) {
             return $linksList;
+        }
 
         // Check the signing entity of the hidden links.
         if (!is_string($signer)
-            || $signer == ''
+            || $signer === ''
             || !file_exists($this->_linksFolder . '/' . $signer)
             || is_dir($this->_linksFolder . '/' . $signer)
-        )
+        ) {
             $signer = '0';
+        }
 
-        if ($signer == '0') {
+        if ($signer === '0') {
             // If no specific signer requested, read all link files attached to the recipient entity.
             $fileList = glob($this->_linksFolder . '/' . $entity . '-*', GLOB_NOSORT);
 
@@ -338,12 +358,14 @@ class ioDisk extends io implements ioInterface
             $file = file($this->_linksFolder . '/' . $filename);
             foreach ($file as $link) {
                 // @todo verify with regex that the link is of type c ...
-                if (true)
+                if (true) {
                     $linksList[$linksRead] = $link;
+                }
                 // Check if the maximum number of links to read has not been exceeded.
                 $linksRead++;
-                if ($linksRead > $this->_maxLink)
+                if ($linksRead > $this->_maxLink) {
                     break 1;
+                }
             }
         }
 
@@ -358,15 +380,18 @@ class ioDisk extends io implements ioInterface
         if (!Node::checkNID($oid, false)
             || !file_exists($this->_objectsFolder . '/' . $oid)
             || is_dir($this->_objectsFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
 
-        if ($maxsize == 0)
+        if ($maxsize === 0) {
             $maxsize = $this->_maxData;
+        }
 
         $filesize = filesize($this->_objectsFolder . '/' . $oid);
-        if ($filesize > $maxsize)
+        if ($filesize > $maxsize) {
             $filesize = $maxsize;
+        }
 
         return file_get_contents($this->_objectsFolder . '/' . $oid, false, null, 0, $filesize);
     }
@@ -377,26 +402,29 @@ class ioDisk extends io implements ioInterface
      */
     public function setBlockLink(string $oid, string &$link, string $url = ''): bool {
         if (!Node::checkNID($oid, false)
-            || $link == ''
+            || $link === ''
             || !$this->_checkFileLink($oid, $link)
             || !$this->_configurationInstance->getOptionAsBoolean('permitWrite')
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
             || $this->getMode() != 'RW'
             || is_dir($this->_linksFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
 
         if (file_exists($this->_linksFolder . '/' . $oid)) {
             $l = file($this->_linksFolder . '/' . $oid);
             foreach ($l as $k) {
                 // Si déjà présent, on quitte.
-                if (trim($k) == trim($link))
+                if (trim($k) == trim($link)) {
                     return true;
+                }
             }
         }
 
-        if (file_put_contents($this->_linksFolder . '/' . $oid, $link . "\n", FILE_APPEND) !== false)
+        if (file_put_contents($this->_linksFolder . '/' . $oid, $link . "\n", FILE_APPEND) !== false) {
             return true;
+        }
 
         $this->_mode = 'RO';
         return false;
@@ -411,11 +439,13 @@ class ioDisk extends io implements ioInterface
             || !$this->_configurationInstance->getOptionAsBoolean('permitWrite')
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteObject')
             || $this->getMode() != 'RW'
-        )
+        ) {
             return false;
+        }
 
-        if (file_exists($this->_objectsFolder . '/' . $oid))
+        if (file_exists($this->_objectsFolder . '/' . $oid)) {
             return true;
+        }
         if (file_put_contents($this->_objectsFolder . '/' . $oid, $data) !== false) {
             $this->_metrologyInstance->addLog('ok write oid=' . $oid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'e2f2baa1');
             return true;
@@ -435,11 +465,13 @@ class ioDisk extends io implements ioInterface
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteObject')
             || $this->getMode() != 'RW'
             || is_dir($this->_objectsFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
 
-        if (!file_exists($this->_objectsFolder . '/' . $oid))
+        if (!file_exists($this->_objectsFolder . '/' . $oid)) {
             return true;
+        }
 
         // Try to delete the object file.
         unlink($this->_objectsFolder . '/' . $oid);
@@ -458,17 +490,19 @@ class ioDisk extends io implements ioInterface
     public function unsetLink(string $oid, string &$link, string $url = ''): bool {
         if (!Node::checkNID($oid, false)
             || !$this->_checkFileLink($oid, $link)
-            || $link == ''
+            || $link === ''
             || !$this->_configurationInstance->getOptionAsBoolean('permitWrite')
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
             || $this->getMode() != 'RW'
             || is_dir($this->_linksFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
 
         // Prepare a temporary working file for links.
-        if (!file_exists($this->_linksFolder . '/' . $oid . '.rmlnk'))
+        if (!file_exists($this->_linksFolder . '/' . $oid . '.rmlnk')) {
             return true;
+        }
 
         // TODO
 
@@ -485,11 +519,13 @@ class ioDisk extends io implements ioInterface
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
             || $this->getMode() != 'RW'
             || is_dir($this->_linksFolder . '/' . $oid)
-        )
+        ) {
             return false;
+        }
 
-        if (!file_exists($this->_linksFolder . '/' . $oid))
+        if (!file_exists($this->_linksFolder . '/' . $oid)) {
             return true;
+        }
 
         // Essaye de supprimer le fichier des liens de l'objet.
         unlink($this->_linksFolder . '/' . $oid);
@@ -536,14 +572,16 @@ class ioDisk extends io implements ioInterface
         // Extrait le REQ du premier registre de lien du bloc de liens : BH_BL_BS.
         strtok(trim($link), '_'); // BH
         $bl = strtok('_');        // BL
-        if ($bl === false)
+        if ($bl === false) {
             return false;
+        }
 
         // BL = RC/RL1/RL2...
         strtok($bl, '/');         // RC
         $rl1 = strtok('/');
-        if ($rl1 === false)
+        if ($rl1 === false) {
             return false;
+        }
 
         // RL1 = REQ>NID1>NID2>NID3...
         $req = strtok($rl1, '>');
@@ -554,22 +592,25 @@ class ioDisk extends io implements ioInterface
             $j = 1;
             $e = strtok($oid, '-');
             while ($e !== false) {
-                if ($j == 1)
+                if ($j == 1) {
                     $hashentsign = trim($e);
-                else
+                } else {
                     $hashentdest = trim($e);
-                if ($j < 3)
+                }
+                if ($j < 3) {
                     $e = strtok('-');
-                else
+                } else {
                     return false;
+                }
                 $j++;
             }
 
             if ($hashentsign == ''
                 || $hashentdest == ''
                 || $hashentsign . '-' . $hashentdest != $oid
-            )
+            ) {
                 return false;
+            }
         }
         return true;
     }

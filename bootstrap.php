@@ -69,8 +69,9 @@ const BOOTSTRAP_FUNCTION_VERSION = '020261123';
 
 
 const PHP_VERSION_MINIMUM = '8.0.0';
-if (version_compare(phpversion(),PHP_VERSION_MINIMUM, '<'))
-    exit('Found PHP version ' . phpversion() . ', need >= ' . PHP_VERSION_MINIMUM);
+if (version_compare(PHP_VERSION,PHP_VERSION_MINIMUM, '<')) {
+    exit('Found PHP version ' . PHP_VERSION . ', need >= ' . PHP_VERSION_MINIMUM);
+}
 
 
 
@@ -120,8 +121,9 @@ function log_initDebugFile(): void {
     if (file_exists(LIB_LOCAL_OBJECTS_FOLDER . '/' . LIB_LOCAL_DEBUG_FILE)
         && !filter_has_var(INPUT_GET, LIB_ARG_INLINE_DISPLAY)
         //&& !filter_has_var(INPUT_POST, LIB_ARG_INLINE_DISPLAY)
-    )
+    ) {
         unlink(LIB_LOCAL_OBJECTS_FOLDER . '/' . LIB_LOCAL_DEBUG_FILE);
+    }
 
     if (lib_getOptionAsBool('permitLogsOnDebugFile'))
     {
@@ -134,11 +136,13 @@ function log_initDebugFile(): void {
 function log_add(string $message, string $level = 'msg', string $function = '', string $id = '00000000'): void {
     global $metrologyStartTime, $permitLogsOnDebugFile;
     $timestamp = sprintf('%01.6f', microtime(true) - $metrologyStartTime);
-    if ($level != 'debug')
+    if ($level !== 'debug') {
         syslog(LOG_INFO, 'LogT=' . $timestamp . ' LogL="' . $level . '" LogI="' . $id . '" LogF="' . $function . '" LogM="' . $message . '"');
+    }
 
-    if ($permitLogsOnDebugFile)
+    if ($permitLogsOnDebugFile) {
         file_put_contents(LIB_LOCAL_OBJECTS_FOLDER . '/' . LIB_LOCAL_DEBUG_FILE, 'LogT=' . $timestamp . ' LogL="' . $level . '" LogI="' . $id . '" LogF="' . $function . '" LogM="' . $message . "\"\n", FILE_APPEND);
+    }
 }
 
 function log_addAndDisplay(string $message, string $level = 'msg', string $function = '', string $id = '00000000'): void {
@@ -1006,15 +1010,18 @@ function lib_getOptionAsString(string $name): string {
     global $optionCache;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($name == '' || !isset(LIB_CONFIGURATIONS_TYPE[$name]) || LIB_CONFIGURATIONS_TYPE[$name] != 'string')
+    if ($name === '' || !isset(LIB_CONFIGURATIONS_TYPE[$name]) || LIB_CONFIGURATIONS_TYPE[$name] !== 'string') {
         return '';
+    }
 
-    if (isset($optionCache[$name]))
+    if (isset($optionCache[$name])) {
         return $optionCache[$name];
+    }
 
     $result = lib_getOptionFromFile($name);
-    if ($result == '' && isset(LIB_CONFIGURATIONS_DEFAULT[$name]))
+    if ($result === '' && isset(LIB_CONFIGURATIONS_DEFAULT[$name])) {
         $result = LIB_CONFIGURATIONS_DEFAULT[$name];
+    }
 
     $optionCache[$name] = $result;
     return $result;
@@ -1024,17 +1031,20 @@ function lib_getOptionAsBool(string $name): bool {
     global $optionCache;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($name == '' || !isset(LIB_CONFIGURATIONS_TYPE[$name]) || LIB_CONFIGURATIONS_TYPE[$name] != 'boolean')
+    if ($name === '' || !isset(LIB_CONFIGURATIONS_TYPE[$name]) || LIB_CONFIGURATIONS_TYPE[$name] !== 'boolean') {
         return false;
+    }
 
-    if (isset($optionCache[$name]))
+    if (isset($optionCache[$name])) {
         return $optionCache[$name];
+    }
 
     $value = lib_getOptionFromFile($name);
-    if ($value == '' && isset(LIB_CONFIGURATIONS_DEFAULT[$name]))
+    if ($value === '' && isset(LIB_CONFIGURATIONS_DEFAULT[$name])) {
         $value = LIB_CONFIGURATIONS_DEFAULT[$name];
+    }
 
-    $result = $value == 'true';
+    $result = $value === 'true';
 
     $optionCache[$name] = $result;
     return $result;
@@ -1044,15 +1054,18 @@ function lib_getOptionAsInt(string $name): int {
     global $optionCache;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($name == '' || !isset(LIB_CONFIGURATIONS_TYPE[$name]) || LIB_CONFIGURATIONS_TYPE[$name] != 'integer')
+    if ($name === '' || !isset(LIB_CONFIGURATIONS_TYPE[$name]) || LIB_CONFIGURATIONS_TYPE[$name] !== 'integer') {
         return 0;
+    }
 
-    if (isset($optionCache[$name]))
+    if (isset($optionCache[$name])) {
         return $optionCache[$name];
+    }
 
     $value = lib_getOptionFromFile($name);
-    if ($value == '' && isset(LIB_CONFIGURATIONS_DEFAULT[$name]))
+    if ($value === '' && isset(LIB_CONFIGURATIONS_DEFAULT[$name])) {
         $value = LIB_CONFIGURATIONS_DEFAULT[$name];
+    }
 
     $result = (int)$value;
 
@@ -1068,10 +1081,11 @@ function lib_getOptionFromFile(string $name): string {
             foreach ($file as $line) {
                 $line = trim((string)htmlspecialchars($line));
 
-                if ($line == '' || $line[0] == "#" || !str_contains($line, '='))
+                if ($line === '' || $line[0] === "#" || !str_contains($line, '=')) {
                     continue;
+                }
 
-                if (trim((string)strtok($line, '=')) == $name) {
+                if (trim((string)strtok($line, '=')) === $name) {
                     return trim((string)strtok('='));
                 }
             }
@@ -1157,9 +1171,7 @@ function lib_getMetrologyTimer(string $type): string {
     global $nebuleMetrologyTimers;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleMetrologyTimers[$type]))
-        return $nebuleMetrologyTimers[$type];
-    return '';
+    return $nebuleMetrologyTimers[$type] ?? '';
 }
 
 /**
@@ -1199,8 +1211,9 @@ function lib_init(): bool {
             return false;
         }
     }
-    foreach ($nebuleSecurityAuthorities as $authority)
-        $nebuleLocalAuthorities[] = $authority;
+    foreach ($nebuleSecurityAuthorities as $authority) {
+        $nebuleLocalAuthorities[] = $authority; // FIXME unused???
+    }
 
     $nebuleCodeAuthorities = ent_getCodeAuthorities(false);
     if (!ent_checkCodeAuthorities($nebuleCodeAuthorities)) {
@@ -1211,8 +1224,9 @@ function lib_init(): bool {
             return false;
         }
     }
-    foreach ($nebuleCodeAuthorities as $authority)
+    foreach ($nebuleCodeAuthorities as $authority) {
         $nebuleLocalAuthorities[] = $authority;
+    }
 
     $nebuleTimeAuthorities = ent_getTimeAuthorities(false);
     if (!ent_checkTimeAuthorities($nebuleTimeAuthorities)) {
@@ -1270,11 +1284,13 @@ function lib_setServerEntity(bool $rescueMode): void {
         $needFirstSynchronization = true;
     }
 
-    if ($nebuleServerEntity == '')
+    if ($nebuleServerEntity === '') {
         $nebuleServerEntity = lib_getOptionAsString('puppetmaster');
+    }
 
-    if (lib_getOptionAsBool('permitServerEntityAsAuthority') && !$rescueMode)
+    if (lib_getOptionAsBool('permitServerEntityAsAuthority') && !$rescueMode) {
         $nebuleLocalAuthorities[] = $nebuleServerEntity;
+    }
 }
 
 /**
@@ -1287,18 +1303,21 @@ function lib_setDefaultEntity(bool $rescueMode): void {
     global $nebuleDefaultEntity, $nebuleServerEntity, $nebuleLocalAuthorities;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $nebuleDefaultEntity = lib_getOptionAsString('defaultEntity');
-    if (!ent_checkIsPublicKey($nebuleDefaultEntity))
+    if (!ent_checkIsPublicKey($nebuleDefaultEntity)) {
         $nebuleDefaultEntity = $nebuleServerEntity;
+    }
 
-    if (lib_getOptionAsBool('permitDefaultEntityAsAuthority') && !$rescueMode)
+    if (lib_getOptionAsBool('permitDefaultEntityAsAuthority') && !$rescueMode) {
         $nebuleLocalAuthorities[] = $nebuleDefaultEntity;
+    }
 }
 
 function lib_setPublicEntity(): void {
     global $nebuleGhostPublicEntity, $nebuleDefaultEntity;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!ent_checkIsPublicKey($nebuleGhostPublicEntity))
+    if (!ent_checkIsPublicKey($nebuleGhostPublicEntity)) {
         $nebuleGhostPublicEntity = $nebuleDefaultEntity;
+    }
 }
 
 function lib_getModeRescue(): bool {
@@ -1330,9 +1349,7 @@ function lib_getModeRescue(): bool {
  */
 function io_open(): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!io_checkLinkFolder() || !io_checkObjectFolder())
-        return false;
-    return true;
+    return !(!io_checkLinkFolder() || !io_checkObjectFolder());
 }
 
 /**
@@ -1342,8 +1359,9 @@ function io_open(): bool {
  */
 function io_checkLinkFolder(): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!file_exists(LIB_LOCAL_LINKS_FOLDER))
+    if (!file_exists(LIB_LOCAL_LINKS_FOLDER)) {
         io_createLinkFolder();
+    }
     if (!file_exists(LIB_LOCAL_LINKS_FOLDER) || !is_dir(LIB_LOCAL_LINKS_FOLDER)) {
         bootstrap_setBreak('22', __FUNCTION__);
         return false;
@@ -1361,7 +1379,7 @@ function io_checkLinkFolder(): bool {
             return false;
         }
         $read = file_get_contents($name, false, null, 0, 2400);
-        if ($data != $read) {
+        if ($data !== $read) {
             bootstrap_setBreak('23', __FUNCTION__);
             return false;
         }
@@ -1381,8 +1399,9 @@ function io_checkLinkFolder(): bool {
  */
 function io_checkObjectFolder(): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!file_exists(LIB_LOCAL_OBJECTS_FOLDER))
+    if (!file_exists(LIB_LOCAL_OBJECTS_FOLDER)) {
         io_createObjectFolder();
+    }
     if (!file_exists(LIB_LOCAL_OBJECTS_FOLDER) || !is_dir(LIB_LOCAL_OBJECTS_FOLDER)) {
         bootstrap_setBreak('24', __FUNCTION__);
         return false;
@@ -1400,7 +1419,7 @@ function io_checkObjectFolder(): bool {
             return false;
         }
         $read = file_get_contents($name, false, null, 0, 2400);
-        if ($data != $read) {
+        if ($data !== $read) {
             bootstrap_setBreak('25', __FUNCTION__);
             return false;
         }
@@ -1423,8 +1442,9 @@ function io_createLinkFolder(): bool {
     if (lib_getOptionAsBool('permitWrite')
         && lib_getOptionAsBool('permitWriteLink')
         && !file_exists(LIB_LOCAL_LINKS_FOLDER)
-    )
+    ) {
         return mkdir(LIB_LOCAL_LINKS_FOLDER);
+    }
 
     return false;
 }
@@ -1439,8 +1459,9 @@ function io_createObjectFolder(): bool {
     if (lib_getOptionAsBool('permitWrite')
         && lib_getOptionAsBool('permitWriteObject')
         && !file_exists(LIB_LOCAL_OBJECTS_FOLDER)
-    )
+    ) {
         return mkdir(LIB_LOCAL_OBJECTS_FOLDER);
+    }
 
     return false;
 }
@@ -1453,8 +1474,9 @@ function io_createObjectFolder(): bool {
  */
 function io_checkNodeHaveLink(string $nid): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (file_exists(LIB_LOCAL_LINKS_FOLDER . '/' . $nid))
+    if (file_exists(LIB_LOCAL_LINKS_FOLDER . '/' . $nid)) {
         return true;
+    }
     return false;
 }
 
@@ -1466,8 +1488,9 @@ function io_checkNodeHaveLink(string $nid): bool {
  */
 function io_checkNodeHaveContent(string $nid): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (file_exists(LIB_LOCAL_OBJECTS_FOLDER . '/' . $nid))
+    if (file_exists(LIB_LOCAL_OBJECTS_FOLDER . '/' . $nid)) {
         return true;
+    }
     return false;
 }
 
@@ -1484,10 +1507,12 @@ function io_blockLinksRead(string $nid, array &$lines, int $maxLinks = 0): array
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $count = 0;
 
-    if (!nod_checkNID($nid) || !io_checkNodeHaveLink($nid))
+    if (!nod_checkNID($nid) || !io_checkNodeHaveLink($nid)) {
         return $lines;
-    if ($maxLinks == 0)
+    }
+    if ($maxLinks === 0) {
         $maxLinks = lib_getOptionAsInt('ioReadMaxLinks');
+    }
 
     $links = file(LIB_LOCAL_LINKS_FOLDER . '/' . $nid);
     if ($links !== false) {
@@ -1495,8 +1520,9 @@ function io_blockLinksRead(string $nid, array &$lines, int $maxLinks = 0): array
             $lines [$count] = $link;
             lib_incrementMetrology('lr');
             $count++;
-            if ($count > $maxLinks)
+            if ($count > $maxLinks) {
                 break 1;
+            }
         }
     }
 
@@ -1514,25 +1540,25 @@ function io_blockLinkWrite(string $nid, string &$block): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (!lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteLink')
-        || $nid == ''
-    )
+        || $nid === ''
+    ) {
         return false;
+    }
 
     // Check if link not already present on file.
     if (file_exists(LIB_LOCAL_LINKS_FOLDER . '/' . $nid)) {
         $l = file(LIB_LOCAL_LINKS_FOLDER . '/' . $nid, FILE_SKIP_EMPTY_LINES);
         if ($l !== false) {
             foreach ($l as $k) {
-                if (trim((string)$k) == trim($block))
+                if (trim((string)$k) === trim($block)) {
                     return true;
+                }
             }
         }
     }
 
     // Write link on file.
-    if (file_put_contents(LIB_LOCAL_LINKS_FOLDER . '/' . $nid, "$block\n", FILE_APPEND) === false)
-        return false;
-    return true;
+    return file_put_contents(LIB_LOCAL_LINKS_FOLDER . '/' . $nid, "$block\n", FILE_APPEND) !== false;
 }
 
 /**
@@ -1548,20 +1574,23 @@ function io_blockLinkSynchronize(string $nid, string $location): bool {
         || !lib_getOptionAsBool('permitWriteLink')
         || !lib_getOptionAsBool('permitSynchronizeLink')
         || !nod_checkNID($nid)
-        || $location == ''
+        || $location === ''
         //|| !is_string($location) // TODO renforcer la vérification de l'URL.
         || nod_checkBanned_FIXME($nid)
-    )
+    ) {
         return false;
+    }
 
     log_add('ressource=' . $location . '/l/' . $nid, 'info', __FUNCTION__, '00000000');
-    if (!io_checkExistOverHTTP($location . '/l/' . $nid))
+    if (!io_checkExistOverHTTP($location . '/l/' . $nid)) {
         return false;
+    }
 
-    $ressource = @fopen($location . '/l/' . $nid, 'r');
+    $ressource = @fopen($location . '/l/' . $nid, 'rb');
     if ($ressource) {
-        while (($line = fgets($ressource)) !== false)
+        while (($line = fgets($ressource)) !== false) {
             blk_write(trim($line));
+        }
         fclose($ressource);
     }
     return true;
@@ -1577,14 +1606,17 @@ function io_blockLinkSynchronize(string $nid, string $location): bool {
  */
 function io_objectRead(string $nid, int $maxData = 0): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($maxData == 0)
+    if ($maxData === 0) {
         $maxData = lib_getOptionAsInt('ioReadMaxData');
-    if (!nod_checkNID($nid) || !io_checkNodeHaveContent($nid))
+    }
+    if (!nod_checkNID($nid) || !io_checkNodeHaveContent($nid)) {
         return '';
+    }
 
     $result = file_get_contents(LIB_LOCAL_OBJECTS_FOLDER . '/' . $nid, false, null, 0, $maxData);
-    if ($result === false)
+    if ($result === false) {
         $result = '';
+    }
     lib_incrementMetrology('or');
 
     return $result;
@@ -1600,20 +1632,24 @@ function io_objectRead(string $nid, int $maxData = 0): string {
  */
 function io_objectWrite(string &$data, string $oid = '0'): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($data) == 0
+    if ($data === ''
         || !lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteObject')
-    )
+    ) {
         return false;
+    }
 
-    if (strlen($oid) < LIB_NID_MIN_NONE_SIZE)
+    if (strlen($oid) < LIB_NID_MIN_NONE_SIZE) {
         return false;
+    }
 
-    if (io_checkNodeHaveContent($oid))
+    if (io_checkNodeHaveContent($oid)) {
         return true;
+    }
 
-    if (file_put_contents(LIB_LOCAL_OBJECTS_FOLDER . '/' . $oid, $data) === false)
+    if (file_put_contents(LIB_LOCAL_OBJECTS_FOLDER . '/' . $oid, $data) === false) {
         return false;
+    }
     return true;
 }
 
@@ -1630,45 +1666,52 @@ function io_objectSynchronize(string $nid, string $location): bool {
         || !lib_getOptionAsBool('permitWriteObject')
         || !lib_getOptionAsBool('permitSynchronizeObject')
         || !nod_checkNID($nid)
-        || $location == ''
+        || $location === ''
         //|| !is_string($location) // TODO renforcer la vérification de l'URL.
         || nod_checkBanned_FIXME($nid)
-    )
+    ) {
         return false;
+    }
 
-    if (io_checkNodeHaveContent($nid))
+    if (io_checkNodeHaveContent($nid)) {
         return true;
+    }
 
-    if (!io_checkExistOverHTTP($location . '/o/' . $nid))
+    if (!io_checkExistOverHTTP($location . '/o/' . $nid)) {
         return false;
+    }
 
     // Téléchargement de l'objet via un fichier temporaire.
     $tmpId = bin2hex(crypto_getPseudoRandom(8));
     $tmpIdName = 'io_objectSynchronize' . $tmpId . '-' . $nid;
-    $distobj = fopen($location . '/o/' . $nid, 'r');
+    $distobj = fopen($location . '/o/' . $nid, 'rb');
     if ($distobj) {
-        $localobj = fopen(LIB_LOCAL_OBJECTS_FOLDER . '/' . $tmpIdName, 'w');
+        $localobj = fopen(LIB_LOCAL_OBJECTS_FOLDER . '/' . $tmpIdName, 'wb');
         if ($localobj) {
-            while (($line = fgets($distobj, lib_getOptionAsInt('ioReadMaxData'))) !== false)
-                fputs($localobj, $line);
+            while (($line = fgets($distobj, lib_getOptionAsInt('ioReadMaxData'))) !== false) {
+                fwrite($localobj, $line);
+            }
             fclose($localobj);
             $algo = nod_getAlgo($nid);
             log_add('nid=' . $nid . ' algo=' . $algo, 'warn', __FUNCTION__, '00000000');
-            if ($algo != '')
+            if ($algo !== '') {
                 $hash = crypto_getFileHash($tmpIdName, crypto_getTranslatedHashAlgo($algo));
-            else
+            } else {
                 $hash = 'invalid';
+            }
 
-            if ($hash . '.' . $algo == $nid)
+            if ($hash . '.' . $algo === $nid) {
                 rename(LIB_LOCAL_OBJECTS_FOLDER . '/' . $tmpIdName, LIB_LOCAL_OBJECTS_FOLDER . '/' . $nid);
-            else
+            } else {
                 unlink(LIB_LOCAL_OBJECTS_FOLDER . '/' . $tmpIdName);
+            }
         }
         fclose($distobj);
     }
 
-    if (io_checkNodeHaveContent($nid))
+    if (io_checkNodeHaveContent($nid)) {
         return true;
+    }
     return false;
 }
 
@@ -1680,10 +1723,12 @@ function io_objectSynchronize(string $nid, string $location): bool {
  */
 function io_objectDelete(string $nid): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!lib_getOptionAsBool('permitWrite') || !lib_getOptionAsBool('permitWriteObject') || $nid == '')
+    if (!lib_getOptionAsBool('permitWrite') || !lib_getOptionAsBool('permitWriteObject') || $nid === '') {
         return false;
-    if (!io_checkNodeHaveContent($nid))
+    }
+    if (!io_checkNodeHaveContent($nid)) {
         return true;
+    }
 
     if (!unlink(LIB_LOCAL_OBJECTS_FOLDER . '/' . $nid)) {
         log_add('Unable to delete file.', 'error', __FUNCTION__, '991b11a1');
@@ -1703,8 +1748,9 @@ function io_checkExistOverHTTP(string $location): bool {
     $url = parse_url($location);
 
     $handle = fsockopen($url['host'], 80, $errno, $errstr, 1);
-    if ($handle === false)
+    if ($handle === false) {
         return false;
+    }
 
     $out = "HEAD " . $url['path'] . " HTTP/1.1\r\n" . "Host: " . $url['host'] . "\r\n" . "Connection: Close\r\n\r\n";
     $response = '';
@@ -1712,20 +1758,19 @@ function io_checkExistOverHTTP(string $location): bool {
     fwrite($handle, $out);
     while (!feof($handle)) {
         $response .= fgets($handle, 20);
-        if (strlen($response) > 0)
+        if ($response !== '') {
             break;
+        }
     }
     fclose($handle);
 
     $pos = strpos($response, ' ');
-    if ($pos === false)
+    if ($pos === false) {
         return false;
+    }
 
     $code = substr($response, $pos + 1, 3);
-    if ($code == '200')
-        return true;
-
-    return false;
+    return $code === '200';
 }
 
 /**
@@ -1742,8 +1787,9 @@ function io_objectInclude(string $nid): bool {
 
     if (!nod_checkNID($nid)
         || !io_checkNodeHaveContent($nid)
-    )
+    ) {
         return false;
+    }
 
     $result = true;
     log_add('include code NID=' . $nid, 'info', __FUNCTION__, 'ec10ca1d');
@@ -1776,17 +1822,18 @@ function io_close(): void {
  */
 function crypto_getTranslatedHashAlgo(string $algo): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($algo == '')
+    if ($algo === '') {
         $algo = lib_getOptionAsString('cryptoHashAlgorithm');
+    }
 
     $translatedAlgo = HASH_MAP[$algo] ?? '';
 
-    if ($translatedAlgo == '') {
+    if ($translatedAlgo === '') {
         log_add('hash algo have an unknown value (' . $algo . ')', 'error', __FUNCTION__, 'b7627066');
         $algo = LIB_CONFIGURATIONS_DEFAULT['cryptoHashAlgorithm'];
         $translatedAlgo = HASH_MAP[$algo] ?? '';
     }
-    if ($translatedAlgo == '') {
+    if ($translatedAlgo === '') {
         log_add('invalid default cryptoHashAlgorithm configuration (' . $algo . ')', 'error', __FUNCTION__, 'ad728da9');
         $translatedAlgo = DEFAULT_FALLBACK_HASH;
     }
@@ -1834,8 +1881,9 @@ function crypto_getPseudoRandom(int $count = 32): string {
 
     $result = '';
     $algo = 'sha256'; // fixme Do not use default algo
-    if ($count == 0 || !is_int($count))
+    if ($count === 0 || !is_int($count)) {
         return $result;
+    }
 
     // Génère une graine avec la date pour le compteur interne.
     $intCount = date(DATE_ATOM) . microtime(false) . BOOTSTRAP_VERSION . $nebuleServerEntity;
@@ -1852,8 +1900,9 @@ function crypto_getPseudoRandom(int $count = 32): string {
         $outValue = hash($algo, $intCount . 'liberté égalité fraternité', true);
 
         // Tronc au besoin la taille de la sortie.
-        if (strlen($outValue) > $diffSize)
+        if (strlen($outValue) > $diffSize) {
             $outValue = substr($outValue, 0, $diffSize);
+        }
 
         // Ajoute la sortie au résultat final.
         $result .= $outValue;
@@ -1921,24 +1970,26 @@ function crypto_getNewPKey(string $asymmetricAlgo, string $hashAlgo, string &$pu
 
     // Generate the bi-key.
     $newPKey = openssl_pkey_new($config);
-    if ($newPKey === false)
+    if ($newPKey === false) {
         return false;
+    }
 
     // Extract public key.
-    $publicKey = openssl_pkey_get_details($newPKey);
-    $publicKey = $publicKey ['key'];
+    $publicKeyTemp = openssl_pkey_get_details($newPKey);
+    if (is_bool($publicKeyTemp)) {
+        return false;
+    }
+    $publicKey = $publicKeyTemp ['key'];
 
     // Extract private key.
-    if ($password != '')
+    if ($password !== '') {
         openssl_pkey_export($newPKey, $privateKey, $password);
-    else
+    } else {
         openssl_pkey_export($newPKey, $privateKey);
+    }
     // Verify.
     $private_key = openssl_pkey_get_private($privateKey, $password);
-    if ($private_key === false)
-        return false;
-
-    return true;
+    return $private_key !== false;
 }
 
 /**
@@ -1953,18 +2004,20 @@ function crypto_getNewPKey(string $asymmetricAlgo, string $hashAlgo, string &$pu
  */
 function crypto_asymmetricEncrypt(string $data, string $privateOid = '', string $password = '', bool $entityCheck = true): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($privateOid == ''
+    if ($privateOid === ''
         || ($entityCheck && !ent_checkIsPrivateKey($privateOid))
-        || $password == ''
-        || $data == ''
-    )
+        || $password === ''
+        || $data === ''
+    ) {
         return '';
+    }
 
     $signatureBin = '';
     $privateCertificat = io_objectRead($privateOid, 10000);
     $privateKeyBin = openssl_pkey_get_private($privateCertificat, $password);
-    if ($privateKeyBin === false)
+    if ($privateKeyBin === false) {
         return '';
+    }
 
     $algo = lib_getOptionAsString('cryptoHashAlgorithm');
     switch ($algo) {
@@ -1990,8 +2043,9 @@ function crypto_asymmetricEncrypt(string $data, string $privateOid = '', string 
     }
     unset($privateKeyBin);
     log_add('unable to sign', 'error', __FUNCTION__, '40a79ccb');
-    while ($msg = openssl_error_string())
+    while ($msg = openssl_error_string()) {
         log_add('openssl error : ' . $msg, 'debug', __FUNCTION__, 'a16933a4');
+    }
     return '';
 }
 
@@ -2033,13 +2087,14 @@ function crypto_asymmetricVerify(string $sign, string $data, string $nid, string
     }
     log_add('data=' . $data, 'debug', __FUNCTION__, '3400a2f2');
     $decodeOK = openssl_verify($data, $signBin, $publicKeyBin, $opensslAlgo);
-    if ($decodeOK == 1) {
+    if ($decodeOK === 1) {
         log_add('ok sign', 'debug', __FUNCTION__, 'b71fa6b7');
         return true;
     }
     log_add('invalid sign', 'error', __FUNCTION__, 'c0e97f3b');
-    while ($msg = openssl_error_string())
+    while ($msg = openssl_error_string()) {
         log_add('openssl error : ' . $msg, 'debug', __FUNCTION__, 'b2371b6f');
+    }
     return false;
 }
 
@@ -2059,26 +2114,31 @@ function crypto_asymmetricVerify(string $sign, string $data, string $nid, string
  */
 function blk_generate(string $rc, string $req, string $nid1, string $nid2 = '', string $nid3 = '', string $nid4 = ''): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($req == ''
+    if ($req === ''
         || !nod_checkNID($nid1)
         || !nod_checkNID($nid2, true)
         || !nod_checkNID($nid3, true)
         || !nod_checkNID($nid4, true)
-    )
+    ) {
         return '';
+    }
 
     $bh = 'nebule:link/' . LIB_LINK_VERSION;
 
-    if ($rc == '' || !lnk_checkRC($rc))
+    if ($rc === '' || !lnk_checkRC($rc)) {
         $rc = '0>0' . date('YmdHis');
+    }
 
     $rl = $req . '>' . $nid1;
-    if ($nid2 != '' && $nid2 != '0')
+    if ($nid2 !== '' && $nid2 !== '0') {
         $rl .= '>' . $nid2;
-    if ($nid3 != '' && $nid3 != '0')
+    }
+    if ($nid3 !== '' && $nid3 !== '0') {
         $rl .= '>' . $nid3;
-    if ($nid4 != '' && $nid4 != '0')
+    }
+    if ($nid4 !== '' && $nid4 !== '0') {
         $rl .= '>' . $nid4;
+    }
     $bl = $rc . '/' . $rl;
 
     return $bh . '_' . $bl;
@@ -2094,8 +2154,9 @@ function blk_sign(string $bh_bl): string {
     global $nebuleGhostPublicEntity, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity;
     log_add('track functions bh_bl=' . $bh_bl, 'debug', __FUNCTION__, '1111c0de');
 
-    if ($bh_bl == '')
+    if ($bh_bl === '') {
         return '';
+    }
 
     if (!ent_checkIsPublicKey($nebuleGhostPublicEntity)) {
         log_add('invalid current entity (public) ' . $nebuleGhostPublicEntity, 'error', __FUNCTION__, '70e110d7');
@@ -2105,14 +2166,15 @@ function blk_sign(string $bh_bl): string {
         log_add('invalid current entity (private) ' . $nebuleGhostPrivateEntity, 'error', __FUNCTION__, 'ca23fd57');
         return '';
     }
-    if ($nebuleGhostPasswordEntity == '') {
+    if ($nebuleGhostPasswordEntity === '') {
         log_add('invalid current entity (password)', 'error', __FUNCTION__, '331e1fab');
         return '';
     }
 
     $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, true);
-    if ($sign == '')
+    if ($sign === '') {
         return '';
+    }
 
     $bs = $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
     return $bh_bl . '_' . $bs;
@@ -2133,8 +2195,9 @@ function blk_sign(string $bh_bl): string {
 function blk_generateSign(string $rc, string $req, string $nid1, string $nid2 = '', string $nid3 = '', string $nid4 = ''): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $bh_bl = blk_generate($rc, $req, $nid1, $nid2, $nid3, $nid4);
-    if ($bh_bl == '')
+    if ($bh_bl === '') {
         return '';
+    }
 
     return blk_sign($bh_bl);
 }
@@ -2153,31 +2216,36 @@ function lnk_getList(string $nid, array &$links, array $filter, bool $withInvali
     global $nebuleLocalAuthorities;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($nid == '0' || !io_checkNodeHaveLink($nid))
+    if ($nid === '0' || !io_checkNodeHaveLink($nid)) {
         return;
+    }
 
     // TODO as _lnkGetListFilterNid()
     // If not permitted, do not list invalid links.
-    if (!lib_getOptionAsBool('permitListInvalidLinks'))
+    if (!lib_getOptionAsBool('permitListInvalidLinks')) {
         $withInvalidLinks = false;
+    }
 
     $lines = array();
     io_blockLinksRead($nid, $lines);
     foreach ($lines as $line) {
         if ($withInvalidLinks || blk_verify($line)) {
             $link = blk_parse($line);
-            if (lnk_checkNotSuppressed($link, $lines) && blk_filterStructure($link, $filter))
+            if (lnk_checkNotSuppressed($link, $lines) && blk_filterStructure($link, $filter)) {
                 $links[] = $link;
+            }
         }
     }
 
     $validSigners = $nebuleLocalAuthorities;
-    if ($addSigner != '' && nod_checkNID($addSigner, false))
+    if ($addSigner !== '' && nod_checkNID($addSigner, false)) {
         $validSigners[] = $addSigner;
+    }
 
     // Social filter.
-    if (!$withInvalidLinks)
+    if (!$withInvalidLinks) {
         blk_filterBySigners($links, $validSigners);
+    }
 }
 
 /**
@@ -2202,9 +2270,7 @@ function lnk_checkExist(string $req, string $nid1, string $nid2 = '', string $ni
     );
     lnk_getList($nid1, $links, $filter);
 
-    if (sizeof($links) == 0)
-        return false;
-    return true;
+    return count($links) !== 0;
 }
 
 /**
@@ -2220,8 +2286,9 @@ function blk_checkExist(string $link): bool {
 
     $lines = array();
     io_blockLinksRead($nid, $lines);
-    if (in_array($link, $lines))
+    if (in_array($link, $lines, true)) {
         return true;
+    }
     return false;
 }
 
@@ -2235,14 +2302,16 @@ function blk_checkExist(string $link): bool {
 function lnk_checkNotSuppressed(array &$link, array &$lines): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     foreach ($lines as $line) {
-        if (!str_contains($line, '/x>'))
+        if (!str_contains($line, '/x>')) {
             continue;
+        }
         if (blk_verify($line)) {
             $linkCompare = blk_parse($line);
-            if ($linkCompare['bl/rl/req'] == 'x'
+            if ($linkCompare['bl/rl/req'] === 'x'
                 && lnk_dateCompare($link['bl/rc/mod'], $link['bl/rc/chr'], $linkCompare['bl/rc/mod'], $linkCompare['bl/rc/chr']) < 0
-            )
+            ) {
                 return false;
+            }
         }
     }
     return true;
@@ -2262,24 +2331,27 @@ function lnk_checkNotSuppressed(array &$link, array &$lines): bool {
 function lnk_dateCompare(string $mod1, string $chr1, string $mod2, string $chr2): int {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     // Convert first date.
-    if ($mod1 == '0')
+    if ($mod1 === '0') {
         $numChr1 = (double)$chr1;
-    else
+    } else {
         $numChr1 = (int)$chr1;
+    }
 
     // Convert second date.
-    if ($mod2 == '0')
+    if ($mod2 === '0') {
         $numChr2 = (double)$chr2;
-    else
+    } else {
         $numChr2 = (int)$chr2;
+    }
 
     // Comparing
-    if ($numChr1 < $numChr2)
+    if ($numChr1 < $numChr2) {
         return -1;
-    elseif ($numChr1 > $numChr2)
+    }
+    if ($numChr1 > $numChr2) {
         return 1;
-    else
-        return 0;
+    }
+    return 0;
 }
 
 /**
@@ -2296,14 +2368,16 @@ function blk_filterStructure(array $block, array $filter): bool {
     foreach ($filter as $n => $f)
     {
         $a = $f;
-        if (is_string($f))
+        if (is_string($f)) {
             $a = array($f);
+        }
         foreach ($a as $v)
         {
-            if (isset($block[$n]) && $block[$n] != $v
-                || $v == '' && !isset($block[$n])
-            )
+            if ((isset($block[$n]) && $block[$n] !== $v)
+                || ($v === '' && !isset($block[$n]))
+            ) {
                 return false;
+            }
         }
     }
     return true;
@@ -2317,17 +2391,20 @@ function blk_filterStructure(array $block, array $filter): bool {
  */
 function blk_filterBySigners(array &$blocks, array $signers): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (sizeof($blocks) == 0 || sizeof($signers) == 0)
+    if (count($blocks) == 0 || count($signers) == 0) {
         return;
+    }
 
     foreach ($blocks as $i => $block) {
         $ok = false;
         foreach ($signers as $authority) {
-            if ($block['bs/rs1/eid'] == $authority)
+            if ($block['bs/rs1/eid'] === $authority) {
                 $ok = true;
+            }
         }
-        if (!$ok)
+        if (!$ok) {
             unset($blocks[$i]);
+        }
     }
 }
 
@@ -2345,32 +2422,36 @@ function blk_filterBySigners(array &$blocks, array $signers): void {
  */
 function lnk_getListFilterNid(string $nid, array &$result, string $filterOnNid = '', string $filterOnReq = '', bool $withInvalidLinks = false): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!nod_checkNID($nid) || !io_checkNodeHaveLink($nid))
+    if (!nod_checkNID($nid) || !io_checkNodeHaveLink($nid)) {
         return;
+    }
 
     // If not permitted, do not list invalid links.
-    if (!lib_getOptionAsBool('permitListInvalidLinks'))
+    if (!lib_getOptionAsBool('permitListInvalidLinks')) {
         $withInvalidLinks = false;
+    }
 
     $lines = array();
     io_blockLinksRead($nid, $lines);
     foreach ($lines as $line) {
         // Verify link.
-        if (!$withInvalidLinks && !blk_verify($line))
+        if (!$withInvalidLinks && !blk_verify($line)) {
             continue;
+        }
 
         $linkParse = blk_parse($line);
 
         // Filter and add link on result.
-        if (($filterOnReq == '' || $linkParse['bl/rl/req'] == $filterOnReq)
-            && ($filterOnNid == ''
-                || $linkParse['bl/rl/nid1'] == $filterOnNid
-                || $linkParse['bl/rl/nid2'] == $filterOnNid
-                || $linkParse['bl/rl/nid3'] == $filterOnNid
-                || $linkParse['bl/rl/nid4'] == $filterOnNid
+        if (($filterOnReq === '' || $linkParse['bl/rl/req'] === $filterOnReq)
+            && ($filterOnNid === ''
+                || $linkParse['bl/rl/nid1'] === $filterOnNid
+                || $linkParse['bl/rl/nid2'] === $filterOnNid
+                || $linkParse['bl/rl/nid3'] === $filterOnNid
+                || $linkParse['bl/rl/nid4'] === $filterOnNid
             )
-        )
+        ) {
             $result[] = $linkParse;
+        }
     }
 }
 
@@ -2384,8 +2465,9 @@ function lnk_getDistantAnywhere(string $nid): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (!lib_getOptionAsBool('permitSynchronizeLink')
         || nod_checkNID($nid)
-    )
+    ) {
         return;
+    }
 
     $links = array();
     $hashType = obj_getNID('nebule/objet/type', lib_getOptionAsString('cryptoHashAlgorithm'));
@@ -2399,13 +2481,15 @@ function lnk_getDistantAnywhere(string $nid): void {
     lnk_getList($hashLocation, $links, $filter);
 
     $locationList = array();
-    foreach ($links as $link)
+    foreach ($links as $link) {
         $locationList [$link ['bl/rl/nid1']] = $link ['bl/rl/nid1'];
+    }
 
     foreach ($locationList as $location) {
         $url = '';
-        if (obj_getLocalContent($location, $url))
+        if (obj_getLocalContent($location, $url)) {
             io_blockLinkSynchronize($nid, $url);
+        }
     }
 }
 
@@ -2424,11 +2508,13 @@ function lnk_getDistantOnLocations(string $nid, array $locations = array()): boo
         || !lib_getOptionAsBool('permitSynchronizeLink')
         || !nod_checkNID($nid, false)
         || nod_checkBanned_FIXME($nid)
-    )
+    ) {
         return false;
+    }
 
-    if (sizeof($locations) == 0)
+    if (count($locations) === 0) {
         $locations = LIB_FIRST_LOCALISATIONS;
+    }
 
     foreach ($locations as $location) {
         log_add('get nid=' . $nid . ' on ' . $location, 'audit', __FUNCTION__, '5bddc746');
@@ -2445,21 +2531,33 @@ function lnk_getDistantOnLocations(string $nid, array $locations = array()): boo
  */
 function blk_checkBH(string &$bh): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($bh) > 15) return false;
+    if (strlen($bh) > 15) {
+        return false;
+    }
 
     $rf = strtok($bh, '/');
-    if (is_bool($rf)) return false;
+    if (is_bool($rf)) {
+        return false;
+    }
     $rv = strtok('/');
-    if (is_bool($rv)) return false;
+    if (is_bool($rv)) {
+        return false;
+    }
 
     // Check bloc overflow
-    if (strtok('/') !== false) return false;
+    if (strtok('/') !== false) {
+        return false;
+    }
 
     // Check RF and RV.
     //if (!lnk_checkRF($rf)) log_add('check link BH/RF failed '.$bh, 'error', __FUNCTION__, '3c0b5c4f');
-    if (!blk_checkRF($rf)) return false;
+    if (!blk_checkRF($rf)) {
+        return false;
+    }
     //if (!lnk_checkRV($rv)) log_add('check link BH/RV failed '.$bh, 'error', __FUNCTION__, '80c5975c');
-    if (!blk_checkRV($rv)) return false;
+    if (!blk_checkRV($rv)) {
+        return false;
+    }
 
     return true;
 }
@@ -2472,18 +2570,30 @@ function blk_checkBH(string &$bh): bool {
  */
 function blk_checkRF(string &$rf): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($rf) > 11) return false;
+    if (strlen($rf) > 11) {
+        return false;
+    }
 
     // Check items from RF : APP:TYP
     $app = strtok($rf, ':');
-    if (is_bool($app)) return false;
-    if ($app != 'nebule') return false;
+    if (is_bool($app)) {
+        return false;
+    }
+    if ($app !== 'nebule') {
+        return false;
+    }
     $typ = strtok(':');
-    if (is_bool($typ)) return false;
-    if ($typ != 'link') return false;
+    if (is_bool($typ)) {
+        return false;
+    }
+    if ($typ !== 'link') {
+        return false;
+    }
 
     // Check registry overflow
-    if (strtok(':') !== false) return false;
+    if (strtok(':') !== false) {
+        return false;
+    }
 
     return true;
 }
@@ -2496,17 +2606,27 @@ function blk_checkRF(string &$rf): bool {
  */
 function blk_checkRV(string &$rv): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($rv) > 3) return false;
+    if (strlen($rv) > 3) {
+        return false;
+    }
 
     // Check items from RV : VER:SUB
     $ver = strtok($rv, ':');
-    if (is_bool($ver)) return false;
+    if (is_bool($ver)) {
+        return false;
+    }
     $sub = strtok(':');
-    if (is_bool($sub)) return false;
-    if ("$ver:$sub" != LIB_LINK_VERSION) return false;
+    if (is_bool($sub)) {
+        return false;
+    }
+    if ("$ver:$sub" !== LIB_LINK_VERSION) {
+        return false;
+    }
 
     // Check registry overflow
-    if (strtok(':') !== false) return false;
+    if (strtok(':') !== false) {
+        return false;
+    }
 
     return true;
 }
@@ -2519,21 +2639,33 @@ function blk_checkRV(string &$rv): bool {
  */
 function blk_checkBL(string &$bl): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($bl) > 4096) return false; // TODO à revoir.
+    if (strlen($bl) > 4096) {
+        return false;
+    } // TODO à revoir.
 
     $rc = strtok($bl, '/');
-    if (is_bool($rc)) return false;
+    if (is_bool($rc)) {
+        return false;
+    }
     $rl = strtok('/');
-    if (is_bool($rl)) return false;
+    if (is_bool($rl)) {
+        return false;
+    }
 
     // Check bloc overflow
-    if (strtok('/') !== false) return false;
+    if (strtok('/') !== false) {
+        return false;
+    }
 
     // Check RC and RL.
     //if (!lnk_checkRC($rc)) log_add('check link BL/RC failed '.$bl, 'error', __FUNCTION__, '86a58996');
-    if (!lnk_checkRC($rc)) return false;
+    if (!lnk_checkRC($rc)) {
+        return false;
+    }
     //if (!lnk_checkRL($rl)) log_add('check link BL/RL failed '.$bl, 'error', __FUNCTION__, 'd865ee87');
-    if (!lnk_checkRL($rl)) return false;
+    if (!lnk_checkRL($rl)) {
+        return false;
+    }
 
     return true;
 }
@@ -2548,20 +2680,34 @@ function blk_checkBL(string &$bl): bool {
  */
 function lnk_checkRC(string &$rc): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($rc) > 27) return false;
+    if (strlen($rc) > 27) {
+        return false;
+    }
 
     // Check items from RC : MOD>CHR
     $mod = strtok($rc, '>');
-    if ($mod != '0') return false;
+    if ($mod !== '0') {
+        return false;
+    }
     $chr = strtok('>');
-    if (is_bool($chr)) return false;
-    if (strlen($chr) > 15) return false;
-    if (!ctype_digit($chr)) return false;
-    if ($chr[0] != '0') return false;
+    if (is_bool($chr)) {
+        return false;
+    }
+    if (strlen($chr) > 15) {
+        return false;
+    }
+    if (!ctype_digit($chr)) {
+        return false;
+    }
+    if ($chr[0] !== '0') {
+        return false;
+    }
     // TODO faire un filtrage plus fin...
 
     // Check registry overflow
-    if (strtok('>') !== false) return false;
+    if (strtok('>') !== false) {
+        return false;
+    }
 
     return true;
 }
@@ -2575,20 +2721,32 @@ function lnk_checkRC(string &$rc): bool {
 function lnk_checkRL(string &$rl): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $linkMaxUIDbyRL = lib_getOptionAsInt('linkMaxUIDbyRL');
-    if (strlen($rl) > 4096) return false; // TODO à revoir.
+    if (strlen($rl) > 4096) {
+        return false;
+    } // TODO à revoir.
 
     // Extract items from RL 1 : REQ>NID>NID>NID>...
     $req = strtok($rl, '>');
-    if (!lnk_checkREQ($req)) return false;
+    if (!lnk_checkREQ($req)) {
+        return false;
+    }
 
     $rl1nid = strtok('>');
-    if ($rl1nid === false) $rl1nid = '';
-    if (!nod_checkNID($rl1nid, false)) return false;
+    if ($rl1nid === false) {
+        $rl1nid = '';
+    }
+    if (!nod_checkNID($rl1nid, false)) {
+        return false;
+    }
     $i = 1;
     while (($rl1nid = strtok('>')) !== false) {
         $i++;
-        if ($i > $linkMaxUIDbyRL) return false;
-        if (!nod_checkNID($rl1nid, true)) return false;
+        if ($i > $linkMaxUIDbyRL) {
+            return false;
+        }
+        if (!nod_checkNID($rl1nid, true)) {
+            return false;
+        }
     }
 
     return true;
@@ -2602,19 +2760,15 @@ function lnk_checkRL(string &$rl): bool {
  */
 function lnk_checkREQ(string &$req): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($req != 'l'
-        && $req != 'f'
-        && $req != 'u'
-        && $req != 'd'
-        && $req != 'e'
-        && $req != 'c'
-        && $req != 'k'
-        && $req != 's'
-        && $req != 'x'
-    )
-        return false;
-
-    return true;
+    return !($req !== 'l'
+            && $req !== 'f'
+            && $req !== 'u'
+            && $req !== 'd'
+            && $req !== 'e'
+            && $req !== 'c'
+            && $req !== 'k'
+            && $req !== 's'
+            && $req !== 'x');
 }
 
 /**
@@ -2628,13 +2782,19 @@ function lnk_checkREQ(string &$req): bool {
  */
 function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($bs) > 4096) return false; // TODO à revoir.
+    if (strlen($bs) > 4096) {
+        return false;
+    } // TODO à revoir.
 
     $rs = strtok($bs, '/');
-    if (is_bool($rs)) return false;
+    if (is_bool($rs)) {
+        return false;
+    }
 
     // Check bloc overflow
-    if (strtok('/') !== false) return false;
+    if (strtok('/') !== false) {
+        return false;
+    }
 
     // Check content RS 1 NID 1 : hash.algo.size
     if (!blk_checkRS($rs, $bh, $bl)) {
@@ -2655,16 +2815,24 @@ function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
  */
 function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($rs) > 4096) return false; // TODO à revoir.
+    if (strlen($rs) > 4096) {
+        return false;
+    } // TODO à revoir.
 
     // Extract items from RS : NID>SIG
     $nid = strtok($rs, '>');
-    if (is_bool($nid)) return false;
+    if (is_bool($nid)) {
+        return false;
+    }
     $sig = strtok('>');
-    if (is_bool($sig)) return false;
+    if (is_bool($sig)) {
+        return false;
+    }
 
     // Check registry overflow
-    if (strtok('>') !== false) return false;
+    if (strtok('>') !== false) {
+        return false;
+    }
 
     // --- --- --- --- --- --- --- --- ---
     // Check content RS 1 NID 1 : hash.algo.size
@@ -2691,36 +2859,66 @@ function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
  */
 function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($sig) > 4096) return false; // TODO à revoir.
+    if (strlen($sig) > 4096) {
+        return false;
+    } // TODO à revoir.
 
     $sign = strtok($sig, '.');
-    if (is_bool($sign)) return false;
+    if (is_bool($sign)) {
+        return false;
+    }
     $algo = strtok('.');
-    if (is_bool($algo)) return false;
+    if (is_bool($algo)) {
+        return false;
+    }
     $size = strtok('.');
-    if (is_bool($size)) return false;
+    if (is_bool($size)) {
+        return false;
+    }
 
     // Check item overflow
-    if (strtok('.') !== false) return false;
+    if (strtok('.') !== false) {
+        return false;
+    }
 
     // Check hash value.
-    if (strlen($sign) < LIB_NID_MIN_HASH_SIZE) return false;
-    if (strlen($sign) > LIB_NID_MAX_HASH_SIZE) return false;
-    if (!ctype_xdigit($sign)) return false;
+    if (strlen($sign) < LIB_NID_MIN_HASH_SIZE) {
+        return false;
+    }
+    if (strlen($sign) > LIB_NID_MAX_HASH_SIZE) {
+        return false;
+    }
+    if (!ctype_xdigit($sign)) {
+        return false;
+    }
 
     // Check algo value.
-    if (strlen($algo) < LIB_NID_MIN_ALGO_SIZE) return false;
-    if (strlen($algo) > LIB_NID_MAX_ALGO_SIZE) return false;
-    if (!ctype_alnum($algo)) return false;
+    if (strlen($algo) < LIB_NID_MIN_ALGO_SIZE) {
+        return false;
+    }
+    if (strlen($algo) > LIB_NID_MAX_ALGO_SIZE) {
+        return false;
+    }
+    if (!ctype_alnum($algo)) {
+        return false;
+    }
 
     // Check size value.
-    if (!ctype_digit($size)) return false; // Check content before!
-    if ((int)$size < LIB_NID_MIN_HASH_SIZE) return false;
-    if ((int)$size > LIB_NID_MAX_HASH_SIZE) return false;
+    if (!ctype_digit($size)) {
+        return false;
+    } // Check content before!
+    if ((int)$size < LIB_NID_MIN_HASH_SIZE) {
+        return false;
+    }
+    if ((int)$size > LIB_NID_MAX_HASH_SIZE) {
+        return false;
+    }
     //if ((strlen($sign) * 4) != (int)$size) return false;
     //if (strlen($sign) != (int)$size) return false; // TODO can't be checked ?
 
-    if (!lib_getOptionAsBool('permitCheckSignOnVerify')) return true;
+    if (!lib_getOptionAsBool('permitCheckSignOnVerify')) {
+        return true;
+    }
     if (obj_checkContent($nid)) {
         $data = $bh . '_' . $bl;
         //$hash = crypto_getDataHash($data, $algo . '.' . $size);
@@ -2748,19 +2946,31 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
  */
 function blk_verify(string $block): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($block) > 4096) return false; // TODO à revoir.
-    if (strlen($block) == 0) return false;
+    if (strlen($block) > 4096) {
+        return false; // TODO à revoir.
+    }
+    if (strlen($block) == 0) {
+        return false;
+    }
 
     // Extract blocs from link L : BH_BL_BS
     $bh = strtok(trim($block), '_');
-    if (is_bool($bh)) return false;
+    if (is_bool($bh)) {
+        return false;
+    }
     $bl = strtok('_');
-    if (is_bool($bl)) return false;
+    if (is_bool($bl)) {
+        return false;
+    }
     $bs = strtok('_');
-    if (is_bool($bs)) return false;
+    if (is_bool($bs)) {
+        return false;
+    }
 
     // Check link overflow
-    if (strtok('_') !== false) return false;
+    if (strtok('_') !== false) {
+        return false;
+    }
 
     // Check BH, BL and BS.
     if (!blk_checkBH($bh)) {
@@ -2814,11 +3024,17 @@ function blk_parse(string $block): array {
     $bl_rl_req = strtok($bl_rl, '>');
     $bl_rl_nid1 = strtok('>');
     $bl_rl_nid2 = strtok('>');
-    if ($bl_rl_nid2 === false) $bl_rl_nid2 = '';
+    if ($bl_rl_nid2 === false) {
+        $bl_rl_nid2 = '';
+    }
     $bl_rl_nid3 = strtok('>');
-    if ($bl_rl_nid3 === false) $bl_rl_nid3 = '';
+    if ($bl_rl_nid3 === false) {
+        $bl_rl_nid3 = '';
+    }
     $bl_rl_nid4 = strtok('>');
-    if ($bl_rl_nid4 === false) $bl_rl_nid4 = '';
+    if ($bl_rl_nid4 === false) {
+        $bl_rl_nid4 = '';
+    }
 
     $bs_rs1 = strtok($bs, '/');
 
@@ -2875,29 +3091,35 @@ function blk_write($block): bool {
     if (!lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteLink')
         || !blk_verify($block)
-    )
+    ) {
         return false;
+    }
 
     // Extract link parts.
     $linkParsed = blk_parse($block);
 
     // Write link into parts files.
     $result = io_blockLinkWrite($linkParsed['bl/rl/nid1'], $block);
-    if ($linkParsed['bl/rl/nid2'] != '')
+    if ($linkParsed['bl/rl/nid2'] != '') {
         $result = io_blockLinkWrite($linkParsed['bl/rl/nid2'], $block) && $result;
-    if ($linkParsed['bl/rl/nid3'] != '')
+    }
+    if ($linkParsed['bl/rl/nid3'] != '') {
         $result = io_blockLinkWrite($linkParsed['bl/rl/nid3'], $block) && $result;
-    if ($linkParsed['bl/rl/nid4'] != '')
+    }
+    if ($linkParsed['bl/rl/nid4'] != '') {
         $result = io_blockLinkWrite($linkParsed['bl/rl/nid4'], $block) && $result;
+    }
 
     // Write link for signer if needed.
-    if (lib_getOptionAsBool('permitAddLinkToSigner'))
+    if (lib_getOptionAsBool('permitAddLinkToSigner')) {
         $result = io_blockLinkWrite($linkParsed['bs/rs1/eid'], $block) && $result;
+    }
 
     // Write link to history if needed.
     $histFile = LIB_LOCAL_HISTORY_FILE;
-    if (lib_getOptionAsBool('permitHistoryLinksSign'))
+    if (lib_getOptionAsBool('permitHistoryLinksSign')) {
         $result = io_blockLinkWrite($histFile, $block) && $result;
+    }
 
     return $result;
 }
@@ -2918,8 +3140,9 @@ function nod_findByReference(string $nid, string $rid): string {
 
     if (!nod_checkNID($nid)
         || !nod_checkNID($rid)
-    )
+    ) {
         return '';
+    }
 
     $links = array();
     $filter = array(
@@ -2948,14 +3171,16 @@ function nod_getFirstname(string $nid): string {
     global $nebuleCacheReadEntityFName;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheReadEntityFName [$nid]))
+    if (isset($nebuleCacheReadEntityFName [$nid])) {
         return $nebuleCacheReadEntityFName [$nid];
+    }
 
     $type = nod_getByType($nid, obj_getNID('nebule/objet/prenom', lib_getOptionAsString('cryptoHashAlgorithm')));
     $text = obj_getAsText1line($type, 128);
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheReadEntityFName [$nid] = $text;
+    }
     return $text;
 }
 
@@ -2969,14 +3194,16 @@ function nod_getName(string $nid): string {
     global $nebuleCacheReadEntityName;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheReadEntityName[$nid]))
+    if (isset($nebuleCacheReadEntityName[$nid])) {
         return $nebuleCacheReadEntityName[$nid];
+    }
 
     $type = nod_getByType($nid, obj_getNID('nebule/objet/nom'));
     $text = obj_getAsText1line($type, 128);
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheReadEntityName[$nid] = $text;
+    }
     return $text;
 }
 
@@ -2990,14 +3217,16 @@ function nod_getPostName(string $nid): string {
     global $nebuleCacheReadEntityPName;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheReadEntityPName [$nid]))
+    if (isset($nebuleCacheReadEntityPName [$nid])) {
         return $nebuleCacheReadEntityPName [$nid];
+    }
 
     $type = nod_getByType($nid, obj_getNID('nebule/objet/postnom', lib_getOptionAsString('cryptoHashAlgorithm')));
     $text = obj_getAsText1line($type, 128);
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheReadEntityPName [$nid] = $text;
+    }
     return $text;
 }
 
@@ -3011,14 +3240,16 @@ function nod_getSurname(string $nid): string {
     global $nebuleCacheReadEntitySName;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheReadEntitySName[$nid]))
+    if (isset($nebuleCacheReadEntitySName[$nid])) {
         return $nebuleCacheReadEntitySName[$nid];
+    }
 
     $type = nod_getByType($nid, obj_getNID('nebule/objet/surnom', lib_getOptionAsString('cryptoHashAlgorithm')));
     $text = obj_getAsText1line($type, 128);
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheReadEntitySName[$nid] = $text;
+    }
     return $text;
 }
 
@@ -3043,9 +3274,10 @@ function nod_getByType(string $nid, string $rid): string {
     lnk_getList($nid, $links, $filter, false);
 
     foreach ($links as $link) {
-        if (lib_getOptionAsBool('permitBufferIO'))
+        if (lib_getOptionAsBool('permitBufferIO')) {
             $nebuleCacheFindObjType [$nid] [$rid] = $link['bl/rl/nid2'];
-        return $link['bl/rl/nid2'];
+            return $link['bl/rl/nid2'];
+        }
     }
     return '';
 }
@@ -3061,8 +3293,9 @@ function nod_getAlgo(&$nid): string {
     strtok($nid, '.');
     $a = strtok('.');
     $s = strtok('.');
-    if ($a == '' || $s == '')
+    if ($a === '' || $s === '') {
         return '';
+    }
     return $a . '.' . $s;
 }
 
@@ -3076,39 +3309,69 @@ function nod_getAlgo(&$nid): string {
 function nod_checkNID(string $nid, bool $permitNull = false): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     // May be null in some case.
-    if ($permitNull && $nid == '')
+    if ($permitNull && $nid === '') {
         return true;
+    }
 
     $hash = strtok($nid, '.');
-    if ($hash === false) return false;
+    if ($hash === false) {
+        return false;
+    }
     $algo = strtok('.');
-    if ($algo === false) return false;
+    if ($algo === false) {
+        return false;
+    }
     $size = strtok('.');
-    if ($size === false) return false;
+    if ($size === false) {
+        return false;
+    }
 
     // Check item overflow
-    if (strtok('.') !== false) return false;
+    if (strtok('.') !== false) {
+        return false;
+    }
 
-    if ($algo == 'none' || $algo == 'string')
+    if ($algo === 'none' || $algo === 'string') {
         $minSize = LIB_NID_MIN_NONE_SIZE;
-    else
+    } else {
         $minSize = LIB_NID_MIN_HASH_SIZE;
+    }
 
     // Check hash value.
-    if ((strlen($hash) * 4) < $minSize) return false;
-    if ((strlen($hash) * 4) > LIB_NID_MAX_HASH_SIZE) return false;
-    if (!ctype_xdigit($hash)) return false;
+    if ((strlen($hash) * 4) < $minSize) {
+        return false;
+    }
+    if ((strlen($hash) * 4) > LIB_NID_MAX_HASH_SIZE) {
+        return false;
+    }
+    if (!ctype_xdigit($hash)) {
+        return false;
+    }
 
     // Check algo value.
-    if (strlen($algo) < LIB_NID_MIN_ALGO_SIZE) return false;
-    if (strlen($algo) > LIB_NID_MAX_ALGO_SIZE) return false;
-    if (!ctype_alnum($algo)) return false;
+    if (strlen($algo) < LIB_NID_MIN_ALGO_SIZE) {
+        return false;
+    }
+    if (strlen($algo) > LIB_NID_MAX_ALGO_SIZE) {
+        return false;
+    }
+    if (!ctype_alnum($algo)) {
+        return false;
+    }
 
     // Check size value.
-    if (!ctype_digit($size)) return false; // Check content before!
-    if ((int)$size < $minSize) return false;
-    if ((int)$size > LIB_NID_MAX_HASH_SIZE) return false;
-    if ((strlen($hash) * 4) != (int)$size) return false;
+    if (!ctype_digit($size)) {
+        return false; // Check content before!
+    }
+    if ((int)$size < $minSize) {
+        return false;
+    }
+    if ((int)$size > LIB_NID_MAX_HASH_SIZE) {
+        return false;
+    }
+    if ((strlen($hash) * 4) != (int)$size) {
+        return false;
+    }
 
     return true;
 }
@@ -3176,31 +3439,37 @@ function obj_getAsText1line(string &$oid, int $maxData = 0): string {
     global $nebuleCacheReadObjText1line;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheReadObjText1line[$oid]))
+    if (isset($nebuleCacheReadObjText1line[$oid])) {
         return $nebuleCacheReadObjText1line[$oid];
+    }
 
-    if ($maxData == 0)
+    if ($maxData === 0) {
         $maxData = lib_getOptionAsInt('ioReadMaxData');
+    }
 
     $data = '';
     obj_getLocalContent($oid, $data, $maxData + 1);
     $data = strtok(htmlspecialchars($data), "\n");
-    if (!is_string($data))
+    if (!is_string($data)) {
         return '';
+    }
 
     $data = trim($data);
     $data = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x80-\x9F]/u', '', htmlspecialchars($data));
 
-    if (extension_loaded('mbstring'))
+    if (extension_loaded('mbstring')) {
         $data = mb_convert_encoding($data, 'UTF-8');
-    else
+    } else {
         log_add('mbstring extension not installed or activated!', 'warn', __FUNCTION__, 'c2becfad');
+    }
 
-    if (strlen($data) > $maxData)
+    if (strlen($data) > $maxData) {
         $data = substr($data, 0, ($maxData - 3)) . '...';
+    }
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheReadObjText1line [$oid] = $data;
+    }
 
     return $data;
 }
@@ -3214,15 +3483,17 @@ function obj_getAsText1line(string &$oid, int $maxData = 0): string {
  */
 function obj_getAsText(string &$oid, int $maxData = 0): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($maxData == 0)
+    if ($maxData === 0) {
         $maxData = lib_getOptionAsInt('ioReadMaxData');
+    }
 
     $data = '';
     obj_getLocalContent($oid, $data, $maxData + 1);
     $data = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x80-\x9F]/u', '', htmlspecialchars($data));
 
-    if (strlen($data) > $maxData)
+    if (strlen($data) > $maxData) {
         $data = substr($data, 0, ($maxData - 3)) . '...';
+    }
 
     return $data;
 }
@@ -3241,14 +3512,12 @@ function obj_checkTypeMime(string $nid, string $typeMime, string $addSigner = ''
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     if (isset($nebuleCacheReadObjTypeMime [$nid])) {
-        if ($nebuleCacheReadObjTypeMime [$nid] == $typeMime)
-            return true;
-        else
-            return false;
+        return $nebuleCacheReadObjTypeMime [$nid] === $typeMime;
     }
 
-    if (!nod_checkNID($nid))
+    if (!nod_checkNID($nid)) {
         return false;
+    }
 
     $typeRID = obj_getNID('nebule/objet/type', lib_getOptionAsString('cryptoHashAlgorithm'));
     $hashTypeAsked = obj_getNID($typeMime, lib_getOptionAsString('cryptoHashAlgorithm'));
@@ -3265,10 +3534,7 @@ function obj_checkTypeMime(string $nid, string $typeMime, string $addSigner = ''
     $signers[] = $nid;
     blk_filterBySigners($links, $signers);
 
-    if (sizeof($links) == 0)
-        return false;
-
-    return true;
+    return count($links) !== 0;
 }
 
 /**
@@ -3284,16 +3550,19 @@ function obj_setContentAsText(string $data, bool $skipIfPresent = true): bool {
     if (!lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteObject')
         || !lib_getOptionAsBool('permitWriteLink')
-        || strlen($data) == 0
-    )
+        || $data === ''
+    ) {
         return false;
+    }
 
     $oid = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
 
-    if (nod_checkBanned_FIXME($oid))
+    if (nod_checkBanned_FIXME($oid)) {
         return false;
-    if ($skipIfPresent && io_checkNodeHaveContent($oid))
+    }
+    if ($skipIfPresent && io_checkNodeHaveContent($oid)) {
         return true;
+    }
 
     return obj_generate_FIXME($data, 'text/plain');
 }
@@ -3310,13 +3579,15 @@ function obj_generate_FIXME(string &$data, string $typeMime = ''): bool {
     if (strlen($data) == 0
         || !lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteObject')
-    )
+    ) {
         return false;
+    }
     $date = '0' . date('YmdHis');
     $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
 
-    if (!io_checkNodeHaveContent($hash))
+    if (!io_checkNodeHaveContent($hash)) {
         obj_setContent($data, $hash);
+    }
 
     $link = blk_generateSign(
         $date,
@@ -3325,10 +3596,11 @@ function obj_generate_FIXME(string &$data, string $typeMime = ''): bool {
         obj_getNID(lib_getOptionAsString('cryptoHashAlgorithm'), lib_getOptionAsString('cryptoHashAlgorithm')),
         obj_getNID('nebule/objet/hash', lib_getOptionAsString('cryptoHashAlgorithm'))
     );
-    if (blk_verify($link))
+    if (blk_verify($link)) {
         blk_write($link);
+    }
 
-    if ($typeMime != '') {
+    if ($typeMime !== '') {
         $link = blk_generateSign(
             $date,
             'l',
@@ -3336,8 +3608,9 @@ function obj_generate_FIXME(string &$data, string $typeMime = ''): bool {
             obj_getNID($typeMime, lib_getOptionAsString('cryptoHashAlgorithm')),
             obj_getNID('nebule/objet/type', lib_getOptionAsString('cryptoHashAlgorithm'))
         );
-        if (blk_verify($link))
+        if (blk_verify($link)) {
             blk_write($link);
+        }
     }
     return true;
 }
@@ -3374,19 +3647,23 @@ function obj_getDistantContent(string $nid, array $locations = array()): bool {
         || !lib_getOptionAsBool('permitSynchronizeObject')
         || !nod_checkNID($nid, false)
         || nod_checkBanned_FIXME($nid)
-    )
+    ) {
         return false;
+    }
 
-    if (io_checkNodeHaveContent($nid))
+    if (io_checkNodeHaveContent($nid)) {
         return true;
+    }
 
-    if (sizeof($locations) == 0)
+    if (count($locations) == 0) {
         $locations = LIB_FIRST_LOCALISATIONS;
+    }
 
     foreach ($locations as $location) {
         log_add('try location ' . $location . ' for ' . $nid, 'audit', __FUNCTION__, '76b5ee5f');
-        if (io_objectSynchronize($nid, $location))
+        if (io_objectSynchronize($nid, $location)) {
             return true;
+        }
     }
     return false;
 }
@@ -3405,23 +3682,28 @@ function obj_checkContent(string $nid): bool {
 
     lib_incrementMetrology('ov');
 
-    if (!nod_checkNID($nid) || !io_checkNodeHaveContent($nid))
+    if (!nod_checkNID($nid) || !io_checkNodeHaveContent($nid)) {
         return false;
+    }
 
-    if (isset($nebuleCacheLibrary_o_vr[$nid]))
+    if (isset($nebuleCacheLibrary_o_vr[$nid])) {
         return true;
+    }
 
     $hash = '';
     $algo = nod_getAlgo($nid);
-    if ($algo != '')
+    if ($algo != '') {
         $hash = crypto_getFileHash($nid, $algo);
+    }
 
     // If invalid, delete file of the object.
-    if ($hash . '.' . $algo != $nid)
+    if ($hash . '.' . $algo != $nid) {
         io_objectDelete($nid);
+    }
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheLibrary_o_vr[$nid] = true;
+    }
 
     return true;
 }
@@ -3435,8 +3717,9 @@ function obj_checkContent(string $nid): bool {
  */
 function obj_getNID(string $data, string $algo = ''): string {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($algo == '')
+    if ($algo === '') {
         $algo = lib_getOptionAsString('cryptoHashAlgorithm');
+    }
     return crypto_getDataHash($data, $algo) . '.' . $algo;
 }
 
@@ -3452,17 +3735,20 @@ function obj_setContent(string &$data, string $oid = '0'): bool {
     if (strlen($data) == 0
         || !lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteObject')
-    )
+    ) {
         return false;
+    }
 
     $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-    if ($oid == '0')
+    if ($oid === '0') {
         $oid = $hash;
-    elseif ($oid != $hash)
+    } elseif ($oid != $hash) {
         return false;
+    }
 
-    if (io_objectWrite($data, $oid))
+    if (io_objectWrite($data, $oid)) {
         return true;
+    }
     return false;
 }
 
@@ -3476,23 +3762,28 @@ function ent_getFullName(string $nid): string {
     global $nebuleCacheReadEntityFullName;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheReadEntityFullName[$nid]))
+    if (isset($nebuleCacheReadEntityFullName[$nid])) {
         return $nebuleCacheReadEntityFullName[$nid];
+    }
 
     $firstName = nod_getFirstname($nid);
     $name = nod_getName($nid);
     $postName = nod_getPostName($nid);
-    if ($name == '')
+    if ($name == '') {
         $fullName = "$nid";
-    else
+    } else {
         $fullName = $name;
-    if ($firstName != '')
+    }
+    if ($firstName != '') {
         $fullName = "$firstName $fullName";
-    if ($postName != '')
+    }
+    if ($postName != '') {
         $fullName = "$fullName $postName";
+    }
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheReadEntityFullName[$nid] = $fullName;
+    }
     return $fullName;
 }
 
@@ -3510,13 +3801,14 @@ function ent_generate(string $asymmetricAlgo, string $hashAlgo, string &$hashPub
     global $nebuleGhostPublicEntity, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (!lib_getOptionAsBool('permitWrite')
+    if ($password === '' ||
+        !lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteEntity')
         || !lib_getOptionAsBool('permitWriteObject')
         || !lib_getOptionAsBool('permitWriteLink')
-        || $password == ''
-    )
+    ) {
         return false;
+    }
 
     // Generate the bi-key.
     $publicKey = '';
@@ -3524,14 +3816,17 @@ function ent_generate(string $asymmetricAlgo, string $hashAlgo, string &$hashPub
     if (crypto_getNewPKey($asymmetricAlgo, $hashAlgo, $publicKey, $privateKey, $password)) {
         $hashPublicKey = obj_getNID($publicKey, lib_getOptionAsString('cryptoHashAlgorithm'));
         log_add('generate new public key ' . $hashPublicKey, 'warn', __FUNCTION__, '9c207dc0');
-        if (!obj_setContent($publicKey, $hashPublicKey))
+        if (!obj_setContent($publicKey, $hashPublicKey)) {
             return false;
+        }
         $hashPrivateKey = obj_getNID($privateKey, lib_getOptionAsString('cryptoHashAlgorithm'));
         log_add('generate new private key ' . $hashPrivateKey, 'warn', __FUNCTION__, '96059d19');
-        if (!obj_setContent($privateKey, $hashPrivateKey))
+        if (!obj_setContent($privateKey, $hashPrivateKey)) {
             return false;
-    } else
+        }
+    } else {
         return false;
+    }
 
     // Generate links for properties
     $oidType = obj_getNID('nebule/objet/type');
@@ -3546,8 +3841,9 @@ function ent_generate(string $asymmetricAlgo, string $hashAlgo, string &$hashPub
         $bh_bl = blk_generate('', 'l', $item, $oidText, $oidType);
         $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
         $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-        if (!blk_write($link))
+        if (!blk_write($link)) {
             return false;
+        }
     }
 
     $list = array($hashPublicKey, $hashPrivateKey);
@@ -3555,21 +3851,24 @@ function ent_generate(string $asymmetricAlgo, string $hashAlgo, string &$hashPub
         $bh_bl = blk_generate('', 'l', $item, $oidPem, $oidType);
         $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
         $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-        if (!blk_write($link))
+        if (!blk_write($link)) {
             return false;
+        }
     }
 
     $bh_bl = blk_generate('', 'f', $hashPublicKey, $hashPrivateKey, $oidPKey);
     $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
     $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-    if (!blk_write($link))
+    if (!blk_write($link)) {
         return false;
+    }
 
     $bh_bl = blk_generate('', 'l', $hashPublicKey, $oidAlgo, $oidTypeKey); // FIXME
     $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
     $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-    if (!blk_write($link))
+    if (!blk_write($link)) {
         return false;
+    }
 
     return true;
 }
@@ -3585,11 +3884,13 @@ function ent_generate(string $asymmetricAlgo, string $hashAlgo, string &$hashPub
  */
 function ent_getAskedAuthorities(string $refNid, array &$result, bool $synchronize): array {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (sizeof($result) != 0)
+    if (count($result) != 0) {
         return $result;
+    }
 
-    if ($synchronize)
+    if ($synchronize) {
         obj_getDistantContent($refNid, array());
+    }
 
     $lnkList = array();
     $entList = array();
@@ -3603,13 +3904,16 @@ function ent_getAskedAuthorities(string $refNid, array &$result, bool $synchroni
     lnk_getList($refNid, $lnkList, $filter);
 
     // Extract uniques entities
-    foreach ($lnkList as $lnk)
+    foreach ($lnkList as $lnk) {
         $entList[$lnk['bl/rl/nid2']] = $lnk['bl/rl/nid2'];
-    log_add('find authority size=' . sizeof($entList) . ' for nid=' . $refNid, 'error', __FUNCTION__, '00000000');
-    foreach ($entList as $ent)
+    }
+    log_add('find authority size=' . count($entList) . ' for nid=' . $refNid, 'error', __FUNCTION__, '00000000');
+    foreach ($entList as $ent) {
         log_add('find authority eid=' . $ent . ' for nid=' . $refNid, 'error', __FUNCTION__, '00000000');
-    foreach ($entList as $ent)
+    }
+    foreach ($entList as $ent) {
         $result[] = $ent;
+    }
 
     return $result;
 }
@@ -3689,7 +3993,7 @@ function ent_checkPuppetmaster(string $oid): bool {
  */
 function ent_checkSecurityAuthorities(array $oidList): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (sizeof($oidList) == 0) {
+    if (count($oidList) == 0) {
         bootstrap_setBreak('72', __FUNCTION__);
         return false;
     }
@@ -3710,7 +4014,7 @@ function ent_checkSecurityAuthorities(array $oidList): bool {
  */
 function ent_checkCodeAuthorities(array $oidList): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (sizeof($oidList) == 0) {
+    if (count($oidList) == 0) {
         bootstrap_setBreak('74', __FUNCTION__);
         return false;
     }
@@ -3731,7 +4035,7 @@ function ent_checkCodeAuthorities(array $oidList): bool {
  */
 function ent_checkTimeAuthorities(array $oidList): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (sizeof($oidList) == 0) {
+    if (count($oidList) == 0) {
         bootstrap_setBreak('76', __FUNCTION__);
         return false;
     }
@@ -3752,7 +4056,7 @@ function ent_checkTimeAuthorities(array $oidList): bool {
  */
 function ent_checkDirectoryAuthorities(array $oidList): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (sizeof($oidList) == 0) {
+    if (count($oidList) == 0) {
         bootstrap_setBreak('78', __FUNCTION__);
         return false;
     }
@@ -3781,15 +4085,16 @@ function ent_syncPuppetmaster(string $oid): void {
         $optionCache['puppetmaster'] = LIB_DEFAULT_PUPPETMASTER_EID;
     }
 
-    if ($oid == LIB_DEFAULT_PUPPETMASTER_EID) {
+    if ($oid === LIB_DEFAULT_PUPPETMASTER_EID) {
         log_add('Write default puppetmaster', 'info', __FUNCTION__, '555ec326');
         foreach (LIB_FIRST_AUTHORITIES_PUBLIC_KEY as $data)
         {
             $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
             io_objectWrite($data, $hash);
         }
-        foreach (LIB_FIRST_LINKS as $link)
+        foreach (LIB_FIRST_LINKS as $link) {
             blk_write($link);
+        }
     }
 
     ent_syncAuthorities(array($oid));
@@ -3825,8 +4130,9 @@ function ent_checkIsPublicKey(string $nid): bool {
     global $nebuleCacheIsPublicKey;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheIsPublicKey[$nid]))
+    if (isset($nebuleCacheIsPublicKey[$nid])) {
         return $nebuleCacheIsPublicKey[$nid];
+    }
 
     if (strlen($nid) < LIB_NID_MIN_HASH_SIZE
         || !nod_checkNID($nid, false)
@@ -3843,16 +4149,18 @@ function ent_checkIsPublicKey(string $nid): bool {
     }
 
     $line = obj_getAsText($nid, 10000);
-    if (str_contains($line, 'BEGIN PUBLIC KEY'))
+    if (str_contains($line, 'BEGIN PUBLIC KEY')) {
         $result = true;
+    }
     else
     {
         $result = false;
         log_add('NID do not provide a public key', 'warn', __FUNCTION__, '25743bf3');
     }
 
-    if (lib_getOptionAsBool('permitBufferIO'))
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheIsPublicKey[$nid] = $result;
+    }
     return $result;
 }
 
@@ -3866,26 +4174,30 @@ function ent_checkIsPrivateKey(&$nid): bool {
     global $nebuleCacheIsPrivateKey;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (isset($nebuleCacheIsPrivateKey[$nid]))
+    if (isset($nebuleCacheIsPrivateKey[$nid])) {
         return $nebuleCacheIsPrivateKey[$nid];
+    }
 
-    if ($nid == '0'
+    if ($nid === '0'
         || strlen($nid) < LIB_NID_MIN_HASH_SIZE
         || !nod_checkNID($nid)
         || !obj_checkContent($nid)
         || !io_checkNodeHaveLink($nid)
-    )
+    ) {
         return false;
+    }
 
     //if (!obj_checkTypeMime($nid, 'application/x-pem-file'))
     //    return false;
 
     $line = obj_getAsText($nid, 10000);
     $result = false;
-    if (str_contains($line, 'BEGIN ENCRYPTED PRIVATE KEY'))
+    if (str_contains($line, 'BEGIN ENCRYPTED PRIVATE KEY')) {
         $result = true;
-    if (lib_getOptionAsBool('permitBufferIO'))
+    }
+    if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheIsPrivateKey[$nid] = $result;
+    }
     return $result;
 }
 
@@ -3900,10 +4212,11 @@ function app_getActivate(string $nid): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     // Check for defaults app.
-    if (strlen($nid) == '1'
-        || $nid == lib_getOptionAsString('defaultApplication')
-    )
+    if (strlen($nid) === 1
+        || $nid === lib_getOptionAsString('defaultApplication')
+    ) {
         return true;
+    }
 
     // Check with links.
     $links = array();
@@ -3916,8 +4229,9 @@ function app_getActivate(string $nid): bool {
     );
     lnk_getList($nid, $links, $filter);
     foreach ($links as $link) {
-        if (in_array($link['bs/rs1/eid'], $nebuleLocalAuthorities))
+        if (in_array($link['bs/rs1/eid'], $nebuleLocalAuthorities, true)) {
             return true;
+        }
     }
 
     return false;
@@ -4072,17 +4386,20 @@ function app_getCurrentBranch_legacy(): void {
     global $nebuleLocalAuthorities, $codeBranchName, $codeBranchNameRID, $codeBranchRID, $codeBranchNID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($codeBranchNID != '')
+    if ($codeBranchNID !== '') {
         return;
+    }
 
     // Get code branch on config
     $codeBranchName = lib_getOptionAsString('codeBranch');
-    if ($codeBranchName == '')
+    if ($codeBranchName === '') {
         $codeBranchName = LIB_CONFIGURATIONS_DEFAULT['codeBranch'];
-    if ($codeBranchName == '')
+    }
+    if ($codeBranchName === '') {
         log_add('error no code branch found', 'error', __FUNCTION__, '83af2589');
-    else
+    } else {
         log_add('code branch name : ' . $codeBranchName, 'info', __FUNCTION__, 'd7aa7cac');
+    }
 
     // Check if it's a name or an OID.
     if (nod_checkNID($codeBranchName, false)
@@ -4103,9 +4420,9 @@ function app_getCurrentBranch_legacy(): void {
             'bl/rl/nid4' => '',
         );
         lnk_getList($codeBranchRID, $bLinks, $filter, false);
-        log_add('blinks before size=' . sizeof($bLinks), 'info', __FUNCTION__, '00000000');
+        log_add('blinks before size=' . count($bLinks), 'info', __FUNCTION__, '00000000');
         blk_filterBySigners($bLinks, $nebuleLocalAuthorities);
-        log_add('blinks after size=' . sizeof($bLinks), 'info', __FUNCTION__, '00000000');
+        log_add('blinks after size=' . count($bLinks), 'info', __FUNCTION__, '00000000');
 
         // Get all NID with the name of wanted code branch.
         $codeBranchNameRID = obj_getNID($codeBranchName, LIB_REF_CODE_ALGO);
@@ -4118,16 +4435,16 @@ function app_getCurrentBranch_legacy(): void {
             'bl/rl/nid4' => '',
         );
         lnk_getList($codeBranchNameRID, $nLinks, $filter, false);
-        log_add('nlinks before size=' . sizeof($nLinks), 'info', __FUNCTION__, '00000000');
+        log_add('nlinks before size=' . count($nLinks), 'info', __FUNCTION__, '00000000');
         blk_filterBySigners($nLinks, $nebuleLocalAuthorities);
-        log_add('nlinks after size=' . sizeof($nLinks), 'info', __FUNCTION__, '00000000');
+        log_add('nlinks after size=' . count($nLinks), 'info', __FUNCTION__, '00000000');
 
         // Latest collision of code branches with the name
         $bl_rc_mod = '0';
         $bl_rc_chr = '0';
         foreach ($bLinks as $bLink) {
             foreach ($nLinks as $nLink) {
-                if ($bLink['bl/rl/nid2'] == $nLink['bl/rl/nid1']
+                if ($bLink['bl/rl/nid2'] === $nLink['bl/rl/nid1']
                     && lnk_dateCompare($bl_rc_mod, $bl_rc_chr, $bLink['bl/rc/mod'], $bLink['bl/rc/chr']) < 0
                 ) {
                     $bl_rc_mod = $bLink['bl/rc/mod'];
@@ -4153,8 +4470,9 @@ function app_getByRef(string $rid): string {
     global $nebuleLocalAuthorities, $codeBranchNID, $lastReferenceSID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($codeBranchNID == '')
+    if ($codeBranchNID === '') {
         $codeBranchNID = app_getCurrentBranch();
+    }
 
     $phpNID = obj_getNID(BOOTSTRAP_CODING, LIB_REF_CODE_ALGO);
 
@@ -4169,15 +4487,17 @@ function app_getByRef(string $rid): string {
     lnk_getList($rid, $links, $filter, false);
     blk_filterBySigners($links, $nebuleLocalAuthorities);
 
-    if (sizeof($links) == 0)
+    if (count($links) === 0) {
         return '';
+    }
 
     // Get newest link
     $resultLink=$links[0];
     foreach ($links as $link)
     {
-        if (lnk_dateCompare($link['bl/rc/mod'],$link['bl/rc/chr'],$resultLink['bl/rc/mod'],$resultLink['bl/rc/chr']) > 0)
+        if (lnk_dateCompare($link['bl/rc/mod'],$link['bl/rc/chr'],$resultLink['bl/rc/mod'],$resultLink['bl/rc/chr']) > 0) {
             $resultLink = $link;
+        }
     }
 
     $lastReferenceSID = $resultLink['bs/rs1/eid'];
@@ -4199,8 +4519,9 @@ function app_getList(string $rid, bool $activated = true, bool $allBranches=fals
     global $nebuleLocalAuthorities, $codeBranchNID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($codeBranchNID == '')
+    if ($codeBranchNID === '') {
         $codeBranchNID = app_getCurrentBranch();
+    }
 
     $phpNID = obj_getNID(BOOTSTRAP_CODING, LIB_REF_CODE_ALGO);
 
@@ -4211,24 +4532,28 @@ function app_getList(string $rid, bool $activated = true, bool $allBranches=fals
         'bl/rl/nid1' => $rid,
         'bl/rl/nid3' => $phpNID,
     );
-    if (!$allBranches)
+    if (!$allBranches) {
         $filter['bl/rl/nid4'] = $codeBranchNID;
+    }
     lnk_getList($rid, $links, $filter, false);
     blk_filterBySigners($links, $nebuleLocalAuthorities);
 
-    if (sizeof($links) == 0)
+    if (count($links) === 0) {
         return $links;
+    }
 
     $resultLinks = array();
 
     foreach ($links as $link)
     {
-        if (!isset($link['bl/rl/nid2']) || $link['bl/rl/nid2'] == '')
+        if (!isset($link['bl/rl/nid2']) || $link['bl/rl/nid2'] == '') {
             continue;
+        }
         $oid = $link['bl/rl/nid2'];
         log_add('oid=' . $oid, 'debug', __FUNCTION__, 'e5edd766');
-        if (!$activated || app_getActivate($oid))
+        if (!$activated || app_getActivate($oid)) {
             $resultLinks[$oid] = $oid;
+        }
     }
 
     return $resultLinks;
@@ -4238,8 +4563,9 @@ function app_getCodeList(string $iid, array &$links): void {
     global $nebuleLocalAuthorities, $codeBranchNID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if ($codeBranchNID == '')
+    if ($codeBranchNID === '') {
         $codeBranchNID = app_getCurrentBranch();
+    }
 
 // Get current version of code
     $filter = array(
@@ -4268,8 +4594,9 @@ function app_getCode(string $iid): string {
     $links = array();
     app_getCodeList($iid, $links);
 
-    if (sizeof($links) == 0)
+    if (count($links) === 0) {
         return '';
+    }
 
     // Get newest link
     // TODO inverser la liste
@@ -4278,8 +4605,9 @@ function app_getCode(string $iid): string {
     {
         if (obj_checkTypeMime($link['bl/rl/nid2'], BOOTSTRAP_CODING)
             && lnk_dateCompare($link['bl/rc/mod'],$link['bl/rc/chr'],$resultLink['bl/rc/mod'],$resultLink['bl/rc/chr']) > 0
-        )
+        ) {
             $resultLink = $link;
+        }
     }
 
     $lastReferenceSID = $resultLink['bs/rs1/eid'];
@@ -4330,8 +4658,9 @@ function bootstrap_getFlushSession(): void {
         setcookie(session_name(), '', 0, '/');
         session_regenerate_id(true);
         session_start();
-    } else
+    } else {
         $_SESSION['sessionOk'] = true;
+    }
 
     session_write_close();
 
@@ -4388,8 +4717,9 @@ function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
     global $libraryPPCheckOK, $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID, $lastReferenceSID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (!$libraryPPCheckOK)
+    if (!$libraryPPCheckOK) {
         return;
+    }
 
     // Try to find on session.
     session_start();
@@ -4402,7 +4732,7 @@ function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
         && io_checkNodeHaveLink($_SESSION['bootstrapLibraryOID'])
         && obj_checkContent($_SESSION['bootstrapLibraryOID'])
         && isset($_SESSION['bootstrapLibraryInstances'][$_SESSION['bootstrapLibraryIID']])
-        && $_SESSION['bootstrapLibraryInstances'][$_SESSION['bootstrapLibraryIID']] != ''
+        && $_SESSION['bootstrapLibraryInstances'][$_SESSION['bootstrapLibraryIID']] !== ''
     ) {
         log_add('load serialized class \Nebule\Library\nebule',
             'info', __FUNCTION__, '0a485dce');
@@ -4414,8 +4744,8 @@ function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
     session_abort();
 
     // Try to find with links.
-    if ($bootstrapLibraryIID == ''
-        || $bootstrapLibraryOID == ''
+    if ($bootstrapLibraryIID === ''
+        || $bootstrapLibraryOID === ''
     ) {
         $bootstrapLibraryIID = app_getByRef(LIB_RID_INTERFACE_LIBRARY);
         $bootstrapLibrarySID = $lastReferenceSID;
@@ -4428,10 +4758,10 @@ function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
             if (nod_checkNID($bootstrapLibraryOID, false)
                 && io_checkNodeHaveLink($bootstrapLibraryOID)
                 && obj_checkContent($bootstrapLibraryOID)
-            )
+            ) {
                 log_add('find nebule library (' . $bootstrapLibraryIID . ')',
                     'info', __FUNCTION__, '90ee41fc');
-            else {
+            } else {
                 $bootstrapLibraryIID = '';
                 $bootstrapLibraryOID = '';
                 $bootstrapLibrarySID = '';
@@ -4457,10 +4787,11 @@ function bootstrap_includeLibraryPOO(): void {
     global $bootstrapLibraryOID, $libraryPPCheckOK;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (!$libraryPPCheckOK)
+    if (!$libraryPPCheckOK) {
         return;
+    }
 
-    if ($bootstrapLibraryOID == '') {
+    if ($bootstrapLibraryOID === '') {
         log_reopen(BOOTSTRAP_NAME); // TODO vérifier si nécessaire.
         bootstrap_setBreak('41', __FUNCTION__);
     } elseif (!io_objectInclude($bootstrapLibraryOID)) {
@@ -4480,36 +4811,36 @@ function bootstrap_loadLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
     global $nebuleInstance, $bootstrapLibraryIID, $libraryPPCheckOK;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (!$libraryPPCheckOK)
+    if (!$libraryPPCheckOK) {
         return;
+    }
 
-    if ($bootstrapLibraryIID != '') {
+    if ($bootstrapLibraryIID !== '') {
         try {
-            if (class_exists('\Nebule\Library\nebule', false))
-            {
+            if (class_exists(nebule::class, false)) {
                 log_add('find class \Nebule\Library\nebule to instancing',
                     'info', __FUNCTION__, 'daff566b');
-                if ((float)BOOTSTRAP_FUNCTION_VERSION >= (float)\Nebule\Library\nebule::NEBULE_FUNCTION_VERSION)
-                {
-                    if ($bootstrapLibraryInstanceSleep == '') {
+                if ((float)BOOTSTRAP_FUNCTION_VERSION >= (float)\Nebule\Library\nebule::NEBULE_FUNCTION_VERSION) {
+                    if ($bootstrapLibraryInstanceSleep === '') {
                         log_add('instancing new class \Nebule\Library\nebule',
                             'info', __FUNCTION__, '79835c0f');
                         log_reopen(\Nebule\Library\nebule::NEBULE_NAME);
                         new nebule();
-                    }
-                    else {
+                    } else {
                         log_add('deserialize previous class \Nebule\Library\nebule',
                             'info', __FUNCTION__, 'de329729');
                         log_reopen(\Nebule\Library\nebule::NEBULE_NAME);
-                        unserialize($bootstrapLibraryInstanceSleep);
+                        unserialize($bootstrapLibraryInstanceSleep); // FIXME
                         $bootstrapLibraryInstanceSleep = '';
                     }
                     log_reopen(BOOTSTRAP_NAME);
-                } else
+                } else {
                     bootstrap_setBreak('43', __FUNCTION__);
-            } else
+                }
+            } else {
                 log_add('no class \Nebule\Library\nebule to instancing',
-                    'error', __FUNCTION__, '60a345b8');
+                        'error', __FUNCTION__, '60a345b8');
+            }
         } catch (\Throwable $e) {
             log_reopen(BOOTSTRAP_NAME);
             log_add('Library nebule load error ('  . $e->getCode() . ') : ' . $e->getFile()
@@ -4529,8 +4860,9 @@ function bootstrap_saveLibraryPOO(): void {
     global $nebuleInstance, $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    if (!is_a($nebuleInstance, 'Nebule\Library\nebule'))
+    if (!$nebuleInstance instanceof \Nebule\Library\nebule) {
         return;
+    }
     log_add('serialize class \Nebule\Library\nebule', 'info', __FUNCTION__, '01fc1f8f');
 
     session_start();
@@ -4560,8 +4892,9 @@ function bootstrap_setBreak(string $errorCode, string $function): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     $errorDesc = BREAK_DESCRIPTIONS['00'];
-    if (isset(BREAK_DESCRIPTIONS[$errorCode]))
+    if (isset(BREAK_DESCRIPTIONS[$errorCode])) {
         $errorDesc = BREAK_DESCRIPTIONS[$errorCode];
+    }
 
     $bootstrapBreak[$errorCode] = $errorDesc;
     log_add('bootstrap break code=' . $errorCode . ' : ' . $errorDesc, 'error', $function, '100000' . $errorCode);
@@ -4599,8 +4932,9 @@ function bootstrap_checkFingerprint(): bool {
     $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
     unset($data);
 
-    if ($codeBranchNID == '')
+    if ($codeBranchNID === '') {
         $codeBranchNID = app_getCurrentBranch();
+    }
 
     $bootstrapListIID = app_getList(LIB_RID_INTERFACE_BOOTSTRAP, false, true);
 
@@ -4616,7 +4950,7 @@ function bootstrap_checkFingerprint(): bool {
     blk_filterBySigners($links, $nebuleLocalAuthorities);
 
     $result = false;
-    foreach ($links as $link)
+    foreach ($links as $link) {
         if (isset($bootstrapListIID[$link['bl/rl/nid1']]))
         {
             $bootstrapCodeIID = $link['bl/rl/nid1'];
@@ -4624,13 +4958,15 @@ function bootstrap_checkFingerprint(): bool {
             $bootstrapCodeSID = $link['bs/rs1/eid'];
             $result = true;
         }
+    }
     return $result;
 }
 
 function bootstrap_getCheckFingerprint(): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!bootstrap_checkFingerprint())
+    if (!bootstrap_checkFingerprint()) {
         bootstrap_setBreak('51', __FUNCTION__);
+    }
 }
 
 
@@ -4655,9 +4991,15 @@ log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
     <title><?php echo BOOTSTRAP_NAME;
-        if ($title != '') echo ' - ' . $title;
-        if ($bootstrapFlush) echo ' - flush mode';
-        if ($libraryRescueMode) echo ' - rescue mode'; ?></title>
+        if ($title !== '') {
+            echo ' - ' . $title;
+        }
+        if ($bootstrapFlush) {
+            echo ' - flush mode';
+        }
+        if ($libraryRescueMode) {
+            echo ' - rescue mode';
+        } ?></title>
     <link rel="icon" type="image/png" href="favicon.png"/>
     <?php if ($refresh) { ?>
     <meta http-equiv="refresh" content="<?php echo $refreshTimer; ?>; url=<?php echo $refreshLink; ?>">
@@ -4972,11 +5314,13 @@ function bootstrap_htmlTop():void {
 log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     $name = ent_getFullName($nebuleServerEntity);
-    if ($name == $nebuleServerEntity)
+    if ($name === $nebuleServerEntity) {
         $name = '/';
+    }
     $defaultApp = '0';
-    if (lib_getOptionAsBool('permitApplication1'))
+    if (lib_getOptionAsBool('permitApplication1')) {
         $defaultApp = '1';
+    }
 
     ?>
 <body>
@@ -5074,10 +5418,12 @@ function bootstrap_inlineDisplayOnBreak(): void {
 
     ksort($bootstrapBreak);
     echo 'Bootstrap break on : ';
-    foreach ($bootstrapBreak as $number => $message)
+    foreach ($bootstrapBreak as $number => $message) {
         echo '- [' . $number . '] ' . $message . "<br />\n";
-    if ($libraryRescueMode)
+    }
+    if ($libraryRescueMode) {
         echo "RESCUE<br />\n";
+    }
 
     echo 'nebule loading library : ' . $bootstrapLibraryIID . "<br />\n";
     echo 'Application loading : ' . $nebuleInstance->getRouterInstance()->getApplicationOID() . "<br />\n";
@@ -5093,15 +5439,19 @@ function bootstrap_breakDisplay1OnError(): void {
     echo '<div class="parts">' . "\n" . '<span class="partstitle">#1 ' . BOOTSTRAP_NAME . ' break on</span><br/>' . "\n";
 
     ksort($bootstrapBreak);
-    foreach ($bootstrapBreak as $number => $message)
+    foreach ($bootstrapBreak as $number => $message) {
         echo '- [' . $number . '] <span class="error">' . $message . '</span>' . "<br />\n";
+    }
     echo 'tB=' . lib_getMetrologyTimer('tB') . "<br />\n";
-    if ($libraryRescueMode)
+    if ($libraryRescueMode) {
         echo "RESCUE mode<br />\n";
-    if ($bootstrapFlush)
+    }
+    if ($bootstrapFlush) {
         echo "FLUSH<br />\n";
-    if (sizeof($bootstrapBreak) != 0 && isset($bootstrapBreak[12]))
+    }
+    if (count($bootstrapBreak) !== 0 && isset($bootstrapBreak[12])) {
         echo "<a href=\"?a=0\">? Return to application 0</a><br />\n";
+    }
     $sessionId = session_id();
     echo '<a href="?f">? Flush PHP session</a> (' . substr(crypto_getDataHash($sessionId), 0, 6) . ')' . "\n";
 
@@ -5201,8 +5551,9 @@ function bootstrap_breakDisplay3LibraryPP(): void {
     echo nebule::NEBULE_CODING . "<br/>\n";
 
     $codeBranchName = lib_getOptionAsString('codeBranch');
-    if ($codeBranchName == '')
+    if ($codeBranchName === '') {
         $codeBranchName = LIB_CONFIGURATIONS_DEFAULT['codeBranch'];
+    }
     bootstrap_echoLineTitle('code branch');
     bootstrap_echoLinkNID($codeBranchNID);
     echo ' (' . $codeBranchName . ")<br />\n";
@@ -5231,8 +5582,9 @@ function bootstrap_breakDisplay4LibraryPOO(): void {
     echo "<br />\n";
     bootstrap_echoLineTitle('library OID');
     bootstrap_echoLinkNID($bootstrapLibraryOID);
-    if ($nebuleInstance->getRouterInstance()->getApplicationOID() != '')
+    if ($nebuleInstance->getRouterInstance()->getApplicationOID() !== '') {
         echo ' version ' . nebule::NEBULE_VERSION;
+    }
     echo "<br />\n";
 
     if ($nebuleInstance instanceof \Nebule\Library\nebule) {
@@ -5312,7 +5664,7 @@ function bootstrap_breakDisplay41LibraryEntities(): void {
         $nebuleInstanceCheck > 80);
 
     $entity = lib_getOptionAsString('subordinationEntity');
-    if ($entity != '') {
+    if ($entity !== '') {
         $instance = $nebuleInstance->getCacheInstance()->newNodeByType($entity, Cache::TYPE_ENTITY);
         bootstrap_breakDisplay411DisplayEntity('subordination',
             array($entity => $entity),
@@ -5324,8 +5676,7 @@ function bootstrap_breakDisplay41LibraryEntities(): void {
     }
 
 
-    if ($nebuleInstanceCheck != 128)
-    {
+    if ($nebuleInstanceCheck !== 128) {
         bootstrap_echoLineTitle('entities error level');
         echo (string)$nebuleInstanceCheck . "<br />\n";
     }
@@ -5335,26 +5686,29 @@ function bootstrap_breakDisplay411DisplayEntity(string $title, array $listEID, a
     global $nebuleInstance;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    foreach ($listEID as $eid)
-    {
+    foreach ($listEID as $eid) {
         bootstrap_echoLineTitle($title);
 
         $name = $eid;
-        if (isset($listInstances[$eid]) && is_a($listInstances[$eid], 'Nebule\Library\Entity'))
+        if (isset($listInstances[$eid]) && $listInstances[$eid] instanceof \Nebule\Library\Entity) {
             $name = $listInstances[$eid]->getName();
+        }
 
-        if ($ok)
-        {
+        if ($ok) {
             bootstrap_echoLinkNID($eid, $name);
             echo ' OK';
-            if ($nebuleInstance->getAuthoritiesInstance()->getIsLocalAuthorityEID($eid))
+            if ($nebuleInstance->getAuthoritiesInstance()->getIsLocalAuthorityEID($eid)) {
                 echo ' (local authority)';
-            if ($nebuleInstance->getAuthoritiesInstance()->getIsGlobalAuthorityEID($eid))
+            }
+            if ($nebuleInstance->getAuthoritiesInstance()->getIsGlobalAuthorityEID($eid)) {
                 echo ' (global authority)';
-            if (isset($listInstances[$eid]) && is_a($listInstances[$eid], 'Nebule\Library\Entity') && $listInstances[$eid]->getHavePrivateKeyPassword())
+            }
+            if (isset($listInstances[$eid]) && $listInstances[$eid] instanceof \Nebule\Library\Entity && $listInstances[$eid]->getHavePrivateKeyPassword()) {
                 echo ' (unlocked)';
-        } else
+            }
+        } else {
             echo '<span class="error">ERROR!</span>';
+        }
         echo  "<br />\n";
     }
 }
@@ -5387,8 +5741,9 @@ function bootstrap_breakDisplay42LibraryCryptography(): void {
         bootstrap_echoLineTitle('cryptography');
         echo 'pseudo-random entropy ' . $entropy . '/8 ';
         bootstrap_echoEndLineTest($entropy > 7.85);
-    } else
+    } else {
         bootstrap_echoEndLineTest(false);
+    }
 }
 
 function bootstrap_breakDisplay43LibraryIO(): void {
@@ -5417,39 +5772,33 @@ function bootstrap_breakDisplay43LibraryIO(): void {
             $storageInstances = $ioInstance->getStorageInstances();
             foreach ($storageInstances as $name => $storage) {
                 bootstrap_echoLineTitle('storage: ' . htmlspecialchars($name));
-                if (is_a($storage, 'Nebule\Library\io')) {
+                if ($storage instanceof \Nebule\Library\io) {
                     echo get_class($storage) . ' (' . $storage->getMode() . ') ' . $storage->getLocation() . ', links ';
-                    if (!$storage->checkLinksDirectory())
+                    if (!$storage->checkLinksDirectory()) {
                         echo 'directory <span class="error">ERROR!</span>';
-                    else {
-                        if (!$storage->checkLinksRead())
-                            echo 'read <span class="error">ERROR!</span>';
-                        else {
-                            if ($storage->getMode() == 'RO')
-                                echo 'OK no write.';
-                            elseif ($storage->checkLinksWrite())
-                                echo 'OK';
-                            else
-                                echo 'write <span class="error">ERROR!</span>';
-                        }
+                    } else if (!$storage->checkLinksRead()) {
+                        echo 'read <span class="error">ERROR!</span>';
+                    } else if ($storage->getMode() === 'RO') {
+                        echo 'OK no write.';
+                    } elseif ($storage->checkLinksWrite()) {
+                        echo 'OK';
+                    } else {
+                        echo 'write <span class="error">ERROR!</span>';
                     }
                     echo ', objects ';
-                    if (!$storage->checkObjectsDirectory())
+                    if (!$storage->checkObjectsDirectory()) {
                         echo 'directory <span class="error">ERROR!</span>';
-                    else {
-                        if (!$storage->checkObjectsRead())
-                            echo 'read <span class="error">ERROR!</span>';
-                        else {
-                            if ($storage->getMode() == 'RO')
-                                echo 'OK no write.';
-                            elseif ($storage->checkObjectsWrite())
-                                echo 'OK';
-                            else
-                                echo 'write <span class="error">ERROR!</span>';
-                        }
+                    } else if (!$storage->checkObjectsRead()) {
+                        echo 'read <span class="error">ERROR!</span>';
+                    } else if ($storage->getMode() === 'RO') {
+                        echo 'OK no write.';
+                    } elseif ($storage->checkObjectsWrite()) {
+                        echo 'OK';
+                    } else {
+                        echo 'write <span class="error">ERROR!</span>';
                     }
                     // Afficher les chemins spécifiques pour ioDisk
-                    if (is_a($storage, 'Nebule\Library\ioDisk')) {
+                    if ($storage instanceof \Nebule\Library\ioDisk) {
                         if (method_exists($storage, 'getLinksFolder')) {
                             echo ', linksFolder=' . htmlspecialchars($storage->getLinksFolder());
                         }
@@ -5457,8 +5806,9 @@ function bootstrap_breakDisplay43LibraryIO(): void {
                             echo ', objectsFolder=' . htmlspecialchars($storage->getObjectsFolder());
                         }
                     }
-                } else
+                } else {
                     echo get_class($storage) . ' error';
+                }
                 echo "<br />\n";
             }
         }
@@ -5472,8 +5822,9 @@ function bootstrap_breakDisplay43LibraryIO(): void {
                 echo get_class($module) . "<br />\n";
             }
         }
-    } else
+    } else {
         bootstrap_echoEndLineTest(false);
+    }
 }
 
 function bootstrap_breakDisplay44LibrarySocial(): void {
@@ -5487,18 +5838,18 @@ function bootstrap_breakDisplay44LibrarySocial(): void {
         echo get_class($socialInstance);
         echo "<br />\n";
 
-        foreach ($socialInstance->getSocialInstances() as $moduleInstance)
-        {
+        foreach ($socialInstance->getSocialInstances() as $moduleInstance) {
             bootstrap_echoLineTitle('social');
-            if (is_subclass_of($moduleInstance, 'Nebule\Library\Social', false))
-            {
+            if ($moduleInstance instanceof \Nebule\Library\Social) {
                 echo get_class($moduleInstance);
                 bootstrap_echoEndLineTest(true);
-            } else
+            } else {
                 bootstrap_echoEndLineTest(false);
+            }
         }
-    } else
+    } else {
         bootstrap_echoEndLineTest(false);
+    }
 }
 
 function bootstrap_breakDisplay45LibraryStats(): void {
@@ -5574,8 +5925,9 @@ function bootstrap_echoLineTitle(string $title): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $maxSize = 20;
     $title = trim($title);
-    if (strlen($title) > $maxSize)
+    if (strlen($title) > $maxSize) {
         $title = substr($title, 0, $maxSize);
+    }
     $c = strlen($title);
     while ($c <= $maxSize)
     {
@@ -5587,22 +5939,25 @@ function bootstrap_echoLineTitle(string $title): void {
 
 function bootstrap_echoEndLineTest(bool $test, string $suffix = ''): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($test)
+    if ($test) {
         echo ' OK ' . $suffix;
-    else
+    } else {
         echo ' <span class="error">ERROR!</span>';
+    }
 
     echo "<br />\n";
 }
 
 function bootstrap_echoLinkNID(string $nid, string $name = ''): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if ($name == '')
+    if ($name === '') {
         $name = $nid;
-    if (nod_checkNID($nid))
+    }
+    if (nod_checkNID($nid)) {
         echo '<a href="?a=4&l=' . $nid . '">' . $name . '</a>';
-    else
+    } else {
         echo $name;
+    }
 }
 
 
@@ -5633,34 +5988,43 @@ function bootstrap_displayApplicationFirst(): void {
     bootstrap_htmlTop();
     bootstrap_firstDisplay1Breaks();
     $ok = bootstrap_firstDisplay2Folders();
-    if ($ok)
+    if ($ok) {
         $ok = bootstrap_firstDisplay3ReservedObjects();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay4Puppetmaster();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay5SyncAuthorities();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay6SyncObjects();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay7Subordination();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay8OptionsFile();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay9LocaleEntity();
-    if ($ok)
+    }
+    if ($ok) {
         $ok = bootstrap_firstDisplay10NeededObjects();
+    }
 
     echo '<div id="parts">';
-    if ($ok)
+    if ($ok) {
         echo '&nbsp;&nbsp;OK finished!' . "\n";
-    else
+    } else {
         echo '&gt; <span class="error">ERROR!</span>' . "\n";
+    }
     echo '<br />? <span id="reload"><a href="">When ready, reload</a></span></div>' . "\n";
 
     bootstrap_htmlBottom();
 }
 
-function bootstrap_firstInitEnv() {
+function bootstrap_firstInitEnv(): void {
     global $optionCache, $nebuleCacheIsPublicKey;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
@@ -5691,13 +6055,15 @@ function bootstrap_firstDisplay1Breaks(): void {
     echo '<div class="parts">' . "\n";
     echo '<span class="partstitle">#1 ' . BOOTSTRAP_NAME . ' break on (need first init)</span><br/>' . "\n";
     ksort($bootstrapBreak);
-    foreach ($bootstrapBreak as $number => $message)
+    foreach ($bootstrapBreak as $number => $message) {
         echo '- [' . $number . '] <span class="error">' . $message . '</span>' . "<br />\n";
+    }
 
     echo 'tB=' . lib_getMetrologyTimer('tB') . "<br />\n";
     echo 'nebule library : ' . BOOTSTRAP_VERSION . ' PHP PP' . "<br />\n";
-    if ($libraryRescueMode)
+    if ($libraryRescueMode) {
         echo "RESCUE<br />\n";
+    }
     echo "</div>\n";
 }
 
@@ -5781,13 +6147,13 @@ function bootstrap_firstDisplay3ReservedObjects(): bool {
 
     foreach (LIB_FIRST_LOCALISATIONS as $data) {
         $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-        if (io_checkNodeHaveContent($hash))
+        if (io_checkNodeHaveContent($hash)) {
             echo '.';
-        else {
+        } else {
             log_add('need create objects ' . $hash . '(' . $data . ')', 'warn', __FUNCTION__, 'ca195598');
-            if (io_objectWrite($data, $hash))
+            if (io_objectWrite($data, $hash)) {
                 echo '+';
-            else {
+            } else {
                 $ok = false;
                 log_add('error create object ' . $hash . '(' . $data . ')', 'error', __FUNCTION__, 'db5f45c3');
                 echo 'E';
@@ -5797,13 +6163,13 @@ function bootstrap_firstDisplay3ReservedObjects(): bool {
     if ($nebuleInstance instanceof \Nebule\Library\nebule) {
         foreach (\Nebule\Library\References::RESERVED_OBJECTS as $data) {
             $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-            if (io_checkNodeHaveContent($hash))
+            if (io_checkNodeHaveContent($hash)) {
                 echo '.';
-            else {
+            } else {
                 log_add('need create objects ' . $hash . '(' . $data . ')', 'warn', __FUNCTION__, 'ca99e341');
-                if (io_objectWrite($data, $hash))
+                if (io_objectWrite($data, $hash)) {
                     echo '+';
-                else {
+                } else {
                     $ok = false;
                     log_add('error create object ' . $hash . '(' . $data . ')', 'error', __FUNCTION__, 'aa35c67b');
                     echo 'E';
@@ -5813,13 +6179,13 @@ function bootstrap_firstDisplay3ReservedObjects(): bool {
     } else {
         foreach (LIB_FIRST_RESERVED_OBJECTS as $data) {
             $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-            if (io_checkNodeHaveContent($hash))
+            if (io_checkNodeHaveContent($hash)) {
                 echo '.';
-            else {
+            } else {
                 log_add('need create objects ' . $hash . '(' . $data . ')', 'warn', __FUNCTION__, 'fc68d2ff');
-                if (io_objectWrite($data, $hash))
+                if (io_objectWrite($data, $hash)) {
                     echo '+';
-                else {
+                } else {
                     $ok = false;
                     log_add('error create object ' . $hash . '(' . $data . ')', 'error', __FUNCTION__, 'ad34de77');
                     echo 'E';
@@ -5830,13 +6196,13 @@ function bootstrap_firstDisplay3ReservedObjects(): bool {
     foreach (LIB_FIRST_AUTHORITIES_PUBLIC_KEY as $data)
     {
         $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-        if (io_checkNodeHaveContent($hash))
+        if (io_checkNodeHaveContent($hash)) {
             echo '.';
-        else {
+        } else {
             log_add('need create objects ' . $hash . '(' . $data . ')', 'warn', __FUNCTION__, '6a7b99a6');
-            if (io_objectWrite($data, $hash))
+            if (io_objectWrite($data, $hash)) {
                 echo '+';
-            else {
+            } else {
                 $ok = false;
                 log_add('error create object ' . $hash . '(' . $data . ')', 'error', __FUNCTION__, 'bf5ebfff');
                 echo 'E';
@@ -5846,14 +6212,14 @@ function bootstrap_firstDisplay3ReservedObjects(): bool {
     foreach (LIB_FIRST_LINKS as $link)
     {
         $algo = 'sha2.256';
-        if (blk_checkExist($link))
+        if (blk_checkExist($link)) {
             echo '.';
-        else {
+        } else {
             $hash = hash(crypto_getTranslatedHashAlgo($algo), $link);
             log_add('need create link ' . $hash . '(' . $link . ')', 'warn', __FUNCTION__, '8d9c24e2');
-            if (blk_write($link))
+            if (blk_write($link)) {
                 echo '+';
-            else {
+            } else {
                 $ok = false;
                 log_add('error create link ' . $hash . '(' . $link . ')', 'error', __FUNCTION__, '0df95565');
                 echo 'E';
@@ -5865,8 +6231,9 @@ function bootstrap_firstDisplay3ReservedObjects(): bool {
     if ($ok) {
         log_add('ok objects', 'info', __FUNCTION__, '5c7be016');
         echo " ok\n";
-    } else
+    } else {
         echo ' <span class=\"error\">nok</span>' . "\n";
+    }
 
     echo "</div>\n";
 
@@ -5913,15 +6280,14 @@ function bootstrap_firstDisplay4Puppetmaster(): bool {
             log_add('input ' . LIB_ARG_FIRST_PUPPETMASTER_LOCATION . ' ask define alternative puppetmaster location=' . $argLocation, 'audit', __FUNCTION__, '6d54e19e');
             echo 'verify... ';
             if (nod_checkNID($argEID, false)) {
-                if (strlen($argLocation) != 0 && filter_var($argLocation, FILTER_VALIDATE_URL) !== false) {
+                if (strlen($argLocation) !== 0 && filter_var($argLocation, FILTER_VALIDATE_URL) !== false) {
                     echo 'sync... ';
                     if (obj_getDistantContent($argEID, array($argLocation))
                         && lnk_getDistantOnLocations($argEID, array($argLocation))
                     ) {
                         echo 'ok ';
                         log_add('ok sync', 'normal', __FUNCTION__, '549a608d');
-                    }
-                    else {
+                    } else {
                         echo '<span class="error">cannot sync!</span> ';
                         log_add('error sync', 'error', __FUNCTION__, '4f4de95a');
                     }
@@ -5998,8 +6364,9 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
     if (ent_checkPuppetmaster($puppetmaster)) {
         echo $puppetmaster . ' ';
         echo 'ok';
-    } else
+    } else {
         echo " <span class=\"error\">invalid!</span>\n";
+    }
     echo "<br/>\n";
     flush();
 
@@ -6025,7 +6392,7 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
     $directoryAuthorities = ent_getDirectoryAuthorities(true);
 
     bootstrap_echoLineTitle('security authority');
-    if (sizeof($securityAuthorities) != 0) {
+    if (count($securityAuthorities) !== 0) {
         if (!ent_checkSecurityAuthorities($securityAuthorities)) {
             echo 'sync... ';
             ent_syncAuthorities($securityAuthorities);
@@ -6033,8 +6400,9 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
         if (ent_checkSecurityAuthorities($securityAuthorities)) {
             $i=0;
             foreach ($securityAuthorities as $authority) {
-                if ($i != 0)
+                if ($i != 0) {
                     bootstrap_echoLineTitle('security authority');
+                }
                 echo $authority . ' ';
                 echo 'ok';
                 echo "<br/>\n";
@@ -6051,7 +6419,7 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
     flush();
 
     bootstrap_echoLineTitle('code authority');
-    if (sizeof($codeAuthorities) != 0) {
+    if (count($codeAuthorities) !== 0) {
         if (!ent_checkCodeAuthorities($codeAuthorities)) {
             echo 'sync... ';
             ent_syncAuthorities($codeAuthorities);
@@ -6059,8 +6427,9 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
         if (ent_checkCodeAuthorities($codeAuthorities)) {
             $i=0;
             foreach ($codeAuthorities as $authority) {
-                if ($i != 0)
+                if ($i !== 0) {
                     bootstrap_echoLineTitle('code authority');
+                }
                 echo $authority . ' ';
                 echo 'ok';
                 echo "<br/>\n";
@@ -6077,7 +6446,7 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
     flush();
 
     bootstrap_echoLineTitle('time authority');
-    if (sizeof($timeAuthorities) != 0) {
+    if (count($timeAuthorities) !== 0) {
         if (!ent_checkTimeAuthorities($timeAuthorities)) {
             echo 'sync... ';
             ent_syncAuthorities($timeAuthorities);
@@ -6085,8 +6454,9 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
         if (ent_checkTimeAuthorities($timeAuthorities)) {
             $i=0;
             foreach ($timeAuthorities as $authority) {
-                if ($i != 0)
+                if ($i != 0) {
                     bootstrap_echoLineTitle('time authority');
+                }
                 echo $authority . ' ';
                 echo 'ok';
                 echo "<br/>\n";
@@ -6103,7 +6473,7 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
     flush();
 
     bootstrap_echoLineTitle('directory authority');
-    if (sizeof($directoryAuthorities) != 0) {
+    if (count($directoryAuthorities) !== 0) {
         if (!ent_checkDirectoryAuthorities($directoryAuthorities)) {
             echo 'sync... ';
             ent_syncAuthorities($directoryAuthorities);
@@ -6111,8 +6481,9 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
         if (ent_checkDirectoryAuthorities($directoryAuthorities)) {
             $i=0;
             foreach ($directoryAuthorities as $authority) {
-                if ($i != 0)
+                if ($i !== 0) {
                     bootstrap_echoLineTitle('directory authority');
+                }
                 echo $authority . ' ';
                 echo 'ok';
                 echo "<br/>\n";
@@ -6128,10 +6499,11 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
     }
     flush();
 
-    if ($ok)
+    if ($ok) {
         log_add('ok sync authority', 'info', __FUNCTION__, 'c5b55957');
-    else
+    } else {
         log_add('error sync authority', 'error', __FUNCTION__, '68292d6d');
+    }
 
     echo "</div>\n";
 
@@ -6161,8 +6533,9 @@ function bootstrap_firstDisplay6SyncObjects(): bool {
     lnk_getDistantOnLocations($libOID, LIB_FIRST_LOCALISATIONS);
 
     app_getCurrentBranch();
-    if ($codeBranchName == '')
+    if ($codeBranchName === '') {
         $codeBranchName = LIB_CONFIGURATIONS_DEFAULT['codeBranch'];
+    }
     echo 'code branch name &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' . $codeBranchName . "<br />\n";
     flush();
 
@@ -6221,12 +6594,13 @@ function bootstrap_firstDisplay6SyncObjects(): bool {
         && io_checkNodeHaveLink($libIID)
         && io_checkNodeHaveLink($libOID)
         && io_checkNodeHaveLink($refBootID)
-        && $libOID != ''
+        && $libOID !== ''
     ) {
         log_add('ok sync objects', 'info', __FUNCTION__, '4473358f');
         echo "ok\n";
-    } else
+    } else {
         $ok = false;
+    }
 
     echo "</div>\n";
 
@@ -6277,7 +6651,7 @@ function bootstrap_firstDisplay7Subordination(): bool {
                 $firstSubordinationEID = $argEID;
                 $argLocation = trim((string)filter_input(INPUT_GET, LIB_ARG_FIRST_SUBORDINATION_LOCATION, FILTER_SANITIZE_STRING, FILTER_FLAG_ENCODE_LOW));
                 log_add('input ' . LIB_ARG_FIRST_SUBORDINATION_LOCATION . ' ask define subordination location=' . $argLocation, 'info', __FUNCTION__, 'c1c943a5');
-                if (strlen($argLocation) != 0 && filter_var($argLocation, FILTER_VALIDATE_URL) !== false) {
+                if ($argLocation !== '' && filter_var($argLocation, FILTER_VALIDATE_URL) !== false) {
                     echo 'sync...';
                     obj_getDistantContent($argEID, array($argLocation));
                     lnk_getDistantOnLocations($argEID, array($argLocation));
@@ -6326,19 +6700,20 @@ function bootstrap_firstDisplay8OptionsFile(): bool {
     $defaultOptions .= "# Options written here are write-protected for the library and all applications.\n";
     foreach (LIB_CONFIGURATIONS_DEFAULT as $option => $value) {
         $prefix = '#';
-        if ($option == 'puppetmaster' && $firstPuppetmasterEid != '') {
+        if ($option === 'puppetmaster' && $firstPuppetmasterEid !== '') {
             $value = $firstPuppetmasterEid;
             $prefix = '';
         }
-        if ($option == 'subordinationEntity' && $firstSubordinationEID != '') {
+        if ($option === 'subordinationEntity' && $firstSubordinationEID !== '') {
             $value = $firstSubordinationEID;
             $prefix = '';
         }
         $defaultOptions .= $prefix . $option . ' = ';
-        if (LIB_CONFIGURATIONS_TYPE[$option] == 'boolean' && $value != 'true')
+        if (LIB_CONFIGURATIONS_TYPE[$option] === 'boolean' && $value !== 'true') {
             $defaultOptions .= 'false';
-        else
+        } else {
             $defaultOptions .= $value;
+        }
         $defaultOptions .= "\n";
     }
 
@@ -6392,7 +6767,7 @@ function bootstrap_firstDisplay9LocaleEntity(): bool {
     echo '<div class="parts">' . "\n";
     echo '<span class="partstitle">#9 local entity for server</span><br/>' . "\n";
 
-    if (is_a($nebuleInstance, 'Nebule\Library\nebule')) {
+    if ($nebuleInstance instanceof \Nebule\Library\nebule) {
         if (file_put_contents(LIB_LOCAL_ENTITY_FILE, '0') !== false) {
             echo 'new server entity<br/>' . "\n";
 
@@ -6437,12 +6812,12 @@ function bootstrap_firstDisplay9LocaleEntity(): bool {
             $genName = hex2bin($hexValue . $hexValue);
             $name = '';
             // Filtrage des caractères du nom dans un espace restreint.
-            for ($i = 0; $i < strlen($genName); $i++) {
+            for ($i = 0, $iMax = strlen($genName); $i < $iMax; $i++) {
                 $a = ord($genName[$i]);
                 if (($a > 96 && $a < 123)) {
                     $name .= $genName[$i];
                     // Insertion de voyelles.
-                    if (($i % 3) == 0) {
+                    if (($i % 3) === 0) {
                         $car = hexdec(bin2hex(random_bytes(1))) % 14;
                         switch ($car) {
                             case 0 :
@@ -6542,7 +6917,7 @@ function bootstrap_firstDisplay10NeededObjects(): bool {
     echo '<div class="parts">' . "\n";
     echo '<span class="partstitle">#10 needed objects</span><br/>' . "\n";
 
-    if (is_a($nebuleInstance, '\Nebule\Library\nebule')
+    if (is_a($nebuleInstance, nebule::class)
         && \Nebule\Library\References::createNodeReferences($nebuleInstance)
         && \Nebule\Library\References::createLinkReferences($nebuleInstance)
     ) {
@@ -6556,7 +6931,7 @@ function bootstrap_firstDisplay10NeededObjects(): bool {
     echo "</div>\n";
 
     $nebuleGhostPasswordEntity = '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789';
-    $nebuleGhostPasswordEntity = null;
+    //$nebuleGhostPasswordEntity = null;
 
     return $ok;
 }
@@ -6588,12 +6963,13 @@ function bootstrap_displayRouter(): void {
     if ($needFirstSynchronization && !$bootstrapInlineDisplay) { // Break on the first run, many things to do before continue.
         log_add('load first', 'info', __FUNCTION__, '63d9bc00');
         bootstrap_displayApplicationFirst();
-    } elseif (sizeof($bootstrapBreak) > 0) { // Break on problems on bootstrap load or on the user query.
+    } elseif (count($bootstrapBreak) > 0) { // Break on problems on bootstrap load or on the user query.
         log_add('load break', 'info', __FUNCTION__, '4abf554b');
-        if ($bootstrapInlineDisplay)
+        if ($bootstrapInlineDisplay) {
             bootstrap_inlineDisplayOnBreak();
-        else
+        } else {
             bootstrap_displayOnBreak();
+        }
     } else {
         io_close();
         $nebuleInstance->getRouterInstance()->router();
@@ -6606,10 +6982,11 @@ function bootstrap_logMetrology(): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     $timers = '';
-    foreach ($nebuleMetrologyTimers as $i => $v)
+    foreach ($nebuleMetrologyTimers as $i => $v) {
         $timers .= " $i=$v";
+    }
 
-    if (is_a($nebuleInstance, 'Nebule\Library\nebule') && $nebuleInstance !== null)
+    if ($nebuleInstance instanceof \Nebule\Library\nebule && $nebuleInstance !== null) {
         $caches = ' Lr=' . lib_getMetrology('lr') . '+' . $nebuleInstance?->getMetrologyInstance()->getLinkRead()
             . ' Lv=' . lib_getMetrology('lv') . '+' . $nebuleInstance?->getMetrologyInstance()->getLinkVerify()
             . ' Or=' . lib_getMetrology('or') . '+' . $nebuleInstance?->getMetrologyInstance()->getObjectRead()
@@ -6620,9 +6997,10 @@ function bootstrap_logMetrology(): void {
             . ' EC=' . $nebuleInstance?->getCacheInstance()->getCacheEntitySize()
             . ' GC=' . $nebuleInstance?->getCacheInstance()->getCacheGroupSize()
             . ' CC=' . $nebuleInstance?->getCacheInstance()->getCacheConversationSize();
-    else
+    } else {
         $caches = ' Lr=' . lib_getMetrology('lr') . ' Lv=' . lib_getMetrology('lv')
             . ' Or=' . lib_getMetrology('or') . ' Ov=' . lib_getMetrology('ov') . ' (PP)';
+    }
 
     $memory = ' Mp=' . sprintf('%01.3f', memory_get_peak_usage() / 1024 / 1024) . '/' . ini_get('memory_limit') . 'B';
 
@@ -6631,8 +7009,9 @@ function bootstrap_logMetrology(): void {
 
 function main(): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!lib_init())
+    if (!lib_init()) {
         bootstrap_setBreak('21', __FUNCTION__);
+    }
 
     bootstrap_getUserBreak();
     bootstrap_getInlineDisplay();

@@ -70,8 +70,9 @@ class LinkRegister extends Functions implements linkInterface {
     protected function _initialisation(): void {
         $this->_permitObfuscated = $this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink');
         $this->_obfuscated = false;
-        if ($this->_permitObfuscated && $this->_parsedLink['bl/rl/req'] == 'c')
+        if ($this->_permitObfuscated && $this->_parsedLink['bl/rl/req'] == 'c') {
             $this->_extractObfuscated();
+        }
     }
 
     /**
@@ -94,8 +95,9 @@ class LinkRegister extends Functions implements linkInterface {
             $this->_metrologyInstance->addLog('invalid REQ', Metrology::LOG_LEVEL_ERROR, __METHOD__, '380638fc');
             return false;
         }
-        if (!$this->_checkREQ($req))
+        if (!$this->_checkREQ($req)) {
             return false;
+        }
         $this->_parsedLink['bl/rl/req'] = $req;
 
         $rl1nid = strtok('>');
@@ -136,15 +138,15 @@ class LinkRegister extends Functions implements linkInterface {
      */
     protected function _checkREQ(string &$req): bool {
 //        $this->_metrologyInstance->addLog(substr($req, 0, 5), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($req != 'l'
-                && $req != 'f'
-                && $req != 'u'
-                && $req != 'd'
-                && $req != 'e'
-                && $req != 'c'
-                && $req != 'k'
-                && $req != 's'
-                && $req != 'x'
+        if ($req !== 'l'
+                && $req !== 'f'
+                && $req !== 'u'
+                && $req !== 'd'
+                && $req !== 'e'
+                && $req !== 'c'
+                && $req !== 'k'
+                && $req !== 's'
+                && $req !== 'x'
         ) {
             $this->_metrologyInstance->addLog('invalid REQ value', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f0deaee8');
             return false;
@@ -161,8 +163,9 @@ class LinkRegister extends Functions implements linkInterface {
      */
     public function setBlocInstance(BlocLink $instance): void {
 //        $this->_metrologyInstance?->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!is_null($this->_blocLink))
+        if (!is_null($this->_blocLink)) {
             return;
+        }
         $this->_blocLink = $instance;
     }
 
@@ -209,8 +212,9 @@ class LinkRegister extends Functions implements linkInterface {
      */
     public function getValid(): bool {
 //        $this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_valid)
+        if (!$this->_valid) {
             $this->_metrologyInstance->addLog('get valid is false', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ecbbd1de');
+        }
         return ($this->_blocLink->getValid() || !$this->_blocLink->getCheckCompleted()) && $this->_valid;
     }
 
@@ -221,8 +225,9 @@ class LinkRegister extends Functions implements linkInterface {
      */
     public function getValidStructure(): bool {
 //        $this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_validStructure)
+        if (!$this->_validStructure) {
             $this->_metrologyInstance->addLog('get valid structure is false', Metrology::LOG_LEVEL_ERROR, __METHOD__, '73233c1c');
+        }
         return $this->_validStructure;
     }
 
@@ -233,8 +238,9 @@ class LinkRegister extends Functions implements linkInterface {
      */
     public function getSigned(): bool {
 //        $this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_blocLink->getSigned())
+        if (!$this->_blocLink->getSigned()) {
             $this->_metrologyInstance->addLog('get signed is false', Metrology::LOG_LEVEL_ERROR, __METHOD__, '84c305e5');
+        }
         return $this->_blocLink->getSigned();
     }
 

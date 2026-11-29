@@ -77,15 +77,17 @@ class Cache extends Functions
     public function readCacheOnSessionBuffer_DEPRECATED(): void {
         if ($this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')
-        )
+        ) {
             return;
+        }
 
         session_start();
 
         // Extrait les objets/liens du cache.
         $list = array();
-        if (isset($_SESSION['Buffer']))
+        if (isset($_SESSION['Buffer'])) {
             $list = $_SESSION['Buffer'];
+        }
         if (sizeof($list) > 0) {
             foreach ($list as $type => $table)
             {
@@ -96,8 +98,9 @@ class Cache extends Functions
                 }
             }
         }
-        if (isset($_SESSION['BufferDateInsertion']))
+        if (isset($_SESSION['BufferDateInsertion'])) {
             $this->_cacheDateInsertion = $_SESSION['BufferDateInsertion'];
+        }
 
         session_write_close();
 
@@ -109,8 +112,9 @@ class Cache extends Functions
     {
         if ($this->_flushCache
             || !$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')
-        )
+        ) {
             return;
+        }
 
         $this->_getCacheNeedCleaning();
         session_start();
@@ -143,11 +147,13 @@ class Cache extends Functions
         if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')
             || !is_numeric($c)
             || $c <= 0
-        )
+        ) {
             return;
+        }
 
-        if ($c > 100)
+        if ($c > 100) {
             $this->_metrologyInstance->addLog(__METHOD__ . ' cache need flush ' . $c . '/' . sizeof($this->_cacheDateInsertion), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '5bdb6961');
+        }
 
         for ($i = 0; $i < $c; $i++)
         {
@@ -181,50 +187,62 @@ class Cache extends Functions
 
     private function _getCacheNeedOnePlace(): void
     {
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')) {
             return;
+        }
 
         $size = $this->_getAllCachesSize();
         $limit = $this->_sessionBufferLimit;
-        if ($size >= $limit)
+        if ($size >= $limit) {
             $this->_cleanCacheOverflow($size - $limit + 1);
+        }
     }
 
     private function _getCacheNeedCleaning(): void
     {
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitSessionBuffer')) {
             return;
+        }
 
         $size = $this->_getAllCachesSize();
         $limit = $this->_sessionBufferLimit;
-        if ($size >= $limit)
+        if ($size >= $limit) {
             $this->_cleanCacheOverflow($size - $limit);
+        }
     }
 
     private function _checkKnownNodeType(string &$type): bool
     {
-        if (array_key_exists($type, $this->_knownNodeType))
+        if (array_key_exists($type, $this->_knownNodeType)) {
             return true;
+        }
         return false;
     }
 
     private function _filterNodeType(string &$type): void
     {
-        if (!$this->_checkKnownNodeType($type))
+        if (!$this->_checkKnownNodeType($type)) {
             $type = self::TYPE_NODE;
+        }
     }
 
     public function getIsOnCache(string $nid, string $type = ''): bool
     {
-        if ($this->_flushCache || $nid == '' || $nid == '0') return false;
+        if ($this->_flushCache || $nid === '' || $nid === '0') {
+            return false;
+        }
 
-        if ($type == '') {
+        if ($type === '') {
             foreach ($this->_knownNodeType as $known => $item) {
-                if (isset($this->_cache[$known][$nid])) return true;
+                if (isset($this->_cache[$known][$nid])) {
+                    return true;
+                }
             }
         } else {
             $this->_filterNodeType($type);
-            if (isset($this->_cache[$type][$nid])) return true;
+            if (isset($this->_cache[$type][$nid])) {
+                return true;
+            }
         }
 
         return false;
@@ -341,7 +359,7 @@ class Cache extends Functions
     {
         $this->_filterNodeType($type);
 
-        if ($item == '' && isset($this->_cache[$type][$item])){
+        if ($item === '' && isset($this->_cache[$type][$item])){
             unset($this->_cache[$type][$item], $this->_cacheDateInsertion[$type][$item]);
             return true;
         }
@@ -355,10 +373,11 @@ class Cache extends Functions
 
     public function getCacheObjectSize(): int
     {
-        if (isset($this->_cache[self::TYPE_NODE]))
+        if (isset($this->_cache[self::TYPE_NODE])) {
             return sizeof($this->_cache[self::TYPE_NODE]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetEntityOnCache(string $id): bool
@@ -368,10 +387,11 @@ class Cache extends Functions
 
     public function getCacheEntitySize(): int
     {
-        if (isset($this->_cache[self::TYPE_ENTITY]))
+        if (isset($this->_cache[self::TYPE_ENTITY])) {
             return sizeof($this->_cache[self::TYPE_ENTITY]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetGroupOnCache(string $id): bool
@@ -381,10 +401,11 @@ class Cache extends Functions
 
     public function getCacheGroupSize(): int
     {
-        if (isset($this->_cache[self::TYPE_GROUP]))
+        if (isset($this->_cache[self::TYPE_GROUP])) {
             return sizeof($this->_cache[self::TYPE_GROUP]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetConversationOnCache(string $id): bool
@@ -394,10 +415,11 @@ class Cache extends Functions
 
     public function getCacheConversationSize(): int
     {
-        if (isset($this->_cache[self::TYPE_CONVERSATION]))
+        if (isset($this->_cache[self::TYPE_CONVERSATION])) {
             return sizeof($this->_cache[self::TYPE_CONVERSATION]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetCurrencyOnCache(string $id): bool
@@ -407,10 +429,11 @@ class Cache extends Functions
 
     public function getCacheCurrencySize(): int
     {
-        if (isset($this->_cache[self::TYPE_CURRENCY]))
+        if (isset($this->_cache[self::TYPE_CURRENCY])) {
             return sizeof($this->_cache[self::TYPE_CURRENCY]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetTokenPoolOnCache(string $id): bool
@@ -420,10 +443,11 @@ class Cache extends Functions
 
     public function getCacheTokenSize(): int
     {
-        if (isset($this->_cache[self::TYPE_TOKEN]))
+        if (isset($this->_cache[self::TYPE_TOKEN])) {
             return sizeof($this->_cache[self::TYPE_TOKEN]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetTokenOnCache(string $id): bool
@@ -433,10 +457,11 @@ class Cache extends Functions
 
     public function getCacheTokenPoolSize(): int
     {
-        if (isset($this->_cache[self::TYPE_TOKENPOOL]))
+        if (isset($this->_cache[self::TYPE_TOKENPOOL])) {
             return sizeof($this->_cache[self::TYPE_TOKENPOOL]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function unsetWalletOnCache(string $id): bool
@@ -446,20 +471,22 @@ class Cache extends Functions
 
     public function getCacheWalletSize(): int
     {
-        if (isset($this->_cache[self::TYPE_WALLET]))
+        if (isset($this->_cache[self::TYPE_WALLET])) {
             return sizeof($this->_cache[self::TYPE_WALLET]);
-        else
+        } else {
             return 0;
+        }
     }
 
 
 
     private function _filterLinkType(string &$type): void
     {
-        if ($type != self::TYPE_LINK
-            && $type != self::TYPE_TRANSACTION
-        )
+        if ($type !== self::TYPE_LINK
+            && $type !== self::TYPE_TRANSACTION
+        ) {
             $type = self::TYPE_LINK;
+        }
     }
 
     /**
@@ -481,10 +508,11 @@ class Cache extends Functions
      */
     public function getCacheLinkSize(): int
     {
-        if (isset($this->_cache[self::TYPE_LINK]))
+        if (isset($this->_cache[self::TYPE_LINK])) {
             return sizeof($this->_cache[self::TYPE_LINK]);
-        else
+        } else {
             return 0;
+        }
     }
 
     public function setNewNodeType(string $type, string $class): bool {

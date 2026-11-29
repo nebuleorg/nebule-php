@@ -56,8 +56,9 @@ class SocialReputation extends SocialMySelf implements SocialInterface
         }
 
         // Sinon par défaut retourne la valeur sociale 0.
-        foreach ($link->getSignersEID() as $signer)
+        foreach ($link->getSignersEID() as $signer) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('Link social=reputation score 0 for ' . $signer, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'eb306b18');
+        }
         return 0;
     }
 }

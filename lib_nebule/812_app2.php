@@ -31,9 +31,9 @@ class App2 extends App0
         if (filter_has_var(INPUT_GET, References::COMMAND_APPLICATION_BACK)) {
             $argBack = $this->getFilterInput(References::COMMAND_APPLICATION_BACK, FILTER_FLAG_ENCODE_LOW);
             $this->_metrologyInstance->addLog('input ' . References::COMMAND_APPLICATION_BACK . ' ask come back to application nid=' . $argBack, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'a8a5401d');
-        }
-        else
+        } else {
             $argBack = '1';
+        }
         if (filter_has_var(INPUT_GET, References::COMMAND_SWITCH_GHOST)) {
             $argEnt = $this->getFilterInput(References::COMMAND_SWITCH_GHOST, FILTER_FLAG_ENCODE_LOW);
             $this->_metrologyInstance->addLog('input ' . References::COMMAND_SWITCH_GHOST . ' ask use entity eid=' . $argEnt, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '425694ce');
@@ -44,10 +44,11 @@ class App2 extends App0
         $args .= '&' . References::COMMAND_APPLICATION_BACK . '=' . $argBack;
         $args .= '&' . References::COMMAND_SWITCH_GHOST . '=' . $argEnt;
         $args .= '&' . Displays::COMMAND_DISPLAY_MODE . '=' . References::COMMAND_AUTH_ENTITY_MOD . '&' . Displays::COMMAND_DISPLAY_VIEW . '=';
-        if ($argLogout)
+        if ($argLogout) {
             $args .= References::COMMAND_AUTH_ENTITY_LOGOUT;
-        else
+        } else {
             $args .= References::COMMAND_AUTH_ENTITY_LOGIN;
+        }
 
         echo 'CHK';
         ob_end_clean();

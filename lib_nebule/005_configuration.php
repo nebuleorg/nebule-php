@@ -818,10 +818,11 @@ class Configuration extends Functions
      */
     public function getOptionAsBoolean(string $name): bool
     {
-        if ($this->getOptionAsString($name) == 'true')
+        if ($this->getOptionAsString($name) == 'true') {
             return true;
-        else
+        } else {
             return false;
+        }
     }
 
     /**
@@ -840,8 +841,9 @@ class Configuration extends Functions
     public function getOptionAsInteger(string $name): int
     {
         $value = $this->getOptionAsString($name);
-        if (! is_numeric($value))
+        if (! is_numeric($value)) {
             $value = '0';
+        }
         return (int)$value;
     }
 
@@ -860,22 +862,27 @@ class Configuration extends Functions
      */
     public function getOptionAsString(string $name): string
     {
-        if ($name == '')
+        if ($name === '') {
             return '';
+        }
 
-        if (is_a($this->_metrologyInstance, '\Nebule\Library\Metrology'))
+        if (is_a($this->_metrologyInstance, '\Nebule\Library\Metrology')) {
             $this->_metrologyInstance->addLog('get option ' . $name, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '56a98331');
+        }
 
-        if (! isset(self::OPTIONS_TYPE[$name]))
+        if (! isset(self::OPTIONS_TYPE[$name])) {
             $this->_metrologyInstance->addLog('ask unknown option "' . $name . '"', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'cbf78f11');
+        }
 
-        if (isset($this->_optionCache[$name]) && is_string($this->_optionCache[$name]))
+        if (isset($this->_optionCache[$name]) && is_string($this->_optionCache[$name])) {
             return $this->_optionCache[$name];
+        }
 
         $result = $this->_getOptionFromEnvironmentStatic($name);
 
-        if ($result == '' && isset(self::OPTIONS_WRITABLE[$name]) && self::OPTIONS_WRITABLE[$name])
+        if ($result == '' && isset(self::OPTIONS_WRITABLE[$name]) && self::OPTIONS_WRITABLE[$name]) {
             $result = $this->_getOptionFromLinks($name);
+        }
 
         if ($result == '' && isset(self::OPTIONS_DEFAULT_VALUE[$name])) {
             $result = self::OPTIONS_DEFAULT_VALUE[$name];
@@ -884,11 +891,13 @@ class Configuration extends Functions
             }
         }
 
-        if (is_a($this->_metrologyInstance, '\Nebule\Library\Metrology'))
+        if (is_a($this->_metrologyInstance, '\Nebule\Library\Metrology')) {
             $this->_metrologyInstance->addLog('return option ' . $name . ' = ' . $result, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'd2fd4284');
+        }
 
-        if ($result != '' && !$this->_overwriteOptionCacheLock)
+        if ($result != '' && !$this->_overwriteOptionCacheLock) {
             $this->_optionCache[$name] = $result;
+        }
 
         return $result;
     }
@@ -915,10 +924,11 @@ class Configuration extends Functions
 
     static public function getOptionFromEnvironmentAsBooleanStatic(string $name): bool
     {
-        if (self::_getOptionFromEnvironmentStatic($name) == 'true')
+        if (self::_getOptionFromEnvironmentStatic($name) == 'true') {
             return true;
-        else
+        } else {
             return false;
+        }
     }
 
     public function getOptionFromEnvironmentAsInteger(string $name): int
@@ -933,21 +943,24 @@ class Configuration extends Functions
 
     static private function _getOptionFromEnvironmentStatic(string $name): string
     {
-        if ($name == '' )
+        if ($name === '' ) {
             return '';
+        }
 
         if (file_exists(References::CONFIGURATION_FILE)) {
             $file = file(References::CONFIGURATION_FILE, FILE_SKIP_EMPTY_LINES | FILE_IGNORE_NEW_LINES);
             foreach ($file as $line) {
                 $l = trim($line);
 
-                if ($l == '' || str_starts_with($l, '#'))
+                if ($l == '' || str_starts_with($l, '#')) {
                     continue;
+                }
 
                 $nameOnFile = trim((string)htmlspecialchars(strtok($l, '=')));
                 $value = trim((string)htmlspecialchars(strtok('=')));
-                if ($nameOnFile == $name)
+                if ($nameOnFile == $name) {
                     return $value;
+                }
             }
         }
         return '';
@@ -962,18 +975,20 @@ class Configuration extends Functions
      */
     static private function _changeTypeValueFromString(string $name, string $value = ''): bool|int|string
     {
-        if (!isset(self::OPTIONS_TYPE[$name]))
+        if (!isset(self::OPTIONS_TYPE[$name])) {
             return $value;
+        }
         switch (self::OPTIONS_TYPE[$name]) {
             case 'string' :
                 return trim($value);
             case 'boolean' :
-                if ($value == 'true')
+                if ($value === 'true') {
                     return true;
-                elseif ($value == 'false')
+                } elseif ($value === 'false') {
                     return false;
-                else
+                } else {
                     return self::OPTIONS_DEFAULT_VALUE[$name];
+                }
             case 'integer' :
                 return (int)$value;
             default :
@@ -990,17 +1005,19 @@ class Configuration extends Functions
      */
     private function _changeTypeValueToString(string $name, bool|int|string $value): string
     {
-        if (!isset(self::OPTIONS_TYPE[$name]) )
+        if (!isset(self::OPTIONS_TYPE[$name]) ) {
             return '';
+        }
 
         switch (self::OPTIONS_TYPE[$name]) {
             case 'string' :
                 return $value;
             case 'boolean' :
-                if ($value === true)
+                if ($value === true) {
                     return 'true';
-                else
+                } else {
                     return 'false';
+                }
             case 'integer' :
                 return (string)$value;
             default :
@@ -1047,10 +1064,11 @@ class Configuration extends Functions
      */
     public function getOptionFromLinksAsBoolean(string $name): bool
     {
-        if ($this->_getOptionFromLinks($name) == 'true')
+        if ($this->_getOptionFromLinks($name) == 'true') {
             return true;
-        else
+        } else {
             return false;
+        }
     }
 
     /**
@@ -1075,12 +1093,13 @@ class Configuration extends Functions
      */
     private function _getOptionFromLinks(string $name): string
     {
-        if ($name == ''
+        if ($name === ''
             || !$this->_permitOptionsByLinks
             || $this->_optionsByLinksIsInUse
             || $this->_nebuleInstance === null
-        )
+        ) {
             return '';
+        }
 
         // Anti loop.
         $this->_optionsByLinksIsInUse = true;
@@ -1096,13 +1115,15 @@ class Configuration extends Functions
         // Si aucune valeur trouvée de l'entité de subordination, lit l'option pour l'entité en cours.
         if ($value == ''
             && is_a($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance(), 'Entity')
-        )
+        ) {
             $value = trim($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance()->getProperty($rid));
+        }
 
         $this->_optionsByLinksIsInUse = false;
 
-        if (is_a($this->_metrologyInstance, '\Nebule\Library\Metrology'))
+        if (is_a($this->_metrologyInstance, '\Nebule\Library\Metrology')) {
             $this->_metrologyInstance->addLog('return option links = ' . $value, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1dc46c1a');
+        }
 
         return $value;
     }
@@ -1120,13 +1141,14 @@ class Configuration extends Functions
      */
     public function setOptionCache(string $name, string $value): bool
     {
-        if ($name == ''
-            || $value == ''
+        if ($name === ''
+            || $value === ''
             || !isset(self::OPTIONS_TYPE[$name])
             || !self::OPTIONS_WRITABLE[$name]
             || $this->_overwriteOptionCacheLock
-        )
+        ) {
             return false;
+        }
 
         $this->_metrologyInstance->addLog('overwrite option cache value ' . $name .' = ' . $this->_changeTypeValueToString($name, $value), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '73802724');
 
@@ -1144,16 +1166,18 @@ class Configuration extends Functions
      */
     public function setOptionEnvironment(string $name, string $value, ?Entity $eidInstance = null): bool
     {
-        if ($name == ''
-            || $value == ''
+        if ($name === ''
+            || $value === ''
             || !isset(self::OPTIONS_TYPE[$name])
             || !self::OPTIONS_WRITABLE[$name]
-        )
+        ) {
             return false;
+        }
         $this->_metrologyInstance->addLog('set option ' . $name . ' = ' . $value, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '3ae7eea2');
 
-        if (! is_a($eidInstance, 'Nebule\Library\Entity') || $eidInstance->getID() == '0')
+        if (! is_a($eidInstance, 'Nebule\Library\Entity') || $eidInstance->getID() == '0') {
             $eidInstance = $this->_entitiesInstance->getConnectedEntityInstance();
+        }
 
         $instance = new Node($this->_nebuleInstance, '0');
         if (!$instance->setWriteContent($value) || $instance->getID() == '0') {
@@ -1220,8 +1244,9 @@ class Configuration extends Functions
      */
     public function flushCache(): void
     {
-        if (!$this->_overwriteOptionCacheLock)
+        if (!$this->_overwriteOptionCacheLock) {
             $this->_optionCache = array();
+        }
     }
 
     /**
@@ -1247,13 +1272,15 @@ class Configuration extends Functions
                 $value = $this->getOptionUntyped($option);
                 if ($value != self::OPTIONS_DEFAULT_VALUE[$option]) {
                     if (is_bool($value)) {
-                        if ($value)
+                        if ($value) {
                             $value = 'true';
-                        else
+                        } else {
                             $value = 'false';
+                        }
                     }
-                    if (is_int($value))
+                    if (is_int($value)) {
                         $value = (string)$value;
+                    }
                     $this->_metrologyInstance->addLog('warning:critical_option ' . $option . '=' . $value, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '319eab8f');
                 }
             }

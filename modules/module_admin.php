@@ -62,8 +62,9 @@ class ModuleAdmin extends Module
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null): array
     {
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
 
         $hookArray = array();
         switch ($hookName) {

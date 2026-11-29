@@ -63,8 +63,9 @@ class SocialOffList extends SocialMySelf implements SocialInterface
         }
 
         // Sinon par défaut retourne la valeur sociale 1.
-        foreach ($link->getSignersEID() as $signer)
+        foreach ($link->getSignersEID() as $signer) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('Link social=offlist score 1 for ' . $signer, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1c7bd988');
+        }
         return 1;
     }
 }

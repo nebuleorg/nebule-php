@@ -251,7 +251,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
             return '';
         }
 
-        if ($quality == Crypto::RANDOM_STRONG) {
+        if ($quality === Crypto::RANDOM_STRONG) {
             return $this->_getStrongRandom($size);
         } else {
             // Pseudo-random should use software implementation
@@ -327,31 +327,36 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
      */
     public function hash(string $data, string $algo = ''): string {
         $algo = $this->_translateHashAlgorithm($algo);
-        if ($algo == '')
+        if ($algo === '') {
             return '';
+        }
         return hash($algo, $data);
     }
 
     private function _checkHashFunction(string $algo): bool {
-        if (!$this->_checkHashAlgorithm($algo))
+        if (!$this->_checkHashAlgorithm($algo)) {
             return false;
+        }
         $hash = $this->hash(self::TEST_HASH_ALGORITHM['value'], $algo);
-        if (self::TEST_HASH_ALGORITHM[$algo] == $hash)
+        if (self::TEST_HASH_ALGORITHM[$algo] == $hash) {
             return true;
+        }
         $this->_metrologyInstance->addLog('Error check hash ' . $algo . ' return ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f462ce6c');
         return false;
     }
 
     private function _checkHashAlgorithm(string $algo): bool {
-        if (isset(self::TRANSLATE_HASH_ALGORITHM[$algo]))
+        if (isset(self::TRANSLATE_HASH_ALGORITHM[$algo])) {
             return true;
+        }
         $this->_metrologyInstance->addLog('Unsupported ' . $algo, Metrology::LOG_LEVEL_ERROR, __METHOD__, '965d71cf');
         return false;
     }
 
     private function _translateHashAlgorithm(string $name): string {
-        if (isset(self::TRANSLATE_HASH_ALGORITHM[$name]))
+        if (isset(self::TRANSLATE_HASH_ALGORITHM[$name])) {
             return self::TRANSLATE_HASH_ALGORITHM[$name];
+        }
         $this->_metrologyInstance->addLog('Invalid hash algorithm ' . $name, Metrology::LOG_LEVEL_ERROR, __METHOD__, '43c10796');
         return '';
     }
@@ -594,15 +599,17 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
     }
 
     private function _checkSymmetricAlgorithm(string $algo): bool {
-        if (isset(self::TRANSLATE_SYMMETRIC_ALGORITHM[$algo]))
+        if (isset(self::TRANSLATE_SYMMETRIC_ALGORITHM[$algo])) {
             return true;
+        }
         $this->_metrologyInstance->addLog('Unsupported ' . $algo, Metrology::LOG_LEVEL_ERROR, __METHOD__, '13fab565');
         return false;
     }
 
     private function _translateSymmetricAlgorithm(string $name): string {
-        if (isset(self::TRANSLATE_SYMMETRIC_ALGORITHM[$name]))
+        if (isset(self::TRANSLATE_SYMMETRIC_ALGORITHM[$name])) {
             return self::TRANSLATE_SYMMETRIC_ALGORITHM[$name];
+        }
         $this->_metrologyInstance->addLog('Invalid symmetric algorithm ' . $name, Metrology::LOG_LEVEL_ERROR, __METHOD__, '5f83d258');
         return '';
     }
@@ -1462,15 +1469,17 @@ EOD;
         $data = 'Bienvenue dans le projet nebule.';
         $hashData = hash('sha256', $data);
         $signed = $this->sign($hashData, $private_pem, $private_pass);
-        if ($this->verify($hashData, $signed, $public_pem, 'sha2.256'))
+        if ($this->verify($hashData, $signed, $public_pem, 'sha2.256')) {
             return true;
+        }
         $this->_metrologyInstance->addLog('Error check asymmetric ' . $hashData . ' can not verify ' . $signed, Metrology::LOG_LEVEL_ERROR, __METHOD__, '3ab8726b');
         return false;
     }
 
     private function _checkAsymmetricAlgorithm(string $algo): bool {
-        if (isset(self::TRANSLATE_ASYMMETRIC_ALGORITHM[$algo]))
+        if (isset(self::TRANSLATE_ASYMMETRIC_ALGORITHM[$algo])) {
             return true;
+        }
         $this->_metrologyInstance->addLog('Unsupported ' . $algo, Metrology::LOG_LEVEL_ERROR, __METHOD__, '2a04d29d');
         return false;
     }

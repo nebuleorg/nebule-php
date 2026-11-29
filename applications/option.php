@@ -134,8 +134,9 @@ TNKnv+93j4ziq6zqt63rfHRBjVF3Xpm1vvgS/x8Gi7U2W4K9xSCkpz3OFEP7a9pcAkKR5nvkPAAAAAAC
     protected function _displayFull(): void
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
-        if (!str_contains(Application::APPLICATION_WEBSITE, '://'))
+        if (!str_contains(Application::APPLICATION_WEBSITE, '://')) {
             $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
+        }
 
         // Récupère l'entité déverrouillée ou l'entité instance du serveur.
         if ($this->_unlocked) {
@@ -167,7 +168,9 @@ TNKnv+93j4ziq6zqt63rfHRBjVF3Xpm1vvgS/x8Gi7U2W4K9xSCkpz3OFEP7a9pcAkKR5nvkPAAAAAAC
         <body>
         <div class="layout-header header<?php if ($this->_unlocked) {
             echo 'unlock';
-            if ($this->_entitiesInstance->getGhostEntityEID() != $this->_entitiesInstance->getServerEntityEID()) echo 'other';
+            if ($this->_entitiesInstance->getGhostEntityEID() != $this->_entitiesInstance->getServerEntityEID()) {
+                echo 'other';
+            }
         } ?>">
             <div class="header-left">
                 <a href="/?<?php echo Displays::DEFAULT_BOOTSTRAP_LINK; ?>">
@@ -188,7 +191,9 @@ TNKnv+93j4ziq6zqt63rfHRBjVF3Xpm1vvgS/x8Gi7U2W4K9xSCkpz3OFEP7a9pcAkKR5nvkPAAAAAAC
         </div>
         <div class="layout-footer footer<?php if ($this->_unlocked) {
             echo 'unlock';
-            if ($this->_entitiesInstance->getGhostEntityEID() != $this->_entitiesInstance->getServerEntityEID()) echo 'other';
+            if ($this->_entitiesInstance->getGhostEntityEID() != $this->_entitiesInstance->getServerEntityEID()) {
+                echo 'other';
+            }
         } ?>">
             <div class="footer-center">
                 <p>
@@ -205,8 +210,9 @@ TNKnv+93j4ziq6zqt63rfHRBjVF3Xpm1vvgS/x8Gi7U2W4K9xSCkpz3OFEP7a9pcAkKR5nvkPAAAAAAC
         <?php
         // Vérifie les tests de sécurité. Pas d'affichage des options si problème.
         if ($this->_applicationInstance->getCheckSecurityAll() == 'OK') {
-            if ($this->_rescueInstance->getModeRescue())
+            if ($this->_rescueInstance->getModeRescue()) {
                 $this->displayMessageWarning('::RESCUE');
+            }
             $this->_displayActions();
 
             switch ($this->getCurrentDisplayView()) {
@@ -812,11 +818,13 @@ input[type=password], input[type=text], input[type=email] {
 
     private function _getIsInstanceOrDefault(\Nebule\Library\Entity $eid): string {
         $message = '';
-        if ($eid->getID() == $this->_entitiesInstance->getServerEntityEID())
+        if ($eid->getID() == $this->_entitiesInstance->getServerEntityEID()) {
             $message = 'Instance entity';
+        }
         if ($eid->getID() == $this->_entitiesInstance->getDefaultEntityEID()) {
-            if ($message != '')
+            if ($message != '') {
                 $message .= ', ';
+            }
             $message .= 'Default entity';
         }
         return $message;
@@ -848,8 +856,9 @@ input[type=password], input[type=text], input[type=email] {
                 $this->_authoritiesInstance->getSecurityAuthoritiesEID(),
                 $this->_authoritiesInstance->getCodeAuthoritiesEID(),
                 $this->_authoritiesInstance->getDirectoryAuthoritiesEID(),
-                $this->_authoritiesInstance->getTimeAuthoritiesEID()) as $id)
+                $this->_authoritiesInstance->getTimeAuthoritiesEID()) as $id) {
             $listOkEntities[$id] = true;
+        }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         foreach ($this->_authoritiesInstance->getLocalPrimaryAuthoritiesInstance() as $instance) {
@@ -1036,8 +1045,9 @@ input[type=password], input[type=text], input[type=email] {
                 )
             )
             && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitUploadLink'))
-        )
+        ) {
             return true;
+        }
         return false;
     }
 
@@ -1061,8 +1071,9 @@ input[type=password], input[type=text], input[type=email] {
                 $instanceTitle->display();
 
                 foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $optionName) {
-                    if (\Nebule\Library\Configuration::OPTIONS_CATEGORY[$optionName] != $optionCategory)
+                    if (\Nebule\Library\Configuration::OPTIONS_CATEGORY[$optionName] != $optionCategory) {
                         continue;
+                    }
 
                     $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
 
@@ -1136,18 +1147,19 @@ input[type=password], input[type=text], input[type=email] {
                     $instanceQuery->setIconText('Change value');
                     $instanceList->addItem($instanceQuery);
 
-                    if ($this->_configurationInstance->getOptionAsString($optionName) == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName])
+                    if ($this->_configurationInstance->getOptionAsString($optionName) == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
                         $instanceList->addItem($this->_addInfoShort(
                             \Nebule\Library\DisplayItemIconMessage::TYPE_OK,
                             'Is default value',
                             \Nebule\Library\DisplayItem::RATIO_SHORT,
                             'Curent value'));
-                    else
+                    } else {
                         $instanceList->addItem($this->_addInfoShort(
                             \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION,
                             '"' . $this->_configurationInstance->getOptionAsString($optionName) . '"',
                             \Nebule\Library\DisplayItem::RATIO_LONG,
                             'Curent value'));
+                    }
 
                     $instanceList->addItem($this->_addInfoShort(
                         \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE,
@@ -1226,8 +1238,9 @@ input[type=password], input[type=text], input[type=email] {
         $instance->getLinks($linksList, $filter);
         foreach ($linksList as $link) {
             $signer = $link->getParsed()['bs/rs1/eid'];
-            if (in_array($signer, $this->_authoritiesInstance->getLocalAuthoritiesID()))
+            if (in_array($signer, $this->_authoritiesInstance->getLocalAuthoritiesID())) {
                 return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY, '::NoPreload', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Preload');
+            }
         }
         return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION, '::OkPreload', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Preload');
     }
@@ -1244,8 +1257,9 @@ input[type=password], input[type=text], input[type=email] {
         $instance->getLinks($linksList, $filter);
         foreach ($linksList as $link) {
             $signer = $link->getParsed()['bs/rs1/eid'];
-            if (in_array($signer, $this->_authoritiesInstance->getLocalAuthoritiesID()))
+            if (in_array($signer, $this->_authoritiesInstance->getLocalAuthoritiesID())) {
                 return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY, '::NotActivated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
+            }
         }
         return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION, '::Activated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
     }
@@ -1262,8 +1276,9 @@ input[type=password], input[type=text], input[type=email] {
         $instance->getLinks($linksList, $filter);
         foreach ($linksList as $link) {
             $signer = $link->getParsed()['bs/rs1/eid'];
-            if (in_array($signer, $this->_authoritiesInstance->getLocalAuthoritiesID()))
+            if (in_array($signer, $this->_authoritiesInstance->getLocalAuthoritiesID())) {
                 return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY, '::NotActivated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
+            }
         }
         return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION, '::Activated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
     }
@@ -1301,8 +1316,9 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK4 nid=' . $instanceA
 $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK5 size=' . sizeof($linksList), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
-                if (isset($appListed[$hashTarget]))
+                if (isset($appListed[$hashTarget])) {
                     continue;
+                }
                 $appListed[$hashTarget] = true;
                 $hashTargetInstance = new \Nebule\Library\Node($this->_nebuleInstance, $hashTarget);
 $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK6 target=' . $hashTarget, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
@@ -1346,8 +1362,9 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK6 target=' . $hashTa
 $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK7 size=' . sizeof($linksList), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
-                if (isset($appListed[$hashTarget]))
+                if (isset($appListed[$hashTarget])) {
                     continue;
+                }
                 $appListed[$hashTarget] = true;
                 $hashTargetInstance = new \Nebule\Library\Node($this->_nebuleInstance, $hashTarget);
 $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK8 target=' . $hashTarget, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
@@ -1385,8 +1402,9 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK8 target=' . $hashTa
 $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK9 size=' . sizeof($linksList), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
-                if (isset($appListed[$hashTarget]))
+                if (isset($appListed[$hashTarget])) {
                     continue;
+                }
                 $appListed[$hashTarget] = true;
                 $hashTargetInstance = new \Nebule\Library\Node($this->_nebuleInstance, $hashTarget);
 $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashTarget, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
@@ -1502,8 +1520,9 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashT
 
         $listAuthorities = $this->_authoritiesInstance->getAuthoritiesID();
         $listOkEntities = array();
-        foreach ($listAuthorities as $eid)
+        foreach ($listAuthorities as $eid) {
             $listOkEntities[$eid] = true;
+        }
 
         if ($this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')) {
             $refRecovery = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT, References::REFERENCE_CRYPTO_HASH_ALGORITHM);
@@ -1659,32 +1678,45 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashT
 
         <div id="check">
             <?php
-            if ($this->_applicationInstance->getCheckSecurityCryptoHash() == 'WARN')
+            if ($this->_applicationInstance->getCheckSecurityCryptoHash() == 'WARN') {
                 $this->displayMessageWarning($this->_applicationInstance->getCheckSecurityCryptoHashMessage());
-            if ($this->_applicationInstance->getCheckSecurityCryptoHash() == 'ERROR')
+            }
+            if ($this->_applicationInstance->getCheckSecurityCryptoHash() == 'ERROR') {
                 $this->displayMessageError($this->_applicationInstance->getCheckSecurityCryptoHashMessage());
-            if ($this->_applicationInstance->getCheckSecurityCryptoSym() == 'WARN')
+            }
+            if ($this->_applicationInstance->getCheckSecurityCryptoSym() == 'WARN') {
                 $this->displayMessageWarning($this->_applicationInstance->getCheckSecurityCryptoSymMessage());
-            if ($this->_applicationInstance->getCheckSecurityCryptoSym() == 'ERROR')
+            }
+            if ($this->_applicationInstance->getCheckSecurityCryptoSym() == 'ERROR') {
                 $this->displayMessageError($this->_applicationInstance->getCheckSecurityCryptoSymMessage());
-            if ($this->_applicationInstance->getCheckSecurityCryptoAsym() == 'WARN')
+            }
+            if ($this->_applicationInstance->getCheckSecurityCryptoAsym() == 'WARN') {
                 $this->displayMessageWarning($this->_applicationInstance->getCheckSecurityCryptoAsymMessage());
-            if ($this->_applicationInstance->getCheckSecurityCryptoAsym() == 'ERROR')
+            }
+            if ($this->_applicationInstance->getCheckSecurityCryptoAsym() == 'ERROR') {
                 $this->displayMessageError($this->_applicationInstance->getCheckSecurityCryptoAsymMessage());
-            if ($this->_applicationInstance->getCheckSecurityBootstrap() == 'ERROR')
+            }
+            if ($this->_applicationInstance->getCheckSecurityBootstrap() == 'ERROR') {
                 $this->displayMessageError($this->_applicationInstance->getCheckSecurityBootstrapMessage());
-            if ($this->_applicationInstance->getCheckSecurityBootstrap() == 'WARN')
+            }
+            if ($this->_applicationInstance->getCheckSecurityBootstrap() == 'WARN') {
                 $this->displayMessageWarning($this->_applicationInstance->getCheckSecurityBootstrapMessage());
-            if ($this->_applicationInstance->getCheckSecuritySign() == 'WARN')
+            }
+            if ($this->_applicationInstance->getCheckSecuritySign() == 'WARN') {
                 $this->displayMessageWarning($this->_applicationInstance->getCheckSecuritySignMessage());
-            if ($this->_applicationInstance->getCheckSecuritySign() == 'ERROR')
+            }
+            if ($this->_applicationInstance->getCheckSecuritySign() == 'ERROR') {
                 $this->displayMessageError($this->_applicationInstance->getCheckSecuritySignMessage());
-            if ($this->_applicationInstance->getCheckSecurityURL() == 'WARN')
+            }
+            if ($this->_applicationInstance->getCheckSecurityURL() == 'WARN') {
                 $this->displayMessageWarning($this->_applicationInstance->getCheckSecurityURLMessage());
-            if (!$this->_configurationInstance->getOptionAsBoolean('permitWrite'))
+            }
+            if (!$this->_configurationInstance->getOptionAsBoolean('permitWrite')) {
                 $this->displayMessageWarning('::warn_ServNotPermitWrite');
-            if ($this->_nebuleInstance->getCacheInstance()->getFlushCache())
+            }
+            if ($this->_nebuleInstance->getCacheInstance()->getFlushCache()) {
                 $this->displayMessageWarning('::warn_flushSessionAndCache');
+            }
             ?>
 
         </div>

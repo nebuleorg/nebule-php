@@ -42,12 +42,13 @@ class Social extends Functions implements SocialInterface
      */
     public function arraySocialFilter(array &$links, string $socialClass = ''): void {
 //        $this->_metrologyInstance->addLog('track functions links=' . sizeof($links) . ' social=' . $socialClass, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($socialClass != '' && isset($this->_listClasses[$socialClass]) && isset($this->_listInstances[$socialClass]))
+        if ($socialClass !== '' && isset($this->_listClasses[$socialClass]) && isset($this->_listInstances[$socialClass])) {
             $this->_listInstances[$socialClass]->arraySocialFilter($links, $socialClass);
-        elseif (is_a($this->_defaultInstance, 'SocialInterface'))
+        } elseif (is_a($this->_defaultInstance, 'SocialInterface')) {
             $this->_defaultInstance->arraySocialFilter($links, '');
-        else
+        } else {
             $this->_metrologyInstance->addLog('warning no default social class', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'c04e8d5b');
+        }
     }
 
     /**
@@ -60,12 +61,13 @@ class Social extends Functions implements SocialInterface
     public function linkSocialScore(LinkRegister &$link, string $socialClass = ''): float {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $result = 0.0;
-        if ($socialClass != '')
+        if ($socialClass !== '') {
             $result = $this->_listInstances[$socialClass]->linkSocialScore($link, '');
-        elseif (is_a($this->_defaultInstance, 'SocialInterface'))
+        } elseif (is_a($this->_defaultInstance, 'SocialInterface')) {
             $result = $this->_defaultInstance->linkSocialScore($link, '');
-        else
+        } else {
             $this->_metrologyInstance->addLog('warning no default social class', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '74686ed7');
+        }
         return $result;
     }
 
@@ -80,7 +82,7 @@ class Social extends Functions implements SocialInterface
      */
     public function setList(array $listID, string $socialClass = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($socialClass == '') {
+        if ($socialClass === '') {
             $this->_metrologyInstance->addLog('error empty social class', Metrology::LOG_LEVEL_ERROR, __METHOD__, '18dbcb17');
             return false;
         }
@@ -99,7 +101,7 @@ class Social extends Functions implements SocialInterface
      */
     public function unsetList(string $socialClass = ''): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($socialClass == '') {
+        if ($socialClass === '') {
             $this->_metrologyInstance->addLog('error empty social class', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c52dcb51');
             return false;
         }

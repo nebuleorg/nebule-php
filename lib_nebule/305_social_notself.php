@@ -50,8 +50,9 @@ class SocialNotself extends SocialMySelf implements SocialInterface {
                     $this->_nebuleInstance->getMetrologyInstance()->addLog('Link social=self score 1 for ' . $signer, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '58104e81');
                     return 0;
                 }
-                if ($i > $this::LIMIT)
+                if ($i > $this::LIMIT) {
                     break;
+                }
             }
         }
 

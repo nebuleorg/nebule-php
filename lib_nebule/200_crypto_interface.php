@@ -390,16 +390,18 @@ abstract class HelpCrypto {
                         $value = '';
                         if ( \Nebule\Library\Configuration::OPTIONS_TYPE[$option] == 'boolean' )
                         {
-                            if ( \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option] == 'true' )
+                            if ( \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option] == 'true' ) {
                                 $value = 'true';
-                            else
+                            } else {
                                 $value = 'false';
-                        }
-                        else
+                            }
+                        } else {
                             $value = \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option];
+                        }
                         echo "\t\t\t\t\t<li>Valeur par défaut : <code>$value</code></li>\n";
-                        if ( \Nebule\Library\Configuration::OPTIONS_WRITABLE[$option] != 'true' )
+                        if ( \Nebule\Library\Configuration::OPTIONS_WRITABLE[$option] != 'true' ) {
                             echo "\t\t\t\t\t<li>En lecture seule.</li>\n";
+                        }
                         echo "\t\t\t\t</ul>\n\t\t\t</li>\n";
                     }
                 }
@@ -454,15 +456,16 @@ abstract class HelpCrypto {
 <?php
 foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
     if ( \Nebule\Library\Configuration::OPTIONS_TYPE[$option] == 'boolean' ) {
-        if ( \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option] == 'true' )
+        if ( \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option] == 'true' ) {
             $value = 'true';
-        else
+        } else {
             $value = 'false';
+        }
     } elseif ( \Nebule\Library\Configuration::OPTIONS_TYPE[$option] == 'integer' ) {
         $value = (string)\Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option];
-    }
-    else
+    } else {
         $value = \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option];
+    }
     echo '#'.$option.' = '.$value."\n";
 }
 ?>
@@ -488,8 +491,9 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
             <?php
             foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option )
             {
-                if ( \Nebule\Library\Configuration::OPTIONS_WRITABLE[$option] != 'true' )
+                if ( \Nebule\Library\Configuration::OPTIONS_WRITABLE[$option] != 'true' ) {
                     echo "\t<li>Option '<code>$option</code>'</li>\n";
+                }
             }
             ?>
         </ul>

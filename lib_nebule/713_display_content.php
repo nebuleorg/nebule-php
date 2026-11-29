@@ -80,10 +80,11 @@ class DisplayContent extends DisplayItemIconMessageSizeable implements DisplayIn
         $result .= '<div class="objectContentGroup">' . "\n\t<p>"
             . sprintf($this->_translateInstance->getTranslate('::UniqueID'),
                 $this->convertInlineObjectColorIcon($this->_nid) . ' ' . '<b>' . $this->_nid->getID() . "</b>\n");
-        if ($this->_nid->getMarkClosed())
+        if ($this->_nid->getMarkClosed()) {
             $result .= "<br />\n" . $this->_translateInstance->getTranslate('::closeGroup') . ".\n";
-        else
+        } else {
             $result .= "<br />\n" . $this->_translateInstance->getTranslate('::openGroup') . ".\n";
+        }
         $result .= "\t</p>\n</div>\n";
         return $result;
     }
@@ -94,10 +95,11 @@ class DisplayContent extends DisplayItemIconMessageSizeable implements DisplayIn
         $result .= '<div class="objectContentConversation">' . "\n\t<p>"
             . sprintf($this->_translateInstance->getTranslate('::UniqueID'),
                 $this->convertInlineObjectColorIcon($this->_nid) . ' ' . '<b>' . $this->_nid->getID() . "</b>\n");
-        if ($this->_nid->getMarkClosed())
+        if ($this->_nid->getMarkClosed()) {
             $result .= "<br />\n" . $this->_translateInstance->getTranslate('::closeConversation') . ".\n";
-        else
+        } else {
             $result .= "<br />\n" . $this->_translateInstance->getTranslate('::openConversation') . ".\n";
+        }
         $result .= "\t</p>\n</div>\n";
         return $result;
     }
@@ -112,9 +114,9 @@ class DisplayContent extends DisplayItemIconMessageSizeable implements DisplayIn
     public function setNID(?Node $nid): void
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid ' . gettype($nid), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($nid === null)
+        if ($nid === null) {
             $this->_nid = null;
-        elseif ($nid->getID() != '0' && is_a($nid, 'Nebule\Library\Node')) {
+        } elseif ($nid->getID() != '0' && is_a($nid, 'Nebule\Library\Node')) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid ' . $nid->getID(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '2cd59e0e');
             $this->_nid = $nid;
             $this->setName();

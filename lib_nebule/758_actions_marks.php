@@ -26,12 +26,15 @@ class ActionsMarks extends Actions implements ActionsInterface {
         $this->_extractActionUnmarkObject();
         $this->_extractActionUnmarkAllObjects();
 
-        if ($this->_actionMarkObject != '')
+        if ($this->_actionMarkObject != '') {
             $this->_actionMarkObject();
-        if ($this->_actionUnmarkObject != '')
+        }
+        if ($this->_actionUnmarkObject != '') {
             $this->_actionUnmarkObject();
-        if ($this->_actionUnmarkAllObjects)
+        }
+        if ($this->_actionUnmarkAllObjects) {
             $this->_actionUnmarkAllObjects();
+        }
     }
     public function specialActions(): void {}
 
@@ -44,8 +47,9 @@ class ActionsMarks extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::MARK, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionMarkObject = $arg;
+        }
     }
     protected function _actionMarkObject(): void
     {
@@ -61,8 +65,9 @@ class ActionsMarks extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::UNMARK, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg))
+        if (Node::checkNID($arg)) {
             $this->_actionUnmarkObject = $arg;
+        }
     }
     protected function _actionUnmarkObject(): void
     {
@@ -78,8 +83,9 @@ class ActionsMarks extends Actions implements ActionsInterface {
 
         $arg = filter_has_var(INPUT_GET, self::UNMARK_ALL);
 
-        if ($arg !== false)
+        if ($arg !== false) {
             $this->_actionUnmarkAllObjects = true;
+        }
     }
     protected function _actionUnmarkAllObjects(): void
     {

@@ -21,8 +21,9 @@ class SocialSelf extends SocialMySelf implements SocialInterface {
      */
     public function arraySocialFilter(array &$links, string $socialClass = ''): void {
         foreach ($links as $i => $link) {
-            if ($this->linkSocialScore($link) != 1)
+            if ($this->linkSocialScore($link) != 1) {
                 unset($links[$i]);
+            }
         }
     }
 
@@ -33,8 +34,9 @@ class SocialSelf extends SocialMySelf implements SocialInterface {
      */
     public function linkSocialScore(LinkRegister &$link, string $socialClass = ''): float {
         $this->_nebuleInstance->getMetrologyInstance()->addLog('Ask link social=self score for ' . $link->getRaw(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '46e5975d');
-        if (in_array($link->getParsed()['bl/rl/nid1'], $link->getSignersEID()))
+        if (in_array($link->getParsed()['bl/rl/nid1'], $link->getSignersEID())) {
             return 1;
+        }
         return 0;
     }
 }

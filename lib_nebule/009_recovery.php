@@ -26,8 +26,9 @@ class Recovery extends Functions
 
     public function setServerEntityAsRecovery(Entity $instance): void
     {
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')) {
             return;
+        }
 
         if ($this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsRecovery')) {
             $this->_addAsLocalRecovery($instance);
@@ -38,8 +39,9 @@ class Recovery extends Functions
     public function setDefaultEntityAsRecovery(Entity $instance): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')) {
             return;
+        }
 
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsRecovery')) {
             $this->_addAsLocalRecovery($instance);
@@ -50,8 +52,9 @@ class Recovery extends Functions
     private function _addAsLocalRecovery(Node $instance, string $signer='0'): void
     {
         $eid = $instance->getID();
-        if ($eid == '0')
+        if ($eid == '0') {
             return;
+        }
         $this->_recoveryEntities[$eid] = $eid;
         $this->_recoveryEntitiesInstances[$eid] = $instance;
         $this->_recoveryEntitiesSigners[$eid] = $signer;
@@ -63,8 +66,9 @@ class Recovery extends Functions
         $this->_recoveryEntities = array();
         $this->_recoveryEntitiesInstances = array();
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')) {
             return;
+        }
 
         $refRecovery = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT);
 
@@ -117,14 +121,17 @@ class Recovery extends Functions
 
     public function getIsRecoveryEntity($entity): bool
     {
-        if (is_a($entity, 'Node'))
+        if (is_a($entity, 'Node')) {
             $entity = $entity->getID();
-        if ($entity == '0')
+        }
+        if ($entity == '0') {
             return false;
+        }
 
         foreach ($this->_recoveryEntities as $recovery) {
-            if ($entity == $recovery)
+            if ($entity == $recovery) {
                 return true;
+            }
         }
         return false;
     }

@@ -90,8 +90,9 @@ class Display extends Displays
     public function _displayFull(): void
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
-        if (!str_contains(Application::APPLICATION_WEBSITE, '://'))
+        if (!str_contains(Application::APPLICATION_WEBSITE, '://')) {
             $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+        }
         ?>
         <!DOCTYPE html>
         <html lang="">
@@ -131,10 +132,11 @@ class Display extends Displays
                 <p>
                     <?php
                     $name = $this->_entitiesInstance->getServerEntityInstance()->getFullName();
-                    if ($name != $this->_entitiesInstance->getServerEntityEID())
+                    if ($name != $this->_entitiesInstance->getServerEntityEID()) {
                         echo $name;
-                    else
+                    } else {
                         echo '/';
+                    }
                     echo '<br />' . $this->_entitiesInstance->getServerEntityEID();
                     ?>
                 </p>
@@ -170,10 +172,11 @@ class Display extends Displays
                         $instanceMessage->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
                         $instanceMessage->setDisplayAlone(true);
                         $instanceMessage->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
-                        if ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink'))
+                        if ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')) {
                             $instanceMessage->setMessage('::info_OnlySignedLinks');
-                        else
+                        } else {
                             $instanceMessage->setMessage('::info_OnlyLinksFromCodeMaster');
+                        }
                         $instanceMessage->display();
                     }
                     ?>
@@ -232,8 +235,9 @@ class Display extends Displays
                         } else {
                             $$variable->setMessage("$option<br />false");
                             $$variable->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
-                            if ($option == 'permitPublicUploadLink' || $option == 'permitPublicUploadCodeAuthoritiesLink')
+                            if ($option == 'permitPublicUploadLink' || $option == 'permitPublicUploadCodeAuthoritiesLink') {
                                 $$variable->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
+                            }
                         }
                         $$variable->setIconText('Option');
                         $instanceList->addItem($$variable);

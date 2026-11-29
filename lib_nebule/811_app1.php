@@ -67,8 +67,9 @@ class App1 extends App0
             echo '<span class="appstitle">N3</span><br /><span class="appsname">doctec</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // Display page of app 4.
@@ -78,8 +79,9 @@ class App1 extends App0
             echo '<span class="appstitle">N4</span><br /><span class="appsname">app 4</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // Display page of app 5.
@@ -89,8 +91,9 @@ class App1 extends App0
             echo '<span class="appstitle">N5</span><br /><span class="appsname">app 5</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // Display page of app 6.
@@ -100,8 +103,9 @@ class App1 extends App0
             echo '<span class="appstitle">N6</span><br /><span class="appsname">app 6</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // Display page of app 7.
@@ -111,8 +115,9 @@ class App1 extends App0
             echo '<span class="appstitle">N7</span><br /><span class="appsname">app 7</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // Display page of app 8.
@@ -122,8 +127,9 @@ class App1 extends App0
             echo '<span class="appstitle">N8</span><br /><span class="appsname">app 8</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // Display page of sleeping state.
@@ -133,8 +139,9 @@ class App1 extends App0
             echo '<span class="appstitle">N9</span><br /><span class="appsname">sleep</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         // List all applications.
@@ -151,25 +158,31 @@ class App1 extends App0
         $instanceRID->getLinks($links, $filter, 'authority');
         $appList = array();
         foreach ($links as $i => $link) {
-            if (isset($link->getParsed()['bl/rl/nid2']))
+            if (isset($link->getParsed()['bl/rl/nid2'])) {
                 $appList[$link->getParsed()['bl/rl/nid2']] = $link->getParsed()['bl/rl/nid2'];
+            }
         }
         foreach ($appList as $application) {
             $nebuleInstance->getMetrologyInstance()->addLog('show application nid=' . $application, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'b4f17c9d');
             $instance = new Node($nebuleInstance, $application);
             $color = '#' . substr($application . '000000', 0, 6);
             $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'authority');
-            if ($title == '')
+            if ($title == '') {
                 $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'self');
-            if ($title == '')
+            }
+            if ($title == '') {
                 $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'all');
-            if ($title == '')
+            }
+            if ($title == '') {
                 $title = $instance->getID();
+            }
             $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'authority');
-            if ($shortName == '')
+            if ($shortName == '') {
                 $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'self');
-            if ($shortName == '')
+            }
+            if ($shortName == '') {
                 $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'all');
+            }
             $shortName = substr($shortName . '--', 0, 2);
             $subName = strtoupper(substr($shortName, 0, 1)) . strtolower(substr($shortName, 1, 1));
             $nebuleInstance->getMetrologyInstance()->addLog('app=' . $application . ' name=' . $title . ' sname=' . $shortName, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '9715d88e');
@@ -178,8 +191,9 @@ class App1 extends App0
             echo '<span class="appstitle">' . $subName . '</span><br /><span class="appsname">' . $title . '</span>';
             echo "</div></a>\n";
             $count++;
-            if (($count % self::COL) == 0)
+            if (($count % self::COL) == 0) {
                 echo "<br />\n";
+            }
         }
 
         echo "</div>\n";

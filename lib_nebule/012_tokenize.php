@@ -39,8 +39,9 @@ class Tokenize extends Functions
         }
 
         $token = $this->getFilterInput(References::COMMAND_TOKEN);
-        if (strlen($token) < (self::TOKEN_SIZE / 4) || !ctype_xdigit($token))
+        if (strlen($token) < (self::TOKEN_SIZE / 4) || !ctype_xdigit($token)) {
             $token = '';
+        }
 
         // Verify token.
         if ($token == '') {

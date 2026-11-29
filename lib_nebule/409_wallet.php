@@ -62,13 +62,15 @@ class Wallet extends Entity implements nodeInterface
             $this->_isNew = false;
             return;
         }
-        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node'))
+        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node')) {
             $this->_cacheCurrentEntityUnlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
+        }
 
-        if ($this->_isNew)
+        if ($this->_isNew) {
             $this->_createNewWallet();
-        elseif ($this->_id != '0')
+        } elseif ($this->_id != '0') {
             $this->getIsWallet();
+        }
     }
 
     /**

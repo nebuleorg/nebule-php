@@ -75,11 +75,13 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::getInstanceEntityID()
      */
     public function getInstanceEntityID(string $url = ''): string {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         $url = $url . '/' . References::LOCAL_ENTITY_FILE;
-        if ($this->_checkExistOverHTTP($url))
+        if ($this->_checkExistOverHTTP($url)) {
             return file_get_contents($url);
+        }
         return '0';
     }
 
@@ -88,8 +90,9 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::checkLinksDirectory()
      */
     public function checkLinksDirectory(string $url = ''): bool {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         $url = $url . '/' . References::LINKS_FOLDER . '/';
         return $this->_checkExistOverHTTP($url);
     }
@@ -99,8 +102,9 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::checkObjectsDirectory()
      */
     public function checkObjectsDirectory(string $url = ''): bool {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         $url = $url . '/' . References::OBJECTS_FOLDER . '/';
         return $this->_checkExistOverHTTP($url);
     }
@@ -110,8 +114,9 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::checkLinksRead()
      */
     public function checkLinksRead(string $url = ''): bool {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         $url = $url . '/' . References::LINKS_FOLDER . '/' . $this->_configurationInstance->getOptionAsString('puppetmaster');
         return $this->_checkExistOverHTTP($url);
     }
@@ -127,8 +132,9 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::checkObjectsRead()
      */
     public function checkObjectsRead(string $url = ''): bool {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         $url = $url . '/' . References::OBJECTS_FOLDER . '/' . $this->_configurationInstance->getOptionAsString('puppetmaster');
         return $this->_checkExistOverHTTP($url);
     }
@@ -144,10 +150,12 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::checkLinkPresent()
      */
     public function checkLinkPresent(string $oid, string $url = ''): bool {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
-        if (!Node::checkNID($oid, false))
+        }
+        if (!Node::checkNID($oid, false)) {
             return false;
+        }
         $url = $url . '/' . References::LINKS_FOLDER . '/' . $oid;
         return $this->_checkExistOverHTTP($url);
     }
@@ -157,10 +165,12 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::checkObjectPresent()
      */
     public function checkObjectPresent(string $oid, string $url = ''): bool {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
-        if (!Node::checkNID($oid, false))
+        }
+        if (!Node::checkNID($oid, false)) {
             return false;
+        }
         $url = $url . '/' . References::OBJECTS_FOLDER . '/' . $oid;
         return $this->_checkExistOverHTTP($url);
     }
@@ -170,15 +180,18 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::getBlockLinks()
      */
     public function getBlockLinks(string $oid, string $url = '', int $offset = 0): array {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         if (!Node::checkNID($oid, false)
             || !$this->_configurationInstance->getOptionAsBoolean('permitSynchronizeLink')
-        )
+        ) {
             return array();
+        }
         $url = $url . '/' . References::LINKS_FOLDER . '/' . $oid;
-        if (!$this->_checkExistOverHTTP($url))
+        if (!$this->_checkExistOverHTTP($url)) {
             return array();
+        }
 
         $n = 0;
         $t = array();
@@ -191,8 +204,9 @@ class ioNetworkHTTP extends io implements ioInterface {
         // Filtre le nombre de liens lus.
         foreach ($l as $k) {
             $t[$n] = $k;
-            if ($n > $this->_maxLink)
+            if ($n > $this->_maxLink) {
                 break 1;
+            }
             $n++;
         }
         unset($l, $k, $n);
@@ -210,15 +224,18 @@ class ioNetworkHTTP extends io implements ioInterface {
      * @see ioInterface::getObject()
      */
     public function getObject(string $oid, int $maxsize = 0, string $url = ''): bool|string {
-        if ($url == '')
+        if ($url === '') {
             $url = $this->_defaultLocalisation;
+        }
         if (!Node::checkNID($oid, false)
             || !$this->_configurationInstance->getOptionAsBoolean('permitSynchronizeObject')
-        )
+        ) {
             return false;
+        }
         $url = $url . '/' . References::OBJECTS_FOLDER . '/' . $oid;
-        if ($this->_checkExistOverHTTP($url))
+        if ($this->_checkExistOverHTTP($url)) {
             return file_get_contents($url);
+        }
         return false;
     }
 
@@ -269,8 +286,9 @@ class ioNetworkHTTP extends io implements ioInterface {
         $url = parse_url($url);
 
         $handle = fsockopen($url['host'], 80, $errno, $errstr, 1);
-        if ($handle === false)
+        if ($handle === false) {
             return false;
+        }
 
         $out = "HEAD " . $url['path'] . " HTTP/1.1\r\n"
             . "Host: " . $url['host'] . "\r\n"
@@ -280,18 +298,21 @@ class ioNetworkHTTP extends io implements ioInterface {
         fwrite($handle, $out);
         while (!feof($handle)) {
             $response .= fgets($handle, 20);
-            if (strlen($response) > 0)
+            if (strlen($response) > 0) {
                 break;
+            }
         }
         fclose($handle);
 
         $pos = strpos($response, ' ');
-        if ($pos === false)
+        if ($pos === false) {
             return false;
+        }
 
         $code = substr($response, $pos + 1, 3);
-        if ($code == '200')
+        if ($code == '200') {
             return true;
+        }
         return false;
     }
 }

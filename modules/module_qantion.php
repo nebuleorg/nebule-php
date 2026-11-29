@@ -219,15 +219,17 @@ class archiveActionsQantion {
      */
     protected function _extractActionCreateCurrency(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateCurrency'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateCurrency')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action create currency', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $argCreate = filter_has_var(INPUT_GET, self::DEFAULT_COMMAND_ACTION_CREATE_CURRENCY);
 
-        if ($argCreate !== false)
+        if ($argCreate !== false) {
             $this->_actionCreateCurrency = true;
+        }
 
         if ($this->_actionCreateCurrency) {
             // Récupère la liste des propriétés.
@@ -324,15 +326,17 @@ class archiveActionsQantion {
     }
     protected function _extractActionCreateTokenPool(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateTokenPool'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateTokenPool')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action create token pool', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $argCreate = filter_has_var(INPUT_GET, self::DEFAULT_COMMAND_ACTION_CREATE_TOKEN_POOL);
 
-        if ($argCreate !== false)
+        if ($argCreate !== false) {
             $this->_actionCreateTokenPool = true;
+        }
 
         if ($this->_actionCreateTokenPool) {
             // Récupère la liste des propriétés.
@@ -429,15 +433,17 @@ class archiveActionsQantion {
     }
     protected function _extractActionCreateTokens(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateTokens'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateTokens')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action create tokens', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $argCreate = filter_has_var(INPUT_GET, self::DEFAULT_COMMAND_ACTION_CREATE_TOKENS);
 
-        if ($argCreate !== false)
+        if ($argCreate !== false) {
             $this->_actionCreateTokens = true;
+        }
 
         if ($this->_actionCreateTokens) {
             // Récupère la liste des propriétés.

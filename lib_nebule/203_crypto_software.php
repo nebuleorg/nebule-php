@@ -157,10 +157,11 @@ class CryptoSoftware extends Crypto implements CryptoInterface
      * @see CryptoInterface::getRandom()
      */
     public function getRandom(int $size = 32, int $quality = Crypto::RANDOM_PSEUDO): string {
-        if ($quality == Crypto::RANDOM_PSEUDO)
+        if ($quality === Crypto::RANDOM_PSEUDO) {
             return $this->_getPseudoRandom($size);
-        else
+        } else {
             return '';
+        }
     }
 
     /**
@@ -177,8 +178,9 @@ class CryptoSoftware extends Crypto implements CryptoInterface
      * @return string
      */
     private function _getPseudoRandom(int $size = 32): string {
-        if ($size == 0 || !is_int($size))
+        if ($size === 0 || !is_int($size)) {
             return '';
+        }
 
         // Résultat à remplir.
         $result = '';
@@ -201,8 +203,9 @@ class CryptoSoftware extends Crypto implements CryptoInterface
             $exitValue = pack("H*", hash($algo, $internalCounter . 'liberté égalité fraternité'));
 
             // Tronc au besoin la taille de la sortie.
-            if (strlen($exitValue) > $diffSize)
+            if (strlen($exitValue) > $diffSize) {
                 $exitValue = substr($exitValue, 0, $diffSize);
+            }
 
             // Ajoute la sortie au résultat final.
             $result .= $exitValue;
@@ -228,8 +231,9 @@ class CryptoSoftware extends Crypto implements CryptoInterface
     static public function getEntropyStatic(string &$data): float {
         $h = 0;
         $s = strlen($data);
-        if ($s == 0)
+        if ($s == 0) {
             return 0;
+        }
         foreach (count_chars($data, 1) as $v) {
             $p = $v / $s;
             $h -= $p * log($p) / log(2);
@@ -1111,8 +1115,9 @@ class SHA256 extends hash
         for($i = 0, $numChunks = sizeof($hashData->chunks); $i < $numChunks; $i++)
         {
             //      initialize the registers
-            for($j = 0; $j < 8; $j++)
+            for($j = 0; $j < 8; $j++) {
                 ${$vars[$j]} = $hashData->hash[$j];
+            }
 
             //      the SHA-256 compression function
             for($j = 0; $j < 64; $j++)
@@ -1143,8 +1148,9 @@ class SHA256 extends hash
             }
 
             //      compute the next hash set
-            for($j = 0; $j < 8; $j++)
+            for($j = 0; $j < 8; $j++) {
                 $hashData->hash[$j] = SHA256::sum(${$vars[$j]}, $hashData->hash[$j]);
+            }
         }
     }
 
@@ -1585,8 +1591,9 @@ class SHA512Base extends hash
         for($i = 0, $numChunks = sizeof($hashData->chunks); $i < $numChunks; $i++)
         {
             // Initialize the registers
-            for($j = 0; $j < 8; $j++)
+            for($j = 0; $j < 8; $j++) {
                 ${$vars[$j]} = $hashData->hash[$j];
+            }
 
             // Process 80 rounds for SHA512
             for($j = 0; $j < 80; $j++)
@@ -1626,8 +1633,9 @@ class SHA512Base extends hash
             }
 
             // Compute the next hash set
-            for($j = 0; $j < 8; $j++)
+            for($j = 0; $j < 8; $j++) {
                 $hashData->hash[$j] = self::add64(${$vars[$j]}, $hashData->hash[$j]);
+            }
         }
     }
 
@@ -1843,16 +1851,28 @@ class RSASoftware
      */
     private function isPrime(string $n, int $iterations = 5): bool
     {
-        if ($n === '1') return false;
-        if ($n === '2') return true;
-        if ($this->isEven($n)) return false;
+        if ($n === '1') {
+            return false;
+        }
+        if ($n === '2') {
+            return true;
+        }
+        if ($this->isEven($n)) {
+            return false;
+        }
         
         // For numbers that fit in 64 bits (up to 20 digits), use faster PHP integer operations
         if (strlen($n) <= 20) {
             $num = (int)$n;
-            if ($num <= 1) return false;
-            if ($num <= 3) return true;
-            if ($num % 2 === 0 || $num % 3 === 0) return false;
+            if ($num <= 1) {
+                return false;
+            }
+            if ($num <= 3) {
+                return true;
+            }
+            if ($num % 2 === 0 || $num % 3 === 0) {
+                return false;
+            }
             
             // Check divisibility by small primes using PHP integers
             $maxDivisor = (int)sqrt($num) + 1;
@@ -1879,7 +1899,9 @@ class RSASoftware
                 $a = $this->modulo($a, $nMinus1);
             }
             
-            if ($a === '0' || $a === '1') continue;
+            if ($a === '0' || $a === '1') {
+                continue;
+            }
             
             $result = $this->modPow($a, $nMinus1, $n);
             
@@ -2069,8 +2091,12 @@ class RSASoftware
         $bNeg = strpos($b, '-') === 0;
         
         // Handle negative numbers
-        if ($aNeg && !$bNeg) return -1; // Negative < Positive
-        if (!$aNeg && $bNeg) return 1;  // Positive > Negative
+        if ($aNeg && !$bNeg) {
+            return -1; // Negative < Positive
+        }
+        if (!$aNeg && $bNeg) {
+            return 1;  // Positive > Negative
+        }
         if ($aNeg && $bNeg) {
             // Both negative: compare absolute values and reverse
             $a = substr($a, 1);
@@ -2082,8 +2108,12 @@ class RSASoftware
         $lenA = strlen($a);
         $lenB = strlen($b);
         
-        if ($lenA < $lenB) return -1;
-        if ($lenA > $lenB) return 1;
+        if ($lenA < $lenB) {
+            return -1;
+        }
+        if ($lenA > $lenB) {
+            return 1;
+        }
         
         return strcmp($a, $b);
     }
@@ -2098,16 +2128,26 @@ class RSASoftware
      */
     private function multiply(string $a, string $b): string
     {
-        if ($a === '0' || $b === '0') return '0';
-        if ($a === '1') return $b;
-        if ($b === '1') return $a;
+        if ($a === '0' || $b === '0') {
+            return '0';
+        }
+        if ($a === '1') {
+            return $b;
+        }
+        if ($b === '1') {
+            return $a;
+        }
         
         // Handle negative numbers
         $aNeg = strpos($a, '-') === 0;
         $bNeg = strpos($b, '-') === 0;
         
-        if ($aNeg) $a = substr($a, 1);
-        if ($bNeg) $b = substr($b, 1);
+        if ($aNeg) {
+            $a = substr($a, 1);
+        }
+        if ($bNeg) {
+            $b = substr($b, 1);
+        }
         
         // If both negative, result is positive
         $negativeResult = ($aNeg !== $bNeg);
@@ -2208,8 +2248,12 @@ class RSASoftware
      */
     private function modPow(string $base, string $exponent, string $modulus): string
     {
-        if ($modulus === '1') return '0';
-        if ($exponent === '0') return '1';
+        if ($modulus === '1') {
+            return '0';
+        }
+        if ($exponent === '0') {
+            return '1';
+        }
         
         $result = '1';
         $base = $this->modulo($base, $modulus);
@@ -2470,7 +2514,9 @@ class RSASoftware
         // Very simplified parsing - just extract integers
         // My DER encoding: 0x02 + length_byte + value_bytes for each integer
         while ($offset < $length) {
-            if ($offset >= $length) break;
+            if ($offset >= $length) {
+                break;
+            }
             
             $tag = ord($der[$offset++]);
             
@@ -2480,7 +2526,9 @@ class RSASoftware
                 continue;
             }
             
-            if ($offset >= $length) break;
+            if ($offset >= $length) {
+                break;
+            }
             
             $intLength = ord($der[$offset++]);
             
@@ -3463,8 +3511,9 @@ class ED25519Software
         
         // Fallback to pure PHP SHA-512 implementation
         $r = SHA512::hashing($data, 'hex');
-        if (is_bool($r))
+        if (is_bool($r)) {
             return '';
+        }
         return hex2bin($r);
     }
 
@@ -3481,8 +3530,12 @@ class ED25519Software
      */
     private function bigIntAdd(string $a, string $b): string
     {
-        if ($a === '0') return $b;
-        if ($b === '0') return $a;
+        if ($a === '0') {
+            return $b;
+        }
+        if ($b === '0') {
+            return $a;
+        }
         
         // Pad numbers to same length
         $lenA = strlen($a);
@@ -3519,8 +3572,12 @@ class ED25519Software
      */
     private function bigIntSubtract(string $a, string $b): string
     {
-        if ($b === '0') return $a;
-        if ($a === $b) return '0';
+        if ($b === '0') {
+            return $a;
+        }
+        if ($a === $b) {
+            return '0';
+        }
         
         // Determine which number is larger
         $lenA = strlen($a);
@@ -3565,9 +3622,15 @@ class ED25519Software
      */
     private function bigIntMultiply(string $a, string $b): string
     {
-        if ($a === '0' || $b === '0') return '0';
-        if ($a === '1') return $b;
-        if ($b === '1') return $a;
+        if ($a === '0' || $b === '0') {
+            return '0';
+        }
+        if ($a === '1') {
+            return $b;
+        }
+        if ($b === '1') {
+            return $a;
+        }
         
         $lenA = strlen($a);
         $lenB = strlen($b);
@@ -3611,8 +3674,12 @@ class ED25519Software
         if ($mod === '0') {
             throw new \Exception('Division by zero');
         }
-        if ($mod === '1') return '0';
-        if ($a === '0') return '0';
+        if ($mod === '1') {
+            return '0';
+        }
+        if ($a === '0') {
+            return '0';
+        }
         
         // Compare a and mod
         $lenA = strlen($a);
@@ -3695,9 +3762,15 @@ class ED25519Software
         $lenA = strlen($a);
         $lenB = strlen($b);
         
-        if ($lenA > $lenB) return 1;
-        if ($lenA < $lenB) return -1;
-        if ($a === $b) return 0;
+        if ($lenA > $lenB) {
+            return 1;
+        }
+        if ($lenA < $lenB) {
+            return -1;
+        }
+        if ($a === $b) {
+            return 0;
+        }
         
         return $a > $b ? 1 : -1;
     }
@@ -3776,7 +3849,9 @@ class ED25519Software
     private function hexToBigInt(string $hex): string
     {
         $hex = ltrim($hex, '0');
-        if ($hex === '') return '0';
+        if ($hex === '') {
+            return '0';
+        }
         
         $result = '0';
         $power = '1';
@@ -3798,7 +3873,9 @@ class ED25519Software
      */
     private function bigIntToHex(string $num): string
     {
-        if ($num === '0') return '0';
+        if ($num === '0') {
+            return '0';
+        }
         
         $hex = '';
         while ($num !== '0') {
@@ -3846,7 +3923,9 @@ class ED25519Software
      */
     private function bigIntToBits(string $num): array
     {
-        if ($num === '0') return ['0'];
+        if ($num === '0') {
+            return ['0'];
+        }
         
         $bits = [];
         while ($num !== '0') {
@@ -3906,8 +3985,12 @@ class ED25519Software
      */
     private function bigIntDivideByTwo(string $n): string
     {
-        if ($n === '0') return '0';
-        if ($n === '1') return '0';
+        if ($n === '0') {
+            return '0';
+        }
+        if ($n === '1') {
+            return '0';
+        }
         
         $result = '';
         $carry = 0;
@@ -3931,8 +4014,12 @@ class ED25519Software
      */
     private function bigIntPowerMod(string $base, string $exponent, string $modulus): string
     {
-        if ($modulus === '1') return '0';
-        if ($exponent === '0') return '1';
+        if ($modulus === '1') {
+            return '0';
+        }
+        if ($exponent === '0') {
+            return '1';
+        }
         
         $result = '1';
         $base = $this->bigIntMod($base, $modulus);

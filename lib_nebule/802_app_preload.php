@@ -81,8 +81,9 @@ class AppPreload extends App0
                     $nb++;
                 }
             }
-            if ($nb == 0)
+            if ($nb == 0) {
                 echo '-';
+            }
             echo '</span><br/>' . "\n";
             \Nebule\Bootstrap\lib_setMetrologyTimer('tP');
             echo 'tP=' . \Nebule\Bootstrap\lib_getMetrologyTimer('tP') . "<br />\n";

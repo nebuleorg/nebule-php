@@ -178,8 +178,9 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
     {
         // Recherche l'image de fond.
         $bgobj = $this->_cacheInstance->newNodeByType($this::DEFAULT_CSS_BACKGROUND);
-        if ($this->_nebuleInstance->getNodeIsRID($bgobj))
+        if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
             $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
+        }
         $background = $bgobj->getUpdateNID(true, false);
         ?>
 

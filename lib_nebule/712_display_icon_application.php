@@ -44,12 +44,15 @@ class DisplayIconApplication extends DisplayItem implements DisplayInterface
         }
 
         $result = '<div class="objectTitleIconsApp"' . $this->_styleCSS;
-        if ($this->_classCSS != '')
+        if ($this->_classCSS != '') {
             $result .= ' class="' . $this->_classCSS . '"';
-        if ($this->_idCSS != '')
+        }
+        if ($this->_idCSS != '') {
             $result .= ' id="' . $this->_idCSS . '"';
-        if ($this->_displayActions && $this->_displayJS)
+        }
+        if ($this->_displayActions && $this->_displayJS) {
             $result .= " onclick=\"display_menu('objectTitleMenu-" . $this->_actionsID . "');\"";
+        }
         $result .= '/><div><span class="objectTitleIconsAppShortname">' . $this->_shortName
             . '</span><br /><span class="objectTitleIconsAppTitle">' . $this->_name . '</span></div></div>';
 
@@ -59,9 +62,9 @@ class DisplayIconApplication extends DisplayItem implements DisplayInterface
     public function setNID(?Node $nid): void
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid ' . gettype($nid), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($nid === null)
+        if ($nid === null) {
             $this->_nid = null;
-        elseif ($nid->getID() != '0' && is_a($nid, 'Nebule\Library\Node')) {
+        } elseif ($nid->getID() != '0' && is_a($nid, 'Nebule\Library\Node')) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid ' . $nid->getID(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '2cd59e0e');
             $this->_nid = $nid;
             $this->setName();
@@ -73,18 +76,20 @@ class DisplayIconApplication extends DisplayItem implements DisplayInterface
     public function setName(string $name = ''): void
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('set name ' . $name, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($name != '')
+        if ($name !== '') {
             $this->_name = trim((string)htmlspecialchars($name));
-        else
+        } else {
             $this->_name = $this->_nid->getName($this->_social);
+        }
     }
 
     public function setShortName(string $name): void
     {
-        if ($name != '')
+        if ($name !== '') {
             $this->_shortName = trim((string)htmlspecialchars($name));
-        else
+        } else {
             $this->_shortName = $this->_nid->getSurname($this->_social);
+        }
     }
 
     public function setClassCSS(string $class = ''): void
@@ -117,22 +122,25 @@ class DisplayIconApplication extends DisplayItem implements DisplayInterface
     public function setActionsID(string $id = ''): void
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('set actions id ' . $id, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($id == '')
+        if ($id === '') {
             $this->_actionsID = bin2hex($this->_nebuleInstance->getCryptoInstance()->getRandom(8, Crypto::RANDOM_PSEUDO));
-        else
+        } else {
             $this->_actionsID = trim((string)htmlspecialchars($id));
+        }
 
-        if ($this->_actionsID != '')
+        if ($this->_actionsID != '') {
             $this->_displayActions = true;
+        }
     }
 
     public function setEnableJS(bool $enable = true): void
     {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('set enable JS ' . (string)$enable, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_configurationInstance->getOptionAsBoolean('permitJavaScript'))
+        if ($this->_configurationInstance->getOptionAsBoolean('permitJavaScript')) {
             $this->_displayJS = $enable;
-        else
+        } else {
             $this->_displayJS = false;
+        }
     }
 
     public static function displayCSS(): void

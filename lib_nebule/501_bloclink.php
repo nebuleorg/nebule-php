@@ -81,10 +81,11 @@ class BlocLink extends Functions implements blocLinkInterface
 
 //        //$this->_metrologyInstance->addLog(substr($blocLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
-        if ($blocLink == 'new')
+        if ($blocLink === 'new') {
             $this->_new();
-        else
+        } else {
             $this->_parse($blocLink);
+        }
 
         $this->initialisation();
     }
@@ -105,8 +106,9 @@ class BlocLink extends Functions implements blocLinkInterface
 
     protected function _initialisation(): void
     {
-        foreach ($this->_links as $link)
+        foreach ($this->_links as $link) {
             $link->setBlocInstance($this);
+        }
     }
 
     protected function _new(): void
@@ -133,8 +135,12 @@ class BlocLink extends Functions implements blocLinkInterface
         $this->_lid = $this->_cryptoInstance->hash($link);
 
         $this->_validStructure = false;
-        if (strlen($link) > (self::LINK_MAX_BL_SIZE + self::LINK_MAX_BS_SIZE + 1)) return false;
-        if (strlen($link) == 0) return false;
+        if (strlen($link) > (self::LINK_MAX_BL_SIZE + self::LINK_MAX_BS_SIZE + 1)) {
+            return false;
+        }
+        if (strlen($link) == 0) {
+            return false;
+        }
 
         // Extract blocs from link L : BH_BL_BS
         $bh = strtok(trim($link), '_');
@@ -176,7 +182,9 @@ class BlocLink extends Functions implements blocLinkInterface
         $this->_parsed['link'] = $link;
         $this->_validStructure = true;
         $this->_checkCompleted = true;
-        if ($this->_signed) $this->_valid = true;
+        if ($this->_signed) {
+            $this->_valid = true;
+        }
         return true;
     }
 
@@ -223,8 +231,9 @@ class BlocLink extends Functions implements blocLinkInterface
     {
 //        $this->_metrologyInstance->addLog('LID=' . $this->_lid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $result = array();
-        for ($i = 1; $i <= $this->_parsed['bs/count']; $i++)
+        for ($i = 1; $i <= $this->_parsed['bs/count']; $i++) {
             $result[] = $this->_parsed["bs/rs$i/eid"];
+        }
 
         return $result;
     }
@@ -292,8 +301,9 @@ class BlocLink extends Functions implements blocLinkInterface
     public function getVersion(): string
     {
 //        $this->_metrologyInstance->addLog('LID=' . $this->_lid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!isset($this->_parsed['bl/rv']))
+        if (!isset($this->_parsed['bl/rv'])) {
             return '';
+        }
         return $this->_parsed['bl/rv'] ?: '';
     }
 
@@ -305,8 +315,9 @@ class BlocLink extends Functions implements blocLinkInterface
     public function getDate(): string
     {
 //        $this->_metrologyInstance->addLog('LID=' . $this->_lid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!isset($this->_parsed['bl/rc/chr']))
+        if (!isset($this->_parsed['bl/rc/chr'])) {
             return '';
+        }
         return $this->_parsed['bl/rc/chr'] ?: '';
     }
 
@@ -326,12 +337,18 @@ class BlocLink extends Functions implements blocLinkInterface
         }
 
         $rf = strtok($bh, '/');
-        if (is_bool($rf)) return false;
+        if (is_bool($rf)) {
+            return false;
+        }
         $rv = strtok('/');
-        if (is_bool($rv)) return false;
+        if (is_bool($rv)) {
+            return false;
+        }
 
         // Check bloc overflow
-        if (strtok('/') !== false) return false;
+        if (strtok('/') !== false) {
+            return false;
+        }
 
         // Check RF and RV.
         if (!$this->_checkRF($rf)) {
@@ -356,18 +373,30 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkRF(string &$rf): bool
     {
 //        //$this->_metrologyInstance->addLog(substr($rf, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($rf) > 11) return false;
+        if (strlen($rf) > 11) {
+            return false;
+        }
 
         // Check items from RF : APP:TYP
         $app = strtok($rf, ':');
-        if (is_bool($app)) return false;
-        if ($app != 'nebule') return false;
+        if (is_bool($app)) {
+            return false;
+        }
+        if ($app != 'nebule') {
+            return false;
+        }
         $typ = strtok(':');
-        if (is_bool($typ)) return false;
-        if ($typ != 'link') return false;
+        if (is_bool($typ)) {
+            return false;
+        }
+        if ($typ != 'link') {
+            return false;
+        }
 
         // Check registry overflow
-        if (strtok(':') !== false) return false;
+        if (strtok(':') !== false) {
+            return false;
+        }
 
         $this->_parsed['bh/rf'] = $rf;
         return true;
@@ -382,17 +411,27 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkRV(string &$rv): bool
     {
 //        //$this->_metrologyInstance->addLog(substr($rv, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($rv) > 3) return false;
+        if (strlen($rv) > 3) {
+            return false;
+        }
 
         // Check items from RV : VER:SUB
         $ver = strtok($rv, ':');
-        if (is_bool($ver)) return false;
+        if (is_bool($ver)) {
+            return false;
+        }
         $sub = strtok(':');
-        if (is_bool($sub)) return false;
-        if ("$ver:$sub" != self::LINK_VERSION) return false;
+        if (is_bool($sub)) {
+            return false;
+        }
+        if ("$ver:$sub" !== self::LINK_VERSION) {
+            return false;
+        }
 
         // Check registry overflow
-        if (strtok(':') !== false) return false;
+        if (strtok(':') !== false) {
+            return false;
+        }
 
         $this->_parsed['bh/rv'] = $rv;
         return true;
@@ -414,7 +453,9 @@ class BlocLink extends Functions implements blocLinkInterface
         }
 
         $rc = strtok($bl, '/');
-        if (is_bool($rc)) return false;
+        if (is_bool($rc)) {
+            return false;
+        }
         if (!$this->_checkRC($rc)) {
             $this->_metrologyInstance->addLog('check link BL/RC failed ' . $bl, Metrology::LOG_LEVEL_ERROR, __METHOD__, '86a58996');
             return false;
@@ -422,7 +463,9 @@ class BlocLink extends Functions implements blocLinkInterface
 
         $rc = strtok($bl, '/');
         $rl = strtok('/');
-        if (is_bool($rl)) return false;
+        if (is_bool($rl)) {
+            return false;
+        }
 
         $list = array();
         $i = 0;
@@ -436,13 +479,20 @@ class BlocLink extends Functions implements blocLinkInterface
             $rl = strtok('/');
         }
         foreach ($list as $i => $rl) {
-            if (!$this->_checkRL($rl, (string)$i)) $this->_metrologyInstance->addLog('check link BL/RL failed ' . $bl, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd865ee87');
-            if (!$this->_checkRL($rl, (string)($i + 1))) return false;
-            if ($this->_linksType == Cache::TYPE_TRANSACTION)
+            if (!$this->_checkRL($rl, (string)$i)) {
+                $this->_metrologyInstance->addLog('check link BL/RL failed ' . $bl, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd865ee87');
+            }
+            if (!$this->_checkRL($rl, (string)($i + 1))) {
+                return false;
+            }
+            if ($this->_linksType == Cache::TYPE_TRANSACTION) {
                 $instanceRL = new Transaction($this->_nebuleInstance, $rl, $this);
-            else
+            } else {
                 $instanceRL = new LinkRegister($this->_nebuleInstance, $rl, $this); // FIXME ne fonctionne pas correctement !
-            if (!$instanceRL->getValid()) return false;
+            }
+            if (!$instanceRL->getValid()) {
+                return false;
+            }
 
             $this->_links[] = $instanceRL;
         }
@@ -469,12 +519,22 @@ class BlocLink extends Functions implements blocLinkInterface
 
         // Check items from RC : MOD>CHR
         $mod = strtok($rc, '>');
-        if ($mod != '0') return false;
+        if ($mod != '0') {
+            return false;
+        }
         $chr = strtok('>');
-        if (is_bool($chr)) return false;
-        if (strlen($chr) > 15) return false;
-        if (!ctype_digit($chr)) return false;
-        if ($chr[0] != '0') return false;
+        if (is_bool($chr)) {
+            return false;
+        }
+        if (strlen($chr) > 15) {
+            return false;
+        }
+        if (!ctype_digit($chr)) {
+            return false;
+        }
+        if ($chr[0] != '0') {
+            return false;
+        }
         // TODO faire un filtrage plus fin...
 
         // Check registry overflow
@@ -506,12 +566,18 @@ class BlocLink extends Functions implements blocLinkInterface
 
         // Extract items from RL : REQ>NID>NID>NID>NID...
         $req = strtok($rl, '>');
-        if (is_bool($req)) return false;
-        if (!$this->_checkREQ($req, $i)) return false;
+        if (is_bool($req)) {
+            return false;
+        }
+        if (!$this->_checkREQ($req, $i)) {
+            return false;
+        }
         $this->_parsed["bl/rl$i/req"] = $req;
 
         $rl1nid = strtok('>');
-        if (is_bool($rl1nid)) return false;
+        if (is_bool($rl1nid)) {
+            return false;
+        }
 
         $list = array();
         $j = 0;
@@ -525,7 +591,9 @@ class BlocLink extends Functions implements blocLinkInterface
             $rl1nid = strtok('>');
         }
         foreach ($list as $j => $nid) {
-            if (!Node::checkNID($nid, $j > 0)) return false;
+            if (!Node::checkNID($nid, $j > 0)) {
+                return false;
+            }
             $this->_parsed['bl/rl' . $i . '/nid' . $j] = $nid;
         }
 
@@ -543,17 +611,18 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkREQ(string &$req, string $i): bool
     {
 //        //$this->_metrologyInstance->addLog(substr($req, 0, 512) . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($req != 'l'
-                && $req != 'f'
-                && $req != 'u'
-                && $req != 'd'
-                && $req != 'e'
-                && $req != 'c'
-                && $req != 'k'
-                && $req != 's'
-                && $req != 'x'
-        )
+        if ($req !== 'l'
+                && $req !== 'f'
+                && $req !== 'u'
+                && $req !== 'd'
+                && $req !== 'e'
+                && $req !== 'c'
+                && $req !== 'k'
+                && $req !== 's'
+                && $req !== 'x'
+        ) {
             return false;
+        }
 
         $this->_parsed["bl/rl$i/req"] = $req;
         return true;
@@ -576,7 +645,9 @@ class BlocLink extends Functions implements blocLinkInterface
         }
 
         $rs = strtok($bs, '/');
-        if (is_bool($rs)) return false;
+        if (is_bool($rs)) {
+            return false;
+        }
 
         $i = 0;
         while (!is_bool($rs)) {
@@ -608,18 +679,24 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkRS(string &$rs, string &$bh_bl, string $i): bool
     {
 //        //$this->_metrologyInstance->addLog(substr($rs, 0, 512) . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($rs) > 4096) return false; // TODO à revoir.
+        if (strlen($rs) > 4096) {
+            return false; // TODO à revoir.
+        }
 
         // Extract items from RS : NID>SIG
         $nid = strtok($rs, '>');
-        if (is_bool($nid))
+        if (is_bool($nid)) {
             return false;
+        }
         $sig = strtok('>');
-        if (is_bool($sig))
+        if (is_bool($sig)) {
             return false;
+        }
 
         // Check registry overflow
-        if (strtok('>') !== false) return false;
+        if (strtok('>') !== false) {
+            return false;
+        }
 
         // --- --- --- --- --- --- --- --- ---
         // Check content RS 1 NID 1 : hash.algo.size
@@ -651,39 +728,69 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkSIG(string &$bh_bl, string &$sig, string &$nid, string $i): bool
     {
 //        //$this->_metrologyInstance->addLog($sig . ' / ' . $nid . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($sig) > 4096) return false; // TODO à revoir.
+        if (strlen($sig) > 4096) {
+            return false; // TODO à revoir.
+        }
 //$this->_metrologyInstance->addLog('DEBUGGING MARK1 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check hash value.
         $sign = strtok($sig, '.');
-        if (is_bool($sign)) return false;
-        if (strlen($sign) < self::NID_MIN_HASH_SIZE) return false;
-        if (strlen($sign) > self::NID_MAX_HASH_SIZE) return false;
-        if (!ctype_xdigit($sign)) return false;
+        if (is_bool($sign)) {
+            return false;
+        }
+        if (strlen($sign) < self::NID_MIN_HASH_SIZE) {
+            return false;
+        }
+        if (strlen($sign) > self::NID_MAX_HASH_SIZE) {
+            return false;
+        }
+        if (!ctype_xdigit($sign)) {
+            return false;
+        }
 //$this->_metrologyInstance->addLog('DEBUGGING MARK2 ' . $sig, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check algo value.
         $algo = strtok('.');
-        if (is_bool($algo)) return false;
-        if (strlen($algo) < self::NID_MIN_ALGO_SIZE) return false;
-        if (strlen($algo) > self::NID_MAX_ALGO_SIZE) return false;
-        if (!ctype_alnum($algo)) return false;
+        if (is_bool($algo)) {
+            return false;
+        }
+        if (strlen($algo) < self::NID_MIN_ALGO_SIZE) {
+            return false;
+        }
+        if (strlen($algo) > self::NID_MAX_ALGO_SIZE) {
+            return false;
+        }
+        if (!ctype_alnum($algo)) {
+            return false;
+        }
 //$this->_metrologyInstance->addLog('DEBUGGING MARK3 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check size value.
         $size = strtok('.');
-        if (is_bool($size)) return false;
-        if (!ctype_digit($size)) return false; // Check content before!
-        if ((int)$size < self::NID_MIN_HASH_SIZE) return false;
-        if ((int)$size > self::NID_MAX_HASH_SIZE) return false;
+        if (is_bool($size)) {
+            return false;
+        }
+        if (!ctype_digit($size)) {
+            return false; // Check content before!
+        }
+        if ((int)$size < self::NID_MIN_HASH_SIZE) {
+            return false;
+        }
+        if ((int)$size > self::NID_MAX_HASH_SIZE) {
+            return false;
+        }
         //if (strlen($sign) != (int)$size) return false; // TODO can't be checked ?
 //$this->_metrologyInstance->addLog('DEBUGGING MARK4 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check item overflow
-        if (strtok('.') !== false) return false;
+        if (strtok('.') !== false) {
+            return false;
+        }
 //$this->_metrologyInstance->addLog('DEBUGGING MARK5 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnVerify')) return true;
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnVerify')) {
+            return true;
+        }
         if ($this->_checkObjectContent($nid)) {
             $hash = $this->_cryptoInstance->hash($bh_bl, $algo . '.' . $size);
             $publicKey = $this->_ioInstance->getObject($nid);
@@ -699,7 +806,9 @@ $this->_metrologyInstance->addLog('DEBUGGING true2 ' . $sig, Metrology::LOG_LEVE
                 $this->_parsed["bs/rs$i/sig"] = $sig;
                 $ok = true;
             }*/
-            if ($ok) return true;
+            if ($ok) {
+                return true;
+            }
         }
 $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
         return false;
@@ -710,8 +819,9 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
 //        $this->_metrologyInstance->addLog($oid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!Node::checkNID($oid, false)
                 || !$this->_ioInstance->checkObjectPresent($oid)
-        )
+        ) {
             return false;
+        }
         return true;
     }
 
@@ -726,7 +836,7 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
     {
 //        $this->_metrologyInstance->addLog('add RL=' . substr($rl, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Checks
-        if ($rl == '') {
+        if ($rl === '') {
             $this->_metrologyInstance->addLog('can not add empty link register', Metrology::LOG_LEVEL_ERROR, __METHOD__, '8f65f688');
             return false;
         }
@@ -741,8 +851,9 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
 
         $instance = new LinkRegister($this->_nebuleInstance, $rl, $this);
         if ($instance->getValidStructure()) {
-            if ($obfuscate)
+            if ($obfuscate) {
                 $instance->setObfuscate();
+            }
             $this->_newBL .= '/' . $rl;
             $this->_newLinkCount++;
         }
@@ -775,8 +886,9 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
             return false;
         }
         // Verify entity
-        if ($publicKey === null)
+        if ($publicKey === null) {
             $publicKey = $this->_entitiesInstance->getConnectedEntityInstance();
+        }
         if ($publicKey === null || $publicKey->getID() == '0') {
             $this->_metrologyInstance->addLog('can not sign with null entity', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a9621d90');
             return false;
@@ -787,8 +899,9 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
         }
 
         // Verify date
-        if ($date == '')
+        if ($date === '') {
             $date = '0>0' . date('YmdHis');
+        }
 
         // Prepare the new link to sign.
         $this->_isNew = true;
@@ -843,14 +956,16 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
                 || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
                 || !$this->_valid
                 || !$this->_signed
-        )
+        ) {
             return false;
+        }
 
         $this->_metrologyInstance->addAction('addlnk', $this->_rawBlocLink, $this->_valid);
 
         // If needed, in history.
-        if ($this->_configurationInstance->getOptionAsBoolean('permitHistoryLinksSign'))
+        if ($this->_configurationInstance->getOptionAsBoolean('permitHistoryLinksSign')) {
             $this->_ioInstance->setBlockLink(References::HISTORY_FILE, $this->_rawBlocLink);
+        }
 
         // If needed, in signers.
         for ($j = 0; $j > $this->_maxRS; $j++) {
@@ -872,10 +987,11 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
                     }
                 } elseif ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) { // TODO verify
                     for ($j = 0; $j < $this->_maxRS; $j++) {
-                        if (isset($this->_parsed['bs/rs' . $j . '/eid']))
+                        if (isset($this->_parsed['bs/rs' . $j . '/eid'])) {
                             $this->_ioInstance->setBlockLink($this->_parsed['bs/rs' . $j . '/eid'] . '-' . $this->_parsed['bl/rl' . $i . '/nid1'], $this->_rawBlocLink);
-                        else
+                        } else {
                             break;
+                        }
                     }
                 }
             } else

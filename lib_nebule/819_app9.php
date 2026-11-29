@@ -39,22 +39,25 @@ class App9 extends App0
         if ($this->getHaveInput(\Nebule\Library\References::COMMAND_SLEEP)) {
             $action = $this->getFilterInput(\Nebule\Library\References::COMMAND_SLEEP, FILTER_FLAG_NO_ENCODE_QUOTES);
             if ($action == 'true' && !file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
-                if (file_put_contents(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE, 'sleep') === false)
+                if (file_put_contents(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE, 'sleep') === false) {
                     echo '<b>Error creating sleeping flag file!</b><br /><br />' . "\n";
+                }
             }
             if ($action == 'false' && file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
-                if (unlink(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE) === false)
+                if (unlink(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE) === false) {
                     echo '<b>Error removing sleeping flag file!</b><br /><br />' . "\n";
+                }
             }
         }
 
         $baseUrl = '?' . \Nebule\Library\References::COMMAND_SWITCH_APPLICATION . '=9&' . \Nebule\Library\References::COMMAND_SLEEP . '=';
         if (file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::EXTERNAL_SLEEP_STATE)) {
             echo 'Status: deep sleeping<br /><br />' . "\n";
-            if (file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE))
+            if (file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
                 echo "<a href='" . $baseUrl . "false'>&gt;&gt;&gt; Ask exit sleep mode &lt;&lt;&lt;</a>";
-            else
+            } else {
                 echo 'Waiting exit deep sleeping mode...';
+            }
         } elseif (file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
             echo 'Status: soft sleeping<br /><br />' . "\n";
             echo "<a href='" . $baseUrl . "false'>&gt;&gt;&gt; Exit sleep mode &lt;&lt;&lt;</a>";

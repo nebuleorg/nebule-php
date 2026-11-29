@@ -116,7 +116,9 @@ CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD
 
     public static function getOption($name)
     {
-        if ($name == '' || !is_string($name)) return false;
+        if ($name == '' || !is_string($name)) {
+            return false;
+        }
         $r = ''; // Va contenir le résultat à retourner.
         $t = '';
 
@@ -127,8 +129,9 @@ CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD
                 $l = trim($o);
 
                 // Si commentaire, passe à la ligne suivante.
-                if ($l[0] == "#")
+                if ($l[0] == "#") {
                     continue;
+                }
 
                 // Recherche l'option demandée.
                 if (htmlspecialchars(trim(strtok($l, '='))) == $name) {
@@ -142,36 +145,76 @@ CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD
         // Vérifie que c'est une option connue et qu'elle a une valeur.
         switch ($name) {
             case 'klictyDisplayMetrology' :
-                if ($t == 'true') $r = true; else $r = self::APPLICATION_DEFAULT_DISPLAY_METROLOGY;
+                if ($t == 'true') {
+                    $r = true;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_DISPLAY_METROLOGY;
+                }
                 break;
             case 'klictyDisplayUnsecureURL' :
-                if ($t == 'false') $r = false; else $r = self::APPLICATION_DEFAULT_DISPLAY_UNSECURE_URL;
+                if ($t == 'false') {
+                    $r = false;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_DISPLAY_UNSECURE_URL;
+                }
                 break;
             case 'klictyDisplayUnverifyLargeContent' :
-                if ($t == 'true') $r = true; else $r = self::APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT;
+                if ($t == 'true') {
+                    $r = true;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT;
+                }
                 break;
             case 'klictyDisplayNameSize' :
-                if ($t != '') $r = (int)$t; else $r = self::APPLICATION_DEFAULT_DISPLAY_NAME_SIZE;
+                if ($t != '') {
+                    $r = (int)$t;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_DISPLAY_NAME_SIZE;
+                }
                 break;
             case 'klictyIOReadMaxDataPHP' :
-                if ($t != '') $r = (int)$t; else $r = self::APPLICATION_DEFAULT_IO_READ_MAX_DATA;
+                if ($t != '') {
+                    $r = (int)$t;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_IO_READ_MAX_DATA;
+                }
                 break;
             case 'klictyPermitUploadObject' :
-                if ($t == 'true') $r = true; else $r = self::APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT;
+                if ($t == 'true') {
+                    $r = true;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT;
+                }
                 break;
             case 'klictyPermitUploadLinks' :
-                if ($t == 'true') $r = true; else $r = self::APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS;
+                if ($t == 'true') {
+                    $r = true;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS;
+                }
                 break;
             case 'klictyPermitPublicUploadObject' :
-                if ($t == 'true') $r = true; else $r = self::APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT;
+                if ($t == 'true') {
+                    $r = true;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT;
+                }
                 break;
             case 'klictyPermitPublicUploadLinks' :
-                if ($t == 'true') $r = true; else $r = self::APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS;
+                if ($t == 'true') {
+                    $r = true;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS;
+                }
                 break;
 //			case 'klictyLogUnlockEntity' :				if ( $t == 'true' )		$r = true;		else $r = self::APPLICATION_DEFAULT_LOG_UNLOCK_ENTITY;				break;
 //			case 'klictyLogLockEntity' :				if ( $t == 'true' )		$r = true;		else $r = self::APPLICATION_DEFAULT_LOG_LOCK_ENTITY;					break;
             case 'klictyLoadModules' :
-                if ($t != '') $r = $t; else $r = self::APPLICATION_DEFAULT_LOAD_MODULES;
+                if ($t != '') {
+                    $r = $t;
+                } else {
+                    $r = self::APPLICATION_DEFAULT_LOAD_MODULES;
+                }
                 break;
             default :
                 $r = false; // Si l'option est inconnue, retourne false.
@@ -374,51 +417,84 @@ CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD
         // Affichage.
         if ($years != 0) {
             $result .= $years . ' ';
-            if ($years > 1) $result .= $this->_translateInstance->getTranslate('::Years');
-            else                $result .= $this->_translateInstance->getTranslate('::Year');
+            if ($years > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Years');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Year');
+            }
             if ($months != 0) {
                 $result .= ' ' . $this->_translateInstance->getTranslate('::and') . ' ' . $months . ' ';
-                if ($months > 1) $result .= $this->_translateInstance->getTranslate('::Months');
-                else                $result .= $this->_translateInstance->getTranslate('::Month');
+                if ($months > 1) {
+                    $result .= $this->_translateInstance->getTranslate('::Months');
+                } else {
+                    $result .= $this->_translateInstance->getTranslate('::Month');
+                }
             }
         } elseif ($months != 0) {
             $result .= $months . ' ';
-            if ($months > 1) $result .= $this->_translateInstance->getTranslate('::Months');
-            else                $result .= $this->_translateInstance->getTranslate('::Month');
+            if ($months > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Months');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Month');
+            }
             if ($days != 0) {
                 $result .= ' ' . $this->_translateInstance->getTranslate('::and') . ' ' . $days . ' ';
-                if ($days > 1) $result .= $this->_translateInstance->getTranslate('::Days');
-                else                $result .= $this->_translateInstance->getTranslate('::Day');
+                if ($days > 1) {
+                    $result .= $this->_translateInstance->getTranslate('::Days');
+                } else {
+                    $result .= $this->_translateInstance->getTranslate('::Day');
+                }
             }
         } elseif ($days != 0) {
             $result .= $days . ' ';
-            if ($days > 1) $result .= $this->_translateInstance->getTranslate('::Days');
-            else                $result .= $this->_translateInstance->getTranslate('::Day');
+            if ($days > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Days');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Day');
+            }
             if ($hours != 0) {
                 $result .= ' ' . $this->_translateInstance->getTranslate('::and') . ' ' . $hours . ' ';
-                if ($hours > 1) $result .= $this->_translateInstance->getTranslate('::Hours');
-                else                $result .= $this->_translateInstance->getTranslate('::Hour');
+                if ($hours > 1) {
+                    $result .= $this->_translateInstance->getTranslate('::Hours');
+                } else {
+                    $result .= $this->_translateInstance->getTranslate('::Hour');
+                }
             }
         } elseif ($hours != 0) {
             $result .= $hours . ' ';
-            if ($hours > 1) $result .= $this->_translateInstance->getTranslate('::Hours');
-            else                $result .= $this->_translateInstance->getTranslate('::Hour');
+            if ($hours > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Hours');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Hour');
+            }
             if ($minutes != 0) {
                 $result .= ' ' . $this->_translateInstance->getTranslate('::and') . ' ' . $minutes . ' ';
-                if ($minutes > 1) $result .= $this->_translateInstance->getTranslate('::Minutes');
-                else                $result .= $this->_translateInstance->getTranslate('::Minute');
+                if ($minutes > 1) {
+                    $result .= $this->_translateInstance->getTranslate('::Minutes');
+                } else {
+                    $result .= $this->_translateInstance->getTranslate('::Minute');
+                }
             }
         } elseif ($minutes != 0) {
             $result .= $minutes . ' ';
-            if ($minutes > 1) $result .= $this->_translateInstance->getTranslate('::Minutes');
-            else                $result .= $this->_translateInstance->getTranslate('::Minute');
+            if ($minutes > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Minutes');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Minute');
+            }
             $result .= ' ' . $this->_translateInstance->getTranslate('::and') . ' ' . $seconds . ' ';
-            if ($seconds > 1) $result .= $this->_translateInstance->getTranslate('::Seconds');
-            else                $result .= $this->_translateInstance->getTranslate('::Second');
+            if ($seconds > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Seconds');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Second');
+            }
         } elseif ($seconds != 0) {
             $result .= $seconds . ' ';
-            if ($seconds > 1) $result .= $this->_translateInstance->getTranslate('::Seconds');
-            else                $result .= $this->_translateInstance->getTranslate('::Second');
+            if ($seconds > 1) {
+                $result .= $this->_translateInstance->getTranslate('::Seconds');
+            } else {
+                $result .= $this->_translateInstance->getTranslate('::Second');
+            }
         }
 
         return $result;
@@ -435,13 +511,15 @@ CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD
     {
         // Liste les liens à la recherche de la propriété.
         $link = $object->getPropertyLink(Application::APPLICATION_EXPIRATION_DATE, 'all');
-        if (!is_a($link, 'link')) // FIXME la classe
+        if (!is_a($link, 'link')) { // FIXME la classe
             return '';
+        }
 
         // Extrait la date du lien d'expiration.
         $objectEndDate = date_create($link->getDate());
-        if (!$objectEndDate)
+        if (!$objectEndDate) {
             return '';
+        }
 
         // Calcul la fin du temps de vie.
         switch ($this->getObjectLifetime($object)) {
@@ -1308,8 +1386,9 @@ html, body {
     protected function _displayMenuApplications(): void
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
-        if (strpos(Application::APPLICATION_WEBSITE, '://') === false)
+        if (strpos(Application::APPLICATION_WEBSITE, '://') === false) {
             $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+        }
         ?>
 
         <div class="layout-menu-applications" id="layout-menu-applications">
@@ -2315,8 +2394,9 @@ html, body {
                 }
                 unset($group, $instance);
                 // Affichage
-                if (sizeof($list) != 0)
+                if (sizeof($list) != 0) {
                     $this->displayItemList($list);
+                }
                 unset($list);
             } else {
                 // Pas d'entité.
@@ -2369,8 +2449,9 @@ html, body {
                 }
                 unset($item, $instance);
                 // Affichage
-                if (sizeof($list) != 0)
+                if (sizeof($list) != 0) {
                     $this->displayItemList($list);
+                }
                 unset($list);
             } else {
                 // Pas d'entité.
@@ -2950,8 +3031,9 @@ html, body {
                 }
                 unset($entity, $instance, $type);
                 // Affichage
-                if (sizeof($list) != 0)
+                if (sizeof($list) != 0) {
                     $this->displayItemList($list);
+                }
                 unset($list);
             } else {
                 // Pas d'entité.
@@ -3019,25 +3101,27 @@ html, body {
                         $list[$i]['icon'] = '';
                         $list[$i]['link'] = '?' . self::COMMAND_DISPLAY_VIEW . '=' . References::COMMAND_SELECT_OBJECT
                             . '&' . References::COMMAND_SELECT_OBJECT . '=' . $group;
-                        if ($typeClosed)
+                        if ($typeClosed) {
                             $list[$i]['desc'] = '::closeGroup';
-                        else
+                        } else {
                             $list[$i]['desc'] = '::openGroup';
+                        }
                         $list[$i]['actions'] = array();
 
                         // Partager la protection avec le groupe.
                         $list[$i]['actions'][0]['name'] = '::ShareProtectObject';
                         $list[$i]['actions'][0]['icon'] = self::DEFAULT_ICON_LL;
-                        if ($typeClosed)
+                        if ($typeClosed) {
                             $list[$i]['actions'][0]['link'] = '?' . self::COMMAND_DISPLAY_VIEW . '=' . self::DEFAULT_PROTEC_COMMAND
                                 . '&' . \Nebule\Library\ActionsObjects::SHARE_PROTECT_TO_GROUP_CLOSED . '=' . $group
                                 . '&' . References::COMMAND_SELECT_OBJECT . '=' . $id
                                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
-                        else
+                        } else {
                             $list[$i]['actions'][0]['link'] = '?' . self::COMMAND_DISPLAY_VIEW . '=' . self::DEFAULT_PROTEC_COMMAND
                                 . '&' . \Nebule\Library\ActionsObjects::SHARE_PROTECT_TO_GROUP_OPENED . '=' . $group
                                 . '&' . References::COMMAND_SELECT_OBJECT . '=' . $id
                                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
+                        }
 
                         // Marque comme vu.
                         $listOkGroups[$group] = true;
@@ -3104,10 +3188,11 @@ html, body {
             unset($hashType, $hashEntity, $hashEntityObject, $listOkGroups, $listOkEntities);
 
             // Affichage
-            if (sizeof($list) != 0)
+            if (sizeof($list) != 0) {
                 $this->displayItemList($list);
-            else
+            } else {
                 $this->displayMessageInformation('::NoEntity');
+            }
             unset($list);
         }
     }
@@ -3407,12 +3492,14 @@ private function _displayContentAbout():void
     echo $this->getDisplayInformation_DEPRECATED('::HelpRecoveryEntity', $param);
 
     $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
-    if (!str_contains(Application::APPLICATION_WEBSITE, '://'))
+    if (!str_contains(Application::APPLICATION_WEBSITE, '://')) {
         $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+    }
 
     $linkNebuleWebsite = nebule::NEBULE_WEBSITE;
-    if (!str_contains(nebule::NEBULE_WEBSITE, '://'))
+    if (!str_contains(nebule::NEBULE_WEBSITE, '://')) {
         $linkNebuleWebsite = 'http://' . nebule::NEBULE_WEBSITE;
+    }
 
     ?>
 
@@ -3456,8 +3543,9 @@ private function _displayContentAbout():void
             );
             if ($listSigners[$id] != '0'
                 && $listSigners[$id] != ''
-            )
+            ) {
                 $list[$i]['param']['objectRefs'][0] = $listSigners[$id];
+            }
             $i++;
         }
         unset($listEntities, $listSigners, $instance, $id);
@@ -3558,8 +3646,9 @@ private function _displayContentAbout():void
         $object = $this->_applicationInstance->getTypedInstanceFromNID($object);
         // Prépare le type mime.
         $typemime = $object->getType('all');
-        if ($desc == '')
+        if ($desc === '') {
             $desc = $this->_applicationInstance->getTranslateInstance()->getTranslate($typemime);
+        }
 
         // Détermine si c'est une entité.
         $objHead = $object->readOneLineAsText(\Nebule\Library\Entity::ENTITY_MAX_SIZE);
@@ -3569,10 +3658,12 @@ private function _displayContentAbout():void
         $isGroup = $object->getIsGroup('all');
 
         // Modifie le type au besoin.
-        if ($isEntity && !is_a($object, 'Entity')) // FIXME la classe
+        if ($isEntity && !is_a($object, 'Entity')) { // FIXME la classe
             $object = $this->_cacheInstance->newEntity($object->getID());
-        if ($isGroup && !is_a($object, 'Group')) // FIXME la classe
+        }
+        if ($isGroup && !is_a($object, 'Group')) { // FIXME la classe
             $object = $this->_cacheInstance->newGroup($object->getID());
+        }
 
         // Vérifie si il est protégé
         $protected = $object->getMarkProtected();
@@ -3587,24 +3678,28 @@ private function _displayContentAbout():void
             // Prépare l'état de l'objet.
             $status = 'ok';
             $content = $object->getContent(0);
-            if ($content == null)
+            if ($content == null) {
                 $status = 'tooBig';
+            }
             unset($content);
         } else {
             $status = 'notPresent';
         }
-        if ($object->getMarkWarning())
+        if ($object->getMarkWarning()) {
             $status = 'warning';
-        if ($object->getMarkDanger())
+        }
+        if ($object->getMarkDanger()) {
             $status = 'danger';
+        }
         // Prépare l'aide en ligne.
-        if ($help == '') {
-            if ($isEntity)
+        if ($help === '') {
+            if ($isEntity) {
                 $help = '::display:default:help:Entity';
-            elseif ($isGroup)
+            } elseif ($isGroup) {
                 $help = '::display:default:help:Group';
-            else
+            } else {
                 $help = '::display:default:help:Object';
+            }
         }
         ?>
 
@@ -3665,8 +3760,9 @@ private function _displayContentAbout():void
 
     public function displayActionList($actionList): void
     {
-        if (sizeof($actionList) == 0)
+        if (sizeof($actionList) == 0) {
             return;
+        }
         ?>
 
         <div class="textAction">
@@ -3675,14 +3771,16 @@ private function _displayContentAbout():void
                 if ($appHook['name'] != '') {
                     $name = $this->_applicationInstance->getTranslateInstance()->getTranslate($appHook['name']);
                     $icon = $this->_cacheInstance->newNodeByType($appHook['icon']);
-                    if ($icon == '')
+                    if ($icon == '') {
                         $icon = self::DEFAULT_ICON_LSTOBJ;
+                    }
                     $desc = $this->_applicationInstance->getTranslateInstance()->getTranslate($appHook['desc']);
                     $link = $appHook['link'];
-                    if (isset($appHook['css']) && $appHook['css'] != '')
+                    if (isset($appHook['css']) && $appHook['css'] != '') {
                         $cssid = 'id="' . $appHook['css'] . '"';
-                    else
+                    } else {
                         $cssid = '';
+                    }
                     ?>
 
                     <div class="oneAction" <?php echo $cssid; ?>>
@@ -3899,7 +3997,7 @@ private function _displayContentAbout():void
      */
     private function _truncateName(string $name, int $maxsize): string
     {
-        if ($maxsize == 0
+        if ($maxsize === 0
             || $maxsize > $this->_configurationInstance->getOptionUntyped('displayNameSize')
         ) {
             $maxsize = $this->_configurationInstance->getOptionUntyped('displayNameSize');
@@ -4401,8 +4499,9 @@ class Action extends Actions
                         $finfo = finfo_open(FILEINFO_MIME_TYPE);
                         $uptype = finfo_file($finfo, $uppath);
                         finfo_close($finfo);
-                        if ($uptype == 'application/octet-stream')
+                        if ($uptype == 'application/octet-stream') {
                             $uptype = $this->_getFilenameTypeMime("$upname.$upext");
+                        }
 
                         // Extrait les options de téléchargement.
                         $argUpd = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_UPDATE);
@@ -4416,11 +4515,13 @@ class Action extends Actions
                             && $argLifeTime != '1w' && $argLifeTime != '2w'
                             && $argLifeTime != '1m' && $argLifeTime != '2m'
                             && $argLifeTime != '1y' && $argLifeTime != '2y'
-                        )
+                        ) {
                             $argLifeTime = '1m';
+                        }
                         $argShowTime = intval($this->getFilterInput(self::DEFAULT_COMMAND_ACTION_UPLOAD_FILE_SHOWTIME));
-                        if ($argShowTime < 0 || $argShowTime > 10)
+                        if ($argShowTime < 0 || $argShowTime > 10) {
                             $argShowTime = 0;
+                        }
 
                         // Ecriture des variables.
                         $this->_actionUploadFile = true;

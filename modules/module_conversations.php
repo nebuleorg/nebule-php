@@ -77,8 +77,9 @@ class ModuleConversations extends Module {
         $this->_unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
         $this->_socialClass = $this->getFilterInput(Displays::COMMAND_SOCIAL, FILTER_FLAG_ENCODE_LOW);
         $this->_getCurrentItem(self::COMMAND_SELECT_CONVERSATION, 'Conversation', $this->_instanceCurrentConversation);
-        if (! is_a($this->_instanceCurrentConversation, 'Nebule\Library\Node') || $this->_instanceCurrentConversation->getID() == '0')
+        if (! is_a($this->_instanceCurrentConversation, 'Nebule\Library\Node') || $this->_instanceCurrentConversation->getID() == '0') {
             $this->_instanceCurrentConversation = null;
+        }
         $this->_getCurrentItemFounders($this->_instanceCurrentConversation);
         $this->_getCurrentItemSocialList($this->_instanceCurrentConversation);
     }
@@ -88,8 +89,9 @@ class ModuleConversations extends Module {
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null):array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
         $hookArray = $this->getCommonHookList($hookName, $nid, 'Conversations', 'Conversation');
 
         switch ($hookName) {
@@ -153,10 +155,11 @@ class ModuleConversations extends Module {
     public function displayModule(): void {
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentConversation !== null && $this->_instanceCurrentConversation->getID() != '0')
+                if ($this->_instanceCurrentConversation !== null && $this->_instanceCurrentConversation->getID() != '0') {
                     $this->_displayItem('Conversation');
-                else
+                } else {
                     $this->_displayListItems('Conversation', 'Conversations');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[2]:
                 $this->_displayItemCreateForm('Conversation');
@@ -191,10 +194,11 @@ class ModuleConversations extends Module {
                 $this->_display_InlineMyItems('Conversations');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                 if ($this->_instanceCurrentConversation !== null && $this->_instanceCurrentConversation->getID() != '0')
+                 if ($this->_instanceCurrentConversation !== null && $this->_instanceCurrentConversation->getID() != '0') {
                     $this->_display_InlineConversation();
-                 else
+                 } else {
                     $this->_display_InlineMyItems('Conversations');
+                 }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[7]:
                 $this->_display_InlineRightsItem('Conversation');
@@ -212,10 +216,11 @@ class ModuleConversations extends Module {
         }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        if ($this->_instanceCurrentItem->getMarkClosed())
+        if ($this->_instanceCurrentItem->getMarkClosed()) {
             $memberLinks = $this->_instanceCurrentItem->getListTypedMembersLinks(References::REFERENCE_NEBULE_OBJET_GROUPE, 'myself');
-        else
+        } else {
             $memberLinks = $this->_instanceCurrentItem->getListTypedMembersLinks(References::REFERENCE_NEBULE_OBJET_GROUPE, 'all');
+        }
 
 
         $this->_displayNotImplemented(); // TODO
@@ -235,8 +240,9 @@ class ModuleConversations extends Module {
         $conversationsSigners = array();
         foreach ($links as $link) {
             $nid = $link->getParsed()['bl/rl/nid1'];
-            if (!$this->_filterItemByType($nid))
+            if (!$this->_filterItemByType($nid)) {
                 continue;
+            }
             $signers = $link->getSignersEID(); // FIXME get all signers
             $conversationsNID[$nid] = $nid;
             foreach ($signers as $signer) {
@@ -362,15 +368,17 @@ class archiveActionsMessages {
     }
     protected function _extractActionCreateConversation(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateGroup'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateGroup')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action create group', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $argCreate = filter_has_var(INPUT_GET, self::DEFAULT_COMMAND_ACTION_CREATE_CONVERSATION);
 
-        if ($argCreate !== false)
+        if ($argCreate !== false) {
             $this->_actionCreateConversation = true;
+        }
 
         // Si on crée une nouvelle conversation.
         if ($this->_actionCreateConversation) {
@@ -384,10 +392,12 @@ class archiveActionsMessages {
             // Sauvegarde les valeurs.
             $this->_actionCreateConversationName = $argName;
             $this->_actionCreateConversationClosed = $argCld;
-            if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+            if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
                 $this->_actionCreateConversationProtected = $argPrt;
-            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+            }
+            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
                 $this->_actionCreateConversationObfuscateLinks = $argObf;
+            }
         }
     }
     protected function _actionCreateConversation(): void
@@ -441,8 +451,9 @@ class archiveActionsMessages {
     }
     protected function _extractActionDeleteConversation(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteGroup'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteGroup')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action delete conversation', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
@@ -497,15 +508,17 @@ class archiveActionsMessages {
     }
     protected function _extractActionAddMessageOnConversation(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddMessageOnConversation'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddMessageOnConversation')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action add to conversation', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $arg = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_ADD_TO_CONVERSATION, FILTER_FLAG_ENCODE_LOW);
 
-        if (\Nebule\Library\Node::checkNID($arg))
+        if (\Nebule\Library\Node::checkNID($arg)) {
             $this->_actionAddMessageOnConversation = $arg;
+        }
     }
     protected function _actionAddMessageOnConversation(): void
     {
@@ -522,15 +535,17 @@ class archiveActionsMessages {
     }
     protected function _extractActionRemoveMessageOnConversation(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupRemoveMessageOnConversation'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupRemoveMessageOnConversation')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action remove from conversation', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $arg = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_REMOVE_FROM_CONVERSATION, FILTER_FLAG_ENCODE_LOW);
 
-        if (\Nebule\Library\Node::checkNID($arg))
+        if (\Nebule\Library\Node::checkNID($arg)) {
             $this->_actionRemoveMessageOnConversation = $arg;
+        }
     }
     protected function _actionRemoveMessageOnConversation(): void
     {
@@ -547,15 +562,17 @@ class archiveActionsMessages {
     }
     protected function _extractActionAddMemberOnConversation(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddMemberOnConversation'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddMemberOnConversation')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action add item to conversation', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $arg = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_ADD_ITEM_TO_CONVERSATION, FILTER_FLAG_ENCODE_LOW);
 
-        if (\Nebule\Library\Node::checkNID($arg))
+        if (\Nebule\Library\Node::checkNID($arg)) {
             $this->_actionAddMemberOnConversation = $arg;
+        }
     }
     protected function _actionAddMemberOnConversation(): void
     {
@@ -572,15 +589,17 @@ class archiveActionsMessages {
     }
     protected function _extractActionRemoveMemberOnConversation(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupRemoveMemberOnConversation'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupRemoveMemberOnConversation')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action remove item from conversation', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $arg = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_REMOVE_ITEM_FROM_CONVERSATION, FILTER_FLAG_ENCODE_LOW);
 
-        if (\Nebule\Library\Node::checkNID($arg))
+        if (\Nebule\Library\Node::checkNID($arg)) {
             $this->_actionRemoveMemberOnConversation = $arg;
+        }
     }
     protected function _actionRemoveMemberOnConversation(): void
     {
@@ -598,15 +617,17 @@ class archiveActionsMessages {
     protected string $_actionCreateMessageErrorMessage = 'Initialisation de la suppression.';
     protected function _extractActionCreateMessage(): void
     {
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateMessage'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateMessage')) {
             return;
+        }
 
         $this->_metrologyInstance->addLog('extract action create message', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         $argCreate = filter_has_var(INPUT_GET, self::DEFAULT_COMMAND_ACTION_CREATE_MESSAGE);
 
-        if ($argCreate !== false)
+        if ($argCreate !== false) {
             $this->_actionCreateMessage = true;
+        }
 
         // Si on crée un nouveau message.
         if ($this->_actionCreateMessage) {
@@ -615,10 +636,12 @@ class archiveActionsMessages {
             $argObf = filter_has_var(INPUT_POST, self::DEFAULT_COMMAND_ACTION_UPLOAD_TEXT_OBFUSCATE_LINKS);
 
             // Sauvegarde les valeurs.
-            if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+            if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
                 $this->_actionCreateMessageProtected = $argPrt;
-            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+            }
+            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
                 $this->_actionCreateMessageObfuscateLinks = $argObf;
+            }
         }
 
         // Le reste des valeurs est récupéré par la partie création d'un texte.

@@ -449,8 +449,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     public function getHTML(): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('get HTML content', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_nid === null)
+        if ($this->_nid === null) {
             return '';
+        }
 
         $result = '';
 
@@ -468,16 +469,18 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             if ($this->_displayActions
                 && $this->_displayJS
             ) {
-                if ($this->_link != '')
+                if ($this->_link != '') {
                     $titleLinkOpenName = '<a href="' . $this->_link . '">';
-                else
+                } else {
                     $titleLinkOpenName = '<a href="' . $this->_displayInstance->prepareDefaultObjectOrGroupOrEntityHtlink($this->_nid) . '">';
+                }
                 $titleLinkCloseName = '</a>';
             } else {
-                if ($this->_link != '')
+                if ($this->_link != '') {
                     $titleLinkOpenImg = '<a href="' . $this->_link . '">' . "\n";
-                else
+                } else {
                     $titleLinkOpenImg = '<a href="' . $this->_displayInstance->prepareDefaultObjectOrGroupOrEntityHtlink($this->_nid) . '">';
+                }
                 $titleLinkOpenName = $titleLinkOpenImg;
                 $titleLinkCloseImg = '</a>';
                 $titleLinkCloseName = $titleLinkCloseImg;
@@ -508,14 +511,15 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             if ($this->_displayFlags) {
                 if ($this->_displayFlagState) {
                     $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                    if ($this->_flagState == 'e')
+                    if ($this->_flagState == 'e') {
                         $menuContent .= 'Error';
-                    elseif ($this->_flagState == 'w')
+                    } elseif ($this->_flagState == 'w') {
                         $menuContent .= 'Warn';
-                    elseif ($this->_flagState == 'n')
+                    } elseif ($this->_flagState == 'n') {
                         $menuContent .= 'Error';
-                    else
+                    } else {
                         $menuContent .= 'OK';
+                    }
                     $menuContent .= '">';
                     $menuContent .= $this->_getObjectFlagHTML(
                         false,
@@ -526,13 +530,15 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                     $menuContent .= '</div>' . "\n";
                 }
                 if ($this->_displayFlagProtection) {
-                    if ($this->_flagProtectionLink != '')
+                    if ($this->_flagProtectionLink != '') {
                         $menuContent .= '<a href="' . $this->_flagProtectionLink . '">';
+                    }
                     $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                    if ($this->_flagProtection)
+                    if ($this->_flagProtection) {
                         $menuContent .= 'OK';
-                    else
+                    } else {
                         $menuContent .= 'Info';
+                    }
                     $menuContent .= '">';
                     $menuContent .= $this->_getObjectFlagHTML(
                         $this->_flagProtection,
@@ -541,17 +547,20 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                         $this->_flagProtectionText);
                     $menuContent .= $this->_translateInstance->getTranslate($this->_flagProtectionText);
                     $menuContent .= '</div>' . "\n";
-                    if ($this->_flagProtectionLink != '')
+                    if ($this->_flagProtectionLink != '') {
                         $menuContent .= '</a>';
+                    }
                 }
                 if ($this->_displayFlagObfuscate) {
-                    if ($this->_flagObfuscateLink != '')
+                    if ($this->_flagObfuscateLink != '') {
                         $menuContent .= '<a href="' . $this->_flagObfuscateLink . '">';
+                    }
                     $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                    if ($this->_flagObfuscate)
+                    if ($this->_flagObfuscate) {
                         $menuContent .= 'OK';
-                    else
+                    } else {
                         $menuContent .= 'Info';
+                    }
                     $menuContent .= '">';
                     $menuContent .= $this->_getObjectFlagHTML(
                         $this->_flagObfuscate,
@@ -560,17 +569,20 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                         $this->_flagObfuscateText);
                     $menuContent .= $this->_translateInstance->getTranslate($this->_flagObfuscateText);
                     $menuContent .= '</div>' . "\n";
-                    if ($this->_flagObfuscateLink != '')
+                    if ($this->_flagObfuscateLink != '') {
                         $menuContent .= '</a>';
+                    }
                 }
                 if ($this->_displayFlagUnlocked) {
-                    if ($this->_flagUnlockedLink != '')
+                    if ($this->_flagUnlockedLink != '') {
                         $menuContent .= '<a href="' . $this->_flagUnlockedLink . '">';
+                    }
                     $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                    if ($this->_flagUnlocked)
+                    if ($this->_flagUnlocked) {
                         $menuContent .= 'OK';
-                    else
+                    } else {
                         $menuContent .= 'Info';
+                    }
                     $menuContent .= '">';
                     $menuContent .= $this->_getObjectFlagHTML(
                         $this->_flagUnlocked,
@@ -579,25 +591,28 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                         $this->_flagUnlockedText);
                     $menuContent .= $this->_translateInstance->getTranslate($this->_flagUnlockedText);
                     $menuContent .= '</div>' . "\n";
-                    if ($this->_flagUnlockedLink != '')
+                    if ($this->_flagUnlockedLink != '') {
                         $menuContent .= '</a>';
+                    }
                 }
                 if ($this->_displayFlagActivated) {
                     $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
-                    if ($this->_flagActivated)
+                    if ($this->_flagActivated) {
                         $menuContent .= 'OK';
-                    else
+                    } else {
                         $menuContent .= 'Info';
+                    }
                     $menuContent .= '">';
                     $menuContent .= $this->_getObjectFlagHTML(
                         $this->_flagActivated,
                         Displays::DEFAULT_ICON_LL,
                         $this->_flagActivatedText,
                         $this->_flagActivatedText);
-                    if ($this->_flagActivated)
+                    if ($this->_flagActivated) {
                         $menuContent .= $this->_translateInstance->getTranslate('::display:object:flag:activated');
-                    else
+                    } else {
                         $menuContent .= $this->_translateInstance->getTranslate('::display:object:flag:unactivated');
+                    }
                     $menuContent .= '</div>' . "\n";
                 }
                 if ($this->_flagMessage != '') {
@@ -723,9 +738,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
         $divObjectOpen = '';
         $divObjectClose = '';
         $objectContent = '';
-        if ($this->_sizeCSS == 'tiny')
+        if ($this->_sizeCSS == 'tiny') {
             $result = $titleLinkOpenName . '<span style="font-size:1em" class="objectTitleIconsInline">' . $titleMenuIcons . '</span>' . $this->_name . $titleLinkCloseName;
-        else {
+        } else {
             $divDisplayOpen = '<div class="layoutObject">' . "\n";
             $divDisplayClose = '</div>' . "\n";
             $divTitleOpen = ' <div class="objectTitle objectDisplay' . $this->_sizeCSS . ' objectTitle' . $this->_sizeCSS . ' objectDisplay' . $this->_sizeCSS . $this->_ratioCSS . '">' . "\n";
@@ -734,12 +749,15 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             $divTitleIconsClose = '</div>' . "\n";
             if ($this->_displayName) {
                 $padding = 0;
-                if ($this->_displayColor)
+                if ($this->_displayColor) {
                     $padding += 1;
-                if ($this->_displayIcon)
+                }
+                if ($this->_displayIcon) {
                     $padding += 1;
-                if ($this->_displayIconApp)
+                }
+                if ($this->_displayIconApp) {
                     $padding += 1;
+                }
                 $divTitleTextOpen = '  <div class="objectTitleText objectTitle' . $this->_sizeCSS . 'Text objectTitleText' . $padding . '">' . "\n";
                 $divTitleTextClose = '  </div>' . "\n";
                 $divTitleRefsOpen = '   <div class="objectTitleRefs objectTitle' . $this->_sizeCSS . 'Refs">';
@@ -750,8 +768,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                 $divTitleFlagsClose = '   </div>' . "\n";
                 $divTitleStatusOpen = '    <div class="objectTitleStatus">';
                 $divTitleStatusClose = '</div>' . "\n";
-                if ($this->_displayRefs && sizeof($this->_refs) > 0)
+                if ($this->_displayRefs && sizeof($this->_refs) > 0) {
                     $titleRefsContent = $this->_getObjectRefsHTML($this->_refs);
+                }
                 if ($this->_displayNID) {
                     $divTitleIdOpen = '    <div class="objectTitleID">';
                     $divTitleIdClose = '</div>' . "\n";
@@ -775,30 +794,35 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                             $this->_flagProtectionIcon->getID(),
                             $this->_flagProtectionText,
                             $this->_flagProtectionText);
-                        if ($this->_flagProtectionLink != '')
+                        if ($this->_flagProtectionLink != '') {
                             $titleFlagsContent .= '</a>';
+                        }
                     }
                     if ($this->_displayFlagObfuscate) {
-                        if ($this->_flagObfuscateLink != '')
+                        if ($this->_flagObfuscateLink != '') {
                             $titleFlagsContent .= '<a href="' . $this->_flagObfuscateLink . '">';
+                        }
                         $titleFlagsContent .= $this->_getObjectFlagHTML(
                             $this->_flagObfuscate,
                             $this->_flagObfuscateIcon->getID(),
                             $this->_flagObfuscateText,
                             $this->_flagObfuscateText);
-                        if ($this->_flagObfuscateLink != '')
+                        if ($this->_flagObfuscateLink != '') {
                             $titleFlagsContent .= '</a>';
+                        }
                     }
                     if ($this->_displayFlagUnlocked) {
-                        if ($this->_flagUnlockedLink != '')
+                        if ($this->_flagUnlockedLink != '') {
                             $titleFlagsContent .= '<a href="' . $this->_flagUnlockedLink . '">';
+                        }
                         $titleFlagsContent .= $this->_getObjectFlagHTML(
                             $this->_flagUnlocked,
                             $this->_flagUnlockedIcon->getID(),
                             $this->_flagUnlockedText,
                             $this->_flagUnlockedText);
-                        if ($this->_flagUnlockedLink != '')
+                        if ($this->_flagUnlockedLink != '') {
                             $titleFlagsContent .= '</a>';
+                        }
                     }
                     if ($this->_displayFlagActivated) {
                         $titleFlagsContent .= $this->_getObjectFlagHTML(
@@ -807,11 +831,13 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                             '::display:object:flag:unactivated',
                             '::display:object:flag:activated');
                     }
-                    if ($this->_displayFlagEmotions)
+                    if ($this->_displayFlagEmotions) {
                         $titleFlagsContent .= $this->_getObjectFlagEmotionsHTML($this->_nid, false);
+                    }
                 }
-                if ($this->_displayStatus)
+                if ($this->_displayStatus) {
                     $titleStatusContent = $this->_status;
+                }
             }
             $titleContent = $titleLinkOpenImg . "\n" . $divTitleIconsOpen . $titleMenuIcons . $divTitleIconsClose . $titleLinkCloseImg . "\n";
             $titleContent .= $divTitleTextOpen;
@@ -842,8 +868,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                 $titleContent .= $divTitleMenuClose;
             }
 
-            if ($this->_displayContent)
+            if ($this->_displayContent) {
                 $objectContent = $this->_displayInstance->getDisplayObjectContent($this->_nid, $this->_sizeCSS, $this->_ratioCSS);
+            }
 
             // Prepare result to display.
             $result = $divDisplayOpen;
@@ -863,14 +890,17 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     protected function _solveConflicts():void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
             $this->_displayFlagProtection = false;
+        }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
             $this->_displayFlagObfuscate = false;
+        }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitJavaScript'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitJavaScript')) {
             $this->_displayJS = false;
+        }
 
         if ($this->_sizeCSS == 'Tiny') {
             $this->_displayLink2Refs = false;
@@ -900,8 +930,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
         if (!$this->_displayColor
             && !$this->_displayIcon
             && !$this->_displayIconApp
-        )
+        ) {
             $this->_displayActions = false;
+        }
 
         if (!$this->_displayName) {
             $this->_displayRefs = false;
@@ -909,26 +940,30 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             $this->_displayStatus = false;
         }
 
-        if (!$this->_configurationInstance->getOptionAsBoolean('displayEmotions'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('displayEmotions')) {
             $this->_displayFlagEmotions = false;
+        }
 
         if ($this->_sizeCSS == self::SIZE_TINY
             || $this->_sizeCSS == self::SIZE_SMALL
             || ($this->_sizeCSS == self::SIZE_MEDIUM && $this->_displayFlags)
             || !$this->_displayName
-        )
+        ) {
             $this->_displayNID = false;
+        }
     }
 
     protected function _getObjectColorHTML(): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_displayColor)
+        if (!$this->_displayColor) {
             return '';
+        }
 
         $colorInstance = new DisplayColor($this->_applicationInstance);
         $colorInstance->setNID($this->_nid);
-        if ($this->_name != '')
+        if ($this->_name != '') {
             $colorInstance->setName($this->_name);
+        }
         $colorInstance->setActionsID($this->_actionsID);
         $colorInstance->setEnableActions($this->_displayActions);
         $colorInstance->setSize($this->_sizeCSS);
@@ -938,22 +973,24 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     protected function _getObjectIconHTML(): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_displayIcon)
+        if (!$this->_displayIcon) {
             return '';
+        }
 
         if ($this->_displayIconApp) {
             $iconInstance = new DisplayIconApplication($this->_applicationInstance);
             $iconInstance->setNID($this->_nid);
-            if ($this->_appShortname != '')
+            if ($this->_appShortname != '') {
                 $iconInstance->setShortName($this->_appShortname);
-        }
-        else {
+            }
+        } else {
             $iconInstance = new DisplayIcon($this->_applicationInstance);
             $iconInstance->setNID($this->_nid);
             $iconInstance->setIcon($this->_icon);
         }
-        if ($this->_name != '')
+        if ($this->_name != '') {
             $iconInstance->setName($this->_name);
+        }
         $iconInstance->setActionsID($this->_actionsID);
         $iconInstance->setEnableActions($this->_displayActions);
         $iconInstance->setSize($this->_sizeCSS);
@@ -973,15 +1010,17 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
         // FIXME add $this->_displayLink2Refs support.
         $result = '';
 
-        if (sizeof($list) == 0)
+        if (sizeof($list) == 0) {
             return '';
+        }
 
         $size = sizeof($list);
         $count = 0;
 
         foreach ($list as $object) {
-            if (is_string($object) && Node::checkNID($object))
+            if (is_string($object) && Node::checkNID($object)) {
                 $object = $this->_cacheInstance->newNodeByType($object);
+            }
             if (! is_a($object, 'Nebule\Library\Node') || $object->getID() === '0') {
                 $this->_metrologyInstance->addLog('not a node', Metrology::LOG_LEVEL_ERROR, __METHOD__, '34ef9500');
                 continue;
@@ -989,14 +1028,17 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             $htLink = $this->_displayInstance->prepareDefaultObjectOrGroupOrEntityHtlink($object);
             $color = $this->_displayInstance->prepareObjectColor($object);
             $icon = '';
-            if ($size < 11)
+            if ($size < 11) {
                 $icon = $this->_displayInstance->prepareObjectFace($object);
+            }
             $name = '';
-            if ($size < 3)
+            if ($size < 3) {
                 $name = $this->_displayInstance->truncateName($object->getFullName('all'));
+            }
             $result .= $this->_displayInstance->convertHypertextLink($color . $icon . $name, $htLink);
-            if ($size < 11)
+            if ($size < 11) {
                 $result .= ' ';
+            }
 
             $count++;
             if ($count > 30) {
@@ -1023,13 +1065,15 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
         $result = '';
 
         $image = $this->_displayInstance->prepareIcon($image);
-        if ($on)
+        if ($on) {
             $desc = $this->_translateInstance->getTranslate($descOn);
-        else
+        } else {
             $desc = $this->_translateInstance->getTranslate($descOff);
+        }
         $result .= '<img title="' . $desc . '" ';
-        if ($on)
+        if ($on) {
             $result .= 'class="objectFlagOn" ';
+        }
         $result .= 'alt="[C]" src="' . $image . '" />';
 
         return $result;
@@ -1046,8 +1090,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     protected function _getObjectFlagEmotionsHTML(Node $object, bool $counts = false): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Vérifie si les émotions doivent être affichées.
-        if (!$this->_configurationInstance->getOptionUntyped('displayEmotions'))
+        if (!$this->_configurationInstance->getOptionUntyped('displayEmotions')) {
             return '';
+        }
         $result = '';
 
         $listEmotions = array(
@@ -1111,16 +1156,18 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()
                 && $this->_configurationInstance->getOptionAsBoolean('permitWrite')
                 && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-            )
+            ) {
                 $result .= $this->_displayInstance->convertHypertextLink($icon, $httpLink);
-            else
+            } else {
                 $result .= $icon;
+            }
 
             // Détermine le nombre d'entités qui ont marqué cette émotion.
             if ($counts) {
                 $count = $object->getMarkEmotionSize($emotion, 'all');
-                if ($count > 0)
+                if ($count > 0) {
                     $result .= $count . ' ';
+                }
             }
         }
 
@@ -1155,50 +1202,56 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     public function setActionsID(string $id = ''): void
     {
-        if ($id == '')
+        if ($id === '') {
             $this->_actionsID = bin2hex($this->_nebuleInstance->getCryptoInstance()->getRandom(8, Crypto::RANDOM_PSEUDO));
-        else
+        } else {
             $this->_actionsID = trim((string)htmlspecialchars($id));
+        }
 
-        if ($this->_actionsID != '')
+        if ($this->_actionsID != '') {
             $this->_displayActions = true;
+        }
     }
 
     public function setEnableLink(bool $enable = true): void { $this->_displayLink = $enable; }
 
     public function setEnableJS(bool $enable = true): void {
-        if ($this->_configurationInstance->getOptionAsBoolean('permitJavaScript'))
+        if ($this->_configurationInstance->getOptionAsBoolean('permitJavaScript')) {
             $this->_displayJS = $enable;
-        else
+        } else {
             $this->_displayJS = false;
+        }
     }
     
     public function setType(string $type = ''): void {
-        if ($this->_nid !== null && $type == '')
+        if ($this->_nid !== null && $type === '') {
             $this->_type = $this->_nid->getType($this->_social);
-        else
+        } else {
             $this->_type = trim((string)htmlspecialchars($type));
+        }
     }
     
     public function setName(string $name = ''): void {
-        if ($name != '')
+        if ($name !== '') {
             $this->_name = trim((string)htmlspecialchars($name));
-        elseif ($this->_nid !== null) {
-            if ($this->_displayIconApp)
+        } elseif ($this->_nid !== null) {
+            if ($this->_displayIconApp) {
                 $this->_name = $this->_nid->getName($this->_social);
-            else
+            } else {
                 $this->_name = $this->_nid->getFullName($this->_social);
+            }
         }
     }
 
     public function setAppShortName(string $name): void {
-        if ($name != '')
+        if ($name !== '') {
             $this->_appShortname = trim((string)htmlspecialchars($name));
-        elseif ($this->_nid !== null) {
-            if ($this->_displayIconApp)
+        } elseif ($this->_nid !== null) {
+            if ($this->_displayIconApp) {
                 $this->_appShortname = $this->_nid->getSurname($this->_social);
-            else
+            } else {
                 $this->_appShortname = '';
+            }
         }
     }
 
@@ -1208,8 +1261,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     public function setLink(string $link): void { $this->_link = trim((string)filter_var($link, FILTER_SANITIZE_URL)); }
 
     public function setEnableFlagProtection(bool $enable): void {
-        if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject'))
+        if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
             $this->_displayFlagProtection = $enable;
+        }
         
         if ($enable) {
             $this->_flagProtectionIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_LINK_LK));
@@ -1222,18 +1276,18 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     }
 
     protected function _setFlagProtection(): void {
-        if ($this->_flagProtection)
+        if ($this->_flagProtection) {
             $this->_flagProtectionText = '::display:object:flag:protected';
-        else
+        } else {
             $this->_flagProtectionText = '::display:object:flag:unprotected';
+        }
     }
 
     public function setFlagProtectionIcon(?Node $oid): void {
         if ($oid === null) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid=null', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagProtectionIcon = null;
-        }
-        elseif ($oid->getID() != '0' && is_a($oid, 'Nebule\Library\Node') && $oid->checkPresent()) {
+        } elseif ($oid->getID() != '0' && is_a($oid, 'Nebule\Library\Node') && $oid->checkPresent()) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set ' . get_class($oid) . ' oid=' . $oid->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagProtectionIcon = $oid;
         }
@@ -1243,8 +1297,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     public function setFlagProtectionLink(string $link): void { $this->_flagProtectionLink = trim((string)filter_var($link, FILTER_SANITIZE_URL)); }
 
     public function setEnableFlagObfuscate(bool $enable = true): void {
-        if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink'))
+        if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
             $this->_displayFlagObfuscate = $enable;
+        }
 
         if ($enable) {
             $this->_flagObfuscateIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_LINK_LC));
@@ -1257,18 +1312,18 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     }
 
     protected function _setFlagObfuscate(): void {
-        if ($this->_flagObfuscate)
+        if ($this->_flagObfuscate) {
             $this->_flagObfuscateText = '::display:object:flag:obfuscated';
-        else
+        } else {
             $this->_flagObfuscateText = '::display:object:flag:unobfuscated';
+        }
     }
 
     public function setFlagObfuscateIcon(?Node $oid): void {
         if ($oid === null) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid=null', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagObfuscateIcon = null;
-        }
-        elseif ($oid->getID() != '0' && is_a($oid, 'Nebule\Library\Node') && $oid->checkPresent()) {
+        } elseif ($oid->getID() != '0' && is_a($oid, 'Nebule\Library\Node') && $oid->checkPresent()) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set ' . get_class($oid) . ' oid=' . $oid->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagObfuscateIcon = $oid;
         }
@@ -1286,8 +1341,9 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     public function setEnableFlagUnlocked(bool $enable = true): void {
         $this->_displayFlagUnlocked = $enable;
-        if ($enable)
+        if ($enable) {
             $this->_flagUnlockedIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_KEY));
+        }
     }
 
     public function setFlagUnlocked(bool $enable): void {
@@ -1296,18 +1352,18 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     }
 
     protected function _setFlagUnlocked(): void {
-        if ($this->_flagUnlocked)
+        if ($this->_flagUnlocked) {
             $this->_flagUnlockedText = '::display:object:flag:unlocked';
-        else
+        } else {
             $this->_flagUnlockedText = '::display:object:flag:locked';
+        }
     }
 
     public function setFlagUnlockedIcon(?Node $oid): void {
         if ($oid === null) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid=null', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagUnlockedIcon = null;
-        }
-        elseif ($oid->getID() != '0' && is_a($oid, 'Nebule\Library\Node') && $oid->checkPresent()) {
+        } elseif ($oid->getID() != '0' && is_a($oid, 'Nebule\Library\Node') && $oid->checkPresent()) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set ' . get_class($oid) . ' oid=' . $oid->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagUnlockedIcon = $oid;
         }
@@ -1333,10 +1389,11 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     }
 
     protected function _setActivated(): void {
-        if ($this->_flagActivated)
+        if ($this->_flagActivated) {
             $this->_flagActivatedText = '::display:object:flag:activated';
-        else
+        } else {
             $this->_flagActivatedText = '::display:object:flag:unactivated';
+        }
     }
     
     public function setActivatedText(string $text): void { $this->_flagActivatedText = trim((string)htmlspecialchars($text)); }
@@ -1347,34 +1404,35 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     }
 
     protected function _setFlagState(): void {
-        if ($this->_nid === null)
+        if ($this->_nid === null) {
             $this->setFlagState('n');
-        elseif ($this->_nid->getMarkDanger())
+        } elseif ($this->_nid->getMarkDanger()) {
             $this->setFlagState('e');
-        elseif ($this->_nid->getMarkWarning())
+        } elseif ($this->_nid->getMarkWarning()) {
             $this->setFlagState('w');
-        elseif ($this->_nebuleInstance->getIsRID($this->_nid->getID()))
+        } elseif ($this->_nebuleInstance->getIsRID($this->_nid->getID())) {
             $this->setFlagState('r');
-        elseif ($this->_nid->checkPresent())
+        } elseif ($this->_nid->checkPresent()) {
             $this->setFlagState('o');
-        else
+        } else {
             $this->setFlagState('n');
+        }
     }
 
     public function setFlagState(string $state): void {
-        if ($state == 'e') {
+        if ($state === 'e') {
             $this->_flagState = 'e';
             $this->_flagStateIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_INFO_ERROR));
             $this->_flagStateText = '::display:content:errorBan';
-        } elseif ($state == 'w') {
+        } elseif ($state === 'w') {
             $this->_flagState = 'w';
             $this->_flagStateIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_INFO_WARN));
             $this->_flagStateText = '::display:content:warningTaggedWarning';
-        } elseif ($state == 'r') {
+        } elseif ($state === 'r') {
             $this->_flagState = 'r';
             $this->_flagStateIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_INFO_WARN));
             $this->_flagStateText = '::display:content:notAnObject';
-        } elseif ($state == 'o') {
+        } elseif ($state === 'o') {
             $this->_flagState = 'o';
             $this->_flagStateIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_INFO_OK));
             $this->_flagStateText = '::display:content:OK';
@@ -1390,13 +1448,15 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     public function setEnableStatus(bool $enable = true): void { $this->_displayStatus = $enable; }
 
     public function setStatus(string $status): void {
-        if ($status == '')
+        if ($status === '') {
             $this->_status = $this->_translateInstance->getTranslate($this->_type);
-        else
+        } else {
             $this->_status = $this->_translateInstance->getTranslate(trim((string)htmlspecialchars($status)));
+        }
         
-        if ($this->_status == '')
+        if ($this->_status == '') {
                 $this->_displayStatus = false;
+        }
     }
 
     public function setFlagMessage(string $text): void {
@@ -1406,16 +1466,16 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     public function setFlagMessageList(array $list): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('set flag message list', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        foreach ($list as $value)
+        foreach ($list as $value) {
             $this->_flagMessageList[] = trim((string)htmlspecialchars($value));
+        }
     }
 
     public function setFlagTargetObject(?Node $nid): void {
         if ($nid === null) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set nid=null', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagTargetObject = null;
-        }
-        elseif ($nid->getID() != '0' && is_a($nid, 'Nebule\Library\Node')) {
+        } elseif ($nid->getID() != '0' && is_a($nid, 'Nebule\Library\Node')) {
 //            $this->_nebuleInstance->getMetrologyInstance()->addLog('set ' . get_class($nid) . ' nid=' . $nid->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
             $this->_flagTargetObject = $nid;
         }
@@ -1423,59 +1483,63 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     public function setEnableSelfHook(bool $enable = true): void {
         $this->_displaySelfHook = $enable;
-        if ($enable)
+        if ($enable) {
             $this->_setSelfHookName();
+        }
     }
 
     protected function _setSelfHookName(): void {
-        if (is_a($this->_nid, 'Nebule\Library\Entity'))
+        if (is_a($this->_nid, 'Nebule\Library\Entity')) {
             $this->_selfHookName = 'selfMenuEntity';
-        elseif (is_a($this->_nid, 'Nebule\Library\Conversation'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Conversation')) {
             $this->_selfHookName = 'selfMenuConversation';
-        elseif (is_a($this->_nid, 'Nebule\Library\Group'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Group')) {
             $this->_selfHookName = 'selfMenuGroup';
-        elseif (is_a($this->_nid, 'Nebule\Library\Transaction'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Transaction')) {
             $this->_selfHookName = 'selfMenuTransaction';
-        elseif (is_a($this->_nid, 'Nebule\Library\Wallet'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Wallet')) {
             $this->_selfHookName = 'selfMenuWallet';
-        elseif (is_a($this->_nid, 'Nebule\Library\Token'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Token')) {
             $this->_selfHookName = 'selfMenuToken';
-        elseif (is_a($this->_nid, 'Nebule\Library\TokenPool'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\TokenPool')) {
             $this->_selfHookName = 'selfMenuTokenPool';
-        elseif (is_a($this->_nid, 'Nebule\Library\Currency'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Currency')) {
             $this->_selfHookName = 'selfMenuCurrency';
-        else
+        } else {
             $this->_selfHookName = 'selfMenuObject';
+        }
     }
 
     public function setSelfHookName(string $name): void { $this->_selfHookName = trim((string)htmlspecialchars($name)); }
 
     public function setEnableTypeHook(bool $enable = true): void {
         $this->_displayTypeHook = $enable;
-        if ($enable)
+        if ($enable) {
             $this->_setTypeHookName();
+        }
     }
 
     protected function _setTypeHookName(): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ' . $this->_nid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (is_a($this->_nid, 'Nebule\Library\Entity'))
+        if (is_a($this->_nid, 'Nebule\Library\Entity')) {
             $this->_typeHookName = 'typeMenuEntity';
-        elseif (is_a($this->_nid, 'Nebule\Library\Conversation'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Conversation')) {
             $this->_typeHookName = 'typeMenuConversation';
-        elseif (is_a($this->_nid, 'Nebule\Library\Group'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Group')) {
             $this->_typeHookName = 'typeMenuGroup';
-        elseif (is_a($this->_nid, 'Nebule\Library\Transaction'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Transaction')) {
             $this->_typeHookName = 'typeMenuTransaction';
-        elseif (is_a($this->_nid, 'Nebule\Library\Wallet'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Wallet')) {
             $this->_typeHookName = 'typeMenuWallet';
-        elseif (is_a($this->_nid, 'Nebule\Library\Token'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Token')) {
             $this->_typeHookName = 'typeMenuToken';
-        elseif (is_a($this->_nid, 'Nebule\Library\TokenPool'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\TokenPool')) {
             $this->_typeHookName = 'typeMenuTokenPool';
-        elseif (is_a($this->_nid, 'Nebule\Library\Currency'))
+        } elseif (is_a($this->_nid, 'Nebule\Library\Currency')) {
             $this->_typeHookName = 'typeMenuCurrency';
-        else
+        } else {
             $this->_typeHookName = 'typeMenuObject';
+        }
     }
 
     public function setTypeHookName(string $name): void { $this->_typeHookName = trim((string)htmlspecialchars($name)); }

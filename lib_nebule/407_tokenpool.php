@@ -68,11 +68,13 @@ class TokenPool extends Currency implements nodeInterface
             $this->_isNew = false;
             return;
         }
-        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node'))
+        if (is_a($this->_entitiesInstance, 'Nebule\Library\Node')) {
             $this->_cacheCurrentEntityUnlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
+        }
 
-        if ($this->_id != '0')
+        if ($this->_id != '0') {
             $this->_loadTokenPool($this->_id);
+        }
     }
 
     /**
@@ -135,8 +137,9 @@ class TokenPool extends Currency implements nodeInterface
             || (get_class($this) != 'TokenPool'
                 && get_class($this) != 'Nebule\Library\TokenPool'
             )
-        )
+        ) {
             return false;
+        }
 
         // Vérifie que l'on puisse créer un sac de jetons.
         if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')

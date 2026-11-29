@@ -218,10 +218,11 @@ h1 {
                 <p>
                     <?php
                     $name = $this->_entitiesInstance->getServerEntityInstance()->getFullName();
-                    if ($name != $this->_entitiesInstance->getServerEntityEID())
+                    if ($name != $this->_entitiesInstance->getServerEntityEID()) {
                         echo $name;
-                    else
+                    } else {
                         echo '/';
+                    }
                     echo '<br />' . $this->_entitiesInstance->getServerEntityEID();
                     ?>
                 </p>
@@ -251,8 +252,9 @@ h1 {
     protected function _displayFooter(): void
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
-        if (strpos(Application::APPLICATION_WEBSITE, '://') === false)
+        if (strpos(Application::APPLICATION_WEBSITE, '://') === false) {
             $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+        }
 
         ?>
 

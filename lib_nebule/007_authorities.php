@@ -193,10 +193,12 @@ class Authorities extends Functions
             $this->_localAuthoritiesInstances[$item] =$this->_codeAuthoritiesInstance[$item];
             $this->_localAuthoritiesSigners[$item] = $this->_puppetmasterID;
         }
-        foreach ($this->_directoryAuthoritiesID as $item)
+        foreach ($this->_directoryAuthoritiesID as $item) {
             $this->_specialEntitiesID[$item] = $item;
-        foreach ($this->_timeAuthoritiesID as $item)
+        }
+        foreach ($this->_timeAuthoritiesID as $item) {
             $this->_specialEntitiesID[$item] = $item;
+        }
     }
 
     public function setServerEntityAsAuthorities(Entity $instance): void {
@@ -236,8 +238,9 @@ class Authorities extends Functions
      */
     public function setLinkedLocalAuthorities(Entities $entitiesInstance): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->getOptionAsBoolean('permitLocalSecondaryAuthorities'))
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitLocalSecondaryAuthorities')) {
             return;
+        }
 
         $refAuthority = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE);
 

@@ -79,12 +79,14 @@ class ModuleGalleries extends Module {
         $this->_unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
         $this->_socialClass = $this->getFilterInput(Displays::COMMAND_SOCIAL, FILTER_FLAG_ENCODE_LOW);
         $this->_getCurrentItem(self::COMMAND_SELECT_GALLERY, 'Gallery', $this->_instanceCurrentGallery);
-        if (! is_a($this->_instanceCurrentGallery, 'Nebule\Library\Group') || $this->_instanceCurrentGallery->getID() == '0')
+        if (! is_a($this->_instanceCurrentGallery, 'Nebule\Library\Group') || $this->_instanceCurrentGallery->getID() == '0') {
             $this->_instanceCurrentGallery = null;
+        }
         if (is_a($this->_instanceCurrentGallery, 'Nebule\Library\Group')) {
             $this->_getCurrentItem(self::COMMAND_SELECT_FOLDER, 'Folder', $this->_instanceCurrentFolder, $this->_instanceCurrentGallery->getID());
-            if (!is_a($this->_instanceCurrentFolder, 'Nebule\Library\Group') || $this->_instanceCurrentFolder->getID() == '0')
+            if (!is_a($this->_instanceCurrentFolder, 'Nebule\Library\Group') || $this->_instanceCurrentFolder->getID() == '0') {
                 $this->_instanceCurrentFolder = $this->_instanceCurrentGallery;
+            }
         }
         $this->_getCurrentItemFounders($this->_instanceCurrentGallery);
         $this->_getCurrentItemSocialList($this->_instanceCurrentGallery);
@@ -93,13 +95,15 @@ class ModuleGalleries extends Module {
     }
 
     protected function _setPath(): void {
-        if ($this->_instanceCurrentGallery === null)
+        if ($this->_instanceCurrentGallery === null) {
             return;
+        }
         $cache = $this->_sessionInstance->getSessionStore('module:galleries:path');
-        if (is_array($cache))
+        if (is_array($cache)) {
             $this->_path = $cache;
-        else
+        } else {
             $this->_path = array(0 => $this->_instanceCurrentGallery->getID());
+        }
         if ($this->_instanceCurrentFolder->getID() != $this->_instanceCurrentGallery->getID()) {
             $inPath = false;
             foreach ($this->_path as $i => $nid) {
@@ -107,11 +111,13 @@ class ModuleGalleries extends Module {
                     $inPath = true;
                     continue;
                 }
-                if ($inPath)
+                if ($inPath) {
                     unset($this->_path[$i]);
+                }
             }
-            if (!$inPath)
+            if (!$inPath) {
                 $this->_path[] = $this->_instanceCurrentFolder->getID();
+            }
         } else
             $this->_path = array(0 => $this->_instanceCurrentGallery->getID());
         $this->_sessionInstance->setSessionStore('module:galleries:path', $this->_path);
@@ -122,8 +128,9 @@ class ModuleGalleries extends Module {
     public function getHookList(string $hookName, ?\Nebule\Library\Node $instance = null):array {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->_applicationInstance->getCurrentObjectID();
-        if ($instance !== null)
+        if ($instance !== null) {
             $nid = $instance->getID();
+        }
         $hookArray = $this->getCommonHookList($hookName, $nid, 'Galleries', 'Gallery');
 
         switch ($hookName) {
@@ -181,8 +188,9 @@ class ModuleGalleries extends Module {
 
             case 'typeGallery':
                 $rootID = $nid;
-                if ($this->_instanceCurrentGallery !== null)
+                if ($this->_instanceCurrentGallery !== null) {
                     $rootID = $this->_instanceCurrentGallery->getID();
+                }
                 $hookArray[] = array(
                     'name' => '::seeTheGallery',
                     'icon' => $this::MODULE_LOGO,
@@ -245,8 +253,9 @@ class ModuleGalleries extends Module {
 
             case 'typeFolder':
                 $rootID = $nid;
-                if ($this->_instanceCurrentGallery !== null)
+                if ($this->_instanceCurrentGallery !== null) {
                     $rootID = $this->_instanceCurrentGallery->getID();
+                }
                 $hookArray[] = array(
                     'name' => '::seeTheFolder',
                     'icon' => $this::MODULE_LOGO,
@@ -276,8 +285,9 @@ class ModuleGalleries extends Module {
 
             case 'typeFile':
                 $rootID = $nid;
-                if ($this->_instanceCurrentGallery !== null)
+                if ($this->_instanceCurrentGallery !== null) {
                     $rootID = $this->_instanceCurrentGallery->getID();
+                }
                 if ($this->_instanceCurrentFolder != null) {
                     $hookArray[] = array(
                         'name' => '::removeFile',
@@ -305,8 +315,9 @@ class ModuleGalleries extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         switch ($hookName) {
             case 'displayGalleries':
-                if (!\Nebule\Library\Node::checkNID($item))
+                if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
+                }
                 $instanceIcon = $this->_cacheInstance->newNode($this::MODULE_REGISTERED_ICONS[1]);
                 $node = $this->_cacheInstance->newGroup($item);
                 //$instance = new \Nebule\Library\DisplayObjectSquare($this->_applicationInstance);
@@ -337,8 +348,9 @@ class ModuleGalleries extends Module {
                 return $instance;
                 //break;
             case 'displayFolderMembers':
-                if (!\Nebule\Library\Node::checkNID($item))
+                if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
+                }
                 if ($this->_listTypes[$item] == 'folder') {
                     $instanceIcon = $this->_cacheInstance->newNode($this::MODULE_REGISTERED_ICONS[1]);
                     $node = $this->_cacheInstance->newNode($item);
@@ -362,8 +374,9 @@ class ModuleGalleries extends Module {
                     $instance->setEnableFlagState(false);
                     $instance->setEnableFlagProtection(false);
                     $instance->setEnableFlagObfuscate(true);
-                    if (isset($this->_listObfuscated[$item]))
+                    if (isset($this->_listObfuscated[$item])) {
                         $instance->setFlagObfuscate($this->_listObfuscated[$item]);
+                    }
                     $instance->setEnableContent(false);
                     $instance->setEnableJS(true);
                     if (sizeof($this->_listSigners[$item]) != 0) {
@@ -395,8 +408,9 @@ class ModuleGalleries extends Module {
                     $instance->setEnableFlagState(true);
                     $instance->setEnableFlagProtection(true);
                     $instance->setEnableFlagObfuscate(true);
-                    if (isset($this->_listObfuscated[$item]))
+                    if (isset($this->_listObfuscated[$item])) {
                         $instance->setFlagObfuscate($this->_listObfuscated[$item]);
+                    }
                     $instance->setEnableContent(true);
                     $instance->setEnableJS(true);
                     if (sizeof($this->_listSigners[$item]) != 0) {
@@ -420,10 +434,11 @@ class ModuleGalleries extends Module {
     public function displayModule(): void {
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0')
+                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0') {
                     $this->_displayItem('Gallery');
-                else
+                } else {
                     $this->_displayListItems('Gallery', 'Galleries');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[2]:
                 $this->_displayItemCreateForm('Gallery');
@@ -467,10 +482,11 @@ class ModuleGalleries extends Module {
                 $this->_display_InlineMyItems('Galleries');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0')
+                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0') {
                     $this->_display_InlineGallery();
-                else
+                } else {
                     $this->_display_InlineMyItems('Galleries');
+                }
                 break;
             case $this::MODULE_REGISTERED_VIEWS[7]:
                 $this->_display_InlineRightsItem('Gallery');
@@ -483,12 +499,15 @@ class ModuleGalleries extends Module {
     protected function _preDisplayItem(): void { $this->_displayPath(); }
     protected function _displayPath(): void {
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        if ($this->_instanceCurrentItem === null)
+        if ($this->_instanceCurrentItem === null) {
             return;
-        if ($this->_socialClass == '')
+        }
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
-        if (! $this->_instanceCurrentItem->getMarkClosed())
+        }
+        if (! $this->_instanceCurrentItem->getMarkClosed()) {
             $this->_socialClass = 'all';
+        }
         foreach ($this->_path as $nid) {
             $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $instancePath = $this->_cacheInstance->newGroup($nid);
@@ -522,11 +541,13 @@ class ModuleGalleries extends Module {
             return;
         }
 
-        if ($this->_socialClass == '')
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
+        }
         $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-        if (! $this->_instanceCurrentItem->getMarkClosed())
+        if (! $this->_instanceCurrentItem->getMarkClosed()) {
             $this->_socialClass = 'all';
+        }
         $memberLinks = $this->_instanceCurrentItem->getListMembersLinks($this->_socialClass, $this->_currentItemWritersList);
 
         $list = array();
@@ -538,10 +559,11 @@ class ModuleGalleries extends Module {
             $list[$nid] = $nid;
             $this->_listSigners[$nid] = $link->getSignersEID();
             $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
-            if ($instance->getIsGroup($this->_socialClass, $this::FOLDER_CONTEXT))
+            if ($instance->getIsGroup($this->_socialClass, $this::FOLDER_CONTEXT)) {
                 $this->_listTypes[$nid] = 'folder';
-            else
+            } else {
                 $this->_listTypes[$nid] = 'object';
+            }
         }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
@@ -590,7 +612,7 @@ class ModuleGalleries extends Module {
             $instance->setIconRID(\Nebule\Library\DisplayItemIconMessage::ICON_WARN_RID);
             $instanceList->addItem($instance);
 
-            if ($this::RESTRICTED_CONTEXT != '') {
+            if ($this::RESTRICTED_CONTEXT !== '') {
                 $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
                 $instance->setMessage('::limitedType', $this->_translateInstance->getTranslate('::' . $this::RESTRICTED_TYPE));
                 $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
@@ -779,14 +801,17 @@ class ModuleGalleries extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $itemsNID = array();
         $this->_listSigners = array();
-        if ($this->_socialClass == '')
+        if ($this->_socialClass == '') {
             $this->_socialClass = 'onlist';
+        }
         foreach ($links as $link) {
             $nid = $link->getParsed()['bl/rl/nid1'];
-            if (!$this->_filterItemByType($nid))
+            if (!$this->_filterItemByType($nid)) {
                 continue;
-            if ($link->getObfuscated())
+            }
+            if ($link->getObfuscated()) {
                 $this->_listObfuscated[$nid] = true;
+            }
             $itemsNID[$nid] = $nid;
             $this->_listSigners[$nid] = $link->getSignersEID();
         }

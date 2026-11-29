@@ -3795,8 +3795,7 @@ A/CapmlvcgYJIcRG/D8Y9FDJ9lYevAAAAABJRU5ErkJggg==',
                     $nebuleInstance->getMetrologyInstance()->addLog('ok ref icon node nid=' . $instanceNode->getID(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ea79ccf9');
                     echo '+';
                     $instanceNode->setName($name);
-                }
-                else {
+                } else {
                     $nebuleInstance->getMetrologyInstance()->addLog('error ref icon node nid=' . $instanceNode->getID(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '3bbc8d4f');
                     echo 'E';
                     $ok = false;
@@ -3818,8 +3817,9 @@ A/CapmlvcgYJIcRG/D8Y9FDJ9lYevAAAAABJRU5ErkJggg==',
         foreach ( References::OBJ_IMG as $name => $content) {
             $instance = new Node($nebuleInstance, '0');
             $decoded = (string)base64_decode($content, false);
-            if (!$instance->setContent($decoded))
+            if (!$instance->setContent($decoded)) {
                 $ok = false;
+            }
 
             $reference = $nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE);
             if (References::REF_IMG[$name] != '') {
