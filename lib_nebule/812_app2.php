@@ -10,22 +10,21 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class App2 extends App0
-{
-    const APPLICATION_NAME = 'autent';
-    const APPLICATION_SURNAME = 'nebule/autent';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
-    const APPLICATION_CODING = 'application/x-httpd-php';
+class App2 extends App0 {
+    public const APPLICATION_NAME = 'autent';
+    public const APPLICATION_SURNAME = 'nebule/autent';
+    public const APPLICATION_AUTHOR = 'Projet nebule';
+    public const APPLICATION_VERSION = '020261201';
+    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    public const APPLICATION_CODING = 'application/x-httpd-php';
 
     public function display(): void
     {
         global $nebuleServerEntity;
 
-        $this->_metrologyInstance->log_reopen('app2');
+        \Nebule\Library\Metrology::log_reopen('app2');
         $this->_metrologyInstance->addLog('Loading', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb4450a2');
 
         if (filter_has_var(INPUT_GET, References::COMMAND_APPLICATION_BACK)) {
@@ -39,7 +38,7 @@ class App2 extends App0
             $this->_metrologyInstance->addLog('input ' . References::COMMAND_SWITCH_GHOST . ' ask use entity eid=' . $argEnt, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '425694ce');
         } else
             $argEnt = $nebuleServerEntity;
-        $argLogout = (filter_has_var(INPUT_GET, Displays::COMMAND_DISPLAY_VIEW) && $this->getFilterInput(Displays::COMMAND_DISPLAY_VIEW, FILTER_FLAG_ENCODE_LOW) == References::COMMAND_AUTH_ENTITY_LOGOUT);
+        $argLogout = (filter_has_var(INPUT_GET, Displays::COMMAND_DISPLAY_VIEW) && $this->getFilterInput(Displays::COMMAND_DISPLAY_VIEW, FILTER_FLAG_ENCODE_LOW) === References::COMMAND_AUTH_ENTITY_LOGOUT);
         $args = '?' . References::COMMAND_SWITCH_APPLICATION . '=' . References::DEFAULT_REDIRECT_AUTH_APP;
         $args .= '&' . References::COMMAND_APPLICATION_BACK . '=' . $argBack;
         $args .= '&' . References::COMMAND_SWITCH_GHOST . '=' . $argEnt;

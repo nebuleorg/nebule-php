@@ -10,28 +10,27 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class App0 extends Functions
-{
-    const APPLICATION_NAME = 'defolt';
-    const APPLICATION_SURNAME = 'nebule/defolt';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
-    const APPLICATION_CODING = 'application/x-httpd-php';
+class App0 extends Functions {
+    public const APPLICATION_NAME = 'defolt';
+    public const APPLICATION_SURNAME = 'nebule/defolt';
+    public const APPLICATION_AUTHOR = 'Projet nebule';
+    public const APPLICATION_VERSION = '020261201';
+    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    public const APPLICATION_CODING = 'application/x-httpd-php';
 
-    const DEFAULT_FIRST_RELOAD_DELAY = 3000;
+    public const DEFAULT_FIRST_RELOAD_DELAY = 3000;
 
     public function display(): void
     {
-        $this->_metrologyInstance->log_reopen('app0');
+        \Nebule\Library\Metrology::log_reopen('app0');
         $this->_metrologyInstance->addLog('Loading', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '3a5c4178');
 
         echo 'CHK';
         ob_end_clean();
 
-        $this->_htmlHeader('defolt');
+        $this->_htmlHeader( self::APPLICATION_NAME);
         $this->_htmlTop();
 
         echo '<div class="layout-main">' . "\n";
@@ -52,7 +51,7 @@ class App0 extends Functions
         <html lang="">
     <head>
         <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-        <title><?php echo nebule::NEBULE_NAME;
+        <title><?php echo self::APPLICATION_SURNAME;
             if ($title !== '') {
                 echo ' - ' . $title;
             }
@@ -154,8 +153,7 @@ class App0 extends Functions
             input {
                 background: #ffffff;
                 color: #000000;
-                margin: 0;
-                margin-top: 5px;
+                margin: 5px 0 0;
                 border: 0;
                 box-shadow: none;
                 padding: 5px;
@@ -556,7 +554,7 @@ class App0 extends Functions
         $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1111c0de');
 
         $name = \Nebule\Bootstrap\ent_getFullName($nebuleServerEntity);
-        if ($name == $nebuleServerEntity) {
+        if ($name === $nebuleServerEntity) {
             $name = '/';
         }
         $defaultApp = '0';
@@ -584,7 +582,7 @@ class App0 extends Functions
     <div class="layout-footer">
         <div class="footer-center">
             <p>
-                <?php echo nebule::NEBULE_NAME; ?><br/>
+                <?php echo self::APPLICATION_SURNAME; ?><br/>
                 <?php echo nebule::NEBULE_VERSION; ?><br/>
                 (c) <?php echo nebule::NEBULE_LICENCE . ' ' . nebule::NEBULE_AUTHOR; ?> - <a
                     href="http://<?php echo nebule::NEBULE_WEBSITE; ?>" target="_blank"
@@ -608,7 +606,7 @@ class App0 extends Functions
         if ($ok) {
             ?>
 
-            &gt; <a onclick="javascript:window.location.reload();">reloading <?php echo nebule::NEBULE_NAME; ?></a> ...
+            &gt; <a onclick="javascript:window.location.reload();">reloading <?php echo self::APPLICATION_SURNAME; ?></a> ...
             <script type="text/javascript">
                 <!--
                 setTimeout(function () {
@@ -621,7 +619,7 @@ class App0 extends Functions
         ?>
 
             <button onclick="javascript:window.location.reload();">when ready,
-                reload <?php echo nebule::NEBULE_NAME; ?></button>
+                reload <?php echo self::APPLICATION_SURNAME; ?></button>
             <?php
         }
         echo "</div>\n";

@@ -10,20 +10,19 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class App9 extends App0
-{
-    const APPLICATION_NAME = 'app9';
-    const APPLICATION_SURNAME = 'nebule/app9';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
-    const APPLICATION_CODING = 'application/x-httpd-php';
+class App9 extends App0 {
+    public const APPLICATION_NAME = 'app9';
+    public const APPLICATION_SURNAME = 'nebule/app9';
+    public const APPLICATION_AUTHOR = 'Projet nebule';
+    public const APPLICATION_VERSION = '020261201';
+    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    public const APPLICATION_CODING = 'application/x-httpd-php';
 
     public function display(): void
     {
-        $this->_metrologyInstance->log_reopen('app9');
+        \Nebule\Library\Metrology::log_reopen('app9');
         $this->_metrologyInstance->addLog('Loading', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'df3680d3');
 
         echo 'CHK';
@@ -38,12 +37,12 @@ class App9 extends App0
 
         if ($this->getHaveInput(\Nebule\Library\References::COMMAND_SLEEP)) {
             $action = $this->getFilterInput(\Nebule\Library\References::COMMAND_SLEEP, FILTER_FLAG_NO_ENCODE_QUOTES);
-            if ($action == 'true' && !file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
+            if ($action === 'true' && !file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
                 if (file_put_contents(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE, 'sleep') === false) {
                     echo '<b>Error creating sleeping flag file!</b><br /><br />' . "\n";
                 }
             }
-            if ($action == 'false' && file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
+            if ($action === 'false' && file_exists(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE)) {
                 if (unlink(\Nebule\Library\References::OBJECTS_FOLDER . '/' . \Nebule\Library\References::INTERNAL_SLEEP_STATE) === false) {
                     echo '<b>Error removing sleeping flag file!</b><br /><br />' . "\n";
                 }
