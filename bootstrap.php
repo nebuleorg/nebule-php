@@ -12,7 +12,7 @@ use Nebule\Library\References;
 const BOOTSTRAP_NAME = 'bootstrap';
 const BOOTSTRAP_SURNAME = 'nebule/bootstrap';
 const BOOTSTRAP_AUTHOR = 'Project nebule';
-const BOOTSTRAP_VERSION = '020261201';
+const BOOTSTRAP_VERSION = '020261202';
 const BOOTSTRAP_LICENCE = 'GNU GPL v3 2010-2026';
 const BOOTSTRAP_WEBSITE = 'www.nebule.org';
 const BOOTSTRAP_CODING = 'application/x-httpd-php';
@@ -6953,7 +6953,7 @@ function bootstrap_firstDisplay10NeededObjects(): bool {
  */
 
 function bootstrap_displayRouter(): void {
-    global $bootstrapBreak, $needFirstSynchronization, $bootstrapInlineDisplay, $nebuleInstance;;
+    global $bootstrapBreak, $needFirstSynchronization, $bootstrapInlineDisplay, $nebuleInstance;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     // End of Web page buffering with a buffer erased before display important things.
@@ -6987,7 +6987,7 @@ function bootstrap_logMetrology(): void {
         $timers .= " $i=$v";
     }
 
-    if ($nebuleInstance instanceof \Nebule\Library\nebule && $nebuleInstance !== null) {
+    if ($nebuleInstance instanceof \Nebule\Library\nebule) {
         $caches = ' Lr=' . lib_getMetrology('lr') . '+' . $nebuleInstance?->getMetrologyInstance()->getLinkRead()
             . ' Lv=' . lib_getMetrology('lv') . '+' . $nebuleInstance?->getMetrologyInstance()->getLinkVerify()
             . ' Or=' . lib_getMetrology('or') . '+' . $nebuleInstance?->getMetrologyInstance()->getObjectRead()

@@ -14,7 +14,7 @@ class App4 extends App0 {
     public const APPLICATION_NAME = 'app4';
     public const APPLICATION_SURNAME = 'nebule/app4';
     public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261201';
+    public const APPLICATION_VERSION = '020261202';
     public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
     public const APPLICATION_WEBSITE = 'www.nebule.org';
     public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
@@ -70,7 +70,7 @@ class App4 extends App0 {
                     echo 'BL / RC=' . $parsedBloc['bl/rc'] . '<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RL=' . $parsedBloc['bl/rl/req'] . '>';
                     \Nebule\Bootstrap\bootstrap_echoLinkNID($parsedBloc['bl/rl/nid1'], $this->_seqNid($parsedBloc['bl/rl/nid1']));
                     $i = 2;
-                    while ($parsedBloc['bl/rl/nid'.$i] !== '') {
+                    while (isset($parsedBloc['bl/rl/nid'.$i]) && $parsedBloc['bl/rl/nid'.$i] !== '') {
                         echo '>';
                         \Nebule\Bootstrap\bootstrap_echoLinkNID($parsedBloc['bl/rl/nid'.$i], $this->_seqNid($parsedBloc['bl/rl/nid'.$i]));
                         $i++;

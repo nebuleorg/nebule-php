@@ -13,7 +13,7 @@ namespace Nebule\Library;
 class nebule {
     public const NEBULE_NAME = 'library';
     public const NEBULE_SURNAME = 'nebule/library';
-    public const NEBULE_VERSION = '020261201';
+    public const NEBULE_VERSION = '020261202';
     public const NEBULE_AUTHOR = 'Project nebule';
     public const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
     public const NEBULE_WEBSITE = 'http://www.nebule.org/';
@@ -488,7 +488,7 @@ class nebule {
         if (! Node::checkNID($type)) {
             $type = $this->getFromDataNID($type, References::REFERENCE_CRYPTO_HASH_ALGORITHM);
         }
-        if ($type === '0') {
+        if ($type === '0' || $type === '') {
             return array();
         }
 

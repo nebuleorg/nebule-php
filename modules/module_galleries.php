@@ -14,20 +14,20 @@ use Nebule\Library\Module;
  * @link www.nebule.org
  */
 class ModuleGalleries extends Module {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'glr';
-    const MODULE_DEFAULT_VIEW = 'galleries';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261129';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2025-2026';
-    const MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const MODULE_TYPE = 'Application';
+    public const MODULE_NAME = '::ModuleName';
+    public const MODULE_MENU_NAME = '::MenuName';
+    public const MODULE_COMMAND_NAME = 'glr';
+    public const MODULE_DEFAULT_VIEW = 'galleries';
+    public const MODULE_DESCRIPTION = '::ModuleDescription';
+    public const MODULE_VERSION = '020261202';
+    public const MODULE_AUTHOR = 'Projet nebule';
+    public const MODULE_LICENCE = 'GNU GLP v3 2025-2026';
+    public const MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
+    public const MODULE_HELP = '::ModuleHelp';
+    public const MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const MODULE_REGISTERED_VIEWS = array(
         'galleries',
         'gallery',
         'new_gallery',
@@ -41,7 +41,7 @@ class ModuleGalleries extends Module {
         'add_file',
         'upload_file',
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const MODULE_REGISTERED_ICONS = array(
         Displays::DEFAULT_ICON_LO,
         Displays::DEFAULT_ICON_LSTOBJ,
         Displays::DEFAULT_ICON_ADDOBJ,
@@ -52,19 +52,19 @@ class ModuleGalleries extends Module {
         Displays::DEFAULT_ICON_LX,
         Displays::DEFAULT_ICON_SYNOBJ,
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('list');
+    public const MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
+    public const MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const MODULE_APP_VIEW_LIST = array('list');
 
-    const RESTRICTED_TYPE = 'Gallery';
-    const RESTRICTED_CONTEXT = '583718a8303dbcb757a1d2acf463e2410c807ebd1e4f319d3a641d1a6686a096b018.none.272';
-    const FOLDER_CONTEXT = '967a0920b4091eda6c91a5234d0dc99a24b70c06740e24c8762995c6879a93b78c44.none.272';
-    const COMMAND_SELECT_GALLERY = 'glr';
-    const COMMAND_SELECT_ITEM = 'glr';
-    const COMMAND_SELECT_FOLDER = 'folder';
-    const COMMAND_ACTION_GET_GLR_NID = 'actiongetnid';
-    const COMMAND_ACTION_GET_GLR_URL = 'actiongeturl';
+    public const RESTRICTED_TYPE = 'Gallery';
+    public const RESTRICTED_CONTEXT = '583718a8303dbcb757a1d2acf463e2410c807ebd1e4f319d3a641d1a6686a096b018.none.272';
+    public const FOLDER_CONTEXT = '967a0920b4091eda6c91a5234d0dc99a24b70c06740e24c8762995c6879a93b78c44.none.272';
+    public const COMMAND_SELECT_GALLERY = 'glr';
+    public const COMMAND_SELECT_ITEM = 'glr';
+    public const COMMAND_SELECT_FOLDER = 'folder';
+    public const COMMAND_ACTION_GET_GLR_NID = 'actiongetnid';
+    public const COMMAND_ACTION_GET_GLR_URL = 'actiongeturl';
 
     protected ?\Nebule\Library\Group $_instanceCurrentGallery = null;
     protected ?\Nebule\Library\Group $_instanceCurrentFolder = null;
@@ -79,12 +79,12 @@ class ModuleGalleries extends Module {
         $this->_unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
         $this->_socialClass = $this->getFilterInput(Displays::COMMAND_SOCIAL, FILTER_FLAG_ENCODE_LOW);
         $this->_getCurrentItem(self::COMMAND_SELECT_GALLERY, 'Gallery', $this->_instanceCurrentGallery);
-        if (! is_a($this->_instanceCurrentGallery, 'Nebule\Library\Group') || $this->_instanceCurrentGallery->getID() == '0') {
+        if (!$this->_instanceCurrentGallery instanceof \Nebule\Library\Group || $this->_instanceCurrentGallery->getID() === '0') {
             $this->_instanceCurrentGallery = null;
         }
-        if (is_a($this->_instanceCurrentGallery, 'Nebule\Library\Group')) {
+        if ($this->_instanceCurrentGallery instanceof \Nebule\Library\Group) {
             $this->_getCurrentItem(self::COMMAND_SELECT_FOLDER, 'Folder', $this->_instanceCurrentFolder, $this->_instanceCurrentGallery->getID());
-            if (!is_a($this->_instanceCurrentFolder, 'Nebule\Library\Group') || $this->_instanceCurrentFolder->getID() == '0') {
+            if (!$this->_instanceCurrentFolder instanceof \Nebule\Library\Group || $this->_instanceCurrentFolder->getID() === '0') {
                 $this->_instanceCurrentFolder = $this->_instanceCurrentGallery;
             }
         }
@@ -104,10 +104,10 @@ class ModuleGalleries extends Module {
         } else {
             $this->_path = array(0 => $this->_instanceCurrentGallery->getID());
         }
-        if ($this->_instanceCurrentFolder->getID() != $this->_instanceCurrentGallery->getID()) {
+        if ($this->_instanceCurrentFolder->getID() !== $this->_instanceCurrentGallery->getID()) {
             $inPath = false;
             foreach ($this->_path as $i => $nid) {
-                if ($nid == $this->_instanceCurrentFolder->getID()) {
+                if ($nid === $this->_instanceCurrentFolder->getID()) {
                     $inPath = true;
                     continue;
                 }
@@ -118,8 +118,9 @@ class ModuleGalleries extends Module {
             if (!$inPath) {
                 $this->_path[] = $this->_instanceCurrentFolder->getID();
             }
-        } else
+        } else {
             $this->_path = array(0 => $this->_instanceCurrentGallery->getID());
+        }
         $this->_sessionInstance->setSessionStore('module:galleries:path', $this->_path);
     }
 
@@ -136,7 +137,7 @@ class ModuleGalleries extends Module {
         switch ($hookName) {
             case 'selfMenu':
             case 'selfMenuGalleries':
-                if ($this->_displayInstance->getCurrentDisplayView() == self::MODULE_REGISTERED_VIEWS[1]) {
+                if ($this->_displayInstance->getCurrentDisplayView() === self::MODULE_REGISTERED_VIEWS[1]) {
                     $hookArray[] = array(
                         'name' => '::rights',
                         'icon' => Displays::DEFAULT_ICON_IMODIFY,
@@ -158,9 +159,11 @@ class ModuleGalleries extends Module {
                         );
                     }
                 }
-                if ($this->_displayInstance->getCurrentDisplayView() == self::MODULE_REGISTERED_VIEWS[8]
-                    && $this->_unlocked && isset($this->_currentItemWritersList[$this->_entitiesInstance->getConnectedEntityEID()])
-                    && $this->_instanceCurrentGallery !== null) {
+                if ($this->_unlocked
+                    && $this->_instanceCurrentGallery !== null
+                    && $this->_displayInstance->getCurrentDisplayView() === self::MODULE_REGISTERED_VIEWS[8]
+                    && isset($this->_currentItemWritersList[$this->_entitiesInstance->getConnectedEntityEID()])
+                    ) {
                     $hookArray[] = array(
                         'name' => '::removeGallery',
                         'icon' => Displays::DEFAULT_ICON_LX,
@@ -266,7 +269,7 @@ class ModuleGalleries extends Module {
                         . '&' . $this::COMMAND_SELECT_FOLDER . '=' . $nid
                         . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
                 );
-                if ($this->_instanceCurrentFolder != null
+                if ($this->_instanceCurrentFolder !== null
                     && $this->_unlocked && isset($this->_currentItemWritersList[$this->_entitiesInstance->getConnectedEntityEID()])) {
                     $hookArray[] = array(
                         'name' => '::removeFolder',
@@ -288,7 +291,7 @@ class ModuleGalleries extends Module {
                 if ($this->_instanceCurrentGallery !== null) {
                     $rootID = $this->_instanceCurrentGallery->getID();
                 }
-                if ($this->_instanceCurrentFolder != null) {
+                if ($this->_instanceCurrentFolder !== null) {
                     $hookArray[] = array(
                         'name' => '::removeFile',
                         'icon' => $this::MODULE_REGISTERED_ICONS[4],
@@ -303,9 +306,7 @@ class ModuleGalleries extends Module {
                     );
                 }
                 break;
-
         }
-
         return $hookArray;
     }
 
@@ -338,20 +339,20 @@ class ModuleGalleries extends Module {
                 $instance->setEnableFlags(false);
                 $instance->setEnableContent(false);
                 $instance->setEnableJS(true);
-                if (sizeof($this->_listSigners[$item]) != 0) {
+                if (count($this->_listSigners[$item]) !== 0) {
                     $instance->setEnableRefs(true);
                     $instance->setRefs($this->_listSigners[$item]);
-                } else
+                } else {
                     $instance->setEnableRefs(false);
+                }
                 $instance->setTypeHookName('typeGallery');
                 $instance->setIcon($instanceIcon);
                 return $instance;
-                //break;
             case 'displayFolderMembers':
                 if (!\Nebule\Library\Node::checkNID($item)) {
                     return null;
                 }
-                if ($this->_listTypes[$item] == 'folder') {
+                if ($this->_listTypes[$item] === 'folder') {
                     $instanceIcon = $this->_cacheInstance->newNode($this::MODULE_REGISTERED_ICONS[1]);
                     $node = $this->_cacheInstance->newNode($item);
                     $instance = new \Nebule\Library\DisplayObjectSquare($this->_applicationInstance);
@@ -379,15 +380,18 @@ class ModuleGalleries extends Module {
                     }
                     $instance->setEnableContent(false);
                     $instance->setEnableJS(true);
-                    if (sizeof($this->_listSigners[$item]) != 0) {
+                    if (count($this->_listSigners[$item]) !== 0) {
                         $instance->setEnableRefs(true);
                         $instance->setRefs($this->_listSigners[$item]);
-                    } else
+                    } else {
                         $instance->setEnableRefs(false);
+                    }
                     $instance->setTypeHookName('typeFolder');
                     $instance->setIcon($instanceIcon);
                     return $instance;
-                } elseif ($this->_listTypes[$item] == 'object') {
+                }
+
+                if ($this->_listTypes[$item] === 'object') {
                     $instanceIcon = $this->_cacheInstance->newNode($this::MODULE_REGISTERED_ICONS[0]);
                     $node = $this->_cacheInstance->newNode($item);
                     $instance = new \Nebule\Library\DisplayObjectSquare($this->_applicationInstance);
@@ -413,17 +417,17 @@ class ModuleGalleries extends Module {
                     }
                     $instance->setEnableContent(true);
                     $instance->setEnableJS(true);
-                    if (sizeof($this->_listSigners[$item]) != 0) {
+                    if (count($this->_listSigners[$item]) !== 0) {
                         $instance->setEnableRefs(true);
                         $instance->setRefs($this->_listSigners[$item]);
-                    } else
+                    } else {
                         $instance->setEnableRefs(false);
+                    }
                     $instance->setTypeHookName('typeFile');
                     $instance->setIcon($instanceIcon);
                     return $instance;
-                } else
-                    return null;
-                //break;
+                }
+                return null;
             default:
                 return null;
         }
@@ -434,7 +438,7 @@ class ModuleGalleries extends Module {
     public function displayModule(): void {
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0') {
+                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() !== '0') {
                     $this->_displayItem('Gallery');
                 } else {
                     $this->_displayListItems('Gallery', 'Galleries');
@@ -482,7 +486,7 @@ class ModuleGalleries extends Module {
                 $this->_display_InlineMyItems('Galleries');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
-                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() != '0') {
+                if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() !== '0') {
                     $this->_display_InlineGallery();
                 } else {
                     $this->_display_InlineMyItems('Galleries');
@@ -502,7 +506,7 @@ class ModuleGalleries extends Module {
         if ($this->_instanceCurrentItem === null) {
             return;
         }
-        if ($this->_socialClass == '') {
+        if ($this->_socialClass === '') {
             $this->_socialClass = 'onlist';
         }
         if (! $this->_instanceCurrentItem->getMarkClosed()) {
@@ -536,12 +540,12 @@ class ModuleGalleries extends Module {
 
     private function _display_InlineGallery(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!is_a($this->_instanceCurrentItem, 'Nebule\Library\Group')) {
+        if (!$this->_instanceCurrentItem instanceof \Nebule\Library\Group) {
             $this->_displayNotSupported();
             return;
         }
 
-        if ($this->_socialClass == '') {
+        if ($this->_socialClass === '') {
             $this->_socialClass = 'onlist';
         }
         $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
@@ -649,8 +653,9 @@ class ModuleGalleries extends Module {
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
             $instanceList->setOnePerLine();
             $instanceList->display();
-        } else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
     protected function _displayAddNode(): void {
@@ -711,8 +716,9 @@ class ModuleGalleries extends Module {
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
             $instanceList->setOnePerLine();
             $instanceList->display();
-        } else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
     protected function _displayUploadFile(): void {
@@ -790,8 +796,9 @@ class ModuleGalleries extends Module {
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
             $instanceList->setOnePerLine();
             $instanceList->display();
-        } else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
 
@@ -801,7 +808,7 @@ class ModuleGalleries extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $itemsNID = array();
         $this->_listSigners = array();
-        if ($this->_socialClass == '') {
+        if ($this->_socialClass === '') {
             $this->_socialClass = 'onlist';
         }
         foreach ($links as $link) {
@@ -830,7 +837,7 @@ class ModuleGalleries extends Module {
 
 
 
-    CONST TRANSLATE_TABLE = [
+    public const TRANSLATE_TABLE = [
         'en-en' => [
             '::ModuleName' => 'Galleries module',
             '::MenuName' => 'Galleries',

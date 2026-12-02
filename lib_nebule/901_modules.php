@@ -11,31 +11,31 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 abstract class Module extends Functions implements ModuleInterface {
-    const MODULE_TYPE = 'Model'; // Model | Application | Traduction
-    const MODULE_NAME = 'None';
-    const MODULE_MENU_NAME = 'None';
-    const MODULE_COMMAND_NAME = 'none';
-    const MODULE_DEFAULT_VIEW = 'disp';
-    const MODULE_DESCRIPTION = 'Description';
-    const MODULE_VERSION = '020261129';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
-    const MODULE_LOGO = '47e168b254f2dfd0a4414a0b96f853eed3df0315aecb8c9e8e505fa5d0df0e9c.sha2.256';
-    const MODULE_HELP = 'Help';
-    const MODULE_INTERFACE = '3.0';
-    const MODULE_REGISTERED_VIEWS = array('disp');
-    const MODULE_REGISTERED_ICONS = array();
-    const MODULE_APP_TITLE_LIST = array();
-    const MODULE_APP_ICON_LIST = array();
-    const MODULE_APP_DESC_LIST = array();
-    const MODULE_APP_VIEW_LIST = array();
+    public const MODULE_TYPE = 'Model'; // Model | Application | Traduction
+    public const MODULE_NAME = 'None';
+    public const MODULE_MENU_NAME = 'None';
+    public const MODULE_COMMAND_NAME = 'none';
+    public const MODULE_DEFAULT_VIEW = 'disp';
+    public const MODULE_DESCRIPTION = 'Description';
+    public const MODULE_VERSION = '020261129';
+    public const MODULE_AUTHOR = 'Projet nebule';
+    public const MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
+    public const MODULE_LOGO = '47e168b254f2dfd0a4414a0b96f853eed3df0315aecb8c9e8e505fa5d0df0e9c.sha2.256';
+    public const MODULE_HELP = 'Help';
+    public const MODULE_INTERFACE = '3.0';
+    public const MODULE_REGISTERED_VIEWS = array('disp');
+    public const MODULE_REGISTERED_ICONS = array();
+    public const MODULE_APP_TITLE_LIST = array();
+    public const MODULE_APP_ICON_LIST = array();
+    public const MODULE_APP_DESC_LIST = array();
+    public const MODULE_APP_VIEW_LIST = array();
 
-    const DEFAULT_COMMAND_ACTION_DISPLAY_MODULE = 'name';
+    public const DEFAULT_COMMAND_ACTION_DISPLAY_MODULE = 'name';
 
-    const RESTRICTED_TYPE = '';
-    const RESTRICTED_CONTEXT = '';
-    const COMMAND_SELECT_ITEM = '';
-    const COMMAND_SYNC_ALL = 'synchro_all';
+    public const RESTRICTED_TYPE = '';
+    public const RESTRICTED_CONTEXT = '';
+    public const COMMAND_SELECT_ITEM = '';
+    public const COMMAND_SYNC_ALL = 'synchro_all';
 
     protected ?Applications $_applicationInstance = null;
     protected ?Displays $_displayInstance = null;
@@ -91,7 +91,7 @@ abstract class Module extends Functions implements ModuleInterface {
         switch ($hookName) {
             case 'selfMenu':
             case 'selfMenu' . $name:
-                if ($this->_socialClass != 'myself') {
+                if ($this->_socialClass !== 'myself') {
                     $hookArray[] = array(
                         'name' => '::my' . $names,
                         'icon' => $this::MODULE_REGISTERED_ICONS[$iconList],
@@ -103,7 +103,7 @@ abstract class Module extends Functions implements ModuleInterface {
                             . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
                     );
                 }
-                if ($this->_socialClass != 'notmyself' && $this->_displayInstance->getCurrentDisplayView() == $this::MODULE_REGISTERED_VIEWS[$indexList]) {
+                if ($this->_socialClass !== 'notmyself' && $this->_displayInstance->getCurrentDisplayView() === $this::MODULE_REGISTERED_VIEWS[$indexList]) {
                     $hookArray[] = array(
                         'name' => '::other' . $names,
                         'icon' => $this::MODULE_REGISTERED_ICONS[$iconList],
@@ -115,7 +115,7 @@ abstract class Module extends Functions implements ModuleInterface {
                             . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
                     );
                 }
-                if ($this->_socialClass != 'all' && $this->_displayInstance->getCurrentDisplayView() == $this::MODULE_REGISTERED_VIEWS[$indexList]) {
+                if ($this->_socialClass !== 'all' && $this->_displayInstance->getCurrentDisplayView() === $this::MODULE_REGISTERED_VIEWS[$indexList]) {
                     $hookArray[] = array(
                         'name' => '::all' . $names,
                         'icon' => $this::MODULE_REGISTERED_ICONS[$iconList],
@@ -128,7 +128,7 @@ abstract class Module extends Functions implements ModuleInterface {
                     );
                 }
                 if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
-                    if ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView() == $this::MODULE_REGISTERED_VIEWS[$indexList]) {
+                    if ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView() === $this::MODULE_REGISTERED_VIEWS[$indexList]) {
                         $hookArray[] = array(
                             'name' => '::create' . $name,
                             'icon' => $this::MODULE_REGISTERED_ICONS[$iconAdd],
@@ -302,11 +302,11 @@ abstract class Module extends Functions implements ModuleInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $return = '';
 
-        if ($this->_commandActionDisplayModuleCache != null) {
+        if ($this->_commandActionDisplayModuleCache !== null) {
             return $this->_commandActionDisplayModuleCache;
         }
 
-        if ($this->_displayInstance->getCurrentDisplayView() == $this::MODULE_REGISTERED_VIEWS[1]) {
+        if ($this->_displayInstance->getCurrentDisplayView() === $this::MODULE_REGISTERED_VIEWS[1]) {
             $arg = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_DISPLAY_MODULE);
 
             if ($arg != '') {
@@ -445,13 +445,13 @@ abstract class Module extends Functions implements ModuleInterface {
     protected function _getCurrentItem(string $command, string $name, ?\Nebule\Library\Group &$instance, string $defaultNID = ''): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $nid = $this->getFilterInput($command, FILTER_FLAG_ENCODE_LOW);
-        if ($nid == '') {
+        if ($nid === '') {
             $nid = $this->_sessionInstance->getSessionStoreAsString('instanceCurrent' . $name);
         }
-        if ($nid == '' && \Nebule\Library\Node::checkNID($defaultNID)) {
+        if ($nid === '' && \Nebule\Library\Node::checkNID($defaultNID)) {
             $nid = $defaultNID;
         }
-        if ($nid == '') {
+        if ($nid === '') {
             return;
         }
         $instance = $this->_cacheInstance->newGroup($nid);
@@ -555,6 +555,7 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _display_InlineMyItems(string $name): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_metrologyInstance->addLog('DEBUGGING socialClass=' . $this->_socialClass, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
         switch ($this->_socialClass) {
             case 'all':
                 $links = $this->_nebuleInstance->getListLinksByType(References::REFERENCE_NEBULE_OBJET_GROUPE, $this::RESTRICTED_CONTEXT, 'all');
@@ -588,9 +589,9 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _displayItem(string $name, int $icon = 0): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (is_a($this->_instanceCurrentItem, 'Nebule\Library\Group')) {
+        if ($this->_instanceCurrentItem instanceof \Nebule\Library\Group) {
             $this->_preDisplayItem();
-            if ($this->_socialClass == '') {
+            if ($this->_socialClass === '') {
                 $this->_socialClass = 'onlist';
             }
             $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
@@ -625,8 +626,9 @@ abstract class Module extends Functions implements ModuleInterface {
             $instance->display();
 
             $this->_applicationInstance->getDisplayInstance()->registerInlineContentID($name);
-        } else
+        } else {
             $this->_displayNotSupported();
+        }
     }
     protected function _preDisplayItem(): void {}
 
@@ -730,8 +732,9 @@ abstract class Module extends Functions implements ModuleInterface {
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
             $instanceList->setOnePerLine();
             $instanceList->display();
-        } else
+        } else {
             $this->_displayNotPermit();
+        }
     }
 
     protected function _displayItemCreateNew(string $name, int $iconItem = 0): void {
@@ -866,7 +869,7 @@ abstract class Module extends Functions implements ModuleInterface {
                 }
         $instance->setLink($link);
         $instanceList->addItem($instance);
-        if (is_a($this->_instanceCurrentItem, 'Nebule\Library\Group')) {
+        if ($this->_instanceCurrentItem instanceof \Nebule\Library\Group) {
             $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $instance->setSocial('myself');
             $instance->setNID($this->_instanceCurrentItem);
@@ -1005,28 +1008,28 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _getCurrentItemFounders(?\Nebule\Library\Node $currentItem): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($currentItem == null) {
+        if ($currentItem === null) {
             return;
         }
         $oid = $currentItem->getID();
-        if ($oid == '0') {
+        if ($oid === '0') {
             return;
         }
         $content = $this->_ioInstance->getObject($oid);
-        if ($content == '') {
+        if ($content === '' || $content === false) {
             return;
         }
         $eid = '';
         foreach (explode("\n", $content) as $line) {
             $l = trim($line);
 
-            if ($l == '' || str_starts_with($l, '#')) {
+            if ($l === '' || str_starts_with($l, '#')) {
                 continue;
             }
 
             $nameOnFile = trim((string)htmlspecialchars(strtok($l, '=')));
             $value = trim((string)htmlspecialchars(strtok('=')));
-            if ($nameOnFile == 'eid') {
+            if ($nameOnFile === 'eid') {
                 $eid = $value;
             }
         }
@@ -1042,10 +1045,10 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _getCurrentItemSocialList(?\Nebule\Library\Node $currentItem): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($currentItem == null) {
+        if ($currentItem === null) {
             return;
         }
-        if (sizeof($this->_currentItemListFounders) == 0) {
+        if (count($this->_currentItemListFounders) === 0) {
             return;
         }
 
@@ -1178,7 +1181,7 @@ abstract class Module extends Functions implements ModuleInterface {
         return $this->_entitiesInstance->getGhostEntityInstance()->getPropertyID($rid, 'self');
     }
 
-    const TRANSLATE_TABLE = [
+    public const TRANSLATE_TABLE = [
             'en-en' => [
                     '::nebule:modules::ModuleName' => 'Module of modules',
                     '::nebule:modules::MenuName' => 'Modules',
