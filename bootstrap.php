@@ -4831,7 +4831,7 @@ function bootstrap_loadLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
                         log_add('deserialize previous class \Nebule\Library\nebule',
                             'info', __FUNCTION__, 'de329729');
                         log_reopen(\Nebule\Library\nebule::NEBULE_NAME);
-                        unserialize($bootstrapLibraryInstanceSleep); // FIXME
+                        unserialize($bootstrapLibraryInstanceSleep, ['allowed_classes' => true]); // FIXME
                         $bootstrapLibraryInstanceSleep = '';
                     }
                     log_reopen(BOOTSTRAP_NAME);

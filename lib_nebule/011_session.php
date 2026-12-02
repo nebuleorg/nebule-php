@@ -182,7 +182,7 @@ class Session extends Functions
             return false;
         }
 
-        $val = unserialize($_SESSION['Buffer'][$name]);
+        $val = unserialize($_SESSION['Buffer'][$name], ['allowed_classes' => true]);
         session_write_close();
         return $val;
     }
@@ -222,7 +222,7 @@ class Session extends Functions
     public function getSessionStoreAsEntity(string $name): ?Entity {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         try {
-            $instance = unserialize($this->getSessionStoreAsString($name));
+            $instance = unserialize($this->getSessionStoreAsString($name), ['allowed_classes' => true]);
             if ($instance instanceof \Nebule\Library\Entity) {
                 $instance->setEnvironmentLibrary($this->_nebuleInstance);
                 $instance->initialisation();
@@ -248,7 +248,7 @@ class Session extends Functions
         }
         try {
             $value = $this->getSessionStoreAsString($name);
-            $instance = unserialize($value);
+            $instance = unserialize($value, ['allowed_classes' => true]);
             if (!$instance instanceof \Nebule\Library\Entity) {
                 return null;
             }

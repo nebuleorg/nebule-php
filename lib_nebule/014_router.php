@@ -454,7 +454,7 @@ class Router extends Functions
                 $this->_applicationInstance = new $nameSpaceApplication($this->_nebuleInstance);
             } else {
                 $this->_metrologyInstance->addLog('application load serialized instance', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'b5f2f3f2');
-                $this->_applicationInstance = unserialize($bootstrapApplicationInstanceSleep);
+                $this->_applicationInstance = unserialize($bootstrapApplicationInstanceSleep, ['allowed_classes' => true]);
             }
         } catch (\Throwable $e) {
             \Nebule\Bootstrap\log_reopen(\Nebule\Bootstrap\BOOTSTRAP_NAME);

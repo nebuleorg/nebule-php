@@ -93,7 +93,7 @@ class Cache extends Functions
             {
                 foreach ($table as $item => $value)
                 {
-                    $instance = unserialize($value);
+                    $instance = unserialize($value, ['allowed_classes' => true]);
                     $this->_cache[$type][$item] = $instance;
                 }
             }
