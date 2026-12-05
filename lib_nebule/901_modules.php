@@ -555,7 +555,7 @@ abstract class Module extends Functions implements ModuleInterface {
 
     protected function _display_InlineMyItems(string $name): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        $this->_metrologyInstance->addLog('DEBUGGING socialClass=' . $this->_socialClass, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
+$this->_metrologyInstance->addLog('DEBUGGING socialClass=' . $this->_socialClass, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
         switch ($this->_socialClass) {
             case 'all':
                 $links = $this->_nebuleInstance->getListLinksByType(References::REFERENCE_NEBULE_OBJET_GROUPE, $this::RESTRICTED_CONTEXT, 'all');
@@ -567,9 +567,13 @@ abstract class Module extends Functions implements ModuleInterface {
                 break;
             default:
                 $links = $this->_nebuleInstance->getListLinksByType(References::REFERENCE_NEBULE_OBJET_GROUPE, $this::RESTRICTED_CONTEXT, 'myself');
+$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_OWNER);
+$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_WRITER);
+$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_FOLLOWER);
+$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_displayListOfItems($links, 'myself', 'my' . $name);
         }
     }

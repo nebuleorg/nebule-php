@@ -733,7 +733,6 @@ class BlocLink extends Functions implements blocLinkInterface
         if (strlen($sig) > 4096) {
             return false; // TODO à revoir.
         }
-//$this->_metrologyInstance->addLog('DEBUGGING MARK1 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check hash value.
         $sign = strtok($sig, '.');
@@ -749,7 +748,6 @@ class BlocLink extends Functions implements blocLinkInterface
         if (!ctype_xdigit($sign)) {
             return false;
         }
-//$this->_metrologyInstance->addLog('DEBUGGING MARK2 ' . $sig, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check algo value.
         $algo = strtok('.');
@@ -765,7 +763,6 @@ class BlocLink extends Functions implements blocLinkInterface
         if (!ctype_alnum($algo)) {
             return false;
         }
-//$this->_metrologyInstance->addLog('DEBUGGING MARK3 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check size value.
         $size = strtok('.');
@@ -782,13 +779,11 @@ class BlocLink extends Functions implements blocLinkInterface
             return false;
         }
         //if (strlen($sign) != (int)$size) return false; // TODO can't be checked ?
-//$this->_metrologyInstance->addLog('DEBUGGING MARK4 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         // Check item overflow
         if (strtok('.') !== false) {
             return false;
         }
-//$this->_metrologyInstance->addLog('DEBUGGING MARK5 ' . $nid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
 
         if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnVerify')) {
             return true;
@@ -800,11 +795,9 @@ class BlocLink extends Functions implements blocLinkInterface
             $ok = false;
             if ($this->_cryptoInstance->verify($hash, $sign, $publicKey, $algo . '.' . $size)) {
                 $this->_parsed["bs/rs$i/sig"] = $sig;
-$this->_metrologyInstance->addLog('DEBUGGING true1 ' . $sig, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
                 $ok = true;
             }
             /*if (\Nebule\Bootstrap\crypto_asymmetricVerify($sig, $hash, $nid, $algo . '.' . $size)) {
-$this->_metrologyInstance->addLog('DEBUGGING true2 ' . $sig, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
                 $this->_parsed["bs/rs$i/sig"] = $sig;
                 $ok = true;
             }*/
@@ -812,7 +805,6 @@ $this->_metrologyInstance->addLog('DEBUGGING true2 ' . $sig, Metrology::LOG_LEVE
                 return true;
             }
         }
-$this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
         return false;
     }
 
@@ -970,7 +962,7 @@ $this->_metrologyInstance->addLog('DEBUGGING false ' . $sig, Metrology::LOG_LEVE
         }
 
         // If needed, in signers.
-        for ($j = 0; $j > $this->_maxRS; $j++) {
+        for ($j = 0; $j < $this->_maxRS; $j++) {
             if (isset($this->_parsed['bs/rs' . $j . '/eid'])) {
                 //$this->_metrologyInstance->addLog('add link on bs/rs' . $j . '/eid' . $j, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'e8b0aea5');
                 $this->_ioInstance->setBlockLink($this->_parsed['bs/rs' . $j . '/eid'], $this->_rawBlocLink);

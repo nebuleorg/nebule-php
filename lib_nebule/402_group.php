@@ -148,15 +148,17 @@ class Group extends Node implements nodeInterface {
         if ($this->_isMarkClosed) {
             return true;
         }
+        $this->_socialInstance->setList($socialListID, $socialClass);
         $links = $this->getLinksOnFields(
             '',
             '',
             'l',
             $this->_id,
             '',
-            $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_FERME)
+            $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_GROUPE_FERME),
+            '',
+            $socialClass
         );
-        $this->_socialInstance->setList($socialListID, $socialClass);
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
         if (sizeof($links) != 0) {
             $this->_metrologyInstance->addLog('group ' . $this->_id . ' is closed', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '9ace1a1c');
@@ -392,7 +394,7 @@ class Group extends Node implements nodeInterface {
      * @param string $socialClass
      * @return boolean
      */
-    public function getIsMemberTypedNID(string $nid, string $type, string $socialClass = '', string $index = ''): bool {
+    public function getIsMemberTypedNID(string $nid, string $type, string $socialClass = '', string $index = '', array $socialListID = array()): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!Node::checkNID($nid)) {
             $this->_metrologyInstance->addLog('nid=' . $nid . ' not valid', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ac6a7b0b');
@@ -406,6 +408,7 @@ class Group extends Node implements nodeInterface {
             $this->_metrologyInstance->addLog('index nid=' . $index . ' not valid', Metrology::LOG_LEVEL_ERROR, __METHOD__, '4b9d4a4f');
             return false;
         }
+        $this->_socialInstance->setList($socialListID, $socialClass);
         $links = $this->getLinksOnFields(
             '',
             '',
@@ -414,8 +417,10 @@ class Group extends Node implements nodeInterface {
             $nid,
             $type,
             $index,
+            $socialClass
         );
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
+        $this->_socialInstance->unsetList($socialClass);
         if (sizeof($links) != 0) {
             return true;
         }
@@ -499,11 +504,11 @@ class Group extends Node implements nodeInterface {
             $obfuscated);
     }
 
-    public function getIsMemberTyped(Node $object, string $type, string $socialClass = '', string $index = ''): bool { return $this->getIsMemberTypedNID($object->getID(), $type, $socialClass, $index); }
+    public function getIsMemberTyped(Node $object, string $type, string $socialClass = '', string $index = '', array $socialListID = array()): bool { return $this->getIsMemberTypedNID($object->getID(), $type, $socialClass, $index, $socialListID); }
     public function setAsTypedMember(Node $object, string $type, bool $obfuscated = false, string $index = ''): bool { return $this->setAsTypedMemberNID($object->getID(), $type, $obfuscated, $index); }
     public function unsetAsTypedMember(Node $object, string $type, bool $obfuscated = false, string $index = ''): bool { return $this->unsetAsTypedMemberNID($object->getID(), $type, $obfuscated, $index); }
-    public function getIsMember(Node $object, string $socialClass = '', string $index = ''): bool { return $this->getIsMemberTypedNID($object->getID(), $this->_id, $socialClass, $index); }
-    public function getIsMemberNID(string $nid, string $socialClass = '', string $index = ''): bool { return $this->getIsMemberTypedNID($nid, $this->_id, $socialClass, $index); }
+    public function getIsMember(Node $object, string $socialClass = '', string $index = '', array $socialListID = array()): bool { return $this->getIsMemberTypedNID($object->getID(), $this->_id, $socialClass, $index, $socialListID); }
+    public function getIsMemberNID(string $nid, string $socialClass = '', string $index = '', array $socialListID = array()): bool { return $this->getIsMemberTypedNID($nid, $this->_id, $socialClass, $index, $socialListID); }
     public function setAsMember(Node $object, bool $obfuscated = false, string $index = ''): bool { return $this->setAsTypedMemberNID($object->getID(), $this->_id, $obfuscated, $index); }
     public function setAsMemberNID(string $nid, bool $obfuscated = false, string $index = ''): bool { return $this->setAsTypedMemberNID($nid, $this->_id, $obfuscated, $index); }
     public function unsetAsMember(Node $object, bool $obfuscated = false, string $index = ''): bool { return $this->unsetAsTypedMemberNID($object->getID(), $this->_id, $obfuscated, $index); }
@@ -523,15 +528,17 @@ class Group extends Node implements nodeInterface {
         if (!Node::checkNID($type)) {
             return array();
         }
+        $this->_socialInstance->setList($socialListID, $socialClass);
         $links = $this->getLinksOnFields(
                 '',
                 '',
                 'f',
                 $this->_id,
                 '',
-                $type
+                $type,
+                '',
+                $socialClass
         );
-        $this->_socialInstance->setList($socialListID, $socialClass);
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
         $this->_socialInstance->unsetList($socialClass);
         return $links;
@@ -577,17 +584,19 @@ class Group extends Node implements nodeInterface {
         if (!Node::checkNID($reference)) {
             $reference = $this->_nebuleInstance->getFromDataNID($reference);
         }
+        $this->_socialInstance->setList($socialListID, $socialClass);
         $links = $this->getLinksOnFields(
                 '',
                 '',
                 'f',
                 '',
                 $this->_id,
-                $reference
+                $reference,
+                '',
+                $socialClass
         );
-        $this->_socialInstance->setList($socialListID);
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
-        $this->_socialInstance->unsetList();
+        $this->_socialInstance->unsetList($socialClass);
         return $links;
     }
 

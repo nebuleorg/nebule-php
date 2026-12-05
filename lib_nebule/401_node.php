@@ -2885,6 +2885,7 @@ class Node extends Functions implements nodeInterface {
     /**
      * Retourne un tableau d'objets de type Link ou un tableau vide si ça se passe mal.
      * Un filtre simple est réalisé lors de l'extraction des liens.
+     * Le filtre social utilise la classe demandée, ou la classe par défaut si vide.
      *
      * @param string $eid
      * @param string $chr
@@ -2893,9 +2894,10 @@ class Node extends Functions implements nodeInterface {
      * @param string $nid2
      * @param string $nid3
      * @param string $nid4
+     * @param string $socialClass
      * @return array:Link
      */
-    public function getLinksOnFields(string $eid = '', string $chr = '', string $req = '', string $nid1 = '', string $nid2 = '', string $nid3 = '', string $nid4 = ''): array {
+    public function getLinksOnFields(string $eid = '', string $chr = '', string $req = '', string $nid1 = '', string $nid2 = '', string $nid3 = '', string $nid4 = '', string $socialClass = ''): array {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('get links for nid=' . $this->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_ioInstance->checkLinkPresent($this->_id)) {
             return array();
@@ -2926,7 +2928,7 @@ class Node extends Functions implements nodeInterface {
             $filter['bl/rl/nid4'] = $nid4;
         }
 
-        $this->getLinks($links, $filter, '', false);
+        $this->getLinks($links, $filter, $socialClass, false);
         return $links;
     }
 

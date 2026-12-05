@@ -493,6 +493,7 @@ class nebule {
         }
 
         $instance = $this->_cacheInstance->newNode($type);
+        $this->_socialInstance->setList($socialListID, $socialClass);
         $result = $instance->getLinksOnFields(
             '',
             '',
@@ -501,9 +502,9 @@ class nebule {
             $type,
             References::RID_OBJECT_TYPE,
             $context,
+            $socialClass,
         );
 
-        $this->_socialInstance->setList($socialListID, $socialClass);
         $this->_socialInstance->arraySocialFilter($result, $socialClass);
         $this->_socialInstance->unsetList($socialClass);
 
