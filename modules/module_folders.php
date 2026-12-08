@@ -331,6 +331,64 @@ class ModuleFolders extends Module {
                     );
                 }
                 break;
+
+            case 'groupsOfObject':
+                $hookArray = array_merge($hookArray, $this->_getHookListGroupsOfObject($nid));
+                break;
+        }
+        return $hookArray;
+    }
+
+
+    /**
+     * Construit la liste des liens de retour vers les dossiers racines et sous-dossiers
+     * qui contiennent l'objet donné.
+     * Utilisé par le hook 'groupsOfObject' du module des objets pour la vue dspgrp.
+     *
+     * @param string $nid
+     * @return array
+     */
+    private function _getHookListGroupsOfObject(string $nid): array {
+        $hookArray = array();
+        if (!\Nebule\Library\Node::checkNID($nid)) {
+            return $hookArray;
+        }
+        $socialClass = $this->_socialClass;
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $node = $this->_cacheInstance->newNode($nid);
+        foreach ($this->_getListGroupsOfObject($node) as $groupID => $group) {
+            // Si le groupe est un dossier racine.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::RESTRICTED_CONTEXT)) {
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[1]
+                        . '&' . self::COMMAND_SELECT_ROOT . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+                continue;
+            }
+            // Si le groupe est un sous-dossier de dossier racine.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::FOLDER_CONTEXT)) {
+                $rootID = $this->_findTopGroupOfGroup($groupID, $this::RESTRICTED_CONTEXT);
+                if ($rootID === '') {
+                    continue;
+                }
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[1]
+                        . '&' . self::COMMAND_SELECT_ROOT . '=' . $rootID
+                        . '&' . self::COMMAND_SELECT_FOLDER . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+            }
         }
         return $hookArray;
     }
@@ -410,7 +468,7 @@ class ModuleFolders extends Module {
                     $instance->setSocial($this->_socialClass);
                     $instance->setNID($node);
                     $instance->setLink('?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
-                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . ModuleObjects::MODULE_REGISTERED_VIEWS[0]
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . ModuleObjects::MODULE_REGISTERED_VIEWS[5]
                         . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $item
                         . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID());
                     $instance->setEnableColor(true);

@@ -41,6 +41,7 @@ class ModuleObjects extends Module {
         'nav',
         'prot',
         'sprot',
+        'dspgrp',
     );
     const MODULE_REGISTERED_ICONS = array(
         '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256',    // 0 : Objet.
@@ -324,6 +325,9 @@ class ModuleObjects extends Module {
             case $this::MODULE_REGISTERED_VIEWS[4]:
                 $this->_displayObjectProtectionShare();
                 break;
+            case $this::MODULE_REGISTERED_VIEWS[5]:
+                $this->_displayObjectContentGroups();
+                break;
             default:
                 $this->_displayObjectContent();
                 break;
@@ -405,6 +409,48 @@ class ModuleObjects extends Module {
         $instance->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
         $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instance->display();
+    }
+
+
+    /**
+     * Affichage de la vue dspgrp.
+     * Affiche l'objet tel que la vue disp, avec en plus les liens de retour
+     * vers les groupes qui contiennent l'objet.
+     * Les liens de retour sont fournis par les modules via le hook 'groupsOfObject'.
+     */
+    private function _displayObjectContentGroups(): void {
+        $this->_displayObjectContent();
+
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $object = $this->_nebuleInstance->getCurrentObjectInstance();
+        foreach ($this->_applicationInstance->getModulesListInstances() as $module) {
+            try {
+                $appHookList = $module->getHookList('groupsOfObject', $object);
+            } catch (\Throwable $e) {
+                $this->_metrologyInstance->addLog('error get hook groupsOfObject from module ' . $module->getClassName() . ' (' . $e->getCode() . ') : ' . $e->getFile()
+                    . '(' . $e->getLine() . ') : ' . $e->getMessage() . "\n"
+                    . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f89ca87f');
+                continue;
+            }
+            foreach ($appHookList as $appHook) {
+                if ($appHook['name'] === '') {
+                    continue;
+                }
+                $instanceButton = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+                $instanceButton->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_BACK);
+                $instanceButton->setMessage($appHook['name']);
+                $instanceButton->setLink($appHook['link']);
+                if (isset($appHook['icon'])
+                    && $appHook['icon'] !== ''
+                ) {
+                    $instanceButton->setIcon($this->_cacheInstance->newNode($appHook['icon']));
+                }
+                $instanceList->addItem($instanceButton);
+            }
+        }
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceList->setEnableWarnIfEmpty(false);
+        $instanceList->display();
     }
 
 

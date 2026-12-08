@@ -455,8 +455,107 @@ class ModuleNeblog extends Module
                     );
                 }
                 break;
+
+            case 'groupsOfObject':
+                $hookArray = array_merge($hookArray, $this->_getHookListGroupsOfObject($nid));
+                break;
         }
         return $hookArray;
+    }
+
+
+    /**
+     * Construit la liste des liens de retour vers les blogs, articles et pages
+     * qui contiennent l'objet donné.
+     * Utilisé par le hook 'groupsOfObject' du module des objets pour la vue dspgrp.
+     *
+     * @param string $nid
+     * @return array
+     */
+    private function _getHookListGroupsOfObject(string $nid): array {
+        $hookArray = array();
+        if (!\Nebule\Library\Node::checkNID($nid)) {
+            return $hookArray;
+        }
+        $socialClass = $this->_socialClass;
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $node = $this->_cacheInstance->newNode($nid);
+        foreach ($this->_getListGroupsOfObject($node) as $groupID => $group) {
+            // Si le groupe est un blog.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::RESTRICTED_CONTEXT)) {
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[1]
+                        . '&' . self::COMMAND_SELECT_BLOG . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+                continue;
+            }
+            // Si le groupe est un article.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::POST_CONTEXT)) {
+                $blogID = $this->_findBlogOfGroup($groupID, $this::RID_BLOG_POST, $socialClass);
+                if ($blogID === '') {
+                    continue;
+                }
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[9]
+                        . '&' . self::COMMAND_SELECT_BLOG . '=' . $blogID
+                        . '&' . self::COMMAND_SELECT_POST . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+                continue;
+            }
+            // Si le groupe est une page.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::PAGE_CONTEXT)) {
+                $blogID = $this->_findBlogOfGroup($groupID, $this::RID_BLOG_PAGE, $socialClass);
+                if ($blogID === '') {
+                    continue;
+                }
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[13]
+                        . '&' . self::COMMAND_SELECT_BLOG . '=' . $blogID
+                        . '&' . self::COMMAND_SELECT_PAGE . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+            }
+        }
+        return $hookArray;
+    }
+
+    /**
+     * Recherche le blog qui contient le groupe donné comme article ou page.
+     * Le lien d'appartenance est typé par le RID donné en argument.
+     * Retourne l'ID du blog, ou une chaîne vide si non trouvé.
+     *
+     * @param string $groupNID
+     * @param string $typeRID
+     * @param string $socialClass
+     * @return string
+     */
+    private function _findBlogOfGroup(string $groupNID, string $typeRID, string $socialClass): string {
+        $instance = $this->_cacheInstance->newGroup($groupNID);
+        $links = $instance->getLinksOnFields('', '', 'f', '', $groupNID, $typeRID, '', $socialClass);
+        foreach ($links as $link) {
+            $parsed = $link->getParsed();
+            $blog = $this->_cacheInstance->newGroup($parsed['bl/rl/nid1']);
+            if ($blog->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::RESTRICTED_CONTEXT)) {
+                return $parsed['bl/rl/nid1'];
+            }
+        }
+        return '';
     }
     public function getHookFunction(string $hookName, string $item, array $infos = []): ?\Nebule\Library\DisplayItemIconMessageSizeable {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');

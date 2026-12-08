@@ -1177,6 +1177,90 @@ $this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metro
         $instanceList->display();
     }
 
+    /**
+     * Extrait la liste des groupes qui contiennent l'objet passé en argument.
+     * Ne sont retenus que les liens d'appartenance générique, c'est-à-dire les liens
+     * où le groupe porteur est aussi l'objet de caractérisation du lien.
+     * Le contexte des groupes n'est pas filtré, c'est à l'appelant de le faire.
+     *
+     * @param \Nebule\Library\Node|null $instance
+     * @return array:Group
+     */
+    protected function _getListGroupsOfObject(?\Nebule\Library\Node $instance): array {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $list = array();
+        if ($instance === null) {
+            return $list;
+        }
+        $nid = $instance->getID();
+        if (!\Nebule\Library\Node::checkNID($nid)) {
+            return $list;
+        }
+        $socialClass = $this->_socialClass;
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $links = $instance->getLinksOnFields('', '', 'f', '', $instance->getID(), '', '', $socialClass);
+        foreach ($links as $link) {
+            $parsed = $link->getParsed();
+            if ($parsed['bl/rl/nid1'] != $parsed['bl/rl/nid3']) {
+                continue;
+            }
+            $group = $this->_cacheInstance->newGroup($parsed['bl/rl/nid1']);
+            if ($group->getHaveProperty(References::RID_OBJECT_TYPE, References::RID_OBJECT_GROUP, $socialClass)) {
+                $list[$parsed['bl/rl/nid1']] = $group;
+            }
+        }
+        return $list;
+    }
+
+    /**
+     * Recherche le groupe racine du groupe donné, en remontant la hiérarchie des groupes parents.
+     * Le groupe racine est le premier groupe trouvé en remontant qui a le contexte donné.
+     * Si le groupe donné a lui-même le contexte, il est retourné directement.
+     * Les boucles potentielles dans la hiérarchie sont neutralisées par la liste des groupes déjà visités.
+     * Retourne l'ID du groupe racine, ou une chaîne vide si non trouvé.
+     *
+     * @param string $groupNID
+     * @param string $topContext
+     * @return string
+     */
+    protected function _findTopGroupOfGroup(string $groupNID, string $topContext): string {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!\Nebule\Library\Node::checkNID($groupNID)) {
+            return '';
+        }
+        $socialClass = $this->_socialClass;
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $current = $groupNID;
+        $visited = array($groupNID => true);
+        while (true) {
+            $instance = $this->_cacheInstance->newGroup($current);
+            if ($instance->getHaveProperty(References::RID_OBJECT_TYPE, References::RID_OBJECT_GROUP, $socialClass, $topContext)) {
+                return $current;
+            }
+            $links = $instance->getLinksOnFields('', '', 'f', '', $current, '', '', $socialClass);
+            $next = '';
+            foreach ($links as $link) {
+                $parsed = $link->getParsed();
+                if ($parsed['bl/rl/nid1'] != $parsed['bl/rl/nid3']
+                    || isset($visited[$parsed['bl/rl/nid1']])
+                ) {
+                    continue;
+                }
+                $next = $parsed['bl/rl/nid1'];
+                break;
+            }
+            if ($next === '') {
+                return '';
+            }
+            $visited[$next] = true;
+            $current = $next;
+        }
+    }
+
     protected function _getDefaultItem(string $rid): string {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (! is_a($this->_entitiesInstance->getGhostEntityInstance(), '\Nebule\Library\Node')) {

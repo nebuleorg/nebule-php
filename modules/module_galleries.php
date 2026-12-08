@@ -306,6 +306,64 @@ class ModuleGalleries extends Module {
                     );
                 }
                 break;
+
+            case 'groupsOfObject':
+                $hookArray = array_merge($hookArray, $this->_getHookListGroupsOfObject($nid));
+                break;
+        }
+        return $hookArray;
+    }
+
+
+    /**
+     * Construit la liste des liens de retour vers les galeries et sous-dossiers de galeries
+     * qui contiennent l'objet donné.
+     * Utilisé par le hook 'groupsOfObject' du module des objets pour la vue dspgrp.
+     *
+     * @param string $nid
+     * @return array
+     */
+    private function _getHookListGroupsOfObject(string $nid): array {
+        $hookArray = array();
+        if (!\Nebule\Library\Node::checkNID($nid)) {
+            return $hookArray;
+        }
+        $socialClass = $this->_socialClass;
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $node = $this->_cacheInstance->newNode($nid);
+        foreach ($this->_getListGroupsOfObject($node) as $groupID => $group) {
+            // Si le groupe est une galerie.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::RESTRICTED_CONTEXT)) {
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[1]
+                        . '&' . self::COMMAND_SELECT_GALLERY . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+                continue;
+            }
+            // Si le groupe est un sous-dossier de galerie.
+            if ($group->getHaveProperty(\Nebule\Library\References::RID_OBJECT_TYPE, \Nebule\Library\References::RID_OBJECT_GROUP, $socialClass, $this::FOLDER_CONTEXT)) {
+                $galleryID = $this->_findTopGroupOfGroup($groupID, $this::RESTRICTED_CONTEXT);
+                if ($galleryID === '') {
+                    continue;
+                }
+                $hookArray[] = array(
+                    'name' => $group->getName($socialClass),
+                    'icon' => $this::MODULE_LOGO,
+                    'desc' => '',
+                    'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[1]
+                        . '&' . self::COMMAND_SELECT_GALLERY . '=' . $galleryID
+                        . '&' . self::COMMAND_SELECT_FOLDER . '=' . $groupID
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID(),
+                );
+            }
         }
         return $hookArray;
     }
@@ -399,7 +457,7 @@ class ModuleGalleries extends Module {
                     $instance->setSocial($this->_socialClass);
                     $instance->setNID($node);
                     $instance->setLink('?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
-                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . ModuleObjects::MODULE_REGISTERED_VIEWS[0]
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . ModuleObjects::MODULE_REGISTERED_VIEWS[5]
                         . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $item
                         . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID());
                     $instance->setEnableNID(true);
