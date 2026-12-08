@@ -17,7 +17,7 @@ abstract class Module extends Functions implements ModuleInterface {
     public const MODULE_COMMAND_NAME = 'none';
     public const MODULE_DEFAULT_VIEW = 'disp';
     public const MODULE_DESCRIPTION = 'Description';
-    public const MODULE_VERSION = '020261129';
+    public const MODULE_VERSION = '020261208';
     public const MODULE_AUTHOR = 'Projet nebule';
     public const MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
     public const MODULE_LOGO = '47e168b254f2dfd0a4414a0b96f853eed3df0315aecb8c9e8e505fa5d0df0e9c.sha2.256';

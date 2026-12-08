@@ -911,6 +911,7 @@ abstract class HelpMetrology {
             <li><code>f8234249</code> : .</li>
             <li><code>f852ca44</code> : .</li>
             <li><code>f8873320</code> : .</li>
+            <li><code>f89ca87f</code> : Error. error get hook groupsOfObject from module {module} ({code}) : {file}({line}) : {message}</li>
             <li><code>f94ff81b</code> : .</li>
             <li><code>fa06c443</code> : .</li>
             <li><code>fa22c32d</code> : .</li>
