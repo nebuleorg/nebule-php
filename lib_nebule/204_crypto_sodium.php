@@ -12,7 +12,7 @@ namespace Nebule\Library;
  * @link www.nebule.org
  * @requires ext-sodium
  */
-class CryptoSodium extends Crypto implements CryptoInterface
+class CryptoSodium extends Functions implements CryptoBackendInterface
 {
     const SESSION_SAVED_VARS = array();
 
@@ -31,15 +31,13 @@ class CryptoSodium extends Crypto implements CryptoInterface
     // Symmetric algorithms
     const SYMMETRIC_ALGORITHM = array(
         'xsalsa20.poly1305',
-        'aes.256.gcm', // If available via sodium_compat
     );
 
     // Asymmetric algorithms
     const ASYMMETRIC_ALGORITHM = array(
+        'ed25519',
         'ed25519.256',
         'x25519.256',
-        'rsa.2048',
-        'rsa.4096',
     );
 
     // Translation tables
@@ -57,8 +55,10 @@ class CryptoSodium extends Crypto implements CryptoInterface
         'value' => 'Bienvenue dans le projet nebule.',
         'sha2.256' => '0b8dc4408e7ab1c81716ae978abe1f75d4bd3ea9a7b882b8da6afacdafc0e32b',
         'sha2.512' => 'b9d7b17462c0e2657171975ee0bd37e8dc0cab5d6ebc6496864af2e261f16d35c16642898ba0af5174ad80bada202032c641595be0fc56e4d35599add72f8079',
-        'sha3.256' => '3a978889068356454594535688310654385724e742827694008725884635b39',
-        'sha3.512' => '0189586861088133303933b4314b800758b73f8430cd1a75381dd9166380334c9820b13775989784255f8892565971146',
+        'sha3.256' => '4378ee77991c59a56f483190c8d7bb09b2b6b954c2ccb8e91485ecb498595383',
+        'sha3.512' => 'cdd57932fe42974537a02de6b9710ec45dd3ef3df0e6366fbb190c6034062068b04b3df5dcb350db26ba3146cf9ddfd3036e6987d61f6019beb5eed4a4ee01e2',
+        'blake2b.256' => '8e8c84a91b21824fa7c6b78c5f3330a10d22bd6def42fd2701a6d403a27c65f5',
+        'blake2b.512' => '2c637f4c01e44b87b39c7fdb4cc711de891a8228b60058a39d855bf517fcd9a99b3bec4fbd0903a57400049d3eb516d294ea1579270a339885f2f5f14f204306',
     );
 
     protected function _initialisation(): void {
@@ -70,19 +70,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getCryptoInstance()
-     */
-    public function getCryptoInstance(): CryptoInterface { return $this; }
-
-    /**
-     * {@inheritDoc}
-     * @see CryptoInterface::getCryptoInstanceName()
-     */
-    public function getCryptoInstanceName(): string { return get_class($this); }
-
-    /**
-     * {@inheritDoc}
-     * @see CryptoInterface::checkFunction()
+     * @see CryptoBackendInterface::checkFunction()
      */
     public function checkFunction(string $algo, int $type): bool {
         return match ($type) {
@@ -95,7 +83,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::checkValidAlgorithm()
+     * @see CryptoBackendInterface::checkValidAlgorithm()
      */
     public function checkValidAlgorithm(string $algo, int $type): bool {
         return match ($type) {
@@ -108,7 +96,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getAlgorithmList()
+     * @see CryptoBackendInterface::getAlgorithmList()
      */
     public function getAlgorithmList(int $type): array {
         return match ($type) {
@@ -212,7 +200,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getRandom()
+     * @see CryptoBackendInterface::getRandom()
      */
     public function getRandom(int $size = 32, int $quality = Crypto::RANDOM_PSEUDO): string {
         if ($size <= 0) {
@@ -244,7 +232,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getEntropy()
+     * @see CryptoBackendInterface::getEntropy()
      */
     public function getEntropy(string &$data): float {
         return CryptoSoftware::getEntropyStatic($data);
@@ -255,19 +243,9 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::hash()
+     * @see CryptoBackendInterface::hash()
      */
     public function hash(string $data, string $algo = ''): string {
-        if ($data === '') {
-            $this->_metrologyInstance->addLog(
-                'Empty data for hashing',
-                Metrology::LOG_LEVEL_WARNING,
-                __METHOD__,
-                'hash001'
-            );
-            return '';
-        }
-
         if ($algo === '') {
             $algo = \Nebule\Library\References::REFERENCE_CRYPTO_HASH_ALGORITHM;
         }
@@ -329,7 +307,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::encrypt()
+     * @see CryptoBackendInterface::encrypt()
      */
     public function encrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string {
         if ($data === '') {
@@ -399,19 +377,17 @@ class CryptoSodium extends Crypto implements CryptoInterface
     }
 
     /**
-     * Encrypt using XSalsa20-Poly1305
+     * Encrypt using XSalsa20-Poly1305.
+     * Les fonctions sodium_crypto_aead_xsalsa20poly1305_* ont été retirées des
+     * versions récentes de l'extension : crypto_secretbox est la même
+     * construction XSalsa20-Poly1305 (nonce 24 octets, clé 32 octets).
      */
     private function _encryptXSalsa20(string $data, string $key): string {
         // Generate random nonce
-        $nonce = \random_bytes(\SODIUM_CRYPTO_AEAD_XSALSA20POLY1305_IETF_NPUBBYTES);
-        
+        $nonce = \random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+
         // Encrypt
-        $ciphertext = \sodium_crypto_aead_xsalsa20poly1305_ietf_encrypt(
-            $data,
-            '', // Additional data (not used)
-            $nonce,
-            $key
-        );
+        $ciphertext = \sodium_crypto_secretbox($data, $nonce, $key);
 
         // Return nonce + ciphertext (nonce is needed for decryption)
         return $nonce . $ciphertext;
@@ -419,7 +395,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::decrypt()
+     * @see CryptoBackendInterface::decrypt()
      */
     public function decrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string {
         if ($data === '') {
@@ -492,8 +468,8 @@ class CryptoSodium extends Crypto implements CryptoInterface
      * Decrypt using XSalsa20-Poly1305
      */
     private function _decryptXSalsa20(string $data, string $key): string {
-        $nonceLength = \SODIUM_CRYPTO_AEAD_XSALSA20POLY1305_IETF_NPUBBYTES;
-        
+        $nonceLength = \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
+
         if (strlen($data) < $nonceLength) {
             $this->_metrologyInstance->addLog(
                 'Invalid ciphertext length for XSalsa20 decryption',
@@ -509,12 +485,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
         $ciphertext = substr($data, $nonceLength);
 
         // Decrypt
-        $plaintext = \sodium_crypto_aead_xsalsa20poly1305_ietf_decrypt(
-            $ciphertext,
-            '', // Additional data (not used)
-            $nonce,
-            $key
-        );
+        $plaintext = \sodium_crypto_secretbox_open($ciphertext, $nonce, $key);
 
         if ($plaintext === false) {
             $this->_metrologyInstance->addLog(
@@ -534,9 +505,13 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::sign()
+     * @see CryptoBackendInterface::sign()
+     *
+     * Le paramètre $algo (algo de hash du champ RS) est sans effet ici :
+     * ed25519 signe les données brutes, le hash interne SHA-512 fait partie
+     * de l'algorithme lui-même (RFC 8032).
      */
-    public function sign(string $data, string $privateKey, string $privatePassword): string {
+    public function sign(string $data, string $privateKey, string $privatePassword, string $algo = ''): string {
         if ($data === '') {
             $this->_metrologyInstance->addLog(
                 'Empty data for signing',
@@ -558,29 +533,9 @@ class CryptoSodium extends Crypto implements CryptoInterface
         }
 
         try {
-            // Sodium uses binary keys, but we receive PEM format from OpenSSL compatibility
-            // For now, assume we're using Ed25519 with Sodium's native format
-            
-            // If it's a PEM key, we need to convert it
-            if (str_starts_with($privateKey, '-----BEGIN')) {
-                // Try to load as PEM
-                $key = \sodium_hex2bin($privateKey);
-                if ($key === false) {
-                    // Might be base64 encoded PEM
-                    $pem = $privateKey;
-                    if (preg_match('/-----BEGIN.*?-----/', $pem)) {
-                        // Extract base64 part
-                        preg_match('/-----BEGIN.*?\n(.*?)\n-----END/', $pem, $matches);
-                        if (isset($matches[1])) {
-                            $key = \base64_decode($matches[1]);
-                        }
-                    }
-                }
-            } else {
-                // Assume it's already a Sodium-formatted key
-                $key = \sodium_hex2bin($privateKey);
-            }
-
+            // Les clés privées sodium sont en hexadécimal : soit la clé brute,
+            // soit une enveloppe chiffrée par mot de passe (sel||nonce||texte chiffré).
+            $key = \hex2bin($privateKey);
             if ($key === false) {
                 $this->_metrologyInstance->addLog(
                     'Invalid private key format for signing',
@@ -589,6 +544,29 @@ class CryptoSodium extends Crypto implements CryptoInterface
                     'sign003'
                 );
                 return '';
+            }
+
+            if (strlen($key) !== \SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+                // Clé protégée par mot de passe : déchiffrer l'enveloppe.
+                if ($privatePassword === '') {
+                    $this->_metrologyInstance->addLog(
+                        'Password required for wrapped private key',
+                        Metrology::LOG_LEVEL_ERROR,
+                        __METHOD__,
+                        'sign006'
+                    );
+                    return '';
+                }
+                $key = $this->_unwrapSecretKey($privateKey, $privatePassword);
+                if ($key === false || strlen($key) !== \SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+                    $this->_metrologyInstance->addLog(
+                        'Unable to unwrap private key for signing',
+                        Metrology::LOG_LEVEL_ERROR,
+                        __METHOD__,
+                        'sign007'
+                    );
+                    return '';
+                }
             }
 
             // Create signature
@@ -623,7 +601,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::verify()
+     * @see CryptoBackendInterface::verify()
      */
     public function verify(string $data, string $sign, string $publicKey, string $algo): bool {
         if ($data === '') {
@@ -683,10 +661,8 @@ class CryptoSodium extends Crypto implements CryptoInterface
                 return false;
             }
 
-            // For compatibility with OpenSSL, we need to try different approaches
-            // Sodium expects specific key formats
-            
-            // Try Ed25519 verification first (most common for Sodium)
+            // Ed25519 verification only: the asymmetric algorithm is deduced
+            // from the key type, and Sodium only supports Ed25519 signatures.
             // \SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES = 32 bytes for Ed25519
             if (strlen($pubKeyBin) === \SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
                 $result = \sodium_crypto_sign_verify_detached($signatureBin, $data, $pubKeyBin);
@@ -707,64 +683,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
                 );
             }
             
-            // For RSA keys (typically 64-512+ bytes) or other formats not natively supported by Sodium
-            // We cannot verify with pure Sodium. This is a known limitation.
-            // Fallback: try to use OpenSSL if available
-            
-            // Check if this might be an RSA public key (DER format typically starts with 0x30)
-            $firstByte = strlen($pubKeyBin) > 0 ? ord($pubKeyBin[0]) : 0;
-            $isLikelyRSA = ($firstByte === 0x30) || (strlen($pubKeyBin) > \SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES);
-            
-            if (extension_loaded('openssl') && $isLikelyRSA) {
-                $this->_metrologyInstance->addLog(
-                    'Public key appears to be RSA or other format (' . strlen($pubKeyBin) . ' bytes, first byte=0x' . dechex($firstByte) . '), trying OpenSSL fallback',
-                    Metrology::LOG_LEVEL_DEBUG,
-                    __METHOD__,
-                    'ver008'
-                );
-                
-                // Map algorithm to OpenSSL constant
-                $opensslAlgo = $this->_mapAlgoToOpenssl($algo);
-                if ($opensslAlgo !== null) {
-                    // Try first with the original public key if it was in PEM format
-                    // This preserves the exact PEM format that OpenSSL expects
-                    $pubKeyToTry = str_starts_with($publicKey, '-----BEGIN') ? $publicKey : $this->_convertBinaryToPEM($pubKeyBin, 'PUBLIC KEY');
-                    
-                    if ($pubKeyToTry !== false) {
-                        // Try both binary and base64-encoded signature formats
-                        $result = @openssl_verify($data, $signatureBin, $pubKeyToTry, $opensslAlgo);
-                        if ($result === 1) {
-                            $this->_metrologyInstance->addLog(
-                                'RSA signature verified successfully with OpenSSL fallback (binary signature)',
-                                Metrology::LOG_LEVEL_DEBUG,
-                                __METHOD__,
-                                'ver009'
-                            );
-                            return true;
-                        }
-                        
-                        // Some signatures might be base64-encoded
-                        $result = @openssl_verify($data, \base64_encode($signatureBin), $pubKeyToTry, $opensslAlgo);
-                        if ($result === 1) {
-                            $this->_metrologyInstance->addLog(
-                                'RSA signature verified successfully with OpenSSL fallback',
-                                Metrology::LOG_LEVEL_DEBUG,
-                                __METHOD__,
-                                'ver009'
-                            );
-                            return true;
-                        }
-                        $this->_metrologyInstance->addLog(
-                            'OpenSSL verification returned: ' . ($result === 0 ? 'invalid signature' : 'error'),
-                            Metrology::LOG_LEVEL_DEBUG,
-                            __METHOD__,
-                            'ver012'
-                        );
-                    }
-                }
-            }
-            
-            // If we reach here, verification failed with all available methods
+            // Other key types (RSA, etc.) are not supported by pure Sodium.
             $this->_metrologyInstance->addLog(
                 'Public key format not supported for verification (length=' . strlen($pubKeyBin) . ' bytes)',
                 Metrology::LOG_LEVEL_WARNING,
@@ -895,52 +814,8 @@ class CryptoSodium extends Crypto implements CryptoInterface
     }
 
     /**
-     * Convert binary key to PEM format.
-     *
-     * @param string $binaryKey Binary key data
-     * @param string $keyType Type of key (PUBLIC KEY, PRIVATE KEY, etc.)
-     * @return string|false PEM formatted key or false on failure
-     */
-    private function _convertBinaryToPEM(string $binaryKey, string $keyType): string|false
-    {
-        $base64 = base64_encode($binaryKey);
-        $pem = "-----BEGIN $keyType-----\n" . $base64 . "\n-----END $keyType-----\n";
-        return $pem;
-    }
-
-    /**
-     * Map hash algorithm name to OpenSSL constant.
-     *
-     * @param string $algo Hash algorithm name (e.g., 'sha2.256', 'sha2.384')
-     * @return int|null OpenSSL constant or null if not supported
-     */
-    private function _mapAlgoToOpenssl(string $algo): ?int
-    {
-        // Extract the base algorithm name
-        $baseAlgo = strtolower($algo);
-        
-        if (str_contains($baseAlgo, 'sha2.256') || str_contains($baseAlgo, 'sha256')) {
-            return OPENSSL_ALGO_SHA256;
-        }
-        if (str_contains($baseAlgo, 'sha2.384') || str_contains($baseAlgo, 'sha384')) {
-            return OPENSSL_ALGO_SHA384;
-        }
-        if (str_contains($baseAlgo, 'sha2.512') || str_contains($baseAlgo, 'sha512')) {
-            return OPENSSL_ALGO_SHA512;
-        }
-        if (str_contains($baseAlgo, 'sha1') || str_contains($baseAlgo, 'sha1.128')) {
-            return OPENSSL_ALGO_SHA1;
-        }
-        if (str_contains($baseAlgo, 'sha2.224') || str_contains($baseAlgo, 'sha224')) {
-            return OPENSSL_ALGO_SHA224;
-        }
-        
-        return null;
-    }
-
-    /**
      * {@inheritDoc}
-     * @see CryptoInterface::encryptTo()
+     * @see CryptoBackendInterface::encryptTo()
      */
     public function encryptTo(string $data, ?string $publicKey): string {
         if ($data === '') {
@@ -965,36 +840,22 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
         try {
             // Convert public key
-            $pubKeyBin = $this->_convertPublicKey($publicKey);
+            $pubKeyBin = $this->_convertPublicKeyToBinary($publicKey);
             if ($pubKeyBin === false) {
                 return '';
             }
 
-            // Check if it's an Ed25519 key (32 bytes) or X25519 (32 bytes) or RSA
+            // Check key type by size.
+            // Une clé publique de 32 octets est une clé X25519 : c'est le
+            // contrat de l'opération (chiffrer). Les clés ed25519, de même
+            // taille, ne sont pas chiffrables avec sodium et sont rejetées
+            // d'autant mieux qu'elles ne relèvent pas de cet usage.
             $keyLength = strlen($pubKeyBin);
-            
-            if ($keyLength === \SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
-                // For Ed25519, we can't encrypt directly, but we can use box
-                // Generate ephemeral key pair
-                $ephemeralKeyPair = \sodium_crypto_box_keypair();
-                $ephemeralPublic = \sodium_crypto_box_publickey($ephemeralKeyPair);
-                $ephemeralPrivate = \sodium_crypto_box_secretkey($ephemeralKeyPair);
 
-                // Convert Ed25519 public key to Curve25519 (if possible)
-                // Note: This conversion is not always possible and may not be secure
-                // For production, use X25519 keys for encryption
-                $this->_metrologyInstance->addLog(
-                    'Ed25519 key not suitable for encryption, use X25519',
-                    Metrology::LOG_LEVEL_WARNING,
-                    __METHOD__,
-                    'encTo003'
-                );
-                return '';
-            } elseif ($keyLength === \SODIUM_CRYPTO_BOX_PUBLICKEYBYTES) {
-                // X25519 key - perfect for box
-                $nonce = \random_bytes(\SODIUM_CRYPTO_BOX_NONCEBYTES);
-                $ciphertext = \sodium_crypto_box($data, $nonce, $pubKeyBin);
-                return $nonce . $ciphertext;
+            if ($keyLength === \SODIUM_CRYPTO_BOX_PUBLICKEYBYTES) {
+                // X25519 : boîte scellée, avec clé éphémère interne.
+                // Format de sortie : clé publique éphémère || texte chiffré.
+                return \sodium_crypto_box_seal($data, $pubKeyBin);
             } else {
                 // Might be RSA or other - not supported in pure Sodium
                 $this->_metrologyInstance->addLog(
@@ -1017,47 +878,8 @@ class CryptoSodium extends Crypto implements CryptoInterface
     }
 
     /**
-     * Convert public key to binary format
-     */
-    private function _convertPublicKey(string $publicKey): string|false {
-        if (str_starts_with($publicKey, '-----BEGIN')) {
-            // PEM format - more robust extraction
-            $normalizedPem = preg_replace('/\s+/', '', $publicKey);
-            if (preg_match('/-----BEGIN(.*?)-----(.*?)-----END(.*?)-----/', $normalizedPem, $matches)) {
-                return \base64_decode($matches[2], true);
-            }
-            
-            // Alternative approach
-            $beginPos = strpos($publicKey, '-----BEGIN');
-            $endPos = strrpos($publicKey, '-----END');
-            if ($beginPos !== false && $endPos !== false && $endPos > $beginPos) {
-                $content = substr($publicKey, $beginPos + 11, $endPos - ($beginPos + 11));
-                $content = preg_replace('/-----BEGIN.*?-----/', '', $content);
-                $content = preg_replace('/-----END.*?-----/', '', $content);
-                $content = trim($content);
-                return \base64_decode($content, true);
-            }
-            return false;
-        }
-
-        // Try hex
-        $bin = \sodium_hex2bin($publicKey);
-        if ($bin !== false) {
-            return $bin;
-        }
-
-        // Try base64
-        $bin = \base64_decode($publicKey, true);
-        if ($bin !== false) {
-            return $bin;
-        }
-
-        return false;
-    }
-
-    /**
      * {@inheritDoc}
-     * @see CryptoInterface::decryptTo()
+     * @see CryptoBackendInterface::decryptTo()
      */
     public function decryptTo(string $code, ?string $privateKey, ?string $password): string {
         if ($code === '') {
@@ -1088,29 +910,19 @@ class CryptoSodium extends Crypto implements CryptoInterface
             }
 
             $keyLength = strlen($privKeyBin);
-            
-            if ($keyLength === \SODIUM_CRYPTO_BOX_SECRETKEYBYTES) {
-                // X25519 private key
-                $nonceLength = \SODIUM_CRYPTO_BOX_NONCEBYTES;
-                
-                if (strlen($code) < $nonceLength) {
-                    $this->_metrologyInstance->addLog(
-                        'Invalid ciphertext length for box decryption',
-                        Metrology::LOG_LEVEL_ERROR,
-                        __METHOD__,
-                        'decTo003'
-                    );
-                    return '';
-                }
 
-                $nonce = substr($code, 0, $nonceLength);
-                $ciphertext = substr($code, $nonceLength);
-                
-                $plaintext = \sodium_crypto_box_open($ciphertext, $nonce, $privKeyBin);
-                
+            if ($keyLength === \SODIUM_CRYPTO_BOX_SECRETKEYBYTES) {
+                // Clé privée X25519 : ouverture d'une boîte scellée.
+                // L'ouverture exige le couple (secrète||publique), la clé
+                // publique se recalcule depuis la clé secrète.
+                $keyPair = $privKeyBin . \sodium_crypto_box_publickey_from_secretkey($privKeyBin);
+
+                $plaintext = \sodium_crypto_box_seal_open($code, $keyPair);
+                \sodium_memzero($keyPair);
+
                 if ($plaintext === false) {
                     $this->_metrologyInstance->addLog(
-                        'Box decryption failed (authentication error)',
+                        'Sealed box decryption failed (authentication error)',
                         Metrology::LOG_LEVEL_ERROR,
                         __METHOD__,
                         'decTo004'
@@ -1195,50 +1007,55 @@ class CryptoSodium extends Crypto implements CryptoInterface
      * @param string $password
      * @param string $algo
      * @param int    $size
-     * @see CryptoInterface::newAsymmetricKeys()
+     * @see CryptoBackendInterface::newAsymmetricKeys()
      */
     public function newAsymmetricKeys(string $password = '', string $algo = '', int $size = 0): array {
         try {
             // For now, we'll generate Ed25519 keys by default
             // Ed25519 is excellent for signing, X25519 for encryption
             
-            if ($algo === '' || str_contains($algo, 'ed25519') || str_contains($algo, '25519')) {
-                // Generate Ed25519 key pair
-                $keyPair = \sodium_crypto_sign_keypair();
-                
-                $publicKey = \sodium_crypto_sign_publickey($keyPair);
-                $privateKey = \sodium_crypto_sign_secretkey($keyPair);
-                
-                // If password is provided, we need to encrypt the private key
-                // But Sodium doesn't have built-in password protection for keys
-                // We'll use crypto_secretbox for this
+            // Si l'algo contient x25519, c'est une clé de chiffrement.
+            // La vérification doit être faite avant ed25519 car 'x25519' contient '25519'.
+            if ($algo !== '' && str_contains($algo, 'x25519')) {
+                // Generate X25519 key pair for encryption
+                $keyPair = \sodium_crypto_box_keypair();
+
+                $publicKey = \sodium_crypto_box_publickey($keyPair);
+                $privateKey = \sodium_crypto_box_secretkey($keyPair);
+
                 if ($password !== '') {
-                    $nonce = \random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-                    $encryptedPrivate = \sodium_crypto_secretbox($privateKey, $nonce);
-                    $privateKey = \sodium_bin2hex($nonce . $encryptedPrivate);
+                    $wrapped = $this->_wrapSecretKey($privateKey, $password);
+                    if ($wrapped === false) {
+                        return [];
+                    }
+                    $privateKey = $wrapped;
                 } else {
                     $privateKey = \sodium_bin2hex($privateKey);
                 }
-                
+
                 return [
                     'private' => $privateKey,
                     'public' => \sodium_bin2hex($publicKey),
                 ];
-            } elseif (str_contains($algo, 'x25519')) {
-                // Generate X25519 key pair for encryption
-                $keyPair = \sodium_crypto_box_keypair();
-                
-                $publicKey = \sodium_crypto_box_publickey($keyPair);
-                $privateKey = \sodium_crypto_box_secretkey($keyPair);
-                
+            } elseif ($algo === '' || str_contains($algo, 'ed25519')) {
+                // Generate Ed25519 key pair
+                $keyPair = \sodium_crypto_sign_keypair();
+
+                $publicKey = \sodium_crypto_sign_publickey($keyPair);
+                $privateKey = \sodium_crypto_sign_secretkey($keyPair);
+
+                // Si un mot de passe est fourni, la clé privée est chiffrée
+                // dans une enveloppe sel||nonce||texte chiffré.
                 if ($password !== '') {
-                    $nonce = \random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-                    $encryptedPrivate = \sodium_crypto_secretbox($privateKey, $nonce);
-                    $privateKey = \sodium_bin2hex($nonce . $encryptedPrivate);
+                    $wrapped = $this->_wrapSecretKey($privateKey, $password);
+                    if ($wrapped === false) {
+                        return [];
+                    }
+                    $privateKey = $wrapped;
                 } else {
                     $privateKey = \sodium_bin2hex($privateKey);
                 }
-                
+
                 return [
                     'private' => $privateKey,
                     'public' => \sodium_bin2hex($publicKey),
@@ -1265,41 +1082,112 @@ class CryptoSodium extends Crypto implements CryptoInterface
     }
 
     /**
+     * Chiffre une clé privée sodium dans une enveloppe protégée par mot de passe.
+     * Format hexadécimal : sel pwhash (16 octets) || nonce secretbox (24 octets) || texte chiffré.
+     *
+     * @param string $secretKeyBin Clé privée en binaire
+     * @param string $password Mot de passe
+     * @return string|false Enveloppe en hexadécimal, ou false si problème
+     */
+    private function _wrapSecretKey(string $secretKeyBin, string $password): string|false {
+        try {
+            $salt = \random_bytes(\SODIUM_CRYPTO_PWHASH_SALTBYTES);
+            $key = \sodium_crypto_pwhash(
+                \SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
+                $password,
+                $salt,
+                \SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
+                \SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE
+            );
+            $nonce = \random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+            $ciphertext = \sodium_crypto_secretbox($secretKeyBin, $nonce, $key);
+            \sodium_memzero($key);
+            return \sodium_bin2hex($salt . $nonce . $ciphertext);
+        } catch (\Throwable $e) {
+            $this->_metrologyInstance->addLog(
+                'Wrap secret key failed: ' . $e->getMessage(),
+                Metrology::LOG_LEVEL_ERROR,
+                __METHOD__,
+                'wrap001'
+            );
+            return false;
+        }
+    }
+
+    /**
+     * Déchiffre une enveloppe de clé privée protégée par mot de passe.
+     *
+     * @param string $privateKeyHex Enveloppe en hexadécimal
+     * @param string $password Mot de passe
+     * @return string|false Clé privée en binaire, ou false si problème
+     */
+    private function _unwrapSecretKey(string $privateKeyHex, string $password): string|false {
+        try {
+            $bin = \hex2bin($privateKeyHex);
+            if ($bin === false) {
+                return false;
+            }
+            $saltLength = \SODIUM_CRYPTO_PWHASH_SALTBYTES;
+            $nonceLength = \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
+            if (strlen($bin) <= $saltLength + $nonceLength) {
+                return false;
+            }
+            $salt = substr($bin, 0, $saltLength);
+            $nonce = substr($bin, $saltLength, $nonceLength);
+            $ciphertext = substr($bin, $saltLength + $nonceLength);
+
+            $key = \sodium_crypto_pwhash(
+                \SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
+                $password,
+                $salt,
+                \SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
+                \SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE
+            );
+            $secret = \sodium_crypto_secretbox_open($ciphertext, $nonce, $key);
+            \sodium_memzero($key);
+            return $secret;
+        } catch (\Throwable $e) {
+            $this->_metrologyInstance->addLog(
+                'Unwrap secret key failed: ' . $e->getMessage(),
+                Metrology::LOG_LEVEL_DEBUG,
+                __METHOD__,
+                'wrap002'
+            );
+            return false;
+        }
+    }
+
+    /**
      * {@inheritDoc}
-     * @see CryptoInterface::checkPrivateKeyPassword()
+     * @see CryptoBackendInterface::checkPrivateKeyPassword()
      */
     public function checkPrivateKeyPassword(?string $privateKey, ?string $password): bool {
         if ($privateKey === null || $privateKey === '') {
             return false;
         }
-
-        if ($password === null || $password === '') {
-            // If no password provided, assume key is not password-protected
-            return true;
+        if ($password === null) {
+            $password = '';
         }
 
         try {
-            // Try to decrypt the first part as a Sodium-encrypted private key
-            $data = \sodium_hex2bin($privateKey);
-            if ($data === false || strlen($data) < \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + \SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+            $bin = \hex2bin($privateKey);
+            if ($bin === false) {
                 return false;
             }
 
-            $nonce = substr($data, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-            $encrypted = substr($data, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-            
-            // Derive key from password using Argon2
-            $key = \sodium_crypto_pwhash(
-                \SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
-                $password,
-                '', // No salt for this simple check
-                \SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
-                \SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE
-            );
-            
-            $decrypted = \sodium_crypto_secretbox_open($encrypted, $nonce, $key);
-            
-            return $decrypted !== false;
+            // Clé non chiffrée : le mot de passe doit être vide.
+            if (strlen($bin) === \SODIUM_CRYPTO_SIGN_SECRETKEYBYTES
+                || strlen($bin) === \SODIUM_CRYPTO_BOX_SECRETKEYBYTES) {
+                return $password === '';
+            }
+
+            // Enveloppe chiffrée : le mot de passe doit déchiffrer la clé.
+            $secret = $this->_unwrapSecretKey($privateKey, $password);
+            if ($secret === false) {
+                return false;
+            }
+            return strlen($secret) === \SODIUM_CRYPTO_SIGN_SECRETKEYBYTES
+                || strlen($secret) === \SODIUM_CRYPTO_BOX_SECRETKEYBYTES;
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog(
                 'Password check failed: ' . $e->getMessage(),
@@ -1313,7 +1201,7 @@ class CryptoSodium extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::changePrivateKeyPassword()
+     * @see CryptoBackendInterface::changePrivateKeyPassword()
      */
     public function changePrivateKeyPassword(?string $privateKey, ?string $oldPassword, ?string $newPassword): string {
         if ($privateKey === null || $oldPassword === null || $newPassword === null) {
@@ -1327,25 +1215,50 @@ class CryptoSodium extends Crypto implements CryptoInterface
         }
 
         try {
-            // Decrypt with old password
-            $data = \sodium_hex2bin($privateKey);
-            if ($data === false) {
+            $bin = \hex2bin($privateKey);
+            if ($bin === false) {
+                $this->_metrologyInstance->addLog(
+                    'Invalid private key format for password change',
+                    Metrology::LOG_LEVEL_ERROR,
+                    __METHOD__,
+                    'chpwd004'
+                );
                 return '';
             }
 
-            $nonce = substr($data, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-            $encrypted = substr($data, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-            
-            $oldKey = \sodium_crypto_pwhash(
-                \SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
-                $oldPassword,
-                '',
-                \SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
-                \SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE
-            );
-            
-            $decrypted = \sodium_crypto_secretbox_open($encrypted, $nonce, $oldKey);
-            if ($decrypted === false) {
+            // Clé non chiffrée : l'ancien mot de passe doit être vide.
+            if (strlen($bin) === \SODIUM_CRYPTO_SIGN_SECRETKEYBYTES
+                || strlen($bin) === \SODIUM_CRYPTO_BOX_SECRETKEYBYTES) {
+                if ($oldPassword !== '') {
+                    $this->_metrologyInstance->addLog(
+                        'Old password given for an unencrypted key',
+                        Metrology::LOG_LEVEL_WARNING,
+                        __METHOD__,
+                        'chpwd005'
+                    );
+                    return '';
+                }
+                if ($newPassword === '') {
+                    return $privateKey;
+                }
+                $wrapped = $this->_wrapSecretKey($bin, $newPassword);
+                return $wrapped === false ? '' : $wrapped;
+            }
+
+            // Clé chiffrée : déchiffrer avec l'ancien mot de passe puis réchiffrer.
+            if ($oldPassword === '') {
+                $this->_metrologyInstance->addLog(
+                    'Empty old password for an encrypted key',
+                    Metrology::LOG_LEVEL_ERROR,
+                    __METHOD__,
+                    'chpwd006'
+                );
+                return '';
+            }
+            $secret = $this->_unwrapSecretKey($privateKey, $oldPassword);
+            if ($secret === false
+                || (strlen($secret) !== \SODIUM_CRYPTO_SIGN_SECRETKEYBYTES
+                    && strlen($secret) !== \SODIUM_CRYPTO_BOX_SECRETKEYBYTES)) {
                 $this->_metrologyInstance->addLog(
                     'Failed to decrypt private key with old password',
                     Metrology::LOG_LEVEL_ERROR,
@@ -1355,24 +1268,14 @@ class CryptoSodium extends Crypto implements CryptoInterface
                 return '';
             }
 
-            // Encrypt with new password
-            $newKey = \sodium_crypto_pwhash(
-                \SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
-                $newPassword,
-                '',
-                \SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
-                \SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE
-            );
-            
-            $newNonce = \random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-            $newEncrypted = \sodium_crypto_secretbox($decrypted, $newNonce, $newKey);
-            
-            // Clean up sensitive data
-            \sodium_memzero($decrypted);
-            \sodium_memzero($oldKey);
-            \sodium_memzero($newKey);
-
-            return \sodium_bin2hex($newNonce . $newEncrypted);
+            if ($newPassword === '') {
+                $plainKey = \sodium_bin2hex($secret);
+                \sodium_memzero($secret);
+                return $plainKey;
+            }
+            $wrapped = $this->_wrapSecretKey($secret, $newPassword);
+            \sodium_memzero($secret);
+            return $wrapped === false ? '' : $wrapped;
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog(
                 'Password change failed: ' . $e->getMessage(),

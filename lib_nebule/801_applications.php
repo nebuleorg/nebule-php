@@ -511,7 +511,7 @@ abstract class Applications extends Functions implements ApplicationInterface
 
     protected function _checkSecurityCryptoHash(): void
     {
-        if (true || $this->_nebuleInstance->getCryptoInstance()->checkHashFunction()) { // TODO
+        if ($this->_nebuleInstance->getCryptoInstance()->checkFunction($this->_configurationInstance->getOptionAsString('cryptoHashAlgorithm'), Crypto::TYPE_HASH)) {
             $this->_checkSecurityCryptoHash = 'OK';
             $this->_checkSecurityCryptoHashMessage = 'OK';
             $this->_metrologyInstance->addLog('SECURITY OK Hash Crypto', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '46f04cd0');
@@ -537,7 +537,7 @@ abstract class Applications extends Functions implements ApplicationInterface
 
     protected function _checkSecurityCryptoSym(): void
     {
-        if (true || $this->_nebuleInstance->getCryptoInstance()->checkSymmetricFunction()) { // TODO
+        if ($this->_nebuleInstance->getCryptoInstance()->checkFunction($this->_configurationInstance->getOptionAsString('cryptoSymmetricAlgorithm'), Crypto::TYPE_SYMMETRIC)) {
             $this->_checkSecurityCryptoSym = 'OK';
             $this->_checkSecurityCryptoSymMessage = 'OK';
             $this->_metrologyInstance->addLog('SECURITY OK Sym Crypto', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'acc2b1c1');
@@ -563,7 +563,7 @@ abstract class Applications extends Functions implements ApplicationInterface
 
     protected function _checkSecurityCryptoAsym(): void
     {
-        if (true || $this->_nebuleInstance->getCryptoInstance()->checkAsymmetricFunction()) { // TODO
+        if ($this->_nebuleInstance->getCryptoInstance()->checkFunction($this->_configurationInstance->getOptionAsString('cryptoAsymmetricAlgorithm'), Crypto::TYPE_ASYMMETRIC)) {
             $this->_checkSecurityCryptoAsym = 'OK';
             $this->_checkSecurityCryptoAsymMessage = 'OK';
             $this->_metrologyInstance->addLog('SECURITY OK Asym Crypto', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '0af33bed');

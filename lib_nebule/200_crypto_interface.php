@@ -8,36 +8,21 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-interface CryptoInterface
+/**
+ * Interface d'un backend cryptographique : opérations pures seulement.
+ * Une classe l'implémentant est enregistrée par la façade Crypto qui
+ * construit le registre des algorithmes à partir des capacités déclarées
+ * et route chaque algorithme vers le backend qui le porte.
+ * Les backends n'ont pas à connaître la façade : ils étendent Functions,
+ * pas Crypto.
+ *
+ * @author Projet nebule
+ * @license GNU GPLv3
+ * @copyright Projet nebule
+ * @link www.nebule.org
+ */
+interface CryptoBackendInterface
 {
-    /**
-     * Return default crypto instance.
-     *
-     * @return CryptoInterface
-     */
-    public function getCryptoInstance(): CryptoInterface;
-
-    /**
-     * Return the default crypto class name.
-     *
-     * @return string
-     */
-    public function getCryptoInstanceName(): string;
-
-    /**
-     * Retourne le type de lib crypto.
-     *
-     * @return string
-     */
-    //public function getType(): string;
-
-    /**
-     * Retourne l'état de préparation'.
-     *
-     * @return bool
-     */
-    public function getReady(): bool;
-
     /**
      * Check if the cryptographique function has the correct return value.
      *
@@ -58,6 +43,7 @@ interface CryptoInterface
 
     /**
      * Get a list of supported cryptographique function by type.
+     * C'est la déclaration de capacités que la façade agrège dans son registre.
      *
      * @param int $type
      * @return array
@@ -128,17 +114,25 @@ interface CryptoInterface
 
     /**
      * Get sign value of $data with a private key (not EID).
+     * The $algo argument is the hash algorithm used inside the signature, as
+     * written in the RS field of links. The asymmetric algorithm is deduced
+     * from the type of the presented private key. If $algo is empty, the
+     * default hash algorithm from configuration is used.
      * If problem, return an empty string.
      *
      * @param string $data
      * @param string $privateKey
      * @param string $privatePassword
+     * @param string $algo
      * @return string
      */
-    public function sign(string $data, string $privateKey, string $privatePassword): string;
+    public function sign(string $data, string $privateKey, string $privatePassword, string $algo = ''): string;
 
     /**
      * Verify sign value of data with a public key (not EID).
+     * The $algo argument is the hash algorithm used inside the signature, as
+     * written in the RS field of links. The asymmetric algorithm is deduced
+     * from the type of the presented public key.
      * If problem, return false.
      *
      * @param string $data
@@ -202,6 +196,40 @@ interface CryptoInterface
      * @return string
      */
     public function changePrivateKeyPassword(?string $privateKey, ?string $oldPassword, ?string $newPassword): string;
+}
+
+/**
+ * Interface de la façade cryptographique : les opérations d'un backend,
+ * plus la gestion des instances. C'est le contrat exposé au reste de la
+ * bibliothèque et aux applications, voir nebule::getCryptoInstance().
+ *
+ * @author Projet nebule
+ * @license GNU GPLv3
+ * @copyright Projet nebule
+ * @link www.nebule.org
+ */
+interface CryptoInterface extends CryptoBackendInterface
+{
+    /**
+     * Return default crypto instance.
+     *
+     * @return CryptoInterface
+     */
+    public function getCryptoInstance(): CryptoInterface;
+
+    /**
+     * Return the default crypto class name.
+     *
+     * @return string
+     */
+    public function getCryptoInstanceName(): string;
+
+    /**
+     * Retourne l'état de préparation'.
+     *
+     * @return bool
+     */
+    public function getReady(): bool;
 }
 
 

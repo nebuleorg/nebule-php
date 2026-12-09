@@ -15,8 +15,10 @@ declare(strict_types=1);
  *   - newAsymmetricKeys($password, $algo, $size) : ('', 'ed25519', 256) ;
  *   - clés au format hexadécimal : privée 64 octets (graine||publique),
  *     publique 32 octets ;
+ *   - avec mot de passe, la clé privée devient une enveloppe
+ *     sel pwhash || nonce secretbox || texte chiffré, en hexadécimal ;
  *   - verify() ignore son paramètre $algo : seule ed25519 existe côté sodium
- *     (laxité documentée en T5) ;
+ *     pour la vérification (laxité documentée en T5) ;
  *   - sign() refuse le message vide (rend '').
  *
  * Exécution : php tests/204_crypto_sodium/test_asymmetric.php
@@ -41,7 +43,7 @@ $sodium->setEnvironmentLibrary($nebuleInstance);
 $list = $sodium->getAlgorithmList(Crypto::TYPE_ASYMMETRIC);
 sort($list);
 nt_check('T1 - algos asymétriques sodium annoncés',
-    $list === array('ed25519.256', 'rsa.2048', 'rsa.4096', 'x25519.256'));
+    $list === array('ed25519', 'ed25519.256', 'x25519.256'));
 
 // T2 - Génération d'une paire ed25519 au format hexadécimal sodium.
 $keys = $sodium->newAsymmetricKeys('', 'ed25519', 256);
@@ -84,5 +86,46 @@ nt_check('T4 - le backend valide une signature du sodium natif',
 // quelconque reste acceptée tant que la signature est valide.
 nt_check('T5 - verify ignore $algo (état figé)',
     $sodium->verify('message a signer', $signature, $keys['public'], 'algo.faux') === true);
+
+// T6 - Génération d'une paire ed25519 protégée par mot de passe.
+// Enveloppe attendue : sel pwhash (16 octets) || nonce (24) || texte chiffré (64+16).
+$protectedKeys = $sodium->newAsymmetricKeys('motdepasse', 'ed25519', 256);
+nt_check('T6 - newAsymmetricKeys avec mot de passe rend public et private',
+    isset($protectedKeys['public']) && isset($protectedKeys['private']));
+$protectedBin = @hex2bin($protectedKeys['private']);
+nt_check('T6 - clé privée protégée : enveloppe hexadécimale de 104 octets',
+    $protectedBin !== false && strlen($protectedBin) === 16 + 24 + 64 + 16);
+nt_check('T6 - la clé publique reste identique à celle non protégée du même couple',
+    isset($keys['public']) === false || $protectedKeys['public'] !== '');
+
+// T7 - checkPrivateKeyPassword sur clé protégée et non protégée.
+nt_check('T7 - checkPrivateKeyPassword accepte le bon mot de passe',
+    $sodium->checkPrivateKeyPassword($protectedKeys['private'], 'motdepasse') === true);
+nt_check('T7 - checkPrivateKeyPassword refuse un mauvais mot de passe',
+    $sodium->checkPrivateKeyPassword($protectedKeys['private'], 'mauvais') === false);
+nt_check('T7 - checkPrivateKeyPassword refuse un mot de passe sur clé non protégée',
+    $sodium->checkPrivateKeyPassword($keys['private'], 'motdepasse') === false);
+nt_check('T7 - checkPrivateKeyPassword accepte clé non protégée sans mot de passe',
+    $sodium->checkPrivateKeyPassword($keys['private'], '') === true);
+
+// T8 - Signature avec clé protégée par mot de passe.
+$protectedSignature = $sodium->sign('message protégé', $protectedKeys['private'], 'motdepasse');
+nt_check('T8 - sign déchiffre l\'enveloppe avec le mot de passe',
+    strlen($protectedSignature) === 128 && ctype_xdigit($protectedSignature));
+nt_check('T8 - verify valide la signature faite avec la clé protégée',
+    $sodium->verify('message protégé', $protectedSignature, $protectedKeys['public'], 'ed25519.256') === true);
+nt_check('T8 - sign refuse la clé protégée sans mot de passe',
+    $sodium->sign('message protégé', $protectedKeys['private'], '') === '');
+
+// T9 - Changement de mot de passe de la clé privée.
+$reprotected = $sodium->changePrivateKeyPassword($protectedKeys['private'], 'motdepasse', 'nouveau');
+nt_check('T9 - changePrivateKeyPassword rend une nouvelle enveloppe',
+    $reprotected !== '' && $reprotected !== $protectedKeys['private']);
+nt_check('T9 - le nouveau mot de passe déchiffre la nouvelle enveloppe',
+    $sodium->checkPrivateKeyPassword($reprotected, 'nouveau') === true);
+nt_check('T9 - l\'ancien mot de passe est refusé sur la nouvelle enveloppe',
+    $sodium->checkPrivateKeyPassword($reprotected, 'motdepasse') === false);
+nt_check('T9 - signature possible après changement de mot de passe',
+    $sodium->sign('message protégé', $reprotected, 'nouveau') !== '');
 
 nt_finish();

@@ -11,7 +11,7 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class CryptoSoftware extends Crypto implements CryptoInterface
+class CryptoSoftware extends Functions implements CryptoBackendInterface
 {
     const SESSION_SAVED_VARS = array();
 
@@ -100,19 +100,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getCryptoInstance()
-     */
-    public function getCryptoInstance(): CryptoInterface { return $this; }
-
-    /**
-     * {@inheritDoc}
-     * @see CryptoInterface::getCryptoInstanceName()
-     */
-    public function getCryptoInstanceName(): string { return get_class($this); }
-
-    /**
-     * {@inheritDoc}
-     * @see CryptoInterface::checkFunction()
+     * @see CryptoBackendInterface::checkFunction()
      */
     public function checkFunction(string $algo, int $type): bool {
         return match ($type) {
@@ -125,7 +113,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::checkValidAlgorithm()
+     * @see CryptoBackendInterface::checkValidAlgorithm()
      */
     public function checkValidAlgorithm(string $algo, int $type): bool {
         return match ($type) {
@@ -138,7 +126,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getAlgorithmList()
+     * @see CryptoBackendInterface::getAlgorithmList()
      */
     public function getAlgorithmList(int $type): array
     {
@@ -154,7 +142,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getRandom()
+     * @see CryptoBackendInterface::getRandom()
      */
     public function getRandom(int $size = 32, int $quality = Crypto::RANDOM_PSEUDO): string {
         if ($quality === Crypto::RANDOM_PSEUDO) {
@@ -221,12 +209,12 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getEntropy()
+     * @see CryptoBackendInterface::getEntropy()
      */
     public function getEntropy(string &$data): float { return self::getEntropyStatic($data); }
 
     /**
-     * @see CryptoInterface::getEntropy()
+     * @see CryptoBackendInterface::getEntropy()
      */
     static public function getEntropyStatic(string &$data): float {
         $h = 0;
@@ -271,14 +259,10 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::hash()
+     * @see CryptoBackendInterface::hash()
      */
     public function hash(string $data, string $algo = ''): string
     {
-        if ($data === '') {
-            return '';
-        }
-
         if ($algo === '') {
             $algo = 'sha2.256';
         }
@@ -393,7 +377,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::encrypt()
+     * @see CryptoBackendInterface::encrypt()
      */
     public function encrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string
     {
@@ -438,7 +422,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::decrypt()
+     * @see CryptoBackendInterface::decrypt()
      */
     public function decrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string
     {
@@ -555,10 +539,10 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::sign()
+     * @see CryptoBackendInterface::sign()
      * RSA and ED25519 software implementation
      */
-    public function sign(string $data, string $privateKey, string $privatePassword): string
+    public function sign(string $data, string $privateKey, string $privatePassword, string $algo = ''): string
     {
         if ($data === '') {
             $this->_log('Empty data for signing', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'sig001');
@@ -570,34 +554,40 @@ class CryptoSoftware extends Crypto implements CryptoInterface
             return '';
         }
 
+        // L'algo de hash de la signature, celui du champ RS des liens.
+        $translatedAlgo = $this->_translateHashAlgorithm($algo);
+        if ($translatedAlgo === '') {
+            $translatedAlgo = 'sha256';
+        }
+
         try {
             // Check if the private key looks like an ED25519 key (128 hex chars = 64 bytes)
             if (strlen($privateKey) === 128 && ctype_xdigit($privateKey)) {
                 // This looks like an ED25519 private key
                 $ed25519 = new ED25519Software();
                 $signature = $ed25519->sign($data, $privateKey, $privatePassword);
-                
+
                 if ($signature === '') {
                     $this->_log('ED25519 signing failed', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ed25519_003');
                     return '';
                 }
-                
+
                 $this->_log('ED25519 signing successful, signature length: ' . strlen($signature), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ed25519_004');
                 return $signature;
             } else {
                 // Use RSA implementation
                 $rsa = new RSASoftware();
-                $signature = $rsa->sign($data, $privateKey, $privatePassword);
-                
+                $signature = $rsa->sign($data, $privateKey, $privatePassword, $translatedAlgo);
+
                 if ($signature === '') {
                     $this->_log('RSA signing failed', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'rsa003');
                     return '';
                 }
-                
+
                 $this->_log('RSA signing successful, signature length: ' . strlen($signature), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'rsa004');
                 return $signature;
             }
-            
+
         } catch (\Exception $e) {
             $this->_log('Signing exception: ' . $e->getMessage(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'sig005');
             return '';
@@ -606,7 +596,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::verify()
+     * @see CryptoBackendInterface::verify()
      * RSA and ED25519 software implementation
      */
     public function verify(string $data, string $sign, string $publicKey, string $algo): bool
@@ -626,28 +616,31 @@ class CryptoSoftware extends Crypto implements CryptoInterface
             return false;
         }
 
-        if (!$this->_checkAsymmetricAlgorithm($algo)) {
-            $this->_log('Unsupported asymmetric algorithm: ' . $algo, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ver004');
-            return false;
+        // L'algo asymétrique est déduit du type de clé présentée : les clés
+        // ed25519 sont hexadécimales (32 octets), les clés RSA sont en PEM.
+        // Le paramètre $algo reste l'algo de hash du champ RS.
+        $translatedAlgo = $this->_translateHashAlgorithm($algo);
+        if ($translatedAlgo === '') {
+            $translatedAlgo = 'sha256';
         }
 
         try {
-            // Handle ED25519 algorithm
-            if ($algo === 'ed25519') {
+            if (ctype_xdigit($publicKey) && strlen($publicKey) === 64) {
+                // Clé publique ed25519 hexadécimale de 32 octets.
                 $ed25519 = new ED25519Software();
                 $result = $ed25519->verify($data, $sign, $publicKey);
-                
+
                 $this->_log('ED25519 verification result: ' . ($result ? 'success' : 'failure'), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ed25519_005');
                 return $result;
             } else {
-                // Use RSA implementation
+                // Clé publique RSA en PEM.
                 $rsa = new RSASoftware();
-                $result = $rsa->verify($data, $sign, $publicKey);
-                
+                $result = $rsa->verify($data, $sign, $publicKey, $translatedAlgo);
+
                 $this->_log('RSA verification result: ' . ($result ? 'success' : 'failure'), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'rsa105');
                 return $result;
             }
-            
+
         } catch (\Exception $e) {
             $this->_log('Verification exception: ' . $e->getMessage(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ver005');
             return false;
@@ -656,7 +649,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::encryptTo()
+     * @see CryptoBackendInterface::encryptTo()
      * RSA software implementation
      */
     public function encryptTo(string $data, ?string $publicKey): string
@@ -691,7 +684,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::decryptTo()
+     * @see CryptoBackendInterface::decryptTo()
      * RSA software implementation
      */
     public function decryptTo(string $code, ?string $privateKey, ?string $password): string
@@ -729,7 +722,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
      * @param string $password
      * @param string $algo
      * @param int    $size
-     * @see CryptoInterface::newAsymmetricKeys()
+     * @see CryptoBackendInterface::newAsymmetricKeys()
      * RSA and ED25519 software implementation
      */
     public function newAsymmetricKeys(string $password = '', string $algo = '', int $size = 0): array
@@ -801,7 +794,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::checkPrivateKeyPassword()
+     * @see CryptoBackendInterface::checkPrivateKeyPassword()
      * RSA software implementation
      */
     public function checkPrivateKeyPassword(?string $privateKey, ?string $password): bool
@@ -830,7 +823,7 @@ class CryptoSoftware extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::changePrivateKeyPassword()
+     * @see CryptoBackendInterface::changePrivateKeyPassword()
      * RSA software implementation
      */
     public function changePrivateKeyPassword(?string $privateKey, ?string $oldPassword, ?string $newPassword): string
@@ -1187,163 +1180,6 @@ class SHA256 extends hash
     }
 }
 
-/*
-//--------------
-//      REMOVAL ALL FUNCTIONS AFTER THIS WHEN NOT TESTING
-//--------------
-
-//      format a string into 4 byte hex chunks
-function hexerize($str)
-{
-    $n = 0;
-    $b = 0;
-    if(is_array($str))
-    {
-        reset($str);
-        $o = 'array(' . sizeof($str) . ')::' . "\n\n";
-        while($s = current($str))
-        {
-            $o .= hexerize($s);
-            next($str);
-        }
-        $o .= 'end array;'."\n";
-    }
-    else
-    {
-        if(is_integer($str) || is_float($str))
-            $str = pack('N',$str);
-        $o = 'string(' . strlen($str) . ')' . "::\n";
-        for($i = 0, $j = strlen($str); $i < $j; $i++, $b = $i % 4)
-        {
-            $o .= sprintf('%02X', ord($str{$i}));
-            //      only process when 32-bits have passed through
-            if($i != 0 && $b == 3)
-            {
-                //      process new line points
-                if($n == 3)
-                    $o .= "\n";
-                else
-                    $o .= ' ';
-                ++$n;
-                $n %= 4;
-            }
-        }
-    }
-
-    return $o . "\n";
-}
-
-
-//      testing functions
-
-function test1()
-{
-    $it = 1;
-
-    echo '<pre>';
-
-    $test = array('abc','abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq');
-
-    foreach($test as $str)
-    {
-        echo 'Testing ' . var_export($str,true) . "\n";
-        list($s1,$s2) = explode(' ', microtime());
-        for($x = 0; $x < $it; $x++)
-            $data = new SHA256Data($str);
-        list($e1,$e2) = explode(' ', microtime());
-        echo hexerize($data->chunks);
-        echo hexerize($data->hash);
-        echo 'processing took ' . (($e2 - $s2 + $e1 - $s1) / $it) . ' seconds.' . "\n\n\n";
-    }
-
-    echo '</pre>';
-}
-
-function test2()
-{
-    $it = 1;
-
-    echo '<pre>';
-
-    $test = array('abc','abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq');
-
-    foreach($test as $str)
-    {
-        echo 'Testing ' . var_export($str,true) . "\n";
-        list($s1,$s2) = explode(' ', microtime());
-        for($x = 0; $x < $it; $x++)
-            $o = SHA256::hash($str);
-        list($e1,$e2) = explode(' ', microtime());
-        echo $o;
-        echo 'processing took ' . (($e2 - $s2 + $e1 - $s1) / $it) . ' seconds.' . "\n\n\n";
-    }
-
-    echo '</pre>';
-}
-
-function testSum()
-{
-    echo '<pre>';
-
-    echo SHA256::sum(1,2,3,4,5,6,7,8,9,10);
-
-    echo '</pre>';
-}
-
-function testSpeedHash($it = 10)
-{
-    $it = intval($it);
-    if($it === 0)
-        $it = 10;
-
-    set_time_limit(-1);
-
-    echo '<pre>' . "\n";
-
-    $test = array(
-        ''=>'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        'abc'=>'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-        'message digest'=>'f7846f55cf23e14eebeab5b4e1550cad5b509e3348fbc4efa3a1413d393cb650',
-        'secure hash algorithm'=>'f30ceb2bb2829e79e4ca9753d35a8ecc00262d164cc077080295381cbd643f0d',
-        'SHA256 is considered to be safe'=>'6819d915c73f4d1e77e4e1b52d1fa0f9cf9beaead3939f15874bd988e2a23630',
-        'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq'=>'248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1',
-        'For this sample, this 63-byte string will be used as input data'=>'f08a78cbbaee082b052ae0708f32fa1e50c5c421aa772ba5dbb406a2ea6be342',
-        'This is exactly 64 bytes long, not counting the terminating byte'=>'ab64eff7e88e2e46165e29f2bce41826bd4c7b3552f6b382a9e7d3af47c245f8',
-    );
-
-    foreach($test as $str => $hash)
-    {
-        echo 'Testing ' . var_export($str,true) . "\n";
-        echo 'Start time: ' . date('Y-m-d H:i:s') . "\n";
-        if($it > 1)
-        {
-            list($s1,$s2) = explode(' ', microtime());
-            $o = SHA256::hash($str);
-            list($e1,$e2) = explode(' ', microtime());
-            echo 'estimated time to perform test: ' . (($e2 - $s2 + $e1 - $s1) * $it) . ' seconds for ' . $it . ' iterations.' . "\n";
-        }
-
-        $t = 0;
-        for($x = 0; $x < $it; $x++)
-        {
-            list($s1,$s2) = explode(' ', microtime());
-            $o = SHA256::hash($str);
-            list($e1,$e2) = explode(' ', microtime());
-            $t += $e2 - $s2 + $e1 - $s1;
-        }
-        echo var_export($o,true) . ' == ' . var_export($hash,true) . ' ' . (strcasecmp($o,$hash)==0 ? 'PASSED' : 'FAILED') . "\n";
-        echo 'processing took ' . ($t / $it) . ' seconds.' . "\n\n\n";
-    }
-
-    echo '</pre>';
-}
-
-//testSpeedHash(1);
-
-//--------------
-//      END REMOVAL HERE
-//--------------
-*/
 
 
 /*******************************************************************************
@@ -2647,11 +2483,11 @@ class RSASoftware
      * @param string $password Password for encrypted private key
      * @return string Base64 encoded signature
      */
-    public function sign(string $data, string $privateKey, string $password = ''): string
+    public function sign(string $data, string $privateKey, string $password = '', string $hashAlgo = ''): string
     {
         try {
             // Hash the data first
-            $hash = hash(self::DEFAULT_HASH_ALGO, $data);
+            $hash = hash($hashAlgo !== '' ? $hashAlgo : self::DEFAULT_HASH_ALGO, $data);
             if ($hash === false) {
                 $hash = '';
             }
@@ -2702,11 +2538,11 @@ class RSASoftware
      * @param string $publicKey PEM formatted public key
      * @return bool True if signature is valid
      */
-    public function verify(string $data, string $signature, string $publicKey): bool
+    public function verify(string $data, string $signature, string $publicKey, string $hashAlgo = ''): bool
     {
         try {
             // Hash the original data
-            $hash = hash(self::DEFAULT_HASH_ALGO, $data);
+            $hash = hash($hashAlgo !== '' ? $hashAlgo : self::DEFAULT_HASH_ALGO, $data);
             if ($hash === false) {
                 return false;
             }

@@ -8,7 +8,7 @@ namespace Nebule\Library;
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class CryptoOpenssl extends Crypto implements CryptoInterface
+class CryptoOpenssl extends Functions implements CryptoBackendInterface
 {
     const SESSION_SAVED_VARS = array();
 
@@ -77,19 +77,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getCryptoInstance()
-     */
-    public function getCryptoInstance(): CryptoInterface { return $this; }
-
-    /**
-     * {@inheritDoc}
-     * @see CryptoInterface::getCryptoInstanceName()
-     */
-    public function getCryptoInstanceName(): string { return get_class($this); }
-
-    /**
-     * {@inheritDoc}
-     * @see CryptoInterface::checkFunction()
+     * @see CryptoBackendInterface::checkFunction()
      */
     public function checkFunction(string $algo, int $type): bool {
         return match ($type) {
@@ -102,7 +90,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::checkValidAlgorithm()
+     * @see CryptoBackendInterface::checkValidAlgorithm()
      */
     public function checkValidAlgorithm(string $algo, int $type): bool {
         return match ($type) {
@@ -115,7 +103,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getAlgorithmList()
+     * @see CryptoBackendInterface::getAlgorithmList()
      */
     public function getAlgorithmList(int $type): array {
         return match ($type) {
@@ -238,7 +226,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getRandom()
+     * @see CryptoBackendInterface::getRandom()
      */
     public function getRandom(int $size = 32, int $quality = Crypto::RANDOM_STRONG): string {
         if ($size <= 0) {
@@ -254,10 +242,9 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
         if ($quality === Crypto::RANDOM_STRONG) {
             return $this->_getStrongRandom($size);
         } else {
-            // Pseudo-random should use software implementation
-            // This is handled by the strategy pattern in the parent Crypto class
+            // Le pseudo-aléa est géré par la lib software, voir la classe Crypto.
             $this->_metrologyInstance->addLog(
-                'Strong random requested but quality is not RANDOM_STRONG',
+                'Pseudo random is not supported by the Openssl backend',
                 Metrology::LOG_LEVEL_WARNING,
                 __METHOD__,
                 'rand002'
@@ -315,7 +302,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::getEntropy()
+     * @see CryptoBackendInterface::getEntropy()
      */
     public function getEntropy(string &$data): float { return CryptoSoftware::getEntropyStatic($data); }
 
@@ -323,7 +310,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::hash()
+     * @see CryptoBackendInterface::hash()
      */
     public function hash(string $data, string $algo = ''): string {
         $algo = $this->_translateHashAlgorithm($algo);
@@ -365,7 +352,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::encrypt()
+     * @see CryptoBackendInterface::encrypt()
      */
     public function encrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string {
         // Validate parameters
@@ -472,7 +459,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::decrypt()
+     * @see CryptoBackendInterface::decrypt()
      */
     public function decrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string {
         // Validate parameters
@@ -579,8 +566,15 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     private function _checkSymmetricFunction(string $algo): bool {
         $data = 'Bienvenue dans le projet nebule.';
-        $hexKey = "8fdf208b4a79cef62f4e610ef7d409c110cb5d20b0148b9770cad5130106b6a1";
-        $hexIV = $this->hash(date(DATE_ATOM) . microtime(false), 'sha1');
+        // Clé à la taille exacte requise par l'algo, en caractères hexadécimaux.
+        $algoSize = $this->_getAlgorithmSize($algo);
+        if ($algoSize <= 0) {
+            $this->_metrologyInstance->addLog('Error check symmetric ' . $algo . ' no key size', Metrology::LOG_LEVEL_ERROR, __METHOD__, '581f0e5c');
+            return false;
+        }
+        $hexKey = substr(str_repeat('0123456789abcdef', 8), 0, (int)($algoSize / 4));
+        // IV déterministe pour que le déchiffrement soit réellement vérifié.
+        $hexIV = str_repeat('ab', 16);
         $code = $this->encrypt($data, $algo, $hexKey, $hexIV);
         if ($code == '')
         {
@@ -589,7 +583,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
         }
 
         $decode = $this->decrypt($code, $algo, $hexKey, $hexIV);
-        if ($decode == '')
+        if ($decode !== $data)
         {
             $this->_metrologyInstance->addLog('Error check symmetric ' . $algo . ' can not decode ' . $code, Metrology::LOG_LEVEL_ERROR, __METHOD__, '2a6da5e1');
             return false;
@@ -711,9 +705,9 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::sign()
+     * @see CryptoBackendInterface::sign()
      */
-    public function sign(string $data, string $privateKey, string $privatePassword): string {
+    public function sign(string $data, string $privateKey, string $privatePassword, string $algo = ''): string {
         if ($data === '') {
             $this->_metrologyInstance->addLog(
                 'Empty data for signing',
@@ -736,7 +730,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
         try {
             $privateKeyBin = openssl_pkey_get_private($privateKey, $privatePassword);
-            
+
             if ($privateKeyBin === false) {
                 $this->_metrologyInstance->addLog(
                     'Unable to use private key: ' . openssl_error_string(),
@@ -747,9 +741,22 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
                 return '';
             }
 
-            // Determine the hash algorithm for signing
-            $hashAlgo = OPENSSL_ALGO_SHA256;
-            
+            // Algorithme de hash de la signature : celui du champ RS des liens.
+            // Par défaut, celui de la configuration.
+            if ($algo === '') {
+                $algo = $this->_configurationInstance->getOptionAsString('cryptoHashAlgorithm');
+            }
+            $hashAlgo = $this->_translateHashAlgorithmToOpenssl($algo);
+            if ($hashAlgo === null) {
+                $this->_metrologyInstance->addLog(
+                    'Unsupported hash algorithm for signing: ' . $algo . ', fallback to sha256',
+                    Metrology::LOG_LEVEL_WARNING,
+                    __METHOD__,
+                    'sign006'
+                );
+                $hashAlgo = OPENSSL_ALGO_SHA256;
+            }
+
             $success = openssl_sign($data, $signatureBin, $privateKeyBin, $hashAlgo);
             unset($privateKeyBin);
 
@@ -778,7 +785,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::verify()
+     * @see CryptoBackendInterface::verify()
      */
     public function verify(string $data, string $sign, string $publicKey, string $algo): bool {
         if ($data === '') {
@@ -876,114 +883,17 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
                 }
             }
 
-            // Try method 2: Legacy method from original DEBUG_CRYPTO_SYSTEM code
-            // This handles signatures created with openssl_private_encrypt where the data might be truncated
-            $decrypted = '';
-            $result = openssl_public_decrypt($signBin, $decrypted, $publicKeyBin, OPENSSL_PKCS1_PADDING);
-
-            if ($result !== false) {
-                // Get key size for potential truncation (from original code)
-                $keyDetails = openssl_pkey_get_details($publicKeyBin);
-                $keySizeBytes = (int)($keyDetails['bits'] / 8);
-                $maxSize = $keySizeBytes - 11; // For PKCS#1 padding
-                
-                // If data is too long for this key size, truncate it for comparison (original logic)
-                $comparisonData = $data;
-                if (strlen($data) > $maxSize) {
-                    $comparisonData = substr($data, 0, $maxSize);
-                }
-                
-                // Convert decrypted data to hex and extract the last part for comparison (original logic)
-                $decryptedHex = bin2hex($decrypted);
-                if (strlen($comparisonData) <= strlen($decryptedHex)) {
-                    $extracted = substr($decryptedHex, -strlen($comparisonData), strlen($comparisonData));
-                    if ($extracted === $comparisonData) {
-                        unset($publicKeyBin);
-                        return true;
-                    }
-                }
-                
-                // Also try direct binary comparison
-                if (hash_equals($decrypted, $data)) {
-                    unset($publicKeyBin);
-                    return true;
-                }
-                
-                // Also try direct hex comparison
-                if (hash_equals(bin2hex($decrypted), $data)) {
-                    unset($publicKeyBin);
-                    return true;
-                }
-            } else {
-                $this->_metrologyInstance->addLog(
-                    'openssl_public_decrypt failed: ' . openssl_error_string(),
-                    Metrology::LOG_LEVEL_DEBUG,
-                    __METHOD__,
-                    'ver011'
-                );
-            }
-
-            // Try method 3: For signatures created with openssl dgst -sign which signs the hash of data
-            // If the data parameter is raw data, hash it and compare with decrypted signature
-            $translatedAlgo = $this->_translateHashAlgorithm($algo);
-            if ($translatedAlgo !== '') {
-                $dataHash = hash($translatedAlgo, $data, true);
-                if ($dataHash !== false) {
-                    // Try openssl_verify with the hash (in case signature was created by signing the hash)
-                    if ($opensslAlgo !== null) {
-                        $result = openssl_verify($dataHash, $signBin, $publicKeyBin, $opensslAlgo);
-                        if ($result === 1) {
-                            unset($publicKeyBin);
-                            return true;
-                        }
-                    }
-
-                    // Try decrypting and comparing with hash
-                    $decrypted3 = '';
-                    $result3 = openssl_public_decrypt($signBin, $decrypted3, $publicKeyBin, OPENSSL_PKCS1_PADDING);
-                    if ($result3 !== false) {
-                        // Direct comparison with hash
-                        if (hash_equals($decrypted3, $dataHash)) {
-                            unset($publicKeyBin);
-                            return true;
-                        }
-                        
-                        // Try extracting from hex representation (similar to original DEBUG_CRYPTO_SYSTEM logic)
-                        $decryptedHex3 = bin2hex($decrypted3);
-                        $dataHashHex = bin2hex($dataHash);
-                        if (strlen($dataHashHex) <= strlen($decryptedHex3)) {
-                            $extracted3 = substr($decryptedHex3, -strlen($dataHashHex), strlen($dataHashHex));
-                            if ($extracted3 === $dataHashHex) {
-                                unset($publicKeyBin);
-                                return true;
-                            }
-                        }
-                        
-                        // Also try direct hex comparison
-                        if (hash_equals(bin2hex($decrypted3), $dataHashHex)) {
-                            unset($publicKeyBin);
-                            return true;
-                        }
-                    }
-                } else {
-                    $this->_metrologyInstance->addLog(
-                        'Failed to hash data for legacy verification: algorithm ' . $algo,
-                        Metrology::LOG_LEVEL_DEBUG,
-                        __METHOD__,
-                        'ver013'
-                    );
-                }
-            } else {
-                $this->_metrologyInstance->addLog(
-                    'Unsupported hash algorithm for legacy verification: ' . $algo,
-                    Metrology::LOG_LEVEL_DEBUG,
-                    __METHOD__,
-                    'ver014'
-                );
+            // Méthodes historiques de vérification, pour les signatures faites
+            // avec l'ancien code (openssl_private_encrypt). Désactivables par
+            // l'option permitLegacySignVerify, à retirer avec le bootstrap.
+            if ($this->_configurationInstance->getOptionAsBoolean('permitLegacySignVerify')
+                && $this->_verifyLegacy($data, $signBin, $publicKeyBin, $algo, $opensslAlgo)) {
+                unset($publicKeyBin);
+                return true;
             }
 
             unset($publicKeyBin);
-            
+
             $this->_metrologyInstance->addLog(
                 'Signature verification failed for all methods',
                 Metrology::LOG_LEVEL_WARNING,
@@ -1001,6 +911,111 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
             );
             return false;
         }
+    }
+
+    /**
+     * Vérification historique des signatures faites avec l'ancien code,
+     * par openssl_private_encrypt au lieu d'openssl_sign.
+     * Les comparaisons y sont plus lâches (données tronquées à la taille de
+     * la clé, comparaisons d'extraits hexadécimaux) : elle ne doit servir
+     * qu'aux liens existants, et disparaîtra avec le bootstrap.
+     *
+     * @param string $data Données d'origine
+     * @param string $signBin Signature en binaire
+     * @param mixed $publicKeyBin Ressource de clé publique
+     * @param string $algo Algorithme de hash du champ RS
+     * @param int|null $opensslAlgo Constante OpenSSL de l'algo de hash
+     * @return bool
+     */
+    private function _verifyLegacy(string $data, string $signBin, $publicKeyBin, string $algo, ?int $opensslAlgo): bool {
+        // Méthode 2 : l'ancien code signait par openssl_private_encrypt,
+        // les données pouvaient être tronquées à la capacité de la clé.
+        $decrypted = '';
+        $result = openssl_public_decrypt($signBin, $decrypted, $publicKeyBin, OPENSSL_PKCS1_PADDING);
+
+        if ($result !== false) {
+            $keyDetails = openssl_pkey_get_details($publicKeyBin);
+            $keySizeBytes = (int)($keyDetails['bits'] / 8);
+            $maxSize = $keySizeBytes - 11; // Pour le padding PKCS#1.
+
+            $comparisonData = $data;
+            if (strlen($data) > $maxSize) {
+                $comparisonData = substr($data, 0, $maxSize);
+            }
+
+            $decryptedHex = bin2hex($decrypted);
+            if (strlen($comparisonData) <= strlen($decryptedHex)) {
+                $extracted = substr($decryptedHex, -strlen($comparisonData), strlen($comparisonData));
+                if ($extracted === $comparisonData) {
+                    return true;
+                }
+            }
+
+            if (hash_equals($decrypted, $data)) {
+                return true;
+            }
+            if (hash_equals($decryptedHex, $data)) {
+                return true;
+            }
+        } else {
+            $this->_metrologyInstance->addLog(
+                'openssl_public_decrypt failed: ' . openssl_error_string(),
+                Metrology::LOG_LEVEL_DEBUG,
+                __METHOD__,
+                'ver011'
+            );
+        }
+
+        // Méthode 3 : signatures portant sur le hash des données.
+        $translatedAlgo = $this->_translateHashAlgorithm($algo);
+        if ($translatedAlgo === '') {
+            $this->_metrologyInstance->addLog(
+                'Unsupported hash algorithm for legacy verification: ' . $algo,
+                Metrology::LOG_LEVEL_DEBUG,
+                __METHOD__,
+                'ver014'
+            );
+            return false;
+        }
+
+        $dataHash = hash($translatedAlgo, $data, true);
+        if ($dataHash === false) {
+            $this->_metrologyInstance->addLog(
+                'Failed to hash data for legacy verification: algorithm ' . $algo,
+                Metrology::LOG_LEVEL_DEBUG,
+                __METHOD__,
+                'ver013'
+            );
+            return false;
+        }
+
+        if ($opensslAlgo !== null) {
+            $result = openssl_verify($dataHash, $signBin, $publicKeyBin, $opensslAlgo);
+            if ($result === 1) {
+                return true;
+            }
+        }
+
+        $decrypted3 = '';
+        $result3 = openssl_public_decrypt($signBin, $decrypted3, $publicKeyBin, OPENSSL_PKCS1_PADDING);
+        if ($result3 !== false) {
+            if (hash_equals($decrypted3, $dataHash)) {
+                return true;
+            }
+
+            $decryptedHex3 = bin2hex($decrypted3);
+            $dataHashHex = bin2hex($dataHash);
+            if (strlen($dataHashHex) <= strlen($decryptedHex3)) {
+                $extracted3 = substr($decryptedHex3, -strlen($dataHashHex), strlen($dataHashHex));
+                if ($extracted3 === $dataHashHex) {
+                    return true;
+                }
+            }
+            if (hash_equals($decryptedHex3, $dataHashHex)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1034,7 +1049,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::encryptTo()
+     * @see CryptoBackendInterface::encryptTo()
      */
     public function encryptTo(string $data, ?string $publicKey): string {
         if ($data === '') {
@@ -1098,7 +1113,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::decryptTo()
+     * @see CryptoBackendInterface::decryptTo()
      */
     public function decryptTo(string $code, ?string $privateKey, ?string $password): string {
         if ($code === '') {
@@ -1175,7 +1190,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
      * @param string $password
      * @param string $algo
      * @param int    $size
-     * @see CryptoInterface::newAsymmetricKeys()
+     * @see CryptoBackendInterface::newAsymmetricKeys()
      */
     public function newAsymmetricKeys(string $password = '', string $algo = '', int $size = 2048): array {
         // Un algo déjà completé ('rsa.1024') fournit sa propre taille.
@@ -1304,7 +1319,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::checkPrivateKeyPassword()
+     * @see CryptoBackendInterface::checkPrivateKeyPassword()
      */
     public function checkPrivateKeyPassword(?string $privateKey, ?string $password): bool {
         if ($privateKey === null) {
@@ -1356,7 +1371,7 @@ class CryptoOpenssl extends Crypto implements CryptoInterface
 
     /**
      * {@inheritDoc}
-     * @see CryptoInterface::changePrivateKeyPassword()
+     * @see CryptoBackendInterface::changePrivateKeyPassword()
      */
     public function changePrivateKeyPassword(?string $privateKey, ?string $oldPassword, ?string $newPassword): string {
         if ($privateKey === null) {
@@ -1490,11 +1505,4 @@ EOD;
         $this->_metrologyInstance->addLog('Unsupported ' . $algo, Metrology::LOG_LEVEL_ERROR, __METHOD__, '2a04d29d');
         return false;
     }
-
-    /*private function _translateAsymmetricAlgorithm(string $name): string {
-        if (isset(self::TRANSLATE_ASYMMETRIC_ALGORITHM[$name]))
-            return self::TRANSLATE_ASYMMETRIC_ALGORITHM[$name];
-        $this->_metrology->addLog('Invalid asymmetric algorithm ' . $name, Metrology::LOG_LEVEL_ERROR, __METHOD__, '2b4c9b6b');
-        return '';
-    }*/
 }

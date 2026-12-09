@@ -480,7 +480,7 @@ class Entity extends Node implements nodeInterface {
         }
 
         $hash = $this->_cryptoInstance->hash($link, $algo);
-        return $this->_cryptoInstance->sign($hash, $privateKey, $password) . '.' . $algo;
+        return $this->_cryptoInstance->sign($hash, $privateKey, $password, $algo) . '.' . $algo;
     }
 
     /**

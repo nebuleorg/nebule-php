@@ -97,12 +97,22 @@ nt_check('T3 - sodium rend "" sur algo inconnu',
 // blake2b.256/512 annoncés par sodium sont désormais réellement calculés :
 // couverts par T2 via les valeurs attendues.
 
-// T4 - Garde de CryptoSoftware sur les entrées et options de hash.
-nt_check('T4 - software rend "" sur données vides', $software->hash('') === '');
-nt_check('T4 - software rend "" sur données vides avec algo',
-    $software->hash('', 'sha2.512') === '');
+// T4 - Données vides : tous les backends hachent '' de la même façon quand
+// l'algo est explicite. Le garde "données vides interdites" de software a été
+// retiré pour aligner les trois backends (openssl hachait déjà les données vides).
+$emptyHash256 = hash('sha256', '');
+$emptyHash512 = hash('sha512', '');
+nt_check('T4 - software hache les données vides',
+    $software->hash('', 'sha2.256') === $emptyHash256);
+nt_check('T4 - software hache les données vides avec algo',
+    $software->hash('', 'sha2.512') === $emptyHash512);
+nt_check('T4 - sodium hache les données vides',
+    $sodium->hash('', 'sha2.256') === $emptyHash256);
+nt_check('T4 - openssl hache les données vides',
+    $openssl->hash('', 'sha2.256') === $emptyHash256);
 nt_check('T4 - software rend sha2.256 par défaut',
     $software->hash('abc') === $software->hash('abc', 'sha2.256'));
-nt_check('T4 - openssl rend "" sur données vides', $openssl->hash('') === '');
+nt_check('T4 - openssl rend "" sans algo (pas d\'algo par défaut local)',
+    $openssl->hash('abc') === '');
 
 nt_finish();
