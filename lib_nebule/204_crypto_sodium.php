@@ -34,8 +34,9 @@ class CryptoSodium extends Functions implements CryptoBackendInterface
     );
 
     // Asymmetric algorithms
+    // Seule l'orthographe canonique 'algo.taille' est déclarée : le nom nu
+    // 'ed25519' est un doublon de 'ed25519.256' dans les listes exposées.
     const ASYMMETRIC_ALGORITHM = array(
-        'ed25519',
         'ed25519.256',
         'x25519.256',
     );

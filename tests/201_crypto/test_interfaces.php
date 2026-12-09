@@ -21,6 +21,7 @@ use Nebule\Library\Crypto;
 use Nebule\Library\CryptoBackendInterface;
 use Nebule\Library\CryptoInterface;
 use Nebule\Library\CryptoOpenssl;
+use Nebule\Library\CryptoPqc;
 use Nebule\Library\CryptoSoftware;
 use Nebule\Library\CryptoSodium;
 use Nebule\Library\nebule;
@@ -40,19 +41,21 @@ nt_check('T2 - Crypto implémente CryptoInterface',
     in_array(CryptoInterface::class, class_implements(Crypto::class), true));
 
 // T3 - Les backends implémentent l'interface de backend.
-foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class) as $class) {
+// Pqc n'est pas instancié sans capacité PQC sur l'hôte, mais la classe
+// reste déclarée et son contrat vérifiable.
+foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class, CryptoPqc::class) as $class) {
     nt_check("T3 - $class implémente CryptoBackendInterface",
         in_array(CryptoBackendInterface::class, class_implements($class), true));
 }
 
 // T4 - Les backends ne sont pas des façades : pas de CryptoInterface.
-foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class) as $class) {
+foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class, CryptoPqc::class) as $class) {
     nt_check("T4 - $class n'implémente pas CryptoInterface",
         in_array(CryptoInterface::class, class_implements($class), true) === false);
 }
 
 // T5 - Les backends n'exposent plus les méthodes de façade.
-foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class) as $class) {
+foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class, CryptoPqc::class) as $class) {
     nt_check("T5 - $class n'a pas getCryptoInstance",
         method_exists($class, 'getCryptoInstance') === false);
     nt_check("T5 - $class n'a pas getCryptoInstanceName",
@@ -60,7 +63,7 @@ foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class)
 }
 
 // T6 - Les backends exposent bien le contrat de backend.
-foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class) as $class) {
+foreach (array(CryptoOpenssl::class, CryptoSoftware::class, CryptoSodium::class, CryptoPqc::class) as $class) {
     foreach (array('checkFunction', 'checkValidAlgorithm', 'getAlgorithmList',
                    'getRandom', 'getEntropy', 'hash', 'encrypt', 'decrypt',
                    'sign', 'verify', 'encryptTo', 'decryptTo',

@@ -43,7 +43,7 @@ $sodium->setEnvironmentLibrary($nebuleInstance);
 $list = $sodium->getAlgorithmList(Crypto::TYPE_ASYMMETRIC);
 sort($list);
 nt_check('T1 - algos asymétriques sodium annoncés',
-    $list === array('ed25519', 'ed25519.256', 'x25519.256'));
+    $list === array('ed25519.256', 'x25519.256'));
 
 // T2 - Génération d'une paire ed25519 au format hexadécimal sodium.
 $keys = $sodium->newAsymmetricKeys('', 'ed25519', 256);

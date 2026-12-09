@@ -62,6 +62,8 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         'rsa.4096',
         'dsa.2048',
         'ec.256',
+        'ec.384',
+        'ec.521',
         //'ed25519.256',
     );
     const TRANSLATE_ASYMMETRIC_ALGORITHM = array(
@@ -70,7 +72,16 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         'rsa.4096' => 'rsa4096',
         'dsa.2048' => 'dsa2048',
         'ec.256' => 'ec',
+        'ec.384' => 'ec',
+        'ec.521' => 'ec',
         //'ed25519.256' => 'ed25519',
+    );
+
+    // Courbes EC par taille de clé : P-256, P-384 et P-521 (FIPS 186-4).
+    const EC_CURVE_NAMES = array(
+        256 => 'prime256v1',
+        384 => 'secp384r1',
+        521 => 'secp521r1',
     );
 
     protected function _initialisation(): void {}
@@ -1247,7 +1258,16 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
                     break;
                 case 'ec':
                     $config['private_key_type'] = OPENSSL_KEYTYPE_EC;
-                    $config['curve_name'] = 'prime256v1';
+                    $config['curve_name'] = self::EC_CURVE_NAMES[$size] ?? '';
+                    if ($config['curve_name'] === '') {
+                        $this->_metrologyInstance->addLog(
+                            'Unknown EC curve for key size: ' . $size,
+                            Metrology::LOG_LEVEL_ERROR,
+                            __METHOD__,
+                            'keyGen007'
+                        );
+                        return array();
+                    }
                     break;
                 default:
                     $this->_metrologyInstance->addLog(

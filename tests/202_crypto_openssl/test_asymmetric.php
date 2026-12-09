@@ -38,7 +38,7 @@ $openssl->setEnvironmentLibrary($nebuleInstance);
 $list = $openssl->getAlgorithmList(Crypto::TYPE_ASYMMETRIC);
 sort($list);
 nt_check('T1 - algos asymétriques openssl annoncés',
-    $list === array('dsa.2048', 'ec.256', 'rsa.1024', 'rsa.2048', 'rsa.4096'));
+    $list === array('dsa.2048', 'ec.256', 'ec.384', 'ec.521', 'rsa.1024', 'rsa.2048', 'rsa.4096'));
 
 // T2 - Génération d'une paire RSA 2048 au format PEM.
 $keys = $openssl->newAsymmetricKeys('', 'rsa', 2048);

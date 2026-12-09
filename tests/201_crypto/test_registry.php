@@ -38,7 +38,7 @@ $registry = $crypto->getAlgorithmRegistry();
 // T1 - Le registre contient les algorithmes des trois backends.
 nt_check('T1 - registre non vide', $registry !== array());
 foreach (array('sha1.128', 'sha2.256', 'sha3.256', 'blake2b.256', 'aes.256.ctr',
-               'xsalsa20.poly1305', 'xor.simple', 'rsa.2048', 'ed25519') as $algo) {
+               'xsalsa20.poly1305', 'xor.simple', 'rsa.2048', 'ed25519.256') as $algo) {
     nt_check("T1 - registre contient $algo", isset($registry[$algo]));
 }
 
@@ -46,7 +46,7 @@ foreach (array('sha1.128', 'sha2.256', 'sha3.256', 'blake2b.256', 'aes.256.ctr',
 nt_check('T2 - sha2.256 routé vers sodium', $registry['sha2.256']['impl'] === 'sodium');
 nt_check('T2 - sha3.256 routé vers sodium', $registry['sha3.256']['impl'] === 'sodium');
 nt_check('T2 - xsalsa20.poly1305 routé vers sodium', $registry['xsalsa20.poly1305']['impl'] === 'sodium');
-nt_check('T2 - ed25519 routé vers sodium', $registry['ed25519']['impl'] === 'sodium');
+nt_check('T2 - ed25519.256 routé vers sodium', $registry['ed25519.256']['impl'] === 'sodium');
 
 // T3 - Routage vers openssl pour les algos que sodium ne supporte pas.
 nt_check('T3 - sha1.128 routé vers openssl', $registry['sha1.128']['impl'] === 'openssl');
@@ -139,5 +139,37 @@ $strong = $crypto->getRandom(32, Crypto::RANDOM_STRONG);
 nt_check('T13 - getRandom pseudo rend 32 octets', strlen($pseudo) === 32);
 nt_check('T13 - getRandom strong rend 32 octets', strlen($strong) === 32);
 nt_check('T13 - getRandom refuse une taille nulle', $crypto->getRandom(0, Crypto::RANDOM_STRONG) === '');
+
+// T14 - Les petites tailles RSA du secours software ne sont plus prises en
+// compte : implémentations théoriques trop faibles pour être proposées.
+// Le code reste dans 203 (RSASoftware, RSA_KEY_SIZES), seule la déclaration
+// et la validation sont retirées.
+foreach (array('rsa.32', 'rsa.64', 'rsa.128', 'rsa.256', 'rsa.512') as $algo) {
+    nt_check("T14 - $algo absent du registre", isset($registry[$algo]) === false);
+    nt_check("T14 - checkValidAlgorithm refuse $algo",
+        $crypto->checkValidAlgorithm($algo, Crypto::TYPE_ASYMMETRIC) === false);
+}
+nt_check('T14 - rsa.1024 reste au registre, routé vers openssl',
+    isset($registry['rsa.1024']) && $registry['rsa.1024']['impl'] === 'openssl');
+nt_check('T14 - newAsymmetricKeys refuse rsa.512',
+    $crypto->newAsymmetricKeys('', 'rsa.512') === array());
+
+// T15 - Courbes EC : P-256, P-384 et P-521 déclarées et routées vers openssl.
+foreach (array('ec.256', 'ec.384', 'ec.521') as $algo) {
+    nt_check("T15 - $algo au registre routé vers openssl",
+        isset($registry[$algo]) && $registry[$algo]['impl'] === 'openssl');
+    $keys = $crypto->newAsymmetricKeys('', $algo);
+    $res = (isset($keys['public'])) ? openssl_pkey_get_public($keys['public']) : false;
+    $details = ($res !== false) ? openssl_pkey_get_details($res) : false;
+    $bits = (int)substr($algo, 3);
+    nt_check("T15 - clé $algo générée en EC de $bits bits",
+        $details !== false && $details['type'] === \OPENSSL_KEYTYPE_EC && $details['bits'] === $bits);
+}
+
+// T15 - Le doublon 'ed25519' nu n'est plus déclaré : seule l'orthographe
+// canonique 'ed25519.256' apparaît dans les listes exposées.
+nt_check('T15 - ed25519 nu absent du registre', isset($registry['ed25519']) === false);
+nt_check('T15 - ed25519 nu absent de la liste de création',
+    in_array('ed25519', $crypto->getAlgorithmList(Crypto::TYPE_ASYMMETRIC), true) === false);
 
 nt_finish();

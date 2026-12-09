@@ -61,6 +61,7 @@ class Entity extends Node implements nodeInterface {
     private string $_privateKeyOID = '0';
     private string $_privateKey = '';
     private bool $_newPrivateKey = false;
+    private string $_keyAlgo = '';
     private ?string $_privateKeyPassword = null;
     private string $_privateKeyPasswordSalt = '';
     private bool $_isSetPrivateKeyPassword = false;
@@ -103,7 +104,23 @@ class Entity extends Node implements nodeInterface {
                         || $this->_configurationInstance->getOptionAsBoolean('permitPublicCreateEntity')
                 )
         ) {
-            $this->_metrologyInstance->addLog('create entity algo=' . $algo . '.' . (string)$size, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '7344db13');
+            // Nom canonique de l'algo : 'rsa.2048', 'ed25519.256', 'mldsa.65',
+            // 'slhdsa.sha2.128s'... La taille est portée par le nom quand il
+            // est déjà complet ; un algo nu se complète par la taille si le
+            // résultat existe au registre, sinon il passe tel quel quand le
+            // registre le connaît ('ed25519'). Le nom alimente le lien d'algo
+            // du nœud de clé.
+            if (str_contains($algo, '.')) {
+                $size = 0;
+            } elseif ($size > 0
+                    && $this->_cryptoInstance->checkValidAlgorithm($algo . '.' . $size, Crypto::TYPE_ASYMMETRIC)) {
+                $algo = $algo . '.' . $size;
+                $size = 0;
+            } elseif ($this->_cryptoInstance->checkValidAlgorithm($algo, Crypto::TYPE_ASYMMETRIC)) {
+                $size = 0;
+            }
+            $this->_keyAlgo = $algo;
+            $this->_metrologyInstance->addLog('create entity algo=' . $this->_keyAlgo, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '7344db13');
 
             $this->_privateKeyPassword = $this->_cryptoInstance->getRandom(32, Crypto::RANDOM_STRONG);
             $newPkey = $this->_cryptoInstance->newAsymmetricKeys($this->_privateKeyPassword, $algo, $size);
@@ -143,6 +160,18 @@ class Entity extends Node implements nodeInterface {
         $nid2 = $this->_nebuleInstance->getFromDataNID(self::ENTITY_TYPE);
         $nid3 = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_TYPE);
         $this->_setCreateBlocLink('l', $this->_id, $nid2, $nid3);
+
+        // Lien d'algo : le nœud de clé publique porte le type d'algo crypto
+        // utilisé, pour déduire l'algo asymétrique d'une clé sans en lire
+        // le format. C'est la propriété lue par getKeyType(). Le lien suit
+        // la même structure que setProperty() : l > clé > algo > référence,
+        // mais passe par le chemin de création, sans garde de déverrouillage.
+        if ($this->_keyAlgo !== '') {
+            $algoNID = $this->_nebuleInstance->getFromDataNID($this->_keyAlgo);
+            $this->_ioInstance->setObject($algoNID, $this->_keyAlgo);
+            $algoRID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME);
+            $this->_setCreateBlocLink('l', $this->_id, $algoNID, $algoRID);
+        }
     }
 
     private function _setCreateBlocLink(string $req, string $nid1, string $nid2 = '', string $nid3 = ''): void {

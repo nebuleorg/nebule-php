@@ -23,10 +23,13 @@ class Crypto extends Functions implements CryptoInterface
     public const TYPE_ASYMMETRIC = 3;
 
     // Priorités statiques des libs cryptographiques : plus haute = préférée
-    // quand plusieurs libs supportent le même algorithme.
+    // quand plusieurs libs supportent le même algorithme. Pqc ne porte que
+    // des algos de signature que les autres libs n'ont pas : sa priorité
+    // basse lui évite surtout d'être l'instance par défaut sans besoin.
     private const LIBRARY_PRIORITIES = array(
         'sodium' => 100,
         'openssl' => 80,
+        'pqc' => 50,
         'software' => 10,
     );
 
@@ -386,13 +389,16 @@ class Crypto extends Functions implements CryptoInterface
     /**
      * {@inheritDoc}
      * @see CryptoInterface::getCryptoInstance()
+     *
+     * La façade route les opérations via son registre : elle est
+     * elle-même l'instance cryptographique à utiliser.
      */
     public function getCryptoInstance(): CryptoInterface
     {
         if (!$this->_initialisationSet) {
             $this->initialisation();
         }
-        return $this->_getCheckedDefaultInstance();
+        return $this;
     }
 
     /**
@@ -404,7 +410,7 @@ class Crypto extends Functions implements CryptoInterface
         if (!$this->_initialisationSet) {
             $this->initialisation();
         }
-        return get_class($this->_getCheckedDefaultInstance());
+        return get_class($this);
     }
 
     /**

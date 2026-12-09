@@ -50,20 +50,21 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
         'xor.simple',
     );
 
-    // Algorithmes asymetriques supportes (RSA et ED25519 pour fallback)
+    // Algorithmes asymetriques declarés (RSA et ED25519 pour fallback).
+    // Seule l'orthographe canonique 'algo.taille' est déclarée pour ED25519 ;
+    // le nom nu reste accepté en interne. Les petites tailles RSA (rsa.32 à
+    // rsa.512) restent implémentées (RSASoftware, RSA_KEY_SIZES) mais ne
+    // sont plus déclarées : implémentations théoriques, trop faibles pour
+    // être proposées.
     const ASYMMETRIC_ALGORITHM = array(
-        'rsa.32',
-        'rsa.64',
-        'rsa.128',
-        'rsa.256', 
-        'rsa.512',
         'rsa.1024',
         'rsa.2048',
         'rsa.4096',
-        'ed25519',
+        'ed25519.256',
     );
 
-    // Taille des clés RSA supportées
+    // Taille des clés RSA encore implémentées. Les petites tailles (32 à 512)
+    // ne sont plus déclarées ni validées, mais le code les supporte toujours.
     const RSA_KEY_SIZES = array(
         'rsa.32' => 32,
         'rsa.64' => 64,
@@ -469,12 +470,14 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
 
     private function _checkAsymmetricAlgorithm(string $algo): bool
     {
-        return isset(self::RSA_KEY_SIZES[$algo]) || $algo === 'ed25519';
+        // Seuls les algos déclarés sont pris en compte. Les petites tailles
+        // RSA restent implémentées mais ne passent plus cette vérification.
+        return in_array($algo, self::ASYMMETRIC_ALGORITHM, true);
     }
 
     private function _translateAsymmetricAlgorithm(string $name): int
     {
-        if ($name === 'ed25519') {
+        if (str_starts_with($name, 'ed25519')) {
             return self::ED25519_KEY_SIZE;
         }
         return self::RSA_KEY_SIZES[$name] ?? 0;
@@ -487,7 +490,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
         }
 
         // For ED25519, skip key generation test as it's computationally intensive
-        if ($algo === 'ed25519') {
+        if (str_starts_with($algo, 'ed25519')) {
             // Test with pre-generated test keys to avoid expensive key generation
             try {
                 $ed25519 = new ED25519Software();
@@ -749,7 +752,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
 
         try {
             // Handle ED25519 algorithm
-            if ($algo === 'ed25519') {
+            if (str_starts_with($algo, 'ed25519')) {
                 $ed25519 = new ED25519Software();
                 $keys = $ed25519->generateKeyPair($password);
                 

@@ -211,14 +211,15 @@ interface CryptoBackendInterface
 interface CryptoInterface extends CryptoBackendInterface
 {
     /**
-     * Return default crypto instance.
+     * Return the crypto instance to use. La façade route les opérations
+     * via son registre : elle est elle-même cette instance.
      *
      * @return CryptoInterface
      */
     public function getCryptoInstance(): CryptoInterface;
 
     /**
-     * Return the default crypto class name.
+     * Return the crypto class name to use.
      *
      * @return string
      */

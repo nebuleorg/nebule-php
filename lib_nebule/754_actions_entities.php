@@ -475,11 +475,10 @@ class ActionsEntities extends Actions implements ActionsInterface {
             }
 
             $this->_metrologyInstance->addLog('create entity algo=' . $createAlgo, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'ea998a6d');
-            $algoArray = explode('.', $createAlgo);
-            $algo = $algoArray[0];
-            $size = (int)$algoArray[1];
+            // Le nom d'algo est canonique ('rsa.2048', 'mldsa.65'...) : la
+            // taille est portée par le nom, l'entité en tire le lien d'algo.
             $instance = new Entity($this->_nebuleInstance, 'new');
-            $instance->createNewEntity($algo, $size);
+            $instance->createNewEntity($createAlgo);
 
             if (is_a($instance, '\Nebule\Library\Entity') && $instance->getID() != '0') {
                 $this->_metrologyInstance->addLog('entity created', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'd23d6cb3');
@@ -521,7 +520,6 @@ class ActionsEntities extends Actions implements ActionsInterface {
                 $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_PREFIX, $createPrefix);
                 $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_SUFFIX, $createSuffix);
                 $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_ENTITE_TYPE, $createType);
-                $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME, $createAlgo);
 
                 $this->_nebuleInstance->getCacheInstance()->unsetEntityOnCache($this->_createEID);
                 $this->_createInstance = $this->_cacheInstance->newNodeByType($this->_createEID, \Nebule\Library\Cache::TYPE_ENTITY);
