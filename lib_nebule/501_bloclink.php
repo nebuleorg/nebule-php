@@ -52,6 +52,11 @@ class BlocLink extends Functions implements blocLinkInterface
     const LINK_MAX_BL_SIZE = 16384;
     const LINK_MAX_BS_SIZE = 16384;
     const LINK_MAX_RL_SIZE = 4096;
+    // Taille maximale du champ RS (NID>SIG) et de sa partie signature.
+    // Les signatures PQC (ML-DSA) sont longues : 3309 octets pour mldsa.65,
+    // soit 6618 caractères hexadécimaux. Le plafond global reste la taille
+    // du bloc lien (LINK_MAX_BL_SIZE).
+    const LINK_MAX_RS_SIZE = 16384;
 
     protected string $_rawBlocLink = '';
     protected string $_linksType = '';
@@ -681,8 +686,8 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkRS(string &$rs, string &$bh_bl, string $i): bool
     {
 //        //$this->_metrologyInstance->addLog(substr($rs, 0, 512) . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($rs) > 4096) {
-            return false; // TODO à revoir.
+        if (strlen($rs) > self::LINK_MAX_RS_SIZE) {
+            return false;
         }
 
         // Extract items from RS : NID>SIG
@@ -730,8 +735,8 @@ class BlocLink extends Functions implements blocLinkInterface
     protected function _checkSIG(string &$bh_bl, string &$sig, string &$nid, string $i): bool
     {
 //        //$this->_metrologyInstance->addLog($sig . ' / ' . $nid . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (strlen($sig) > 4096) {
-            return false; // TODO à revoir.
+        if (strlen($sig) > self::LINK_MAX_RS_SIZE) {
+            return false;
         }
 
         // Check hash value.

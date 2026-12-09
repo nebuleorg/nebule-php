@@ -323,6 +323,21 @@ class Crypto extends Functions implements CryptoInterface
             return '';
         }
 
+        // Clé privée PQC : le marqueur 'pqc1.' porte l'algo asymétrique.
+        if (str_starts_with($key, CryptoPqc::KEY_PREFIX)) {
+            $parts = explode('.', $key);
+            if (count($parts) >= 4) {
+                array_pop($parts);
+                array_pop($parts);
+                array_shift($parts);
+                $keyAlgo = implode('.', $parts);
+                if ($this->checkValidAlgorithm($keyAlgo, self::TYPE_ASYMMETRIC)) {
+                    return $keyAlgo;
+                }
+            }
+            return '';
+        }
+
         if (str_starts_with($key, '-----BEGIN')) {
             $res = \openssl_pkey_get_public($key);
             if ($res === false) {
@@ -368,6 +383,19 @@ class Crypto extends Functions implements CryptoInterface
             && $this->_registryAlgorithms[$algo]['type'] === self::TYPE_ASYMMETRIC) {
             return $this->_getInstanceForAlgorithm($algo, self::TYPE_ASYMMETRIC);
         }
+
+        // Clé publique PEM d'un type inconnu de l'extension PHP : c'est le
+        // cas des clés PQC, dont la bibliothèque openssl sous-jacente
+        // connaît le type mais pas le bind PHP. Le backend pqc vérifie
+        // sans nom d'algo : la clé PEM porte son algorithme.
+        // Seule une clé publique passe ici : les clés privées PQC portent
+        // le marqueur 'pqc1.', et une clé privée PEM illisible sans mot de
+        // passe (chiffrée) doit rester sur le backend openssl configuré.
+        if (str_starts_with($key, '-----BEGIN PUBLIC KEY-----')
+            && isset($this->_listInstances['pqc'])) {
+            return $this->_listInstances['pqc'];
+        }
+
         return $this->_getInstanceForConfiguredAsymmetric();
     }
 

@@ -80,4 +80,17 @@ nt_check('T5 - le nœud de clé publique contient bien une clé publique',
 nt_check('T5 - algo présent via getKeyType()',
     $type->getKeyType() === 'rsa.2048');
 
+// T6 - Entité PQC : le lien d'algo fonctionne aussi pour ML-DSA, alors que
+// le type de la clé publique est inconnu de l'extension PHP openssl. Seuls
+// les algos PQC dont la signature tient dans le champ RS d'un lien peuvent
+// signer des liens : mldsa.65 (6618 caractères hexa) passe, slhdsa.* non.
+// Le test ne s'exécute que si l'algo est disponible sur cet hôte.
+$registry = $nebuleInstance->getCryptoInstance()->getAlgorithmRegistry();
+if (isset($registry['mldsa.65']) && $registry['mldsa.65']['impl'] === 'pqc') {
+    $algoRead = nt_create_entity_and_read_algo($nebuleInstance, 'mldsa.65');
+    nt_check('T6 - lien d\'algo mldsa.65 sur le nœud de clé', $algoRead === 'mldsa.65');
+} else {
+    nt_check('T6 - mldsa.65 absent de cet hôte : test entité PQC sauté', true);
+}
+
 nt_finish();
