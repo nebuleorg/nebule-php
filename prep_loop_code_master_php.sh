@@ -118,6 +118,7 @@ function work_full_reinit() {
   sed -i 's/^#codeBranch = .*$/codeBranch = develop/' "${CODE_MASTER_SPACE}/c"
   sed -i 's/^#displayUnsecureURL = .*$/displayUnsecureURL = false/' "${CODE_MASTER_SPACE}/c"
   sed -i 's/^#permitApplication4 = .*$/permitApplication4 = true/' "${CODE_MASTER_SPACE}/c"
+  sed -i 's/^#permitApplication8 = .*$/permitApplication8 = true/' "${CODE_MASTER_SPACE}/c"
   sed -i 's/^#permitApplication9 = .*$/permitApplication9 = true/' "${CODE_MASTER_SPACE}/c"
   sed -i 's/^#permitApplicationModules = .*$/permitApplicationModules = true/' "${CODE_MASTER_SPACE}/c"
   sed -i 's/^#permitPublicCreateEntity = .*$/permitPublicCreateEntity = true/' "${CODE_MASTER_SPACE}/c" # FIXME temporary for tests
