@@ -145,10 +145,6 @@ function log_add(string $message, string $level = 'msg', string $function = '', 
     }
 }
 
-function log_addAndDisplay(string $message, string $level = 'msg', string $function = '', string $id = '00000000'): void {
-    log_add($message, $level, $function, $id);
-    echo "$level($function) : $id : $message";
-}
 
 // Initialize logs.
 log_init(BOOTSTRAP_NAME);
@@ -321,6 +317,7 @@ const LIB_RID_INTERFACE_APPLICATIONS = '4046edc20127dfa1d99f645a7a4ca3db42e94fef
 const LIB_RID_INTERFACE_APPLICATIONS_DIRECT = 'f202ca455549a1ddd553251f9c1df49ec6541c3412e52ed5f2ce2adfd772d07d0bfc2d28.none.288';
 const LIB_RID_INTERFACE_APPLICATIONS_ACTIVE = 'ae2b0dd506026c59b27ae93ef2d1ead7a2c893d2662d360c3937b699428010538b5c0af9.none.288';
 const LIB_REF_CODE_ALGO = 'sha2.256';
+const LIB_REF_DANGER = 'nebule/danger';
 const LIB_LOCAL_ENVIRONMENT_FILE = 'c';
 const LIB_LOCAL_ENTITY_FILE = 'e';
 const LIB_LOCAL_LINKS_FOLDER = 'l';
@@ -332,6 +329,24 @@ const LIB_NID_MIN_NONE_SIZE = 8;
 const LIB_NID_MAX_HASH_SIZE = 8192;
 const LIB_NID_MIN_ALGO_SIZE = 2;
 const LIB_NID_MAX_ALGO_SIZE = 12;
+// Tailles maximales des parties d'un lien, alignées sur la bibliothèque
+// (blocLink). Préparent le support des signatures PQC : jusqu'à 99712
+// caractères hexadécimaux pour slhdsa.256f.
+const LIB_NID_MAX_SIG_SIZE = 102400;
+const LIB_LINK_MAX_BL_SIZE = 16384;
+const LIB_LINK_MAX_BS_SIZE = 102400;
+const LIB_LINK_MAX_RL_SIZE = 4096;
+const LIB_LINK_MAX_RS_SIZE = 102400;
+const LIB_LINK_MAX_SIZE = LIB_LINK_MAX_BL_SIZE + LIB_LINK_MAX_BS_SIZE + 64;
+// Bibliothèques cryptographiques détectables et encapsulation des clés
+// sodium 'sod1.<algo>.<mode>.<hex>' (mêmes formats que la bibliothèque).
+const LIB_CRYPTO_LIBRARY_OPENSSL = 'openssl';
+const LIB_CRYPTO_LIBRARY_SODIUM = 'sodium';
+const LIB_CRYPTO_KEY_PREFIX = 'sod1.';
+const LIB_CRYPTO_ALGORITHM_ED25519 = 'ed25519.256';
+const LIB_CRYPTO_KEY_MODE_PUB = 'pub';
+const LIB_CRYPTO_KEY_MODE_RAW = 'raw';
+const LIB_CRYPTO_KEY_MODE_WRAPPED = 'wrapped';
 const LIB_FIRST_GENERATED_NAME_SIZE = 6;
 const LIB_FIRST_GENERATED_PASSWORD_SIZE = 16;
 const LIB_FIRST_RELOAD_DELAY = 3000;
@@ -480,7 +495,6 @@ const LIB_FIRST_RESERVED_OBJECTS = array(
 );
 
 const HASH_MAP = [
-        'sha2.128' => 'sha128',
         'sha2.256' => 'sha256',
         'sha2.384' => 'sha384',
         'sha2.512' => 'sha512',
@@ -544,180 +558,68 @@ const BREAK_DESCRIPTIONS = array(
  * - boolean
  * - integer
  */
+// Options lues par le bootstrap. La liste complète des options de la
+// configuration vient de la bibliothèque (Configuration::OPTIONS_LIST) :
+// seules les options utilisées par le bootstrap figurent ici.
 const LIB_CONFIGURATIONS_TYPE = array(
     'puppetmaster' => 'string',
-    'hostURL' => 'string',
     'permitWrite' => 'boolean',
     'permitWriteObject' => 'boolean',
-    'permitCreateObject' => 'boolean',
     'permitSynchronizeObject' => 'boolean',
-    'permitProtectedObject' => 'boolean',
     'permitWriteLink' => 'boolean',
-    'permitCreateLink' => 'boolean',
     'permitSynchronizeLink' => 'boolean',
-    'permitUploadLink' => 'boolean',
-    'permitPublicUploadLink' => 'boolean',
-    'permitPublicUploadCodeAuthoritiesLink' => 'boolean',
-    'permitObfuscatedLink' => 'boolean',
-    'permitWriteEntity' => 'boolean',
-    'permitPublicCreateEntity' => 'boolean',
-    'permitWriteGroup' => 'boolean',
-    'permitWriteConversation' => 'boolean',
-    'permitCurrency' => 'boolean',
-    'permitWriteCurrency' => 'boolean',
-    'permitCreateCurrency' => 'boolean',
-    'permitWriteTransaction' => 'boolean',
-    'permitObfuscatedTransaction' => 'boolean',
-    'permitSynchronizeApplication' => 'boolean',
-    'permitPublicSynchronizeApplication' => 'boolean',
-    'permitDeleteObjectOnUnknownHash' => 'boolean',
-    'permitCheckSignOnVerify' => 'boolean',
-    'permitCheckObjectHash' => 'boolean',
     'permitListInvalidLinks' => 'boolean',
     'permitHistoryLinksSign' => 'boolean',
     'permitServerEntityAsAuthority' => 'boolean',
     'permitDefaultEntityAsAuthority' => 'boolean',
-    'permitLocalSecondaryAuthorities' => 'boolean',
-    'permitRecoveryEntities' => 'boolean',
-    'permitRecoveryRemoveEntity' => 'boolean',
-    'permitServerEntityAsRecovery' => 'boolean',
-    'permitDefaultEntityAsRecovery' => 'boolean',
     'permitAddLinkToSigner' => 'boolean',
-    'permitListOtherHash' => 'boolean',
-    'permitLocalisationStats' => 'boolean',
-    'permitFollowUpdates' => 'boolean',
     'permitOnlineRescue' => 'boolean',
-    'permitLogs' => 'boolean',
     'permitLogsOnDebugFile' => 'boolean',
-    'permitJavaScript' => 'boolean',
-    'codeBranch' => 'string',
-    'logsLevel' => 'string',
+    'permitCheckSignOnVerify' => 'boolean',
+    'permitBufferIO' => 'boolean',
     'modeRescue' => 'boolean',
-    'cryptoLibrary' => 'string',
+    'codeBranch' => 'string',
     'cryptoHashAlgorithm' => 'string',
-    'cryptoSymmetricAlgorithm' => 'string',
     'cryptoAsymmetricAlgorithm' => 'string',
-    'socialLibrary' => 'string',
-    'ioLibrary' => 'string',
     'ioReadMaxLinks' => 'integer',
     'ioReadMaxData' => 'integer',
-    'ioReadMaxUpload' => 'integer',
-    'ioTimeout' => 'integer',
-    'displayUnsecureURL' => 'boolean',
-    'displayNameSize' => 'integer',
-    'displayEmotions' => 'boolean',
-    'forceDisplayEntityOnTitle' => 'boolean',
-    'linkMaxFollowedUpdates' => 'integer',
-    'linkMaxRL' => 'integer',
     'linkMaxUIDbyRL' => 'integer',
-    'linkMaxRS' => 'integer',
-    'permitSessionOptions' => 'boolean',
-    'permitSessionBuffer' => 'boolean',
-    'permitBufferIO' => 'boolean',
-    'sessionBufferSize' => 'integer',
     'defaultEntity' => 'string',
     'defaultApplication' => 'string',
     'permitApplication1' => 'boolean',
-    'permitApplication2' => 'boolean',
-    'permitApplication3' => 'boolean',
-    'permitApplication4' => 'boolean',
-    'permitApplication5' => 'boolean',
-    'permitApplication6' => 'boolean',
-    'permitApplication7' => 'boolean',
-    'permitApplication8' => 'boolean',
-    'permitApplication9' => 'boolean',
-    'defaultObfuscateLinks' => 'boolean',
-    'defaultLinksVersion' => 'string',
     'subordinationEntity' => 'string',
 );
 
 /**
  * Default options values if not defined in the option file.
+ * Limitées aux options lues par le bootstrap.
  */
 const LIB_CONFIGURATIONS_DEFAULT = array(
     'puppetmaster' => LIB_DEFAULT_PUPPETMASTER_EID,
-    'hostURL' => 'localhost',
     'permitWrite' => 'true',
     'permitWriteObject' => 'true',
-    'permitCreateObject' => 'true',
     'permitSynchronizeObject' => 'true',
-    'permitProtectedObject' => 'false',
     'permitWriteLink' => 'true',
-    'permitCreateLink' => 'true',
     'permitSynchronizeLink' => 'true',
-    'permitUploadLink' => 'false',
-    'permitPublicUploadLink' => 'false',
-    'permitPublicUploadCodeAuthoritiesLink' => 'false',
-    'permitObfuscatedLink' => 'false',
-    'permitWriteEntity' => 'true',
-    'permitPublicCreateEntity' => 'true',
-    'permitWriteGroup' => 'true',
-    'permitWriteConversation' => 'false',
-    'permitCurrency' => 'false',
-    'permitWriteCurrency' => 'false',
-    'permitCreateCurrency' => 'false',
-    'permitWriteTransaction' => 'false',
-    'permitObfuscatedTransaction' => 'false',
-    'permitSynchronizeApplication' => 'true',
-    'permitPublicSynchronizeApplication' => 'true',
-    'permitDeleteObjectOnUnknownHash' => 'true',
-    'permitCheckSignOnVerify' => 'true',
-    'permitCheckObjectHash' => 'true',
     'permitListInvalidLinks' => 'false',
     'permitHistoryLinksSign' => 'false',
     'permitServerEntityAsAuthority' => 'false',
     'permitDefaultEntityAsAuthority' => 'false',
-    'permitLocalSecondaryAuthorities' => 'true',
-    'permitRecoveryEntities' => 'false',
-    'permitRecoveryRemoveEntity' => 'false',
-    'permitServerEntityAsRecovery' => 'false',
-    'permitDefaultEntityAsRecovery' => 'false',
     'permitAddLinkToSigner' => 'true',
-    'permitListOtherHash' => 'false',
-    'permitLocalisationStats' => 'true',
-    'permitFollowUpdates' => 'true',
     'permitOnlineRescue' => 'false',
-    'permitLogs' => 'false',
     'permitLogsOnDebugFile' => 'false',
-    'permitJavaScript' => 'false',
-    'codeBranch' => 'stable',
-    'logsLevel' => 'NORMAL',
+    'permitCheckSignOnVerify' => 'true',
+    'permitBufferIO' => 'true',
     'modeRescue' => 'false',
-    'cryptoLibrary' => 'openssl',
+    'codeBranch' => 'stable',
     'cryptoHashAlgorithm' => 'sha2.256',
-    'cryptoSymmetricAlgorithm' => 'aes.256.ctr',
     'cryptoAsymmetricAlgorithm' => 'rsa.2048',
-    'socialLibrary' => 'authority',
-    'ioLibrary' => 'ioFileSystem',
     'ioReadMaxLinks' => '2000',
     'ioReadMaxData' => '10000',
-    'ioReadMaxUpload' => '2000000',
-    'ioTimeout' => '1',
-    'displayUnsecureURL' => 'true',
-    'displayNameSize' => '128',
-    'displayEmotions' => 'false',
-    'forceDisplayEntityOnTitle' => 'false',
-    'linkMaxFollowedUpdates' => '100',
-    'linkMaxRL' => '1',
     'linkMaxUIDbyRL' => '5',
-    'linkMaxRS' => '1',
-    'permitSessionOptions' => 'true',
-    'permitSessionBuffer' => 'true',
-    'permitBufferIO' => 'true',
-    'sessionBufferSize' => '1000',
     'defaultEntity' => LIB_DEFAULT_PUPPETMASTER_EID,
     'defaultApplication' => '1',
     'permitApplication1' => 'true',
-    'permitApplication2' => 'true',
-    'permitApplication3' => 'true',
-    'permitApplication4' => 'false',
-    'permitApplication5' => 'false',
-    'permitApplication6' => 'false',
-    'permitApplication7' => 'false',
-    'permitApplication8' => 'false',
-    'permitApplication9' => 'false',
-    'defaultObfuscateLinks' => 'false',
-    'defaultLinksVersion' => '2.0',
     'subordinationEntity' => '',
 );
 
@@ -1205,6 +1107,9 @@ function lib_init(): bool {
     global $nebuleLocalAuthorities, $libraryPPCheckOK, $libraryRescueMode, $needFirstSynchronization;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
+    // Détecte la bibliothèque cryptographique disponible (openssl, sodium).
+    crypto_detectLibrary();
+
     // Initialize i/o.
     if (!io_open()) {
         bootstrap_setBreak('81', __FUNCTION__);
@@ -1598,7 +1503,7 @@ function io_blockLinkSynchronize(string $nid, string $location): bool {
         || !nod_checkNID($nid)
         || $location === ''
         //|| !is_string($location) // TODO renforcer la vérification de l'URL.
-        || nod_checkBanned_FIXME($nid)
+        || nod_checkBanned($nid)
     ) {
         return false;
     }
@@ -1690,7 +1595,7 @@ function io_objectSynchronize(string $nid, string $location): bool {
         || !nod_checkNID($nid)
         || $location === ''
         //|| !is_string($location) // TODO renforcer la vérification de l'URL.
-        || nod_checkBanned_FIXME($nid)
+        || nod_checkBanned($nid)
     ) {
         return false;
     }
@@ -1892,126 +1797,211 @@ function crypto_getFileHash(string $file, string $algo = ''): string {
 
 /**
  * Crypto - Generate pseudo random number
- * Use OpenSSL library.
+ * Use the PHP core CSPRNG (random_bytes), no crypto library needed.
  *
  * @param int $count
  * @return string
  */
 function crypto_getPseudoRandom(int $count = 32): string {
-    global $nebuleServerEntity;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    $result = '';
-    $algo = 'sha256'; // fixme Do not use default algo
-    if ($count === 0 || !is_int($count)) {
-        return $result;
+    if ($count <= 0) {
+        return '';
     }
-
-    // Génère une graine avec la date pour le compteur interne.
-    $intCount = date(DATE_ATOM) . microtime(false) . BOOTSTRAP_VERSION . $nebuleServerEntity;
-
-    // Boucle de remplissage.
-    while (strlen($result) < $count) {
-        $diffSize = $count - strlen($result);
-
-        // Fait évoluer le compteur interne.
-        $intCount = hash($algo, $intCount);
-
-        // Fait diverger le compteur interne pour la sortie.
-        // La concaténation avec un texte empêche de remonter à la valeur du compteur interne.
-        $outValue = hash($algo, $intCount . 'liberté égalité fraternité', true);
-
-        // Tronc au besoin la taille de la sortie.
-        if (strlen($outValue) > $diffSize) {
-            $outValue = substr($outValue, 0, $diffSize);
-        }
-
-        // Ajoute la sortie au résultat final.
-        $result .= $outValue;
+    try {
+        return random_bytes($count);
+    } catch (\Throwable $e) {
+        log_add('random bytes generation failed', 'error', __FUNCTION__, '5f607182');
+        return '';
     }
-
-    return $result;
 }
 
 /**
- * Crypto - Generate new public cryptographic keys.
- * Use OpenSSL library.
+ * Crypto - Detect the available cryptographic library.
+ * Priorité à OpenSSL (RSA, DSA, EC), repli sur Sodium (ed25519, x25519).
+ * Le résultat est mis en cache pour la requête en cours.
  *
- * @param string $asymmetricAlgo
- * @param string $hashAlgo
- * @param string $publicKey
+ * @return string
+ */
+function crypto_detectLibrary(): string {
+    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+    static $library = null;
+
+    if ($library !== null) {
+        return $library;
+    }
+    if (extension_loaded(LIB_CRYPTO_LIBRARY_OPENSSL)) {
+        $library = LIB_CRYPTO_LIBRARY_OPENSSL;
+    } elseif (extension_loaded(LIB_CRYPTO_LIBRARY_SODIUM)) {
+        $library = LIB_CRYPTO_LIBRARY_SODIUM;
+    } else {
+        $library = '';
+        log_add('no crypto library available (openssl, sodium)', 'error', __FUNCTION__, '4d5e6f70');
+    }
+    if ($library !== '') {
+        log_add('crypto library detected: ' . $library, 'info', __FUNCTION__, '5e6f7081');
+    }
+    return $library;
+}
+
+/**
+ * Crypto - Parse an encapsulated sodium key 'sod1.<algo>.<mode>.<hex>'.
+ *
+ * @param string $key
+ * @return array|false
+ */
+function crypto_sodium_parseKey(string $key): array|false {
+    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+
+    if (!str_starts_with(trim($key), LIB_CRYPTO_KEY_PREFIX)) {
+        return false;
+    }
+    // 'sod1.<algo>.<mode>.<hex>' où <algo> peut contenir des points
+    // ('ed25519.256') : hex et mode se prennent depuis la fin.
+    $parts = explode('.', trim($key));
+    if (count($parts) < 4) {
+        return false;
+    }
+    $hex = (string)array_pop($parts);
+    $mode = (string)array_pop($parts);
+    array_shift($parts);
+    $algo = implode('.', $parts);
+    if ($algo === ''
+        || !ctype_xdigit($hex)
+    ) {
+        return false;
+    }
+    return array('algo' => $algo, 'mode' => $mode, 'hex' => $hex);
+}
+
+/**
+ * Crypto - Unwrap a sodium secret key from a password protected envelope.
+ *
+ * @param string $privateKeyHex
+ * @param string $password
+ * @return string|false
+ */
+function crypto_sodium_unwrapSecretKey(string $privateKeyHex, string $password): string|false {
+    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+    try {
+        $bin = hex2bin($privateKeyHex);
+        if ($bin === false) {
+            return false;
+        }
+        $saltLength = \SODIUM_CRYPTO_PWHASH_SALTBYTES;
+        $nonceLength = \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
+        if (strlen($bin) <= $saltLength + $nonceLength) {
+            return false;
+        }
+        $salt = substr($bin, 0, $saltLength);
+        $nonce = substr($bin, $saltLength, $nonceLength);
+        $ciphertext = substr($bin, $saltLength + $nonceLength);
+        $key = \sodium_crypto_pwhash(
+            \SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
+            $password,
+            $salt,
+            \SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
+            \SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE
+        );
+        $secret = \sodium_crypto_secretbox_open($ciphertext, $nonce, $key);
+        \sodium_memzero($key);
+        return $secret;
+    } catch (\Throwable $e) {
+        log_add('unwrap secret key failed', 'debug', __FUNCTION__, 'b4c5d6e7');
+        return false;
+    }
+}
+
+/**
+ * Crypto - Sign data with a sodium private key 'sod1.<algo>.<mode>.<hex>'.
+ *
+ * @param string $data
  * @param string $privateKey
  * @param string $password
+ * @return string
+ */
+function crypto_sodium_sign(string $data, string $privateKey, string $password): string {
+    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+
+    if (!extension_loaded(LIB_CRYPTO_LIBRARY_SODIUM)) {
+        log_add('sodium library unavailable to sign', 'error', __FUNCTION__, '708192a3');
+        return '';
+    }
+    $parsedKey = crypto_sodium_parseKey($privateKey);
+    if ($parsedKey === false
+        || $parsedKey['algo'] !== LIB_CRYPTO_ALGORITHM_ED25519
+        || !in_array($parsedKey['mode'], array(LIB_CRYPTO_KEY_MODE_RAW, LIB_CRYPTO_KEY_MODE_WRAPPED), true)
+    ) {
+        log_add('private key not usable to sign with sodium', 'error', __FUNCTION__, '8192a3b4');
+        return '';
+    }
+
+    if ($parsedKey['mode'] === LIB_CRYPTO_KEY_MODE_RAW) {
+        $secretKeyBin = hex2bin($parsedKey['hex']);
+    } else {
+        if ($password === '') {
+            log_add('empty password to unwrap private key', 'error', __FUNCTION__, '6f708192');
+            return '';
+        }
+        $secretKeyBin = crypto_sodium_unwrapSecretKey($parsedKey['hex'], $password);
+    }
+    if ($secretKeyBin === false || $secretKeyBin === '') {
+        log_add('unable to read private key to sign with sodium', 'error', __FUNCTION__, '92a3b4c5');
+        return '';
+    }
+
+    try {
+        $signatureBin = \sodium_crypto_sign_detached($data, $secretKeyBin);
+    } catch (\Throwable $e) {
+        \sodium_memzero($secretKeyBin);
+        log_add('sodium sign failed', 'error', __FUNCTION__, 'a3b4c5d6');
+        return '';
+    }
+    \sodium_memzero($secretKeyBin);
+    return bin2hex($signatureBin);
+}
+
+/**
+ * Crypto - Verify a sodium signature with a public key 'sod1.<algo>.pub.<hex>'.
+ *
+ * @param string $sign
+ * @param string $data
+ * @param string $publicKey
  * @return bool
  */
-function crypto_getNewPKey(string $asymmetricAlgo, string $hashAlgo, string &$publicKey, string &$privateKey, string $password): bool {
+function crypto_sodium_verify(string $sign, string $data, string $publicKey): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    // Prepare values.
-    $digestAlgo = crypto_getTranslatedHashAlgo($hashAlgo, true);
-    $config = array('digest_alg' => $digestAlgo,);
-    switch ($asymmetricAlgo) {
-        case 'rsa.1024' :
-            $config['private_key_bits'] = 1024;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_RSA;
-            break;
-        case 'rsa.2048' :
-            $config['private_key_bits'] = 2048;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_RSA;
-            break;
-        case 'rsa.3192' :
-            $config['private_key_bits'] = 3192;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_RSA;
-            break;
-        case 'rsa.4096' :
-            $config['private_key_bits'] = 4096;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_RSA;
-            break;
-        case 'dsa.1024' :
-            $config['private_key_bits'] = 1024;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_DSA;
-            break;
-        case 'dsa.2048' :
-            $config['private_key_bits'] = 2048;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_DSA;
-            break;
-        case 'dsa.3192' :
-            $config['private_key_bits'] = 3192;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_DSA;
-            break;
-        case 'dsa.4096' :
-            $config['private_key_bits'] = 4096;
-            $config['private_key_type'] = OPENSSL_KEYTYPE_DSA;
-            break;
-        case 'ec.prime256v1' :
-            $config['curve_name'] = 'prime256v1';
-            $config['private_key_type'] = OPENSSL_KEYTYPE_EC;
-            break;
-        default:
-            return false;
-    }
 
-    // Generate the bi-key.
-    $newPKey = openssl_pkey_new($config);
-    if ($newPKey === false) {
+    if (!extension_loaded(LIB_CRYPTO_LIBRARY_SODIUM)) {
+        log_add('sodium library unavailable to verify', 'error', __FUNCTION__, 'f8091ab2');
+        return false;
+    }
+    $parsedKey = crypto_sodium_parseKey($publicKey);
+    if ($parsedKey === false
+        || $parsedKey['algo'] !== LIB_CRYPTO_ALGORITHM_ED25519
+        || $parsedKey['mode'] !== LIB_CRYPTO_KEY_MODE_PUB
+    ) {
+        log_add('public key not usable to verify with sodium', 'error', __FUNCTION__, '0a1b2c3d');
+        return false;
+    }
+    $publicKeyBin = hex2bin($parsedKey['hex']);
+    $signBin = pack('H*', $sign);
+    if ($publicKeyBin === false || $publicKeyBin === '') {
         return false;
     }
 
-    // Extract public key.
-    $publicKeyTemp = openssl_pkey_get_details($newPKey);
-    if (is_bool($publicKeyTemp)) {
+    try {
+        $verifyOK = \sodium_crypto_sign_verify_detached($signBin, $data, $publicKeyBin);
+    } catch (\Throwable $e) {
+        log_add('sodium verify failed', 'error', __FUNCTION__, '1a2b3c4d');
         return false;
     }
-    $publicKey = $publicKeyTemp ['key'];
-
-    // Extract private key.
-    if ($password !== '') {
-        openssl_pkey_export($newPKey, $privateKey, $password);
+    if ($verifyOK) {
+        log_add('ok sign', 'debug', __FUNCTION__, '2b3c4d5e');
     } else {
-        openssl_pkey_export($newPKey, $privateKey);
+        log_add('invalid sign', 'error', __FUNCTION__, '3c4d5e6f');
     }
-    // Verify.
-    $private_key = openssl_pkey_get_private($privateKey, $password);
-    return $private_key !== false;
+    return $verifyOK;
 }
 
 /**
@@ -2036,12 +2026,26 @@ function crypto_asymmetricEncrypt(string $data, string $privateOid = '', string 
 
     $signatureBin = '';
     $privateCertificat = io_objectRead($privateOid, 10000);
+    $algo = lib_getOptionAsString('cryptoHashAlgorithm');
+
+    // Même convention que la bibliothèque (Entity::signLink) : la signature
+    // porte sur le haché des données, pas sur les données brutes.
+    $dataToSign = crypto_getDataHash($data, $algo);
+
+    // Dispatch selon le format de la clé privée : sod1 (sodium) ou PEM (openssl).
+    if (str_starts_with($privateCertificat, LIB_CRYPTO_KEY_PREFIX)) {
+        return crypto_sodium_sign($dataToSign, $privateCertificat, $password);
+    }
+    if (!extension_loaded(LIB_CRYPTO_LIBRARY_OPENSSL)) {
+        log_add('openssl library unavailable to sign', 'error', __FUNCTION__, '1c2d3e4f');
+        return '';
+    }
+
     $privateKeyBin = openssl_pkey_get_private($privateCertificat, $password);
     if ($privateKeyBin === false) {
         return '';
     }
 
-    $algo = lib_getOptionAsString('cryptoHashAlgorithm');
     switch ($algo) {
         case 'sha2.256' :
             $opensslAlgo = OPENSSL_ALGO_SHA256;
@@ -2058,7 +2062,7 @@ function crypto_asymmetricEncrypt(string $data, string $privateOid = '', string 
     }
     log_add('data=' . $data, 'debug', __FUNCTION__, '88dd4ac6');
 
-    if (openssl_sign($data, $signatureBin, $privateKeyBin, OPENSSL_ALGO_SHA256)) {
+    if (openssl_sign($dataToSign, $signatureBin, $privateKeyBin, $opensslAlgo)) {
         unset($privateKeyBin);
         log_add('ok sign' . bin2hex($signatureBin), 'debug', __FUNCTION__, '051b7e5e');
         return bin2hex($signatureBin);
@@ -2085,6 +2089,16 @@ function crypto_asymmetricEncrypt(string $data, string $privateOid = '', string 
 function crypto_asymmetricVerify(string $sign, string $data, string $nid, string $algo): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $cert = io_objectRead($nid, 10000);
+
+    // Dispatch selon le format de la clé publique : sod1 (sodium) ou PEM (openssl).
+    if (str_starts_with($cert, LIB_CRYPTO_KEY_PREFIX)) {
+        return crypto_sodium_verify($sign, $data, $cert);
+    }
+    if (!extension_loaded(LIB_CRYPTO_LIBRARY_OPENSSL)) {
+        log_add('openssl library unavailable to verify', 'error', __FUNCTION__, '2d3e4f50');
+        return false;
+    }
+
     $publicKeyBin = openssl_pkey_get_public($cert);
     if ($publicKeyBin === false) {
         log_add('invalid public key ' . $nid, 'error', __FUNCTION__, '4fd1e35c');
@@ -2270,30 +2284,6 @@ function lnk_getList(string $nid, array &$links, array $filter, bool $withInvali
     }
 }
 
-/**
- * Link - Check if link already exist with pre-parsed parts.
- *
- * @param string $req
- * @param string $nid1
- * @param string $nid2
- * @param string $nid3
- * @param string $nid4
- * @return boolean
- */
-function lnk_checkExist(string $req, string $nid1, string $nid2 = '', string $nid3 = '', string $nid4 = ''): bool {
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    $links = array();
-    $filter = array(
-        'bl/rl/req' => $req,
-        'bl/rl/nid1' => $nid1,
-        'bl/rl/nid2' => $nid2,
-        'bl/rl/nid3' => $nid3,
-        'bl/rl/nid4' => $nid4,
-    );
-    lnk_getList($nid1, $links, $filter);
-
-    return count($links) !== 0;
-}
 
 /**
  * Link - Check if block link already exist in complete form.
@@ -2430,90 +2420,7 @@ function blk_filterBySigners(array &$blocks, array $signers): void {
     }
 }
 
-/**
- * Link - Extract links matching one filter or more (NID1, NID2, NID3 and NID4) and sub-filter on REQ.
- * Return array of parsed links on arg $result (cumulative).
- * TODO à vérifier !
- *
- * @param string $nid
- * @param array  $result
- * @param string $filterOnNid
- * @param string $filterOnReq
- * @param false  $withInvalidLinks
- * @return void
- */
-function lnk_getListFilterNid(string $nid, array &$result, string $filterOnNid = '', string $filterOnReq = '', bool $withInvalidLinks = false): void {
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!nod_checkNID($nid) || !io_checkNodeHaveLink($nid)) {
-        return;
-    }
 
-    // If not permitted, do not list invalid links.
-    if (!lib_getOptionAsBool('permitListInvalidLinks')) {
-        $withInvalidLinks = false;
-    }
-
-    $lines = array();
-    io_blockLinksRead($nid, $lines);
-    foreach ($lines as $line) {
-        // Verify link.
-        if (!$withInvalidLinks && !blk_verify($line)) {
-            continue;
-        }
-
-        $linkParse = blk_parse($line);
-
-        // Filter and add link on result.
-        if (($filterOnReq === '' || $linkParse['bl/rl/req'] === $filterOnReq)
-            && ($filterOnNid === ''
-                || $linkParse['bl/rl/nid1'] === $filterOnNid
-                || $linkParse['bl/rl/nid2'] === $filterOnNid
-                || $linkParse['bl/rl/nid3'] === $filterOnNid
-                || $linkParse['bl/rl/nid4'] === $filterOnNid
-            )
-        ) {
-            $result[] = $linkParse;
-        }
-    }
-}
-
-/**
- * Link - Download links on many locations, anywhere.
- *
- * @param string $nid
- * @return void
- */
-function lnk_getDistantAnywhere(string $nid): void {
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!lib_getOptionAsBool('permitSynchronizeLink')
-        || nod_checkNID($nid)
-    ) {
-        return;
-    }
-
-    $links = array();
-    $hashType = obj_getNID('nebule/objet/type', lib_getOptionAsString('cryptoHashAlgorithm'));
-    $hashLocation = obj_getNID('nebule/objet/entite/localisation', lib_getOptionAsString('cryptoHashAlgorithm'));
-    $filter = array(
-        'bl/rl/req' => 'l',
-        'bl/rl/nid2' => $hashLocation,
-        'bl/rl/nid3' => $hashType,
-        'bl/rl/nid4' => '',
-    );
-    lnk_getList($hashLocation, $links, $filter);
-
-    $locationList = array();
-    foreach ($links as $link) {
-        $locationList [$link ['bl/rl/nid1']] = $link ['bl/rl/nid1'];
-    }
-
-    foreach ($locationList as $location) {
-        $url = '';
-        if (obj_getLocalContent($location, $url)) {
-            io_blockLinkSynchronize($nid, $url);
-        }
-    }
-}
 
 /**
  * Link - Download node's links on web locations.
@@ -2529,7 +2436,7 @@ function lnk_getDistantOnLocations(string $nid, array $locations = array()): boo
         || !lib_getOptionAsBool('permitWriteLink')
         || !lib_getOptionAsBool('permitSynchronizeLink')
         || !nod_checkNID($nid, false)
-        || nod_checkBanned_FIXME($nid)
+        || nod_checkBanned($nid)
     ) {
         return false;
     }
@@ -2661,7 +2568,7 @@ function blk_checkRV(string &$rv): bool {
  */
 function blk_checkBL(string &$bl): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($bl) > 4096) {
+    if (strlen($bl) > LIB_LINK_MAX_BL_SIZE) {
         return false;
     } // TODO à revoir.
 
@@ -2743,7 +2650,7 @@ function lnk_checkRC(string &$rc): bool {
 function lnk_checkRL(string &$rl): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $linkMaxUIDbyRL = lib_getOptionAsInt('linkMaxUIDbyRL');
-    if (strlen($rl) > 4096) {
+    if (strlen($rl) > LIB_LINK_MAX_RL_SIZE) {
         return false;
     } // TODO à revoir.
 
@@ -2804,7 +2711,7 @@ function lnk_checkREQ(string &$req): bool {
  */
 function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($bs) > 4096) {
+    if (strlen($bs) > LIB_LINK_MAX_BS_SIZE) {
         return false;
     } // TODO à revoir.
 
@@ -2837,7 +2744,7 @@ function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
  */
 function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($rs) > 4096) {
+    if (strlen($rs) > LIB_LINK_MAX_RS_SIZE) {
         return false;
     } // TODO à revoir.
 
@@ -2881,9 +2788,9 @@ function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
  */
 function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($sig) > 4096) {
+    if (strlen($sig) > LIB_LINK_MAX_RS_SIZE) {
         return false;
-    } // TODO à revoir.
+    }
 
     $sign = strtok($sig, '.');
     if (is_bool($sign)) {
@@ -2907,7 +2814,9 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
     if (strlen($sign) < LIB_NID_MIN_HASH_SIZE) {
         return false;
     }
-    if (strlen($sign) > LIB_NID_MAX_HASH_SIZE) {
+    // La partie hexadécimale de la signature est bornée par LIB_NID_MAX_SIG_SIZE
+    // et non LIB_NID_MAX_HASH_SIZE : les signatures PQC sont plus longues.
+    if (strlen($sign) > LIB_NID_MAX_SIG_SIZE) {
         return false;
     }
     if (!ctype_xdigit($sign)) {
@@ -2943,9 +2852,16 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
     }
     if (obj_checkContent($nid)) {
         $data = $bh . '_' . $bl;
-        //$hash = crypto_getDataHash($data, $algo . '.' . $size);
-        //return crypto_asymmetricVerify($sign, $hash, $nid);
-        return crypto_asymmetricVerify($sign, $data, $nid, $algo . '.' . $size);
+        $algoFull = $algo . '.' . $size;
+        // Signature au format de la bibliothèque (Entity::signLink) : porte
+        // sur le haché des données.
+        $hash = crypto_getDataHash($data, $algoFull);
+        if (crypto_asymmetricVerify($sign, $hash, $nid, $algoFull)) {
+            return true;
+        }
+        // Repli format historique (liens du prep) : signature sur les données brutes.
+        log_add('retry sign verify on raw data', 'debug', __FUNCTION__, '6e7f8190');
+        return crypto_asymmetricVerify($sign, $data, $nid, $algoFull);
     }
 
     return false;
@@ -2968,7 +2884,7 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
  */
 function blk_verify(string $block): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($block) > 4096) {
+    if (strlen($block) > LIB_LINK_MAX_SIZE) {
         return false; // TODO à revoir.
     }
     if (strlen($block) == 0) {
@@ -3148,40 +3064,6 @@ function blk_write($block): bool {
 
 
 
-/**
- * Find NID by reference RID from initial NID.
- * Links must be signed by a local authority.
- *
- * @param string  $nid
- * @param string  $rid
- * @return string
- */
-function nod_findByReference(string $nid, string $rid): string {
-    global $nebuleLocalAuthorities;
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-
-    if (!nod_checkNID($nid)
-        || !nod_checkNID($rid)
-    ) {
-        return '';
-    }
-
-    $links = array();
-    $filter = array(
-        'bl/rl/req' => 'l',
-        'bl/rl/nid1' => $nid,
-        'bl/rl/nid3' => $rid,
-        'bl/rl/nid4' => '',
-    );
-    lnk_getList($nid, $links, $filter, false);
-
-    foreach ($links as $link) {
-        if (in_array($link['bs/rs1/eid'], $nebuleLocalAuthorities)) {
-            return $link['bl/rl/nid2'];
-        }
-    }
-    return '';
-}
 
 /**
  * Find firstname to the NID.
@@ -3252,28 +3134,6 @@ function nod_getPostName(string $nid): string {
     return $text;
 }
 
-/**
- * Find surname to the NID.
- *
- * @param string $nid
- * @return string
- */
-function nod_getSurname(string $nid): string {
-    global $nebuleCacheReadEntitySName;
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-
-    if (isset($nebuleCacheReadEntitySName[$nid])) {
-        return $nebuleCacheReadEntitySName[$nid];
-    }
-
-    $type = nod_getByType($nid, obj_getNID('nebule/objet/surnom', lib_getOptionAsString('cryptoHashAlgorithm')));
-    $text = obj_getAsText1line($type, 128);
-
-    if (lib_getOptionAsBool('permitBufferIO')) {
-        $nebuleCacheReadEntitySName[$nid] = $text;
-    }
-    return $text;
-}
 
 /**
  * Find OID with content for the type of the NID.
@@ -3399,55 +3259,57 @@ function nod_checkNID(string $nid, bool $permitNull = false): bool {
 }
 
 /**
- * Object - Check with links if a node is marked as banned.
+ * Object - Check with links if a node is marked as dangerous.
+ * A node is marked as dangerous by a link with the danger reference,
+ * only signed by the ghost public entity or a security authority.
  *
- * @param $nid
+ * @param string $nid
  * @return boolean
  */
-function nod_checkBanned_FIXME(&$nid): bool {
+function nod_checkBanned(string &$nid): bool {
     global $nebuleGhostPublicEntity, $nebuleSecurityAuthorities, $nebuleCacheIsBanned;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
-    // FIXME
-    return false;
-    /*
-    if (isset($nebuleCacheIsBanned [$nid]))
-        return $nebuleCacheIsBanned [$nid];
-
-    if ($nid == '0')
+    if ($nid === '0' || $nid === '') {
         return false;
+    }
 
-    $ok = false;
-    $table = array();
-    $hashtype = _objGetNID('nebule/danger', getConfiguration('cryptoHashAlgorithm'));
+    if (isset($nebuleCacheIsBanned[$nid])) {
+        return $nebuleCacheIsBanned[$nid];
+    }
+
+    // Compute the NID of the danger reference with the configured hash algorithm.
+    $algo = lib_getOptionAsString('cryptoHashAlgorithm');
+    $reference = LIB_REF_DANGER;
+    $dangerNID = crypto_getDataHash($reference, $algo) . '.' . $algo;
+
+    // Find the links that mark this node as dangerous.
     $filter = array(
         'bl/rl/req' => 'f',
-        'bl/rl/nid1' => $hashtype,
+        'bl/rl/nid1' => $dangerNID,
         'bl/rl/nid2' => $nid,
         'bl/rl/nid3' => '',
         'bl/rl/nid4' => '',
     );
-    _lnkFind($nid, $table, $filter);
-    foreach ($table as $link) {
-        if (($link [2] == $nebulePublicEntity) && ($link [4] == 'f') && ($link [5] == $hashtype) && ($link [6] == $nid) && ($link [7] == '0'))
+    $links = array();
+    lnk_getList($nid, $links, $filter, false, $nebuleGhostPublicEntity);
+
+    // Only the ghost public entity and the security authorities can mark a node as dangerous.
+    $markingEntities = array_merge(array($nebuleGhostPublicEntity), $nebuleSecurityAuthorities);
+    $ok = false;
+    foreach ($links as $link) {
+        if (in_array($link['bs/rs1/eid'], $markingEntities, true)) {
             $ok = true;
-        if (($link [2] == $nebuleSecurityAuthority) && ($link [4] == 'f') && ($link [5] == $hashtype) && ($link [6] == $nid) && ($link [7] == '0'))
-            $ok = true;
+            log_add('node ' . $nid . ' banned by ' . $link['bs/rs1/eid'], 'warn', __FUNCTION__, 'a9668cd0');
+            break;
+        }
     }
-    unset($table);
-    unset($hashtype);
 
-    if (getConfiguration('permitBufferIO'))
-        $nebuleCacheIsBanned [$nid] = $ok;
+    if (lib_getOptionAsBool('permitBufferIO')) {
+        $nebuleCacheIsBanned[$nid] = $ok;
+    }
 
-
-
-            addLog($nid . ') banned by ' . $nebulePublicEntity, 'warn', __FUNCTION__, 'a9668cd0');
-            addLog($nid . ') banned by ' . $nebuleSecurityAuthority, 'warn', __FUNCTION__, 'd84f8e81');
-
-
-
-    return $ok;*/
+    return $ok;
 }
 
 /**
@@ -3559,83 +3421,6 @@ function obj_checkTypeMime(string $nid, string $typeMime, string $addSigner = ''
     return count($links) !== 0;
 }
 
-/**
- * Write text in object content.
- * By default, if object present, do not create links for the object ($skipIfPresent).
- *
- * @param string $data
- * @param bool   $skipIfPresent
- * @return bool
- */
-function obj_setContentAsText(string $data, bool $skipIfPresent = true): bool {
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (!lib_getOptionAsBool('permitWrite')
-        || !lib_getOptionAsBool('permitWriteObject')
-        || !lib_getOptionAsBool('permitWriteLink')
-        || $data === ''
-    ) {
-        return false;
-    }
-
-    $oid = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-
-    if (nod_checkBanned_FIXME($oid)) {
-        return false;
-    }
-    if ($skipIfPresent && io_checkNodeHaveContent($oid)) {
-        return true;
-    }
-
-    return obj_generate_FIXME($data, 'text/plain');
-}
-
-/**
- * Object - Create new object from data.
- *
- * @param string $data
- * @param string $typeMime
- * @return bool
- */
-function obj_generate_FIXME(string &$data, string $typeMime = ''): bool {
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (strlen($data) == 0
-        || !lib_getOptionAsBool('permitWrite')
-        || !lib_getOptionAsBool('permitWriteObject')
-    ) {
-        return false;
-    }
-    $date = '0' . date('YmdHis');
-    $hash = obj_getNID($data, lib_getOptionAsString('cryptoHashAlgorithm'));
-
-    if (!io_checkNodeHaveContent($hash)) {
-        obj_setContent($data, $hash);
-    }
-
-    $link = blk_generateSign(
-        $date,
-        'l',
-        $hash,
-        obj_getNID(lib_getOptionAsString('cryptoHashAlgorithm'), lib_getOptionAsString('cryptoHashAlgorithm')),
-        obj_getNID('nebule/objet/hash', lib_getOptionAsString('cryptoHashAlgorithm'))
-    );
-    if (blk_verify($link)) {
-        blk_write($link);
-    }
-
-    if ($typeMime !== '') {
-        $link = blk_generateSign(
-            $date,
-            'l',
-            $hash,
-            obj_getNID($typeMime, lib_getOptionAsString('cryptoHashAlgorithm')),
-            obj_getNID('nebule/objet/type', lib_getOptionAsString('cryptoHashAlgorithm'))
-        );
-        if (blk_verify($link)) {
-            blk_write($link);
-        }
-    }
-    return true;
-}
 
 /**
  * Object - Read object content and push on $data.
@@ -3668,7 +3453,7 @@ function obj_getDistantContent(string $nid, array $locations = array()): bool {
         || !lib_getOptionAsBool('permitWriteObject')
         || !lib_getOptionAsBool('permitSynchronizeObject')
         || !nod_checkNID($nid, false)
-        || nod_checkBanned_FIXME($nid)
+        || nod_checkBanned($nid)
     ) {
         return false;
     }
@@ -3807,92 +3592,6 @@ function ent_getFullName(string $nid): string {
         $nebuleCacheReadEntityFullName[$nid] = $fullName;
     }
     return $fullName;
-}
-
-/**
- * Entity - Generate a new entity.
- *
- * @param string $asymmetricAlgo
- * @param string $hashAlgo
- * @param string $hashPublicKey
- * @param string $hashPrivateKey
- * @param string $password
- * @return bool
- */
-function ent_generate(string $asymmetricAlgo, string $hashAlgo, string &$hashPublicKey, string &$hashPrivateKey, string &$password = ''): bool {
-    global $nebuleGhostPublicEntity, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity;
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-
-    if ($password === '' ||
-        !lib_getOptionAsBool('permitWrite')
-        || !lib_getOptionAsBool('permitWriteEntity')
-        || !lib_getOptionAsBool('permitWriteObject')
-        || !lib_getOptionAsBool('permitWriteLink')
-    ) {
-        return false;
-    }
-
-    // Generate the bi-key.
-    $publicKey = '';
-    $privateKey = '';
-    if (crypto_getNewPKey($asymmetricAlgo, $hashAlgo, $publicKey, $privateKey, $password)) {
-        $hashPublicKey = obj_getNID($publicKey, lib_getOptionAsString('cryptoHashAlgorithm'));
-        log_add('generate new public key ' . $hashPublicKey, 'warn', __FUNCTION__, '9c207dc0');
-        if (!obj_setContent($publicKey, $hashPublicKey)) {
-            return false;
-        }
-        $hashPrivateKey = obj_getNID($privateKey, lib_getOptionAsString('cryptoHashAlgorithm'));
-        log_add('generate new private key ' . $hashPrivateKey, 'warn', __FUNCTION__, '96059d19');
-        if (!obj_setContent($privateKey, $hashPrivateKey)) {
-            return false;
-        }
-    } else {
-        return false;
-    }
-
-    // Generate links for properties
-    $oidType = obj_getNID('nebule/objet/type');
-    $oidPem = obj_getNID('application/x-pem-file');
-    $oidPKey = obj_getNID('nebule/objet/entite/prive');
-    $oidTypeKey = obj_getNID('nebule/objet/entite/algorithme');
-    $oidText = obj_getNID('text/plain');
-    $oidAlgo = obj_getNID($asymmetricAlgo);
-
-    $list = array($oidType, $oidPem, $oidPKey, $oidText);
-    foreach ($list as $item) {
-        $bh_bl = blk_generate('', 'l', $item, $oidText, $oidType);
-        $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
-        $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-        if (!blk_write($link)) {
-            return false;
-        }
-    }
-
-    $list = array($hashPublicKey, $hashPrivateKey);
-    foreach ($list as $item) {
-        $bh_bl = blk_generate('', 'l', $item, $oidPem, $oidType);
-        $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
-        $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-        if (!blk_write($link)) {
-            return false;
-        }
-    }
-
-    $bh_bl = blk_generate('', 'f', $hashPublicKey, $hashPrivateKey, $oidPKey);
-    $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
-    $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-    if (!blk_write($link)) {
-        return false;
-    }
-
-    $bh_bl = blk_generate('', 'l', $hashPublicKey, $oidAlgo, $oidTypeKey); // FIXME
-    $sign = crypto_asymmetricEncrypt($bh_bl, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity, false);
-    $link = $bh_bl . '_' . $nebuleGhostPublicEntity . '>' . $sign . '.' . lib_getOptionAsString('cryptoHashAlgorithm');
-    if (!blk_write($link)) {
-        return false;
-    }
-
-    return true;
 }
 
 /**
@@ -4173,6 +3872,12 @@ function ent_checkIsPublicKey(string $nid): bool {
     $line = obj_getAsText($nid, 10000);
     if (str_contains($line, 'BEGIN PUBLIC KEY')) {
         $result = true;
+    } elseif (str_starts_with($line, LIB_CRYPTO_KEY_PREFIX)) {
+        // Clé publique sodium encapsulée 'sod1.<algo>.pub.<hex>'.
+        $parsedKey = crypto_sodium_parseKey($line);
+        $result = ($parsedKey !== false
+            && $parsedKey['algo'] !== ''
+            && $parsedKey['mode'] === LIB_CRYPTO_KEY_MODE_PUB);
     }
     else
     {
@@ -4216,6 +3921,12 @@ function ent_checkIsPrivateKey(&$nid): bool {
     $result = false;
     if (str_contains($line, 'BEGIN ENCRYPTED PRIVATE KEY')) {
         $result = true;
+    } elseif (str_starts_with($line, LIB_CRYPTO_KEY_PREFIX)) {
+        // Clé privée sodium encapsulée 'sod1.<algo>.raw|wrapped.<hex>'.
+        $parsedKey = crypto_sodium_parseKey($line);
+        $result = ($parsedKey !== false
+            && $parsedKey['algo'] !== ''
+            && in_array($parsedKey['mode'], array(LIB_CRYPTO_KEY_MODE_RAW, LIB_CRYPTO_KEY_MODE_WRAPPED), true));
     }
     if (lib_getOptionAsBool('permitBufferIO')) {
         $nebuleCacheIsPrivateKey[$nid] = $result;
@@ -4396,89 +4107,6 @@ function app_getCurrentBranch(): string {
 
     return $codeBranchNID;
 }
-
-/**
- * Find current code branch to find apps codes.
- * DEPRECATED: Kept for backward compatibility. Use app_getCurrentBranch() instead.
- *
- * @return void
- * @deprecated
- */
-function app_getCurrentBranch_legacy(): void {
-    global $nebuleLocalAuthorities, $codeBranchName, $codeBranchNameRID, $codeBranchRID, $codeBranchNID;
-    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-
-    if ($codeBranchNID !== '') {
-        return;
-    }
-
-    // Get code branch on config
-    $codeBranchName = lib_getOptionAsString('codeBranch');
-    if ($codeBranchName === '') {
-        $codeBranchName = LIB_CONFIGURATIONS_DEFAULT['codeBranch'];
-    }
-    if ($codeBranchName === '') {
-        log_add('error no code branch found', 'error', __FUNCTION__, '83af2589');
-    } else {
-        log_add('code branch name : ' . $codeBranchName, 'info', __FUNCTION__, 'd7aa7cac');
-    }
-
-    // Check if it's a name or an OID.
-    if (nod_checkNID($codeBranchName, false)
-        && io_checkNodeHaveLink($codeBranchName)
-    ) {
-        $codeBranchRID = $codeBranchName;
-        $codeBranchNID = $codeBranchName;
-        log_add('direct code branch NID : ' . $codeBranchNID, 'info', __FUNCTION__, 'd8570c45');
-    } else {
-        log_add('indirect code branch NID ' . $codeBranchNID, 'info', __FUNCTION__, '00000000');
-        // Get all RID of code branches
-        $codeBranchRID = LIB_RID_CODE_BRANCH;
-        $bLinks = array();
-        $filter = array(
-            'bl/rl/req' => 'l',
-            'bl/rl/nid1' => $codeBranchRID,
-            'bl/rl/nid3' => $codeBranchRID,
-            'bl/rl/nid4' => '',
-        );
-        lnk_getList($codeBranchRID, $bLinks, $filter, false);
-        log_add('blinks before size=' . count($bLinks), 'info', __FUNCTION__, '00000000');
-        blk_filterBySigners($bLinks, $nebuleLocalAuthorities);
-        log_add('blinks after size=' . count($bLinks), 'info', __FUNCTION__, '00000000');
-
-        // Get all NID with the name of wanted code branch.
-        $codeBranchNameRID = obj_getNID($codeBranchName, LIB_REF_CODE_ALGO);
-        log_add('code branch RID : ' . $codeBranchNameRID, 'info', __FUNCTION__, 'bfcb9967');
-        $nLinks = array();
-        $filter = array(
-            'bl/rl/req' => 'l',
-            'bl/rl/nid2' => obj_getNID($codeBranchName, LIB_REF_CODE_ALGO),
-            'bl/rl/nid3' => obj_getNID('nebule/objet/nom', LIB_REF_CODE_ALGO),
-            'bl/rl/nid4' => '',
-        );
-        lnk_getList($codeBranchNameRID, $nLinks, $filter, false);
-        log_add('nlinks before size=' . count($nLinks), 'info', __FUNCTION__, '00000000');
-        blk_filterBySigners($nLinks, $nebuleLocalAuthorities);
-        log_add('nlinks after size=' . count($nLinks), 'info', __FUNCTION__, '00000000');
-
-        // Latest collision of code branches with the name
-        $bl_rc_mod = '0';
-        $bl_rc_chr = '0';
-        foreach ($bLinks as $bLink) {
-            foreach ($nLinks as $nLink) {
-                if ($bLink['bl/rl/nid2'] === $nLink['bl/rl/nid1']
-                    && lnk_dateCompare($bl_rc_mod, $bl_rc_chr, $bLink['bl/rc/mod'], $bLink['bl/rc/chr']) < 0
-                ) {
-                    $bl_rc_mod = $bLink['bl/rc/mod'];
-                    $bl_rc_chr = $bLink['bl/rc/chr'];
-                    $codeBranchNID = $bLink['bl/rl/nid2'];
-                }
-            }
-        }
-    }
-    log_add('current branch : ' . $codeBranchNID, 'normal', __FUNCTION__, '9f1bf579');
-}
-// END OF DEPRECATED FUNCTION - Use app_getCurrentBranch() instead
 
 /**
  * Find a valid application OID from an RID for current code branch.
@@ -6026,13 +5654,16 @@ function bootstrap_displayApplicationFirst(): void {
         $ok = bootstrap_firstDisplay7Subordination();
     }
     if ($ok) {
-        $ok = bootstrap_firstDisplay8OptionsFile();
+        $ok = bootstrap_firstDisplay8LibraryPOO();
     }
     if ($ok) {
-        $ok = bootstrap_firstDisplay9LocaleEntity();
+        $ok = bootstrap_firstDisplay9OptionsFile();
     }
     if ($ok) {
-        $ok = bootstrap_firstDisplay10NeededObjects();
+        $ok = bootstrap_firstDisplay10LocaleEntity();
+    }
+    if ($ok) {
+        $ok = bootstrap_firstDisplay11NeededObjects();
     }
 
     echo '<div id="parts">';
@@ -6700,18 +6331,66 @@ function bootstrap_firstDisplay7Subordination(): bool {
 }
 
 /**
+ * Charge la bibliothèque nebule.
+ * Les étapes précédentes ont synchronisé les objets de code : la bibliothèque
+ * est maintenant trouvable même si le premier chargement de main() a échoué.
+ * Les étapes suivantes s'appuient sur la bibliothèque : génération du fichier
+ * des options depuis Configuration::OPTIONS_LIST, génération de l'entité
+ * instance locale.
+ *
+ * @return bool
+ */
+function bootstrap_firstDisplay8LibraryPOO(): bool {
+    global $nebuleInstance, $libraryPPCheckOK;
+    log_add('track functions', 'info', __FUNCTION__, '1e2a3b4c');
+
+    $ok = true;
+
+    echo '<div class="parts">' . "\n";
+    echo '<span class="partstitle">#8 library loading</span><br/>' . "\n";
+
+    if (!$nebuleInstance instanceof \Nebule\Library\nebule) {
+        // Si la première initialisation a échoué, le chargement de la
+        // bibliothèque est resté désactivé. Les objets sont maintenant
+        // synchronisés, on réactive et on retente le chargement.
+        $libraryPPCheckOK = true;
+        $bootstrapLibraryInstanceSleep = '';
+        bootstrap_findLibraryPOO($bootstrapLibraryInstanceSleep);
+        bootstrap_includeLibraryPOO();
+        bootstrap_loadLibraryPOO($bootstrapLibraryInstanceSleep);
+    }
+
+    if ($nebuleInstance instanceof \Nebule\Library\nebule) {
+        log_add('ok load library', 'info', __FUNCTION__, '2e3a4b5c');
+        echo "ok\n";
+    } else {
+        log_add('error load library', 'error', __FUNCTION__, '3e4a5b6c');
+        echo '<span class="error">ERROR!</span><br />' . "\n";
+        echo '<div class="diverror">' . "\n";
+        echo 'Unable to load the nebule library.<br/>' . "\n";
+        echo 'Check the synchronization with the puppetmaster.' . "\n";
+        echo "</div>\n";
+        $ok = false;
+    }
+
+    echo "</div>\n";
+
+    return $ok;
+}
+
+/**
  * Crée le fichier des options par défaut.
  *
  * @return bool
  */
-function bootstrap_firstDisplay8OptionsFile(): bool {
+function bootstrap_firstDisplay9OptionsFile(): bool {
     global $firstPuppetmasterEid, $firstSubordinationEID;
     log_add('track functions', 'info', __FUNCTION__, '82655082');
 
     $ok = true;
 
     echo '<div class="parts">' . "\n";
-    echo '<span class="partstitle">#8 options file</span><br/>' . "\n";
+    echo '<span class="partstitle">#9 options file</span><br/>' . "\n";
 
     $defaultOptions = "# Generated by the " . BOOTSTRAP_NAME . ", part of the " . BOOTSTRAP_AUTHOR . ".\n";
     $defaultOptions .= "# " . BOOTSTRAP_SURNAME . "\n";
@@ -6720,7 +6399,10 @@ function bootstrap_firstDisplay8OptionsFile(): bool {
     $defaultOptions .= "\n";
     $defaultOptions .= "# nebule php\n";
     $defaultOptions .= "# Options written here are write-protected for the library and all applications.\n";
-    foreach (LIB_CONFIGURATIONS_DEFAULT as $option => $value) {
+    // La liste des options vient de la bibliothèque, source de vérité unique.
+    // La bibliothèque est chargée par l'étape précédente.
+    foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $option) {
+        $value = \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$option] ?? '';
         $prefix = '#';
         if ($option === 'puppetmaster' && $firstPuppetmasterEid !== '') {
             $value = $firstPuppetmasterEid;
@@ -6731,7 +6413,7 @@ function bootstrap_firstDisplay8OptionsFile(): bool {
             $prefix = '';
         }
         $defaultOptions .= $prefix . $option . ' = ';
-        if (LIB_CONFIGURATIONS_TYPE[$option] === 'boolean' && $value !== 'true') {
+        if ((\Nebule\Library\Configuration::OPTIONS_TYPE[$option] ?? '') === 'boolean' && $value !== 'true') {
             $defaultOptions .= 'false';
         } else {
             $defaultOptions .= $value;
@@ -6775,19 +6457,20 @@ chmod 644 <?php echo LIB_LOCAL_ENVIRONMENT_FILE; ?>
 }
 
 /**
- * Crée le fichier des options par défaut.
+ * Crée l'entité locale instance du serveur.
+ * La génération des clés et des liens est déléguée à la bibliothèque.
  *
  * @return bool
  * @throws /Random/RandomException
  */
-function bootstrap_firstDisplay9LocaleEntity(): bool {
+function bootstrap_firstDisplay10LocaleEntity(): bool {
     global $nebuleInstance, $nebuleGhostPublicEntity, $nebuleGhostPrivateEntity, $nebuleGhostPasswordEntity;
     log_add('track functions', 'info', __FUNCTION__, '2afa52df');
 
     $ok = true;
 
     echo '<div class="parts">' . "\n";
-    echo '<span class="partstitle">#9 local entity for server</span><br/>' . "\n";
+    echo '<span class="partstitle">#10 local entity for server</span><br/>' . "\n";
 
     if ($nebuleInstance instanceof \Nebule\Library\nebule) {
         if (file_put_contents(LIB_LOCAL_ENTITY_FILE, '0') !== false) {
@@ -6808,26 +6491,41 @@ function bootstrap_firstDisplay9LocaleEntity(): bool {
 
             $nebuleGhostPublicEntity = '0';
             $nebuleGhostPrivateEntity = '0';
-            // Génère une nouvelle entité.
-            ent_generate(
-                lib_getOptionAsString('cryptoAsymmetricAlgorithm'),
-                lib_getOptionAsString('cryptoHashAlgorithm'),
-                $nebuleGhostPublicEntity,
-                $nebuleGhostPrivateEntity,
-                $nebuleGhostPasswordEntity
-            );
+            // Génère une nouvelle entité avec la bibliothèque.
+            $createAlgo = lib_getOptionAsString('cryptoAsymmetricAlgorithm');
+            $instance = new \Nebule\Library\Entity($nebuleInstance, 'new');
+            $instance->createNewEntity($createAlgo);
+            $generateOK = false;
+            if (is_a($instance, '\Nebule\Library\Entity')
+                && $instance->getID() != '0'
+            ) {
+                // Écrit les objets et liens de la clé publique, puis re-chiffre
+                // la clé privée avec le mot de passe affiché (écrit aussi son
+                // objet, son lien de type et le lien 'f' vers la clé publique).
+                $instance->setCreateWrite();
+                $generateOK = $instance->setNewPrivateKeyPassword($nebuleGhostPasswordEntity);
+            }
+            if (!$generateOK) {
+                log_add('error generate local entity', 'error', __FUNCTION__, '4f506172');
+                echo '<span class="error">ERROR!</span><br />' . "\n";
+                echo '<div class="diverror">' . "\n";
+                echo 'Unable to generate the local entity keys.<br/>' . "\n";
+                echo 'Check the availability of a crypto library (openssl or sodium).' . "\n";
+                echo "</div>\n";
+                $ok = false;
+                echo "</div>\n";
+                return $ok;
+            }
+            $nebuleGhostPublicEntity = $instance->getID();
+            $nebuleGhostPrivateEntity = $instance->getPrivateKeyOID();
             log_add('switch to new entity ' . $nebuleGhostPublicEntity, 'warn', __FUNCTION__, '94c27df0');
 
             // Définit l'entité comme entité instance du serveur.
             file_put_contents(LIB_LOCAL_ENTITY_FILE, $nebuleGhostPublicEntity);
-            $instancePubKey = $nebuleInstance->getCacheInstance()->newNodeByType('0', \Nebule\Library\Cache::TYPE_ENTITY);
-            $instancePubKey->setContent($nebuleGhostPublicEntity);
-            $nebuleInstance->getEntitiesInstance()->setGhostEntity($instancePubKey);
+            $ghost = new \Nebule\Library\Entity($nebuleInstance, $nebuleGhostPublicEntity);
+            $ghost->setPrivateKeyPassword($nebuleGhostPasswordEntity);
+            $nebuleInstance->getEntitiesInstance()->setGhostEntity($ghost);
             $nebuleInstance->getEntitiesInstance()->setGhostEntityPassword($nebuleGhostPasswordEntity);
-
-            /*$instancePrivKey = $nebuleInstance->getCacheInstance()->newNode('0', \Nebule\Library\Cache::TYPE_ENTITY);
-            $instancePrivKey->setContent($nebuleGhostPrivateEntity);
-            $nebuleInstance->getEntitiesInstance()->setGhostEntityPrivateKeyInstance($instancePrivKey);*/
 
             // Calcul le nom.
             $hexValue = preg_replace('/[[:^xdigit:]]/', '', $nebuleGhostPublicEntity);
@@ -6874,14 +6572,8 @@ function bootstrap_firstDisplay9LocaleEntity(): bool {
             }
             $name = substr($name . 'robott', 0, LIB_FIRST_GENERATED_NAME_SIZE);
 
-            obj_setContentAsText($name);
-            $newLink = blk_generateSign('',
-                'l',
-                $nebuleGhostPublicEntity,
-                obj_getNID($name),
-                obj_getNID('nebule/objet/nom')
-            );
-            blk_write($newLink);
+            // Écrit le nom de l'entité comme propriété signée par elle-même.
+            $instance->setSelfProperty(\Nebule\Library\References::REFERENCE_NEBULE_OBJET_NOM, $name);
 
             bootstrap_echoLineTitle('public ID');
             echo $nebuleGhostPublicEntity . '<br/>' . "\n";
@@ -6930,14 +6622,14 @@ chmod 644 <?php echo LIB_LOCAL_ENTITY_FILE; ?>
  *
  * @return bool
  */
-function bootstrap_firstDisplay10NeededObjects(): bool {
+function bootstrap_firstDisplay11NeededObjects(): bool {
     global $nebuleInstance, $nebuleGhostPasswordEntity;
     log_add('track functions', 'info', __FUNCTION__, '3da38181');
 
     $ok = true;
 
     echo '<div class="parts">' . "\n";
-    echo '<span class="partstitle">#10 needed objects</span><br/>' . "\n";
+    echo '<span class="partstitle">#11 needed objects</span><br/>' . "\n";
 
     if (is_a($nebuleInstance, nebule::class)
         && \Nebule\Library\References::createNodeReferences($nebuleInstance)
