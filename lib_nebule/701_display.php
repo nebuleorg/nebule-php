@@ -2268,7 +2268,7 @@ input[type=password], input[type=text], input[type=email] {
         $type = $object->getType('all');
         $objHead = $object->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
         $isEntity = ($type == References::REFERENCE_OBJECT_ENTITY
-            && strpos($objHead, References::REFERENCE_ENTITY_HEADER) !== false
+            && Entity::contentIsPublicKey($objHead)
         );
 
         // Affiche l'objet suivant son type.

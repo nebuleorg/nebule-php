@@ -125,6 +125,22 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         };
     }
 
+    /**
+     * {@inheritDoc}
+     * @see CryptoBackendInterface::getAlgorithmUsage()
+     */
+    public function getAlgorithmUsage(string $algo): string {
+        // RSA signe (PKCS1) et chiffre (openssl_public_encrypt). DSA et EC
+        // signent : le chiffrement asymétrique de ce backend est RSA seul.
+        if (str_starts_with($algo, 'rsa.')) {
+            return Crypto::USAGE_BOTH;
+        }
+        if (str_starts_with($algo, 'dsa.') || str_starts_with($algo, 'ec.')) {
+            return Crypto::USAGE_SIGN;
+        }
+        return '';
+    }
+
     private function _getAlgorithmName(string $algo): string {
         $v = preg_split('/\./', $algo); // aes.256.ctr rsa.2048
         return $v[0];

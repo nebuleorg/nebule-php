@@ -28,7 +28,7 @@ class ModuleEntities extends Module {
     const MODULE_COMMAND_NAME = 'ent';
     const MODULE_DEFAULT_VIEW = 'disp';
     const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261129';
+    const MODULE_VERSION = '020261212';
     const MODULE_AUTHOR = 'Project nebule';
     const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     const MODULE_LOGO = '94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256';
@@ -1869,8 +1869,13 @@ input {
             $instance->setInputName(\Nebule\Library\ActionsEntities::CREATE_ALGORITHM);
             $instance->setIconText('::CreateEntityAlgorithm');
             $list = array();
+            // Seuls les algos qui savent signer peuvent être des entités :
+            // une entité signe les liens de sa création. Les algos de
+            // chiffrement seul (x25519.256) sont exclus de la liste.
             foreach ($this->_cryptoInstance->getAlgorithmList(\Nebule\Library\Crypto::TYPE_ASYMMETRIC) as $algo) {
-                $list[$algo] = $algo;
+                if ($this->_cryptoInstance->checkAlgorithmCanSign($algo)) {
+                    $list[$algo] = $algo;
+                }
             }
             $instance->setSelectList($list);
             $instance->setWithFormOpen(false);

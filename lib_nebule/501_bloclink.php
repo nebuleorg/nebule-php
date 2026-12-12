@@ -49,14 +49,19 @@ class BlocLink extends Functions implements blocLinkInterface
     const NID_MAX_HASH_SIZE = 8192;
     const NID_MIN_ALGO_SIZE = 2;
     const NID_MAX_ALGO_SIZE = 12;
+    // Taille maximale de la partie signature (hexa) du champ SIG. Les
+    // signatures PQC sont longues : jusqu'à 49856 octets pour slhdsa.256f,
+    // soit 99712 caractères hexadécimaux. Distinct de NID_MAX_HASH_SIZE,
+    // qui borne les valeurs de haché des NID.
+    const NID_MAX_SIG_SIZE = 102400;
     const LINK_MAX_BL_SIZE = 16384;
-    const LINK_MAX_BS_SIZE = 16384;
+    const LINK_MAX_BS_SIZE = 102400;
     const LINK_MAX_RL_SIZE = 4096;
     // Taille maximale du champ RS (NID>SIG) et de sa partie signature.
-    // Les signatures PQC (ML-DSA) sont longues : 3309 octets pour mldsa.65,
-    // soit 6618 caractères hexadécimaux. Le plafond global reste la taille
-    // du bloc lien (LINK_MAX_BL_SIZE).
-    const LINK_MAX_RS_SIZE = 16384;
+    // Couvre les signatures PQC les plus longues (slhdsa.256f = 99712
+    // caractères hexadécimaux). Le plafond global reste la taille du bloc
+    // lien (LINK_MAX_BL_SIZE + LINK_MAX_BS_SIZE).
+    const LINK_MAX_RS_SIZE = 102400;
 
     protected string $_rawBlocLink = '';
     protected string $_linksType = '';
@@ -747,7 +752,7 @@ class BlocLink extends Functions implements blocLinkInterface
         if (strlen($sign) < self::NID_MIN_HASH_SIZE) {
             return false;
         }
-        if (strlen($sign) > self::NID_MAX_HASH_SIZE) {
+        if (strlen($sign) > self::NID_MAX_SIG_SIZE) {
             return false;
         }
         if (!ctype_xdigit($sign)) {

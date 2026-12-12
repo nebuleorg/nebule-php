@@ -130,8 +130,8 @@ nt_check('T11 - verify refuse un message modifié',
 
 // T12 - Génération ed25519 routée vers sodium (priorité sur le secours software).
 $edKeys = $crypto->newAsymmetricKeys('', 'ed25519', 256);
-nt_check('T12 - newAsymmetricKeys ed25519 rend une clé publique hexadécimale de 32 octets',
-    isset($edKeys['public']) && strlen($edKeys['public']) === 64 && ctype_xdigit($edKeys['public']));
+nt_check('T12 - newAsymmetricKeys ed25519 rend une clé publique encapsulée sod1',
+    isset($edKeys['public']) && str_starts_with($edKeys['public'], 'sod1.ed25519.256.pub.'));
 
 // T13 - Aléa : le pseudo passe par software, le fort par les libs principales.
 $pseudo = $crypto->getRandom(32, Crypto::RANDOM_PSEUDO);

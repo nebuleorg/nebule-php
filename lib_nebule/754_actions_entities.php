@@ -467,11 +467,19 @@ class ActionsEntities extends Actions implements ActionsInterface {
                 $createType = '';
             }
 
-            if (! in_array($createAlgo, $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC))) {
+            // Une entité signe sa création : seuls les algos signataires
+            // sont acceptés, la liste de secours comme l'algo configuré.
+            $signAlgos = array();
+            foreach ($this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC) as $algo) {
+                if ($this->_cryptoInstance->checkAlgorithmCanSign($algo)) {
+                    $signAlgos[] = $algo;
+                }
+            }
+            if (!in_array($createAlgo, $signAlgos)) {
                 $createAlgo = $this->_configurationInstance->getOptionAsString('cryptoAsymmetricAlgorithm');
             }
-            if (! in_array($createAlgo, $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC))) {
-                $createAlgo = $this->_cryptoInstance->getAlgorithmList(Crypto::TYPE_ASYMMETRIC)[0];
+            if (!in_array($createAlgo, $signAlgos)) {
+                $createAlgo = $signAlgos[0] ?? '';
             }
 
             $this->_metrologyInstance->addLog('create entity algo=' . $createAlgo, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'ea998a6d');

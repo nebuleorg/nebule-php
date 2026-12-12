@@ -981,7 +981,7 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        if ($mustHaveContent && !str_contains($this->readOneLineAsText(Entity::ENTITY_MAX_SIZE), References::REFERENCE_ENTITY_HEADER)) {
+        if ($mustHaveContent && !Entity::contentIsPublicKey($this->readOneLineAsText(Entity::ENTITY_MAX_SIZE))) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('do not have header', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '0bd80061');
             return false;
         }

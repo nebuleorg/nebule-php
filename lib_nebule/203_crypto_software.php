@@ -139,6 +139,22 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
         };
     }
 
+    /**
+     * {@inheritDoc}
+     * @see CryptoBackendInterface::getAlgorithmUsage()
+     */
+    public function getAlgorithmUsage(string $algo): string
+    {
+        // Le RSA logiciel signe et chiffre ; l'ed25519 logiciel signe seul.
+        if (str_starts_with($algo, 'rsa.')) {
+            return Crypto::USAGE_BOTH;
+        }
+        if (str_starts_with($algo, 'ed25519.')) {
+            return Crypto::USAGE_SIGN;
+        }
+        return '';
+    }
+
     // --------------------------------------------------------------------------------
 
     /**

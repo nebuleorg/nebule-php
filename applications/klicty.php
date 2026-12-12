@@ -66,7 +66,7 @@ class Application extends Applications
     const APPLICATION_NAME = 'klicty';
     const APPLICATION_SURNAME = 'nebule/klicty';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261212';
     const APPLICATION_LICENCE = 'GNU GPL v3 2015-2026';
     const APPLICATION_WEBSITE = 'www.klicty.org';
     const APPLICATION_NODE = 'd0b02052a575f63a4e87ff320df443a8b417be1b99e8e40592f8f98cbd1adc58c221d501.none.288';
@@ -3652,7 +3652,7 @@ private function _displayContentAbout():void
 
         // Détermine si c'est une entité.
         $objHead = $object->readOneLineAsText(\Nebule\Library\Entity::ENTITY_MAX_SIZE);
-        $isEntity = ($typemime == References::REFERENCE_OBJECT_ENTITY && strpos($objHead, References::REFERENCE_ENTITY_HEADER) !== false); // FIXME to remove
+        $isEntity = ($typemime == References::REFERENCE_OBJECT_ENTITY && \Nebule\Library\Entity::contentIsPublicKey($objHead)); // FIXME to remove
 
         // Détermine si c'est un groupe.
         $isGroup = $object->getIsGroup('all');

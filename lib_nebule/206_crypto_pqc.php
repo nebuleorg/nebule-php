@@ -76,10 +76,9 @@ namespace Nebule\Library;
  *
  * Limites du format des liens (501) à connaître :
  *   - la taille hexadécimale de la signature est plafonnée par
- *     NID_MAX_HASH_SIZE : seuls mldsa.44 (4840) et mldsa.65 (6618) peuvent
- *     signer des liens aujourd'hui ; mldsa.87 (9254) et slhdsa.* (>= 15712)
- *     dépassent le plafond — relever NID_MAX_HASH_SIZE et
- *     LINK_MAX_BL_SIZE le jour voulu ;
+ *     NID_MAX_SIG_SIZE (102400) et LINK_MAX_RS_SIZE (102400) : tous les
+ *     algorithmes déclarés peuvent signer des liens, y compris
+ *     slhdsa.256f (99712) ;
  *   - la génération et la vérification autonomes marchent pour tous les
  *     algorithmes déclarés.
  *
@@ -368,6 +367,18 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
             Crypto::TYPE_ASYMMETRIC => array_keys($this->_probeAlgorithms),
             default => array(),
         };
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see CryptoBackendInterface::getAlgorithmUsage()
+     */
+    public function getAlgorithmUsage(string $algo): string {
+        // ML-DSA et SLH-DSA sont des algorithmes de signature.
+        if (isset($this->_probeAlgorithms[$algo])) {
+            return Crypto::USAGE_SIGN;
+        }
+        return '';
     }
 
     private function _checkAsymmetricAlgorithm(string $algo): bool {

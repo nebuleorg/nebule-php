@@ -50,6 +50,17 @@ interface CryptoBackendInterface
      */
     public function getAlgorithmList(int $type): array;
 
+    /**
+     * Get the usage of an asymmetric algorithm.
+     * C'est la déclaration de capacité que la façade fusionne dans son
+     * registre : 'sign' pour signer, 'crypt' pour chiffrer, 'both' pour
+     * les deux. Un algo de usage 'crypt' ne peut pas être une entité.
+     *
+     * @param string $algo
+     * @return string 'sign', 'crypt', 'both', ou '' si inconnu
+     */
+    public function getAlgorithmUsage(string $algo): string;
+
     // --------------------------------------------------------------------------------
 
     /**
@@ -231,6 +242,26 @@ interface CryptoInterface extends CryptoBackendInterface
      * @return bool
      */
     public function getReady(): bool;
+
+    /**
+     * Retourne l'usage fusionné d'un algorithme asymétrique du registre :
+     * 'sign', 'crypt', 'both', ou '' si l'algo n'y est pas.
+     *
+     * @param string $algo
+     * @return string
+     */
+    public function getAlgorithmUsage(string $algo): string;
+
+    /**
+     * Vérifie qu'un algorithme asymétrique peut signer. C'est la capacité
+     * requise pour être l'algo d'une entité : une entité signe les liens
+     * de sa création. Un algo de chiffrement seul (ex. x25519.256) ne
+     * peut pas être une entité.
+     *
+     * @param string $algo
+     * @return bool
+     */
+    public function checkAlgorithmCanSign(string $algo): bool;
 }
 
 

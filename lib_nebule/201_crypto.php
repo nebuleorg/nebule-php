@@ -21,6 +21,11 @@ class Crypto extends Functions implements CryptoInterface
     public const TYPE_HASH = 1;
     public const TYPE_SYMMETRIC = 2;
     public const TYPE_ASYMMETRIC = 3;
+    // Usage d'un algorithme asymétrique. Un algo de usage 'crypt' seul ne
+    // peut pas être l'algo d'une entité : une entité signe ses liens.
+    public const USAGE_SIGN = 'sign';
+    public const USAGE_CRYPT = 'crypt';
+    public const USAGE_BOTH = 'both';
 
     // Priorités statiques des libs cryptographiques : plus haute = préférée
     // quand plusieurs libs supportent le même algorithme. Pqc ne porte que
@@ -122,6 +127,14 @@ class Crypto extends Functions implements CryptoInterface
             }
         }
 
+        // Usage des algos asymétriques : fusion des déclarations des libs.
+        foreach ($registry as $algo => &$entry) {
+            if ($entry['type'] === self::TYPE_ASYMMETRIC) {
+                $entry['usage'] = $this->_mergeAlgorithmUsage($algo, $entry['libs']);
+            }
+        }
+        unset($entry);
+
         foreach ($registry as $algo => &$entry) {
             if ($entry['type'] === self::TYPE_ASYMMETRIC) {
                 continue;
@@ -142,6 +155,58 @@ class Crypto extends Functions implements CryptoInterface
             $this->_metrologyInstance->addLog('registry ' . $algo . ' -> ' . $registry[$algo]['impl'], Metrology::LOG_LEVEL_DEBUG, __METHOD__, '608f3c25');
         }
         return $registry;
+    }
+
+    /**
+     * Fusionne l'usage d'un algo asymétrique déclaré par les libs qui le
+     * portent. 'both' l'emporte ; des usages 'sign' et 'crypt' distincts se
+     * combinent en 'both'. Une lib qui ne déclare rien ne pèse pas.
+     *
+     * @param string $algo
+     * @param array $libs Liste des libs de l'entrée de registre
+     * @return string 'sign', 'crypt', 'both', ou ''
+     */
+    private function _mergeAlgorithmUsage(string $algo, array $libs): string
+    {
+        $usage = '';
+        foreach (array_keys($libs) as $lib) {
+            $instance = $this->_listInstances[$lib] ?? null;
+            if ($instance === null) {
+                continue;
+            }
+            $declared = $instance->getAlgorithmUsage($algo);
+            if ($declared === '') {
+                continue;
+            }
+            if ($usage === '') {
+                $usage = $declared;
+            } elseif ($usage !== $declared) {
+                $usage = self::USAGE_BOTH;
+            }
+        }
+        return $usage;
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see CryptoInterface::getAlgorithmUsage()
+     */
+    public function getAlgorithmUsage(string $algo): string
+    {
+        if (!$this->_initialisationSet) {
+            $this->initialisation();
+        }
+        return $this->_registryAlgorithms[$algo]['usage'] ?? '';
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see CryptoInterface::checkAlgorithmCanSign()
+     */
+    public function checkAlgorithmCanSign(string $algo): bool
+    {
+        $usage = $this->getAlgorithmUsage($algo);
+        return $usage === self::USAGE_SIGN || $usage === self::USAGE_BOTH;
     }
 
     /**
@@ -325,6 +390,22 @@ class Crypto extends Functions implements CryptoInterface
 
         // Clé privée PQC : le marqueur 'pqc1.' porte l'algo asymétrique.
         if (str_starts_with($key, CryptoPqc::KEY_PREFIX)) {
+            $parts = explode('.', $key);
+            if (count($parts) >= 4) {
+                array_pop($parts);
+                array_pop($parts);
+                array_shift($parts);
+                $keyAlgo = implode('.', $parts);
+                if ($this->checkValidAlgorithm($keyAlgo, self::TYPE_ASYMMETRIC)) {
+                    return $keyAlgo;
+                }
+            }
+            return '';
+        }
+
+        // Clé privée sodium : le marqueur 'sod1.' porte l'algo asymétrique.
+        // Sans lui, l'heuristique ci-dessous confond ed25519 et x25519.
+        if (str_starts_with($key, CryptoSodium::KEY_PREFIX)) {
             $parts = explode('.', $key);
             if (count($parts) >= 4) {
                 array_pop($parts);

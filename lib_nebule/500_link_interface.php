@@ -113,7 +113,7 @@ namespace Nebule\Library;
  *
  * Les limites de taille sont définies par :
  * - BlocLink::LINK_MAX_BL_SIZE : Taille max du bloc BL (16384 octets)
- * - BlocLink::LINK_MAX_BS_SIZE : Taille max du bloc BS (16384 octets)
+ * - BlocLink::LINK_MAX_BS_SIZE : Taille max du bloc BS (102400 octets)
  * - BlocLink::LINK_MAX_RL_SIZE : Taille max d'un registre RL (4096 octets)
  * - linkMaxRL : Nombre max de registres par bloc
  * - linkMaxUIDbyRL : Nombre max de NID par registre

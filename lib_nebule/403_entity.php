@@ -119,6 +119,14 @@ class Entity extends Node implements nodeInterface {
             } elseif ($this->_cryptoInstance->checkValidAlgorithm($algo, Crypto::TYPE_ASYMMETRIC)) {
                 $size = 0;
             }
+            // Une entité signe les liens de sa création : l'algo doit savoir
+            // signer. Les algos de chiffrement seul (x25519.256...) sont
+            // refusés, quelle que soit la lib qui les porte.
+            if (!$this->_cryptoInstance->checkAlgorithmCanSign($algo)) {
+                $this->_metrologyInstance->addLog('create entity refused, algo can not sign: ' . $algo, Metrology::LOG_LEVEL_ERROR, __METHOD__, '3f7c9a2e');
+                $this->_id = '0';
+                return;
+            }
             $this->_keyAlgo = $algo;
             $this->_metrologyInstance->addLog('create entity algo=' . $this->_keyAlgo, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '7344db13');
 
@@ -202,6 +210,50 @@ class Entity extends Node implements nodeInterface {
 
 
     /**
+     * Reconnaît le contenu d'un objet clé privée : entête PEM chiffrée, ou
+     * encapsulation d'un backend (pqc1.*, sod1.* en mode clé privée).
+     * Statique publique : la reconnaissance d'entité (Node::getIsEntity())
+     * et l'affichage (Displays) s'en servent aussi.
+     *
+     * @param string $content
+     * @return bool
+     */
+    public static function contentIsPrivateKey(string $content): bool {
+        if (str_contains($content, self::ENTITY_PRIVATE_HEADER)) {
+            return true;
+        }
+        if (str_starts_with($content, CryptoPqc::KEY_PREFIX)) {
+            return true;
+        }
+        if (str_starts_with($content, CryptoSodium::KEY_PREFIX)) {
+            $parts = explode('.', $content);
+            return count($parts) >= 4
+                && ($parts[count($parts) - 2] === CryptoSodium::KEY_MODE_RAW
+                    || $parts[count($parts) - 2] === CryptoSodium::KEY_MODE_WRAPPED);
+        }
+        return false;
+    }
+
+    /**
+     * Reconnaît le contenu d'un objet clé publique : entête PEM, ou
+     * encapsulation sodium en mode 'pub'.
+     *
+     * @param string $content
+     * @return bool
+     */
+    public static function contentIsPublicKey(string $content): bool {
+        if (str_contains($content, self::ENTITY_PUBLIC_HEADER)) {
+            return true;
+        }
+        if (str_starts_with($content, CryptoSodium::KEY_PREFIX)) {
+            $parts = explode('.', $content);
+            return count($parts) >= 4
+                && $parts[count($parts) - 2] === CryptoSodium::KEY_MODE_PUB;
+        }
+        return false;
+    }
+
+    /**
      * Vérifier que c'est en hexa, et que c'est une entité.
      *
      * @return void
@@ -211,12 +263,9 @@ class Entity extends Node implements nodeInterface {
         $t = false;
         // Extrait le contenu de l'objet source.
         $objHead = $this->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
-        // Vérifie si le contenu contient un entête de clé privée
-        if ((strstr($objHead, self::ENTITY_PRIVATE_HEADER)) !== false) {
-            $t = true;
-        }
-        // Vérifie si le contenu contient un entête de clé publique
-        if ((strstr($objHead, self::ENTITY_PUBLIC_HEADER)) !== false) {
+        // Vérifie si le contenu est une clé privée ou publique, au format
+        // PEM ou encapsulé par un backend crypto.
+        if (self::contentIsPrivateKey($objHead) || self::contentIsPublicKey($objHead)) {
             $t = true;
         }
         unset($objHead);
@@ -252,8 +301,9 @@ class Entity extends Node implements nodeInterface {
         $t = false;
         // Extrait le contenu de l'objet source.
         $objHead = $this->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
-        // Vérifie si le contenu contient un entête de clé public
-        if ((strstr($objHead, self::ENTITY_PUBLIC_HEADER)) !== false) {
+        // Vérifie si le contenu est une clé publique, au format PEM ou
+        // encapsulée par un backend crypto (mode 'pub').
+        if (self::contentIsPublicKey($objHead)) {
             $t = true;
         }
         unset($objHead);
@@ -265,8 +315,9 @@ class Entity extends Node implements nodeInterface {
         $t = false;
         // Extrait le contenu de l'objet source.
         $objHead = $this->readOneLineAsText(Entity::ENTITY_MAX_SIZE);
-        // Vérifie si le contenu contient un entête de clé public
-        if ((strstr($objHead, self::ENTITY_PRIVATE_HEADER)) !== false) {
+        // Vérifie si le contenu est une clé privée, au format PEM ou
+        // encapsulé par un backend crypto.
+        if (self::contentIsPrivateKey($objHead)) {
             $t = true;
         }
         unset($objHead);
@@ -341,7 +392,7 @@ class Entity extends Node implements nodeInterface {
                     && strlen($nid2) > BlocLink::NID_MIN_HASH_SIZE
                     && !is_bool($line)
                     && $line !== null
-                    && str_contains($line, self::ENTITY_PRIVATE_HEADER)
+                    && self::contentIsPrivateKey($line)
                     && strcmp($date, $refDate) > 0
             ) {
                 $this->_privateKeyOID = $nid2;

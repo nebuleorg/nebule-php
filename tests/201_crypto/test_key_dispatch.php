@@ -43,10 +43,11 @@ nt_check('T1 - verify PEM avec un autre algo de hash échoue',
 nt_check('T1 - sign sans algo explicite utilise celui de la configuration',
     $crypto->verify($rsaHash, $crypto->sign($rsaHash, $rsaKeys['private'], 'motdepasse'), $rsaKeys['public'], 'sha2.256') === true);
 
-// T2 - Clé hexadécimale ed25519 : le routage suit sodium, sign et verify appariés.
+// T2 - Clé ed25519 encapsulée 'sod1.ed25519.256.pub.<hex>' : le routage
+// suit sodium, sign et verify appariés.
 $edKeys = $crypto->newAsymmetricKeys('', 'ed25519', 256);
-nt_check('T2 - paire ed25519 hexadécimale générée',
-    isset($edKeys['public']) && strlen($edKeys['public']) === 64 && ctype_xdigit($edKeys['public']));
+nt_check('T2 - paire ed25519 encapsulée générée',
+    isset($edKeys['public']) && str_starts_with($edKeys['public'], 'sod1.ed25519.256.pub.'));
 $edSign = $crypto->sign('message ed25519', $edKeys['private'], '', 'sha2.256');
 nt_check('T2 - sign ed25519 via la façade rend 64 octets en hexa',
     strlen($edSign) === 128 && ctype_xdigit($edSign));
@@ -62,16 +63,18 @@ nt_check('T2 - verify ed25519 refuse un message modifié',
 if (getenv('NEBULE_TEST_SLOW') === '1') {
     $software = new CryptoSoftware($nebuleInstance);
     $software->setEnvironmentLibrary($nebuleInstance);
+    // Le backend secours travaille sur le matériau canonique (hexa nu) :
+    // l'encapsulation 'sod1.' est le format du backend sodium.
+    $edPublicHex = substr($edKeys['public'], strlen('sod1.ed25519.256.pub.'));
     nt_check('T3 - CryptoSoftware valide la signature ed25519 de sodium',
-        $software->verify('message ed25519', $edSign, $edKeys['public'], 'sha2.256') === true);
-} else {
+        $software->verify('message ed25519', $edSign, $edPublicHex, 'sha2.256') === true);} else {
     echo "SKIP : T3 - tests lents ED25519Software non exécutés (NEBULE_TEST_SLOW=1 pour activer, durée en dizaines de minutes).\n";
 }
 
 // T4 - Chiffrement vers une clé : PEM vers openssl, hexadécimal vers sodium.
 $xKeys = $crypto->newAsymmetricKeys('', 'x25519.256', 0);
-nt_check('T4 - paire x25519 hexadécimale générée',
-    isset($xKeys['public']) && ctype_xdigit($xKeys['public']));
+nt_check('T4 - paire x25519 encapsulée générée',
+    isset($xKeys['public']) && str_starts_with($xKeys['public'], 'sod1.x25519.256.pub.'));
 $xCode = $crypto->encryptTo('cle de session', $xKeys['public']);
 nt_check('T4 - encryptTo vers clé x25519 non vide', $xCode !== '');
 nt_check('T4 - decryptTo avec clé x25519',
