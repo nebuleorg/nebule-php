@@ -12,7 +12,7 @@ use Nebule\Library\References;
 const BOOTSTRAP_NAME = 'bootstrap';
 const BOOTSTRAP_SURNAME = 'nebule/bootstrap';
 const BOOTSTRAP_AUTHOR = 'Project nebule';
-const BOOTSTRAP_VERSION = '020261206';
+const BOOTSTRAP_VERSION = '020261212';
 const BOOTSTRAP_LICENCE = 'GNU GPL v3 2010-2026';
 const BOOTSTRAP_WEBSITE = 'www.nebule.org';
 const BOOTSTRAP_CODING = 'application/x-httpd-php';
@@ -456,6 +456,27 @@ const LIB_FIRST_RESERVED_OBJECTS = array(
     'rsa.1024',
     'rsa.2048',
     'rsa.4096',
+    'dsa.2048',
+    'ec.256',
+    'ec.384',
+    'ec.521',
+    'ed25519.256',
+    'x25519.256',
+    'mldsa.44',
+    'mldsa.65',
+    'mldsa.87',
+    'slhdsa.sha2.128s',
+    'slhdsa.sha2.128f',
+    'slhdsa.sha2.192s',
+    'slhdsa.sha2.192f',
+    'slhdsa.sha2.256s',
+    'slhdsa.sha2.256f',
+    'slhdsa.shake.128s',
+    'slhdsa.shake.128f',
+    'slhdsa.shake.192s',
+    'slhdsa.shake.192f',
+    'slhdsa.shake.256s',
+    'slhdsa.shake.256f',
 );
 
 const HASH_MAP = [
