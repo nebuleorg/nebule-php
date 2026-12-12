@@ -62,7 +62,7 @@ class Application extends Applications {
     const APPLICATION_NAME = 'portfolio';
     const APPLICATION_SURNAME = 'nebule/portfolio';
     const APPLICATION_AUTHOR = 'Project nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261212';
     const APPLICATION_LICENCE = 'GNU GPL v3 2025-2026';
     const APPLICATION_WEBSITE = 'www.nebule.org';
     const APPLICATION_NODE = '60004013fb89ff390da02a1ca427eded51f09d8f6ef4affc192ad8de265155aa8046da6e.none.288';
@@ -145,37 +145,39 @@ jmzbvh4fH38zMjLyLqhlcxyHnJycnG9vb39cXFz84A+4nh4mz/00iyzgv3sd/wY9bBdgOXr2vwAAAABJ
 
 
 
-    protected array $_neededObjectsList = array( // FIXME
-            self::DEFAULT_LOGO_MENUS,
-            self::DEFAULT_ICON_ALPHA_COLOR,
-            self::DEFAULT_ICON_LC,
-            self::DEFAULT_ICON_LD,
-            self::DEFAULT_ICON_LE,
-            self::DEFAULT_ICON_LF,
-            self::DEFAULT_ICON_LK,
-            self::DEFAULT_ICON_LL,
-            self::DEFAULT_ICON_LO,
-            self::DEFAULT_ICON_LS,
-            self::DEFAULT_ICON_LU,
-            self::DEFAULT_ICON_LX,
-            self::DEFAULT_ICON_IOK,
-            self::DEFAULT_ICON_IWARN,
-            self::DEFAULT_ICON_IERR,
-            self::DEFAULT_ICON_IINFO,
-            self::DEFAULT_ICON_IMLOG,
-            self::DEFAULT_ICON_IMODIFY,
-            self::DEFAULT_ICON_IDOWNLOAD,
-            self::DEFAULT_ICON_HELP,
-            self::DEFAULT_ICON_WORLD);
+    const NEEDED_OBJECTS_LIST = array(
+        self::DEFAULT_CSS_BACKGROUND,
+        self::DEFAULT_LOGO_MENUS,
+        self::DEFAULT_ICON_ALPHA_COLOR,
+        self::DEFAULT_ICON_LC,
+        self::DEFAULT_ICON_LD,
+        self::DEFAULT_ICON_LE,
+        self::DEFAULT_ICON_LF,
+        self::DEFAULT_ICON_LK,
+        self::DEFAULT_ICON_LL,
+        self::DEFAULT_ICON_LO,
+        self::DEFAULT_ICON_LS,
+        self::DEFAULT_ICON_LU,
+        self::DEFAULT_ICON_LX,
+        self::DEFAULT_ICON_IOK,
+        self::DEFAULT_ICON_IWARN,
+        self::DEFAULT_ICON_IERR,
+        self::DEFAULT_ICON_IINFO,
+        self::DEFAULT_ICON_IMLOG,
+        self::DEFAULT_ICON_IMODIFY,
+        self::DEFAULT_ICON_IDOWNLOAD,
+        self::DEFAULT_ICON_HELP,
+        self::DEFAULT_ICON_WORLD,
+        self::DEFAULT_ICON_MARK,
+        self::DEFAULT_ICON_UNMARK,
+        self::DEFAULT_ICON_UNMARKALL,
+    );
 
 
 
     public function displayCSS(): void {
-        $bgobj = $this->_cacheInstance->newNodeByType($this::DEFAULT_CSS_BACKGROUND);
-        if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
-            $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        }
-        $background = $bgobj->getUpdateNID(true, false);
+        // Recherche l'image de fond.
+        $background = $this->_getCSSBackgroundNID();
         ?>
 
 /*

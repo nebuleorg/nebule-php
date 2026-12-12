@@ -15,7 +15,7 @@ class AppPreload extends App0
     const APPLICATION_NAME = 'preload';
     const APPLICATION_SURNAME = 'nebule/preload';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261212';
     const APPLICATION_LICENCE = 'GNU GPL 2024-2026';
     const APPLICATION_WEBSITE = 'www.nebule.org';
     const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
@@ -77,7 +77,7 @@ class AppPreload extends App0
                     $instance = $this->_cacheInstance->newNodeByType($item);
                     $this->_routerInstance->getApplicationInstance()->getDisplayInstance()->displayInlineObjectColorNolink($instance);
                     echo "\n";
-                    $instance->syncObject(false);
+                    $this->_syncObjectFromCodeMaster($instance);
                     $nb++;
                 }
             }
@@ -93,5 +93,70 @@ class AppPreload extends App0
 
         $this->_partDisplayReloadPage(true, 500);
         $this->_htmlBottom();
+    }
+
+    /**
+     * Synchronise un objet nécessaire depuis l'instance maîtresse du code.
+     *
+     * Sur une instance vierge, le nœud de l'objet n'a aucun lien local, donc
+     * syncObject() ne peut pas trouver de propriété de localisation. Les liens
+     * du nœud sont d'abord rapatriés depuis l'instance maîtresse du code puis
+     * écrits localement : seuls les liens structurellement valides et signés
+     * sont écrits, le contrôle est fait par le bloc de lien à la lecture puis
+     * à l'écriture. Les objets texte contenant les URLs de localisation sont
+     * aussi rapatriés pour que syncObject() puisse lire l'URL de
+     * téléchargement. Enfin, le contenu de l'objet est synchronisé par le
+     * mécanisme standard.
+     *
+     * @param \Nebule\Library\Node $instance
+     * @return boolean
+     */
+    private function _syncObjectFromCodeMaster(Node $instance): bool
+    {
+        // Si l'objet est déjà présent, ne fait rien de plus.
+        if ($this->_ioInstance->checkObjectPresent($instance->getID())) {
+            return true;
+        }
+
+        // Sans autorisation de synchroniser les liens, tente juste l'objet.
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitSynchronizeLink'))) {
+            return $instance->syncObject(false);
+        }
+
+        $location = References::CODE_MASTER_URL;
+        $localisationNID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION);
+
+        // Rapatrie les liens du nœud depuis l'instance maîtresse du code.
+        $distantBlocs = $this->_ioInstance->getBlockLinks($instance->getID(), $location);
+        foreach ($distantBlocs as $distantBloc) {
+            $blocLink = $this->_cacheInstance->newBlockLink($distantBloc);
+            if (!$blocLink->write()) {
+                continue;
+            }
+
+            // Rapatrie les objets texte des propriétés de localisation.
+            foreach ($blocLink->getLinks() as $link) {
+                $parsed = $link->getParsed();
+                if (isset($parsed['bl/rl/req'])
+                    && $parsed['bl/rl/req'] === 'l'
+                    && isset($parsed['bl/rl/nid3'])
+                    && $parsed['bl/rl/nid3'] === $localisationNID
+                    && isset($parsed['bl/rl/nid2'])
+                    && !$this->_ioInstance->checkObjectPresent($parsed['bl/rl/nid2'])
+                ) {
+                    $data = $this->_ioInstance->getObject($parsed['bl/rl/nid2'], 0, $location);
+                    if ($data !== false && $data !== '') {
+                        $urlInstance = new Node($this->_nebuleInstance, '0');
+                        $urlInstance->setEnvironmentLibrary($this->_nebuleInstance);
+                        if ($urlInstance->setContent($data)) {
+                            $urlInstance->write();
+                        }
+                    }
+                }
+            }
+        }
+
+        // Synchronise le contenu de l'objet par le mécanisme standard.
+        return $instance->syncObject(false);
     }
 }

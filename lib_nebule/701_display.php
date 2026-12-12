@@ -180,7 +180,7 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
      *
      * @var array:string
      */
-    protected array $_neededObjectsList = array();
+    const NEEDED_OBJECTS_LIST = array();
 
     /**
      * Liste des objets nécessaires au bon fonctionnement.
@@ -296,7 +296,32 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
 
 
 
-    public function getNeededObjectsList(): array { return $this->_neededObjectsList; }
+    public function getNeededObjectsList(): array { return static::NEEDED_OBJECTS_LIST; }
+
+
+
+    /**
+     * Recherche le NID de l'image de fond d'écran de l'application.
+     *
+     * Le fond par défaut, défini par la constante DEFAULT_CSS_BACKGROUND de
+     * l'application, peut être directement l'objet image ou un objet réservé
+     * de référence d'image. Dans ce dernier cas, l'objet image est retrouvé
+     * par le lien de référence signé par une autorité. Puis les liens de mise
+     * à jour sont suivis pour trouver la version la plus récente de l'image
+     * qui soit présente localement, ou synchronisable au besoin, et dont la
+     * mise à jour est signée par l'entité propriétaire de l'image (classe
+     * sociale 'self').
+     *
+     * @return string NID de l'image de fond, vide si introuvable.
+     */
+    protected function _getCSSBackgroundNID(): string {
+        // Recherche l'image de fond.
+        $bgobj = $this->_cacheInstance->newNode($this::DEFAULT_CSS_BACKGROUND);
+        if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
+            $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
+        }
+        return $bgobj->getUpdateNID(true, true, 'self');
+    }
 
     protected string $_currentDisplayMode = '';
     protected array $_listDisplayModes = array();

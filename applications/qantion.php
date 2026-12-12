@@ -62,7 +62,7 @@ class Application extends Applications {
     const APPLICATION_NAME = 'qantion';
     const APPLICATION_SURNAME = 'nebule/qantion';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261212';
     const APPLICATION_LICENCE = 'GNU GPL v3 2019-2026';
     const APPLICATION_WEBSITE = 'www.qantion.org';
     const APPLICATION_NODE = '20a04016698cd3c996fa69e90bbf3e804c582b8946a5d60e9880cdb24b36b5d376208939.none.288';
@@ -156,7 +156,8 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
 
 
 
-    protected array $_neededObjectsList = array(
+    const NEEDED_OBJECTS_LIST = array(
+        self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
         self::DEFAULT_ICON_LC,
@@ -177,17 +178,17 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
         self::DEFAULT_ICON_IMODIFY,
         self::DEFAULT_ICON_IDOWNLOAD,
         self::DEFAULT_ICON_HELP,
-        self::DEFAULT_ICON_WORLD);
+        self::DEFAULT_ICON_WORLD,
+        self::DEFAULT_ICON_MARK,
+        self::DEFAULT_ICON_UNMARK,
+        self::DEFAULT_ICON_UNMARKALL,
+    );
 
 
 
     public function displayCSS(): void {
         // Recherche l'image de fond.
-        $bgobj = $this->_cacheInstance->newNodeByType($this::DEFAULT_CSS_BACKGROUND);
-        if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
-            $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        }
-        $background = $bgobj->getUpdateNID(true, false);
+        $background = $this->_getCSSBackgroundNID();
         ?>
 
 /*

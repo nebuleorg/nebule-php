@@ -63,7 +63,7 @@ class Application extends Applications implements ApplicationInterface
     const APPLICATION_NAME = 'sylabe';
     const APPLICATION_SURNAME = 'nebule/sylabe';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261212';
     const APPLICATION_LICENCE = 'GNU GPL v3 2013-2026';
     const APPLICATION_WEBSITE = 'www.sylabe.org';
     const APPLICATION_NODE = 'c02030d3b77c52b3e18f36ee9035ed2f3ff68f66425f2960f973ea5cd1cc0240a4d28de1.none.288';
@@ -161,7 +161,8 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
      *
      * @var array
      */
-    protected array $_neededObjectsList = array(
+    const NEEDED_OBJECTS_LIST = array(
+        self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
         self::DEFAULT_ICON_LC,
@@ -182,7 +183,11 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
         self::DEFAULT_ICON_IMODIFY,
         self::DEFAULT_ICON_IDOWNLOAD,
         self::DEFAULT_ICON_HELP,
-        self::DEFAULT_ICON_WORLD);
+        self::DEFAULT_ICON_WORLD,
+        self::DEFAULT_ICON_MARK,
+        self::DEFAULT_ICON_UNMARK,
+        self::DEFAULT_ICON_UNMARKALL,
+    );
 
     protected function _initUrlLinks(): void
     {
@@ -213,11 +218,7 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
      */
     public function displayCSS(): void {
         // Recherche l'image de fond.
-        $bgobj = $this->_cacheInstance->newNodeByType($this::DEFAULT_CSS_BACKGROUND);
-        if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
-            $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        }
-        $background = $bgobj->getUpdateNID(true, false);
+        $background = $this->_getCSSBackgroundNID();
         ?>
 
 /*

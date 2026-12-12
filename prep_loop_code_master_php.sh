@@ -466,6 +466,12 @@ function work_refresh() {
   uploadSurnameOID=$(echo -n 'Up' | sha256sum | cut -d' ' -f1)'.sha2.256'
   surnameRID=$(echo -n 'nebule/objet/surnom' | sha256sum | cut -d' ' -f1)'.sha2.256'
   imageRID=$(echo -n 'nebule/objet/image/reference' | sha256sum | cut -d' ' -f1)'.sha2.256'
+  jpegOID=$(echo -n 'image/jpeg' | sha256sum | cut -d' ' -f1)'.sha2.256'
+  localRID=$(echo -n 'nebule/objet/entite/localisation' | sha256sum | cut -d' ' -f1)'.sha2.256'
+  codeLocalOID=$(echo -n 'http://code.master.nebule.org' | sha256sum | cut -d' ' -f1)'.sha2.256'
+  bgEntityOID='f6bc46330958c60be02d3d43613790427523c49bd4477db8ff9ca3a5f392b499.sha2.256'
+  bgAtriumOID='8c40708bd7d89ba9e0bdb74a5300632100d4b660a99a11608930cb0ff56e132a.sha2.256'
+  bgSylabeOID='906da8f91f664b5bff2b23fb3f8bad69d2641932031594a656de6ce618e3404d.sha2.256'
 
   bootstrap_hash=$(sha256sum "${WORKSPACE}/bootstrap.php" | cut -d' ' -f1)'.sha2.256'
   echo " > new bootstrap : ${bootstrap_hash}"
@@ -886,6 +892,15 @@ EOF
     "nebule:link/2:0_0>${current_date}/l>${module_lang_it_it_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_pl_pl_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_ua_ua_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
+    # Images de fond des applications.
+    # Le lien de type MIME permet d'identifier l'image, le lien de localisation
+    # permet à une instance de télécharger l'image depuis l'instance maîtresse du code.
+    "nebule:link/2:0_0>${current_date}/l>${bgAtriumOID}>${jpegOID}>${typeRID}"
+    "nebule:link/2:0_0>${current_date}/l>${bgAtriumOID}>${codeLocalOID}>${localRID}"
+    "nebule:link/2:0_0>${current_date}/l>${bgEntityOID}>${jpegOID}>${typeRID}"
+    "nebule:link/2:0_0>${current_date}/l>${bgEntityOID}>${codeLocalOID}>${localRID}"
+    "nebule:link/2:0_0>${current_date}/l>${bgSylabeOID}>${jpegOID}>${typeRID}"
+    "nebule:link/2:0_0>${current_date}/l>${bgSylabeOID}>${codeLocalOID}>${localRID}"
   )
   for link in "${links[@]}"
   do
@@ -919,6 +934,7 @@ EOF
     echo -n "Op" > "${space}/o/${optionSurnameOID}"
     echo -n "upload" > "${space}/o/${uploadNameOID}"
     echo -n "Up" > "${space}/o/${uploadSurnameOID}"
+    echo -n 'http://code.master.nebule.org' > "${space}/o/${codeLocalOID}"
   done
 
   echo ' > chmod masters folders'

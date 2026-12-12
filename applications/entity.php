@@ -63,7 +63,7 @@ class Application extends Applications
     const APPLICATION_NAME = 'entity';
     const APPLICATION_SURNAME = 'nebule/entity';
     const APPLICATION_AUTHOR = 'Project nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261212';
     const APPLICATION_LICENCE = 'GNU GPL v3 2025-2026';
     const APPLICATION_WEBSITE = 'www.nebule.org';
     const APPLICATION_NODE = '206090aec4ba9e2eaa66737d34ced59cfe73b8342fc020efbd321eded7c8b46440e0875a.none.288';
@@ -187,7 +187,8 @@ jmzbvh4fH38zMjLyLqhlcxyHnJycnG9vb39cXFz84A+4nh4mz/00iyzgv3sd/wY9bBdgOXr2vwAAAABJ
      *
      * @var array
      */
-    protected array $_neededObjectsList = array( // FIXME
+    const NEEDED_OBJECTS_LIST = array(
+        self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
         self::DEFAULT_ICON_LC,
@@ -208,7 +209,11 @@ jmzbvh4fH38zMjLyLqhlcxyHnJycnG9vb39cXFz84A+4nh4mz/00iyzgv3sd/wY9bBdgOXr2vwAAAABJ
         self::DEFAULT_ICON_IMODIFY,
         self::DEFAULT_ICON_IDOWNLOAD,
         self::DEFAULT_ICON_HELP,
-        self::DEFAULT_ICON_WORLD);
+        self::DEFAULT_ICON_WORLD,
+        self::DEFAULT_ICON_MARK,
+        self::DEFAULT_ICON_UNMARK,
+        self::DEFAULT_ICON_UNMARKALL,
+    );
 
     protected function _initUrlLinks(): void
     {
@@ -232,11 +237,7 @@ jmzbvh4fH38zMjLyLqhlcxyHnJycnG9vb39cXFz84A+4nh4mz/00iyzgv3sd/wY9bBdgOXr2vwAAAABJ
     public function displayCSS(): void
     {
         // Recherche l'image de fond.
-        $bgobj = $this->_cacheInstance->newNodeByType($this::DEFAULT_CSS_BACKGROUND);
-        if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
-            $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        }
-        $background = $bgobj->getUpdateNID(true, false);
+        $background = $this->_getCSSBackgroundNID();
         ?>
 
 /*

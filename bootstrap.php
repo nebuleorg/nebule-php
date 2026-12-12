@@ -6135,6 +6135,11 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
             ent_syncAuthorities($securityAuthorities);
         }
         if (ent_checkSecurityAuthorities($securityAuthorities)) {
+            // Active les autorités locales comme lib_init(), qui ne peut pas
+            // les trouver au premier chargement sur une instance vierge.
+            foreach ($securityAuthorities as $authority) {
+                $nebuleLocalAuthorities[] = $authority;
+            }
             $i=0;
             foreach ($securityAuthorities as $authority) {
                 if ($i != 0) {
@@ -6162,6 +6167,13 @@ function bootstrap_firstDisplay5SyncAuthorities(): bool {
             ent_syncAuthorities($codeAuthorities);
         }
         if (ent_checkCodeAuthorities($codeAuthorities)) {
+            // Active les autorités locales comme lib_init(), qui ne peut pas
+            // les trouver au premier chargement sur une instance vierge.
+            // Sans elles, les liens de code (branche, IID, OID) seraient
+            // rejetés par le filtre social à l'étape suivante.
+            foreach ($codeAuthorities as $authority) {
+                $nebuleLocalAuthorities[] = $authority;
+            }
             $i=0;
             foreach ($codeAuthorities as $authority) {
                 if ($i !== 0) {
@@ -6313,6 +6325,51 @@ function bootstrap_firstDisplay6SyncObjects(): bool {
 
     lnk_getDistantOnLocations($refAppsID, LIB_FIRST_LOCALISATIONS);
     echo 'applications RID &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' . $refAppsID . "<br />\n";
+    flush();
+
+    // Synchronise le code et les noms des applications.
+    // Les liens arrivent avec les nœuds, mais le contenu des objets (code de
+    // l'application, textes des noms) doit être téléchargé.
+    $appIIDs = app_getList($refAppsID, false, true);
+    foreach ($appIIDs as $appIID) {
+        lnk_getDistantOnLocations($appIID, LIB_FIRST_LOCALISATIONS);
+
+        // Code de l'application : le nœud de l'OID apporte les liens de type
+        // MIME, le contenu de l'OID est le code lui-même.
+        $appOIDs = array();
+        $codeLinks = array();
+        $filterCode = array(
+            'bl/rl/req' => 'f',
+            'bl/rl/nid1' => $appIID,
+            'bl/rl/nid3' => $codeBranchNID,
+            'bl/rl/nid4' => '',
+        );
+        lnk_getList($appIID, $codeLinks, $filterCode, false);
+        foreach ($codeLinks as $codeLink) {
+            $appOIDs[$codeLink['bl/rl/nid2']] = $codeLink['bl/rl/nid2'];
+        }
+        foreach ($appOIDs as $appOID) {
+            lnk_getDistantOnLocations($appOID, LIB_FIRST_LOCALISATIONS);
+            obj_getDistantContent($appOID, LIB_FIRST_LOCALISATIONS);
+        }
+
+        // Noms et surnoms.
+        foreach (array('nebule/objet/nom', 'nebule/objet/surnom') as $nameType) {
+            $nameNID = obj_getNID($nameType, LIB_REF_CODE_ALGO);
+            $nameLinks = array();
+            $filterName = array(
+                'bl/rl/req' => 'l',
+                'bl/rl/nid1' => $appIID,
+                'bl/rl/nid3' => $nameNID,
+                'bl/rl/nid4' => '',
+            );
+            lnk_getList($appIID, $nameLinks, $filterName, false);
+            foreach ($nameLinks as $nameLink) {
+                obj_getDistantContent($nameLink['bl/rl/nid2'], LIB_FIRST_LOCALISATIONS);
+            }
+        }
+    }
+    echo 'applications OID &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ' . count($appIIDs) . " apps<br />\n";
     flush();
 
     /*if (!io_checkNodeHaveLink($refAppsID)

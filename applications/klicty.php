@@ -639,7 +639,8 @@ Nfpq7EizdAdFUfYz0yz9LTvN7fKGAPhH0DmLH0x8vVVWLBYrxWLxVJTQjY+mGgAaABoAGgDOsv0NZwFC
      *
      * @var array
      */
-    protected array $_neededObjectsList = array(
+    const NEEDED_OBJECTS_LIST = array(
+        self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
         self::DEFAULT_ICON_LC,
@@ -660,7 +661,11 @@ Nfpq7EizdAdFUfYz0yz9LTvN7fKGAPhH0DmLH0x8vVVWLBYrxWLxVJTQjY+mGgAaABoAGgDOsv0NZwFC
         self::DEFAULT_ICON_IMODIFY,
         self::DEFAULT_ICON_IDOWNLOAD,
         self::DEFAULT_ICON_HELP,
-        self::DEFAULT_ICON_WORLD);
+        self::DEFAULT_ICON_WORLD,
+        self::DEFAULT_ICON_MARK,
+        self::DEFAULT_ICON_UNMARK,
+        self::DEFAULT_ICON_UNMARKALL,
+    );
 
     protected function _initialisation(): void
     {
@@ -826,8 +831,7 @@ Nfpq7EizdAdFUfYz0yz9LTvN7fKGAPhH0DmLH0x8vVVWLBYrxWLxVJTQjY+mGgAaABoAGgDOsv0NZwFC
     public function displayCSS(): void
     {
         // Recherche l'image de fond.
-        $backgroundInstance = $this->_cacheInstance->newNodeByType(self::DEFAULT_CSS_BACKGROUND);
-        $backgroundOid = $backgroundInstance->getUpdateNID(true, false);
+        $background = $this->_getCSSBackgroundNID();
         ?>
 
 /*
@@ -855,7 +859,7 @@ html, body {
 
 @media screen {
     body {
-        background: #f0f0f0 url("<?php echo "o/$backgroundOid"; ?>") no-repeat;
+        background: #f0f0f0 url("<?php echo "o/$background"; ?>") no-repeat;
         background-position: center center;
         background-size: cover;
         background-attachment: fixed;

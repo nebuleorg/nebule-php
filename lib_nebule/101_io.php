@@ -71,6 +71,25 @@ class io extends Functions implements ioInterface {
             ]);
             $this->_defaultInstance = $this->_storageInstances['default'];
         }
+
+        // Enregistre les modules d'E/S par filtre d'URL.
+        // Chaque classe fille (ioDisk, ioNetworkHTTP, ioNetworkHTTPS...) porte
+        // un filtre d'URL, et c'est ce filtre qui permet de router une requête
+        // vers le bon protocole dans _getInstanceByURL(). Sans cet
+        // enregistrement, toutes les requêtes - y compris les URL http(s) -
+        // partent sur le stockage par défaut et les lectures distantes
+        // échouent silencieusement en lisant le disque local.
+        // L'instance est rangée par _initSubInstance() avec une clé en
+        // minuscules, le filtre doit donc utiliser la même casse.
+        $myClass = get_class($this);
+        $size = strlen($myClass);
+        foreach (get_declared_classes() as $class) {
+            if (substr($class, 0, $size) !== $myClass || $class === $myClass) {
+                continue;
+            }
+            $instance = $this->_initSubInstance($class);
+            $this->_listFilterStrings[strtolower($instance::TYPE)] = $instance->getFilterString();
+        }
     }
 
     /**
