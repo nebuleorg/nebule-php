@@ -45,7 +45,11 @@ class Router extends Functions
         $this->_getApplicationNamespace();
         $this->_getApplicationPreload();
         $this->_initStatus = true;
-        $this->_saveLibrarySession();
+        // Pas de sauvegarde de l'état ici : le constructeur s'exécute pendant
+        // l'initialisation de la bibliothèque, avant la restauration de l'état
+        // de session et avant tout login. Sauvegarder maintenant écraserit
+        // l'état de la session précédente avec un état incomplet. La
+        // sauvegarde se fait en fin de routage par router().
     }
 
     public function router(): void {
@@ -606,13 +610,26 @@ class Router extends Functions
         if (!$this->_nebuleInstance instanceof \Nebule\Library\nebule) {
             return;
         }
-        $this->_metrologyInstance->addLog('serialize class \Nebule\Library\nebule', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '01fc1f8f');
+        $this->_metrologyInstance->addLog('save library state on session', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '01fc1f8f');
+
+        $state = array(
+            'v' => \Nebule\Library\nebule::NEBULE_FUNCTION_VERSION,
+            'iid' => $bootstrapLibraryIID,
+            'oid' => $bootstrapLibraryOID,
+            'sid' => $bootstrapLibrarySID,
+            'state' => $this->_nebuleInstance->getSessionState(),
+        );
+        $encoded = json_encode($state);
 
         session_start();
-        $_SESSION['bootstrapLibraryIID'] = $bootstrapLibraryIID;
-        $_SESSION['bootstrapLibraryOID'] = $bootstrapLibraryOID;
-        $_SESSION['bootstrapLibrarySID'] = $bootstrapLibrarySID;
-        $_SESSION['bootstrapLibraryInstances'][$bootstrapLibraryIID] = serialize($this->_nebuleInstance);
+        // Supprime l'ancien format sérialisé si présent.
+        unset($_SESSION['bootstrapLibraryIID'], $_SESSION['bootstrapLibraryOID'],
+            $_SESSION['bootstrapLibrarySID'], $_SESSION['bootstrapLibraryInstances']);
+        if (is_string($encoded)) {
+            $_SESSION['bootstrapLibraryState'] = $encoded;
+        } else {
+            $this->_metrologyInstance->addLog('save library state on session failed', Metrology::LOG_LEVEL_ERROR, __METHOD__, '5d6e7f8a');
+        }
         session_write_close();
     }
 

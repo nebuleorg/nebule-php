@@ -16,7 +16,7 @@ const BOOTSTRAP_VERSION = '020261212';
 const BOOTSTRAP_LICENCE = 'GNU GPL v3 2010-2026';
 const BOOTSTRAP_WEBSITE = 'www.nebule.org';
 const BOOTSTRAP_CODING = 'application/x-httpd-php';
-const BOOTSTRAP_FUNCTION_VERSION = '020261123';
+const BOOTSTRAP_FUNCTION_VERSION = '020261212';
 // ------------------------------------------------------------------------------------------
 
 
@@ -238,7 +238,7 @@ $bootstrapLibrarySID = '';
  * Instance non désérialisée de la bibliothèque mémorisée dans la session PHP.
  * @noinspection PhpUnusedLocalVariableInspection
  */
-$bootstrapLibraryInstanceSleep = '';
+$bootstrapLibraryState = array();
 
 /**
  * ID of the signer of the application.
@@ -338,6 +338,8 @@ const LIB_LINK_MAX_BS_SIZE = 102400;
 const LIB_LINK_MAX_RL_SIZE = 4096;
 const LIB_LINK_MAX_RS_SIZE = 102400;
 const LIB_LINK_MAX_SIZE = LIB_LINK_MAX_BL_SIZE + LIB_LINK_MAX_BS_SIZE + 64;
+// Plafond mémoire (octets) du cache par requête des fichiers de liens lus.
+const LIB_CACHE_READ_MAX_BYTES = 33554432;
 // Bibliothèques cryptographiques détectables et encapsulation des clés
 // sodium 'sod1.<algo>.<mode>.<hex>' (mêmes formats que la bibliothèque).
 const LIB_CRYPTO_LIBRARY_OPENSSL = 'openssl';
@@ -904,6 +906,10 @@ $nebuleCacheReadEntityPName = array();
 /** @noinspection PhpUnusedLocalVariableInspection */
 $nebuleCacheReadEntitySName = array();
 /** @noinspection PhpUnusedLocalVariableInspection */
+$nebuleCacheReadBlocLinks = array();
+/** @noinspection PhpUnusedLocalVariableInspection */
+$nebuleCacheReadBlocLinksSize = 0;
+/** @noinspection PhpUnusedLocalVariableInspection */
 $nebuleCacheReadEntityFullName = array();
 /** @noinspection PhpUnusedLocalVariableInspection */
 $nebuleCacheFindObjType = array();
@@ -1431,6 +1437,18 @@ function io_checkNodeHaveContent(string $nid): bool {
  * @return array
  */
 function io_blockLinksRead(string $nid, array &$lines, int $maxLinks = 0): array {
+    // Per-request cache of block link files, keyed by node ID.
+    // Kept coherent with writes by io_blockLinkWrite().
+    // The maxLinks argument is ignored on a cache hit.
+    // The total cached volume is capped by LIB_CACHE_READ_MAX_BYTES.
+    global $nebuleCacheReadBlocLinks, $nebuleCacheReadBlocLinksSize;
+    if (isset($nebuleCacheReadBlocLinks[$nid])) {
+        foreach ($nebuleCacheReadBlocLinks[$nid] as $i => $line) {
+            $lines[$i] = $line;
+        }
+        return $lines;
+    }
+
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     $count = 0;
 
@@ -1453,6 +1471,14 @@ function io_blockLinksRead(string $nid, array &$lines, int $maxLinks = 0): array
         }
     }
 
+    $size = 0;
+    foreach ($lines as $line) {
+        $size += strlen((string)$line);
+    }
+    if ($nebuleCacheReadBlocLinksSize + $size <= LIB_CACHE_READ_MAX_BYTES) {
+        $nebuleCacheReadBlocLinksSize += $size;
+        $nebuleCacheReadBlocLinks[$nid] = $lines;
+    }
     return $lines;
 }
 
@@ -1464,6 +1490,7 @@ function io_blockLinksRead(string $nid, array &$lines, int $maxLinks = 0): array
  * @return boolean
  */
 function io_blockLinkWrite(string $nid, string &$block): bool {
+    global $nebuleCacheReadBlocLinks;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (!lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteLink')
@@ -1472,8 +1499,14 @@ function io_blockLinkWrite(string $nid, string &$block): bool {
         return false;
     }
 
-    // Check if link not already present on file.
-    if (file_exists(LIB_LOCAL_LINKS_FOLDER . '/' . $nid)) {
+    // Check if link not already present on file, using the read cache if loaded.
+    if (isset($nebuleCacheReadBlocLinks[$nid])) {
+        foreach ($nebuleCacheReadBlocLinks[$nid] as $k) {
+            if (trim((string)$k) === trim($block)) {
+                return true;
+            }
+        }
+    } elseif (file_exists(LIB_LOCAL_LINKS_FOLDER . '/' . $nid)) {
         $l = file(LIB_LOCAL_LINKS_FOLDER . '/' . $nid, FILE_SKIP_EMPTY_LINES);
         if ($l !== false) {
             foreach ($l as $k) {
@@ -1485,7 +1518,14 @@ function io_blockLinkWrite(string $nid, string &$block): bool {
     }
 
     // Write link on file.
-    return file_put_contents(LIB_LOCAL_LINKS_FOLDER . '/' . $nid, "$block\n", FILE_APPEND) !== false;
+    $result = file_put_contents(LIB_LOCAL_LINKS_FOLDER . '/' . $nid, "$block\n", FILE_APPEND) !== false;
+
+    // Keep the read cache coherent with the file.
+    if ($result && isset($nebuleCacheReadBlocLinks[$nid])) {
+        $nebuleCacheReadBlocLinks[$nid][] = "$block\n";
+    }
+
+    return $result;
 }
 
 /**
@@ -2265,11 +2305,17 @@ function lnk_getList(string $nid, array &$links, array $filter, bool $withInvali
     $lines = array();
     io_blockLinksRead($nid, $lines);
     foreach ($lines as $line) {
-        if ($withInvalidLinks || blk_verify($line)) {
-            $link = blk_parse($line);
-            if (lnk_checkNotSuppressed($link, $lines) && blk_filterStructure($link, $filter)) {
-                $links[] = $link;
-            }
+        $link = blk_parse($line);
+
+        // Filter on structure before the expensive signature verification.
+        if (!blk_filterStructure($link, $filter)) {
+            continue;
+        }
+        if (!$withInvalidLinks && !blk_verify($line)) {
+            continue;
+        }
+        if (lnk_checkNotSuppressed($link, $lines)) {
+            $links[] = $link;
         }
     }
 
@@ -2869,6 +2915,24 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
 
 /**
  * Link - Verify link consistency.
+ * Results are cached for the current request, keyed by hash of the block.
+ *
+ * @param string $block
+ * @return boolean
+ */
+function blk_verify(string $block): bool {
+    static $verifyCache = array();
+    $cacheKey = hash('sha256', $block);
+    if (isset($verifyCache[$cacheKey])) {
+        return $verifyCache[$cacheKey];
+    }
+    $result = blk_verifyOne($block);
+    $verifyCache[$cacheKey] = $result;
+    return $result;
+}
+
+/**
+ * Link - Verify one link consistency. Uncached, see blk_verify().
  * Limites :
  * L : 1 BH + 1 BL + 1 BS
  * BH : 1 RF + 1 RV
@@ -2882,7 +2946,7 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
  * @param string $block
  * @return boolean
  */
-function blk_verify(string $block): bool {
+function blk_verifyOne(string $block): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (strlen($block) > LIB_LINK_MAX_SIZE) {
         return false; // TODO à revoir.
@@ -4360,10 +4424,10 @@ function bootstrap_setPermitOpenFileCode(): void {
 /**
  * Try to find nebule Lib POO.
  *
- * @param string $bootstrapLibraryInstanceSleep
+ * @param array $bootstrapLibraryState
  * @return void
  */
-function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void {
+function bootstrap_findLibraryPOO(array &$bootstrapLibraryState): void {
     global $libraryPPCheckOK, $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID, $lastReferenceSID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
@@ -4371,25 +4435,24 @@ function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
         return;
     }
 
-    // Try to find on session.
+    // Try to find on session as JSON state.
     session_start();
-    //bootstrap_checkSessionLibraryPOO(); // FIXME unsaved session !
-    if (isset($_SESSION['bootstrapLibraryIID'])
-        && nod_checkNID($_SESSION['bootstrapLibraryIID'])
-        && io_checkNodeHaveLink($_SESSION['bootstrapLibraryIID'])
-        //&& obj_checkContent($_SESSION['bootstrapLibraryIID'])
-        && nod_checkNID($_SESSION['bootstrapLibraryOID'])
-        && io_checkNodeHaveLink($_SESSION['bootstrapLibraryOID'])
-        && obj_checkContent($_SESSION['bootstrapLibraryOID'])
-        && isset($_SESSION['bootstrapLibraryInstances'][$_SESSION['bootstrapLibraryIID']])
-        && $_SESSION['bootstrapLibraryInstances'][$_SESSION['bootstrapLibraryIID']] !== ''
+    $sessionState = json_decode((string)($_SESSION['bootstrapLibraryState'] ?? ''), true);
+    if (is_array($sessionState)
+        && isset($sessionState['iid'], $sessionState['oid'])
+        && is_string($sessionState['iid']) && is_string($sessionState['oid'])
+        && nod_checkNID($sessionState['iid'])
+        && io_checkNodeHaveLink($sessionState['iid'])
+        && nod_checkNID($sessionState['oid'])
+        && io_checkNodeHaveLink($sessionState['oid'])
+        && obj_checkContent($sessionState['oid'])
     ) {
-        log_add('load serialized class \Nebule\Library\nebule',
+        log_add('load library state from session',
             'info', __FUNCTION__, '0a485dce');
-        $bootstrapLibraryIID = $_SESSION['bootstrapLibraryIID'];
-        $bootstrapLibraryOID = $_SESSION['bootstrapLibraryOID'];
-        $bootstrapLibrarySID = $_SESSION['bootstrapLibrarySID'];
-        $bootstrapLibraryInstanceSleep = $_SESSION['bootstrapLibraryInstances'][$_SESSION['bootstrapLibraryIID']];
+        $bootstrapLibraryIID = $sessionState['iid'];
+        $bootstrapLibraryOID = $sessionState['oid'];
+        $bootstrapLibrarySID = (string)($sessionState['sid'] ?? '');
+        $bootstrapLibraryState = $sessionState;
     }
     session_abort();
 
@@ -4415,14 +4478,14 @@ function bootstrap_findLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
                 $bootstrapLibraryIID = '';
                 $bootstrapLibraryOID = '';
                 $bootstrapLibrarySID = '';
-                $bootstrapLibraryInstanceSleep = '';
+                $bootstrapLibraryState = array();
                 bootstrap_setBreak('32', __FUNCTION__);
             }
         } else {
             $bootstrapLibraryIID = '';
             $bootstrapLibraryOID = '';
             $bootstrapLibrarySID = '';
-            $bootstrapLibraryInstanceSleep = '';
+            $bootstrapLibraryState = array();
             bootstrap_setBreak('31', __FUNCTION__);
         }
     }
@@ -4454,10 +4517,10 @@ function bootstrap_includeLibraryPOO(): void {
 /**
  * Load and initialize nebule Library POO.
  *
- * @param string $bootstrapLibraryInstanceSleep
+ * @param array $bootstrapLibraryState
  * @return void
  */
-function bootstrap_loadLibraryPOO(string &$bootstrapLibraryInstanceSleep): void {
+function bootstrap_loadLibraryPOO(array &$bootstrapLibraryState): void {
     global $nebuleInstance, $bootstrapLibraryIID, $libraryPPCheckOK;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
@@ -4471,18 +4534,26 @@ function bootstrap_loadLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
                 log_add('find class \Nebule\Library\nebule to instancing',
                     'info', __FUNCTION__, 'daff566b');
                 if ((float)BOOTSTRAP_FUNCTION_VERSION >= (float)\Nebule\Library\nebule::NEBULE_FUNCTION_VERSION) {
-                    if ($bootstrapLibraryInstanceSleep === '') {
-                        log_add('instancing new class \Nebule\Library\nebule',
-                            'info', __FUNCTION__, '79835c0f');
-                        log_reopen(\Nebule\Library\nebule::NEBULE_NAME);
-                        new nebule();
-                    } else {
-                        log_add('deserialize previous class \Nebule\Library\nebule',
+                    log_add('instancing new class \Nebule\Library\nebule',
+                        'info', __FUNCTION__, '79835c0f');
+
+                    // Restore previous state from session if saved with the same library version.
+                    // The state is injected by the constructor before the current
+                    // objects and entities selection.
+                    $stateToRestore = array();
+                    if (isset($bootstrapLibraryState['v'])
+                        && $bootstrapLibraryState['v'] === \Nebule\Library\nebule::NEBULE_FUNCTION_VERSION
+                        && isset($bootstrapLibraryState['state'])
+                        && is_array($bootstrapLibraryState['state'])
+                    ) {
+                        log_add('restore library state from session',
                             'info', __FUNCTION__, 'de329729');
-                        log_reopen(\Nebule\Library\nebule::NEBULE_NAME);
-                        unserialize($bootstrapLibraryInstanceSleep, ['allowed_classes' => true]);
-                        $bootstrapLibraryInstanceSleep = '';
+                        $stateToRestore = $bootstrapLibraryState['state'];
                     }
+
+                    log_reopen(\Nebule\Library\nebule::NEBULE_NAME);
+                    new nebule($stateToRestore);
+                    $bootstrapLibraryState = array();
                     log_reopen(BOOTSTRAP_NAME);
                 } else {
                     bootstrap_setBreak('43', __FUNCTION__);
@@ -4502,7 +4573,7 @@ function bootstrap_loadLibraryPOO(string &$bootstrapLibraryInstanceSleep): void 
 }
 
 /**
- * Save nebule Library POO code on session.
+ * Save nebule Library POO state on session as JSON.
  *
  * @return void
  */
@@ -4513,13 +4584,26 @@ function bootstrap_saveLibraryPOO(): void {
     if (!$nebuleInstance instanceof \Nebule\Library\nebule) {
         return;
     }
-    log_add('serialize class \Nebule\Library\nebule', 'info', __FUNCTION__, '01fc1f8f');
+
+    $state = array(
+        'v' => \Nebule\Library\nebule::NEBULE_FUNCTION_VERSION,
+        'iid' => $bootstrapLibraryIID,
+        'oid' => $bootstrapLibraryOID,
+        'sid' => $bootstrapLibrarySID,
+        'state' => $nebuleInstance->getSessionState(),
+    );
+    $encoded = json_encode($state);
 
     session_start();
-    $_SESSION['bootstrapLibraryIID'] = $bootstrapLibraryIID;
-    $_SESSION['bootstrapLibraryOID'] = $bootstrapLibraryOID;
-    $_SESSION['bootstrapLibrarySID'] = $bootstrapLibrarySID;
-    $_SESSION['bootstrapLibraryInstances'][$bootstrapLibraryIID] = serialize($nebuleInstance);
+    // Remove the old serialized format if present.
+    unset($_SESSION['bootstrapLibraryIID'], $_SESSION['bootstrapLibraryOID'],
+        $_SESSION['bootstrapLibrarySID'], $_SESSION['bootstrapLibraryInstances']);
+    if (is_string($encoded)) {
+        log_add('save library state on session', 'info', __FUNCTION__, '01fc1f8f');
+        $_SESSION['bootstrapLibraryState'] = $encoded;
+    } else {
+        log_add('save library state on session failed', 'error', __FUNCTION__, '4f5e6d7c');
+    }
     session_write_close();
 }
 
@@ -6354,10 +6438,10 @@ function bootstrap_firstDisplay8LibraryPOO(): bool {
         // bibliothèque est resté désactivé. Les objets sont maintenant
         // synchronisés, on réactive et on retente le chargement.
         $libraryPPCheckOK = true;
-        $bootstrapLibraryInstanceSleep = '';
-        bootstrap_findLibraryPOO($bootstrapLibraryInstanceSleep);
+        $bootstrapLibraryState = array();
+        bootstrap_findLibraryPOO($bootstrapLibraryState);
         bootstrap_includeLibraryPOO();
-        bootstrap_loadLibraryPOO($bootstrapLibraryInstanceSleep);
+        bootstrap_loadLibraryPOO($bootstrapLibraryState);
     }
 
     if ($nebuleInstance instanceof \Nebule\Library\nebule) {
@@ -6734,10 +6818,10 @@ function main(): void {
     bootstrap_logUserSession();
     bootstrap_setPermitOpenFileCode();
     lib_setMetrologyTimer('tB');
-    $bootstrapLibraryInstanceSleep = '';
-    bootstrap_findLibraryPOO($bootstrapLibraryInstanceSleep);
+    $bootstrapLibraryState = array();
+    bootstrap_findLibraryPOO($bootstrapLibraryState);
     bootstrap_includeLibraryPOO();
-    bootstrap_loadLibraryPOO($bootstrapLibraryInstanceSleep);
+    bootstrap_loadLibraryPOO($bootstrapLibraryState);
     bootstrap_saveLibraryPOO();
     lib_setMetrologyTimer('tL');
     bootstrap_displayRouter();

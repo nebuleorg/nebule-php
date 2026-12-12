@@ -18,7 +18,7 @@ class nebule {
     public const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
     public const NEBULE_WEBSITE = 'http://www.nebule.org/';
     public const NEBULE_CODING = 'application/x-httpd-php';
-    public const NEBULE_FUNCTION_VERSION = '020261123';
+    public const NEBULE_FUNCTION_VERSION = '020261212';
 
     public const SESSION_SAVED_VARS = array(
         '_authoritiesInstance',
@@ -30,6 +30,7 @@ class nebule {
     );
 
     private bool $_loadingStatus = false;
+    private array $_sessionState = array();
     private ?nebule $_nebuleInstance = null;
     private ?Metrology $_metrologyInstance = null;
     private ?Configuration $_configurationInstance = null;
@@ -48,8 +49,9 @@ class nebule {
 
 
 
-    public function __construct() {
+    public function __construct(array $sessionState = array()) {
         global $nebuleInstance ,$metrologyStartTime;
+        $this->_sessionState = $sessionState;
         $this->_nebuleInstance = $this;
         $nebuleInstance = $this;
         \Nebule\Library\Metrology::log_reopen(self::NEBULE_NAME);
@@ -96,6 +98,7 @@ class nebule {
 
         $this->_getSubordinationEntity();
         $this->_checkWriteableIO();
+
         $this->_findCurrentObjet();
         $this->_findCurrentEntity();
         $this->_findCurrentGroup();
@@ -147,6 +150,13 @@ class nebule {
         $this->_cacheInstance->initialisation();
         $this->_socialInstance->initialisation();
         $this->_authoritiesInstance->initialisation();
+
+        // Restaure l'état JSON de session AVANT l'initialisation de Entities,
+        // qui sélectionne les entités fantôme et connectée : l'index du cache
+        // et les entités déverrouillées doivent être en place pour que cette
+        // sélection les retrouve.
+        $this->_loadSessionState();
+
         $this->_entitiesInstance->initialisation();
         $this->_recoveryInstance->initialisation();
         $this->_tokenizeInstance->initialisation();
@@ -239,6 +249,50 @@ class nebule {
         return $this->_cryptoInstance->hash($data, $algo) . '.' . $algo;
     }
 
+    /**
+     * État de la bibliothèque à sauvegarder sur la session PHP au format JSON.
+     * Remplace l'ancienne sérialisation de l'instance complète.
+     * Contient l'index du cache et l'état de déverrouillage des entités.
+     *
+     * @return array
+     */
+    public function getSessionState(): array {
+        $state = array(
+            'cache' => $this->_cacheInstance->getSessionState(),
+            'entities' => array(),
+        );
+        foreach ($this->_cacheInstance->getEntitiesOnCache() as $eid => $entity) {
+            if ($entity instanceof Entity) {
+                $state['entities'][$eid] = $entity->getSessionState();
+            }
+        }
+        return $state;
+    }
+
+    /**
+     * Restaure l'état de la bibliothèque depuis l'état JSON de session.
+     * Les valeurs critiques pour la sécurité ne sont pas restaurées :
+     * elles sont recalculées systématiquement à l'initialisation.
+     *
+     * @param array $state
+     * @return void
+     */
+    public function setSessionState(array $state): void {
+        if (isset($state['cache']) && is_array($state['cache'])) {
+            $this->_cacheInstance->setSessionState($state['cache']);
+        }
+        if (isset($state['entities']) && is_array($state['entities'])) {
+            foreach ($state['entities'] as $eid => $entityState) {
+                if (is_string($eid) && is_array($entityState)) {
+                    $entity = $this->_cacheInstance->newNodeByType($eid, Cache::TYPE_ENTITY);
+                    if ($entity instanceof Entity) {
+                        $entity->setSessionState($entityState);
+                    }
+                }
+            }
+        }
+    }
+
 
 
     private function _getArgCurrentNode(string $reference): string {
@@ -264,6 +318,24 @@ class nebule {
         $this->_sessionInstance->setSessionStoreAsString('nebuleSelectedObject', $this->_currentObject);
         $this->_metrologyInstance->addLog('set current object ' . $this->_currentObject, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '75cb6bf4');
     }
+    /**
+     * Restaure l'état JSON de session passé au constructeur.
+     * Doit être appelé après l'initialisation de toutes les instances et
+     * avant la sélection des objets et entités courants.
+     *
+     * @return void
+     */
+    private function _loadSessionState(): void {
+        if (count($this->_sessionState) === 0) {
+            return;
+        }
+        $this->_metrologyInstance->addLog('restore library state from session',
+            Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'de329729');
+        $state = $this->_sessionState;
+        $this->_sessionState = array();
+        $this->setSessionState($state);
+    }
+
     private function _findCurrentObjet(): void {
         $arg = $this->_getArgCurrentNode(References::COMMAND_SELECT_OBJECT);
 

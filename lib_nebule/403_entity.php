@@ -474,6 +474,39 @@ class Entity extends Node implements nodeInterface {
 
     public function getIsUnlocked(): bool { return $this->_isSetPrivateKeyPassword; }
 
+    /**
+     * État de l'entité à sauvegarder sur la session PHP au format JSON.
+     * Ne contient que l'état de déverrouillage ; le mot de passe est stocké
+     * en clair et sera chiffré plus tard par un secret réparti entre la
+     * session et le cookie du navigateur.
+     *
+     * @return array
+     */
+    public function getSessionState(): array {
+        return array(
+            'unlocked' => $this->_isSetPrivateKeyPassword,
+            'password' => $this->_isSetPrivateKeyPassword ? (string)$this->_privateKeyPassword : '',
+        );
+    }
+
+    /**
+     * Restaure l'état de l'entité depuis l'état JSON de session.
+     * Le mot de passe est revérifié contre la clé privée.
+     *
+     * @param array $state
+     * @return void
+     */
+    public function setSessionState(array $state): void {
+        if (($state['unlocked'] ?? false) !== true
+            || !isset($state['password'])
+            || !is_string($state['password'])
+            || $state['password'] === ''
+        ) {
+            return;
+        }
+        $this->setPrivateKeyPassword($state['password']);
+    }
+
     public function setNewPrivateKeyPassword(string $newPasswd): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($this->_id == '0') {

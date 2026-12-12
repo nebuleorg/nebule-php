@@ -256,10 +256,14 @@ class Entities extends Functions
 
         if ($this->_ghostEntityInstance->setPrivateKeyPassword($password)) {
             $this->_metrologyInstance->addLog('login password for eid=' . $this->_ghostEntityEID . ' OK', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '99ed783e');
-            $this->_sessionInstance->setSessionStoreAsEntity('nebuleGhostEntityInstance', $this->_ghostEntityInstance);
+            // Mémorise les EID sur la session, pas l'instance sérialisée :
+            // les slots sont relus comme des EID par _findGhostEntity() et
+            // _findConnectedEntity() au chargement suivant. L'état de
+            // déverrouillage est porté par l'état JSON de session.
+            $this->_sessionInstance->setSessionStoreAsString('nebuleGhostEntityInstance', $this->_ghostEntityEID);
             $this->_connectedEntityEID = $this->_ghostEntityEID;
             $this->_connectedEntityInstance = $this->_ghostEntityInstance;
-            $this->_sessionInstance->setSessionStoreAsEntity('nebuleConnectedEntityInstance', $this->_connectedEntityInstance);
+            $this->_sessionInstance->setSessionStoreAsString('nebuleConnectedEntityInstance', $this->_connectedEntityEID);
             $this->_connectedEntityIsUnlocked = true;
         } else
             $this->_metrologyInstance->addLog('login password for eid=' . $this->_ghostEntityEID . ' NOK', Metrology::LOG_LEVEL_ERROR, __METHOD__, '72a3452d');

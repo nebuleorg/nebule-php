@@ -155,21 +155,33 @@ class Cache extends Functions
             $this->_metrologyInstance->addLog(__METHOD__ . ' cache need flush ' . $c . '/' . sizeof($this->_cacheDateInsertion), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '5bdb6961');
         }
 
+        // Ne doit pas évincer les entités déverrouillées : leur état
+        // (mot de passe en mémoire) ne peut pas être reconstruit depuis
+        // les objets sur disque.
+        $protected = array();
         for ($i = 0; $i < $c; $i++)
         {
-            $refTime = 0;
+            $refTime = PHP_FLOAT_MAX;
             $refType = '';
             $refItem = '';
             foreach ($this->_cacheDateInsertion as $type => $table)
             {
                 foreach ($table as $item => $value)
                 {
-                    if ($value >= $refTime)
-                    {
-                        $refTime = $value;
-                        $refItem = $item;
-                        $refType = $type;
+                    if (isset($protected[$type][$item]) || $value >= $refTime) {
+                        continue;
                     }
+                    if ($type == self::TYPE_ENTITY
+                        && isset($this->_cache[$type][$item])
+                        && $this->_cache[$type][$item] instanceof Entity
+                        && $this->_cache[$type][$item]->getIsUnlocked()
+                    ) {
+                        $protected[$type][$item] = true;
+                        continue;
+                    }
+                    $refTime = $value;
+                    $refItem = $item;
+                    $refType = $type;
                 }
             }
             if ($refItem != '')
@@ -182,7 +194,85 @@ class Cache extends Functions
 
     private function _getAllCachesSize(): int
     {
-        return sizeof($this->_cache);
+        $count = 0;
+        foreach ($this->_cache as $type => $table) {
+            $count += sizeof($table);
+        }
+        return $count;
+    }
+
+    /**
+     * Évince les entrées les plus anciennes du cache lorsque l'occupation
+     * mémoire dépasse le plafond de l'option cacheMemoryLimit.
+     * Le plafond est aussi borné à 75% de la limite mémoire de PHP pour ne
+     * jamais laisser le cache consommer toute la mémoire disponible.
+     * Les entités déverrouillées sont préservées.
+     *
+     * @return void
+     */
+    private function _getCacheNeedMemory(): void
+    {
+        $limitMB = $this->_configurationInstance->getOptionAsInteger('cacheMemoryLimit');
+        if ($limitMB <= 0) {
+            return;
+        }
+
+        // Limite mémoire de PHP, en octets. -1 ou 0 = illimitée.
+        $memoryLimit = $this->_parsePHPMemoryLimit(ini_get('memory_limit'));
+        if ($memoryLimit > 0 && $limitMB * 1048576 > (int)($memoryLimit * 3 / 4)) {
+            $limitMB = (int)($memoryLimit * 3 / 4 / 1048576);
+            if ($limitMB <= 0) {
+                return;
+            }
+        }
+
+        $limit = $limitMB * 1048576;
+        if (memory_get_usage() <= $limit) {
+            return;
+        }
+
+        $target = (int)($limit * 0.8);
+        $this->_metrologyInstance->addLog('cache memory eviction, usage=' . memory_get_usage() . ' limit=' . $limit,
+            Metrology::LOG_LEVEL_NORMAL, __METHOD__, '8f6c2c40');
+
+        // Compte les entrées préservées pour éviter une boucle infinie
+        // s'il ne reste plus rien à évincer.
+        $evicted = $this->_getAllCachesSize();
+        while (memory_get_usage() > $target && $evicted > 0) {
+            $before = $this->_getAllCachesSize();
+            $this->_cleanCacheOverflow(1);
+            $after = $this->_getAllCachesSize();
+            if ($after >= $before) {
+                break; // Plus rien d'évinciable (entités déverrouillées préservées).
+            }
+            $evicted = $after;
+        }
+    }
+
+    /**
+     * Convertit la valeur de memory_limit de PHP en octets.
+     * Retourne -1 si illimitée, 0 si indéterminée.
+     *
+     * @param string|false $value
+     * @return int
+     */
+    private function _parsePHPMemoryLimit(string|false $value): int
+    {
+        if ($value === false || $value === '') {
+            return 0;
+        }
+        $value = trim($value);
+        if ($value === '-1') {
+            return -1;
+        }
+        $unit = strtolower(substr($value, -1));
+        $number = (int)$value;
+        return match ($unit) {
+            'g' => $number * 1073741824,
+            'm' => $number * 1048576,
+            'k' => $number * 1024,
+            default => $number,
+        };
     }
 
     private function _getCacheNeedOnePlace(): void
@@ -255,6 +345,50 @@ class Cache extends Functions
         $this->_cache[self::TYPE_NODE][$nid] = $instance;
         $this->_writeCacheTimestamp($nid, self::TYPE_NODE);
         return $instance;
+    }
+
+    /**
+     * Index du cache à sauvegarder sur la session PHP au format JSON.
+     * Contient uniquement la liste des NIDs par type ; le contenu des
+     * instances est rel paresseusement depuis les objets et liens.
+     *
+     * @return array
+     */
+    public function getSessionState(): array {
+        $state = array();
+        foreach ($this->_cache as $type => $table) {
+            $state[$type] = array_keys($table);
+        }
+        return $state;
+    }
+
+    /**
+     * Restaure l'index du cache depuis l'état JSON de session.
+     * Réinstancie les nœuds par type ; leur contenu sera relu à la demande.
+     *
+     * @param array $state
+     * @return void
+     */
+    public function setSessionState(array $state): void {
+        foreach ($state as $type => $nids) {
+            if (!is_string($type) || !is_array($nids)) {
+                continue;
+            }
+            foreach ($nids as $nid) {
+                if (is_string($nid)) {
+                    $this->newNodeByType($nid, $type);
+                }
+            }
+        }
+    }
+
+    /**
+     * Liste des instances d'entités présentes dans le cache.
+     *
+     * @return array
+     */
+    public function getEntitiesOnCache(): array {
+        return $this->_cache[self::TYPE_ENTITY] ?? array();
     }
 
     public function newNodeByType(string $nid, string $type = Cache::TYPE_NODE): Node|Entity|Group|Conversation|Currency|TokenPool|Token|Wallet {
@@ -341,6 +475,7 @@ class Cache extends Functions
             $this->_getCacheNeedOnePlace();
             $this->_cache[$type][$instance->getID()] = $instance;
             $this->_writeCacheTimestamp($instance->getID(), $type);
+            $this->_getCacheNeedMemory();
         }
     }
 
@@ -352,6 +487,7 @@ class Cache extends Functions
             $this->_getCacheNeedOnePlace();
             $this->_cache[$type][$instance->getLID()] = $instance;
             $this->_writeCacheTimestamp($instance->getLID(), $type);
+            $this->_getCacheNeedMemory();
         }
     }
 
