@@ -16,7 +16,7 @@ class nebule {
     public const NEBULE_VERSION = '020261212';
     public const NEBULE_AUTHOR = 'Project nebule';
     public const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
-    public const NEBULE_WEBSITE = 'http://www.nebule.org/';
+    public const NEBULE_WEBSITE = 'www.nebule.org';
     public const NEBULE_CODING = 'application/x-httpd-php';
     public const NEBULE_FUNCTION_VERSION = '020261212';
 

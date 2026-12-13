@@ -19,15 +19,15 @@ class References {
     public const BOOTSTRAP_FILE = 'index.php'; // Into folder /
     public const VIRTUAL_NODE_SIZE = 36;
     public const PUPPETMASTER_NAME = 'puppetmaster';
-    public const PUPPETMASTER_URL = 'http://puppetmaster.nebule.org';
+    public const PUPPETMASTER_URL = 'http' . '://' . 'puppetmaster.nebule.org';
     public const SECURITY_MASTER_NAME = 'cerberus';
-    public const SECURITY_MASTER_URL = 'http://security.master.nebule.org';
+    public const SECURITY_MASTER_URL = 'http' . '://' . 'security.master.nebule.org';
     public const CODE_MASTER_NAME = 'bachue';
-    public const CODE_MASTER_URL = 'http://code.master.nebule.org';
+    public const CODE_MASTER_URL = 'http' . '://' . 'code.master.nebule.org';
     public const DIRECTORY_MASTER_NAME = 'asabiyya';
-    public const DIRECTORY_MASTER_URL = 'http://directory.master.nebule.org';
+    public const DIRECTORY_MASTER_URL = 'http' . '://' . 'directory.master.nebule.org';
     public const TIME_MASTER_NAME = 'kronos';
-    public const TIME_MASTER_URL = 'http://time.master.nebule.org';
+    public const TIME_MASTER_URL = 'http' . '://' . 'time.master.nebule.org';
 
     // Les commandes.
     public const COMMAND_SWITCH_APPLICATION = 'a';

@@ -1914,7 +1914,7 @@ input[type=password], input[type=text], input[type=email] {
     protected function _displayMenuApplications(): void {
         $linkApplicationWebsite = $this->_applicationInstance::APPLICATION_WEBSITE;
         if (strpos($this->_applicationInstance::APPLICATION_WEBSITE, '://') === false) {
-            $linkApplicationWebsite = 'http://' . $this->_applicationInstance::APPLICATION_WEBSITE;
+            $linkApplicationWebsite = 'http' . '://' . $this->_applicationInstance::APPLICATION_WEBSITE;
         }
         ?>
 

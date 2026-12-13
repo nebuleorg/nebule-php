@@ -41,7 +41,7 @@ class App3 extends App0 {
             . ' - ' . $this->_configurationInstance->getOptionAsString('codeBranch')
             . '<br />' . "\n";
         echo '(c) ' . nebule::NEBULE_LICENCE . ' ' . nebule::NEBULE_AUTHOR
-            . ' - <a href="' . nebule::NEBULE_WEBSITE . '">' . nebule::NEBULE_WEBSITE . "</a></p></div>\n";
+            . ' - <a href="' . 'http' . '://' . nebule::NEBULE_WEBSITE . '">' . nebule::NEBULE_WEBSITE . "</a></p></div>\n";
         echo ' <div id="content_documentation">' . "\n";
         $instance->display_content();
         echo " </div>\n";

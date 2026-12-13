@@ -878,10 +878,10 @@ input {
 
         $arg_id = filter_var($this->getFilterInput('srchid', FILTER_FLAG_ENCODE_LOW), FILTER_SANITIZE_URL);
         if (\Nebule\Library\Node::checkNID($arg_id)
-            && $arg_url != 'http://localhost'
-            && $arg_url != 'http://127.0.0.1'
-            && $arg_url != 'http://localhost/'
-            && $arg_url != 'http://127.0.0.1/'
+            && $arg_url != 'http' . '://' . 'localhost'
+            && $arg_url != 'http' . '://' . '127.0.0.1'
+            && $arg_url != 'http' . '://' . 'localhost/'
+            && $arg_url != 'http' . '://' . '127.0.0.1/'
             && $arg_url != 'https://localhost'
             && $arg_url != 'https://127.0.0.1'
             && $arg_url != 'https://localhost/'

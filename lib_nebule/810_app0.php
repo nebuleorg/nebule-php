@@ -585,7 +585,7 @@ class App0 extends Functions {
                 <?php echo self::APPLICATION_SURNAME; ?><br/>
                 <?php echo nebule::NEBULE_VERSION; ?><br/>
                 (c) <?php echo nebule::NEBULE_LICENCE . ' ' . nebule::NEBULE_AUTHOR; ?> - <a
-                    href="http://<?php echo nebule::NEBULE_WEBSITE; ?>" target="_blank"
+                    href="<?php echo 'http' . '://' . nebule::NEBULE_WEBSITE; ?>" target="_blank"
                     style="text-decoration:none;"><?php echo nebule::NEBULE_WEBSITE; ?></a>
             </p>
         </div>

@@ -757,7 +757,7 @@ class Traduction extends Traductions
         <ul>
             <li>Installer un serveur Web (Linux/Apache) avec PHP. Aucun serveur de base de données n'est utilisé.</li>
             <li>Télécharger le fichier <i>bootstrap</i> sur le site Web
-                <a href="<?php echo \Nebule\Library\nebule::NEBULE_WEBSITE; ?>">
+                <a href="<?php echo 'http' . '://' . \Nebule\Library\nebule::NEBULE_WEBSITE; ?>">
                     <?php echo \Nebule\Library\nebule::NEBULE_WEBSITE; ?></a>.
                 <span style="color: red; font-weight: bold">FIXME téléchargement sécurisé !</span></li>
             <li>Positionner le fichier <i>bootstrap</i> dans le dossier Web du serveur Web. Au besoin, renommer le

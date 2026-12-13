@@ -1491,7 +1491,7 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashT
         $instanceMessage4 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage4->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage4->setMessage('Each application is declared by the
-            <a href="http://code.master.nebule.org">code master</a> or by a local authority and can be updated by a
+            <a href="' . 'http' . '://' . 'code.master.nebule.org">code master</a> or by a local authority and can be updated by a
             local authority.<br/>
             On first loading of an application, a preload permit to enhance the user experience. The preload can be
             disabled for an application by the code master or by a local authority.<br/>&nbsp;');

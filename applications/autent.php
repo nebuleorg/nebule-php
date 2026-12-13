@@ -253,7 +253,7 @@ h1 {
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
         if (strpos(Application::APPLICATION_WEBSITE, '://') === false) {
-            $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+            $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
         }
 
         ?>

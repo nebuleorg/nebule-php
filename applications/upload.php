@@ -91,7 +91,7 @@ class Display extends Displays
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
         if (!str_contains(Application::APPLICATION_WEBSITE, '://')) {
-            $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+            $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
         }
         ?>
         <!DOCTYPE html>

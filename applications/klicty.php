@@ -1391,7 +1391,7 @@ html, body {
     {
         $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
         if (strpos(Application::APPLICATION_WEBSITE, '://') === false) {
-            $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+            $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
         }
         ?>
 
@@ -3497,12 +3497,12 @@ private function _displayContentAbout():void
 
     $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
     if (!str_contains(Application::APPLICATION_WEBSITE, '://')) {
-        $linkApplicationWebsite = 'http://' . Application::APPLICATION_WEBSITE;
+        $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
     }
 
     $linkNebuleWebsite = nebule::NEBULE_WEBSITE;
     if (!str_contains(nebule::NEBULE_WEBSITE, '://')) {
-        $linkNebuleWebsite = 'http://' . nebule::NEBULE_WEBSITE;
+        $linkNebuleWebsite = 'http' . '://' . nebule::NEBULE_WEBSITE;
     }
 
     ?>

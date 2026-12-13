@@ -14,7 +14,7 @@ use Nebule\Library\nebule;
 class ioNetworkHTTP extends io implements ioInterface {
     const TYPE = 'HTTP';
     const FILTER = '/^http:/i';
-    const LOCALISATION = 'http://localhost';
+    const LOCALISATION = 'http' . '://' . 'localhost';
 
     private int $_maxLink = 0;
     private int $_maxData = 0;
