@@ -17,7 +17,7 @@ abstract class Module extends Functions implements ModuleInterface {
     public const MODULE_COMMAND_NAME = 'none';
     public const MODULE_DEFAULT_VIEW = 'disp';
     public const MODULE_DESCRIPTION = 'Description';
-    public const MODULE_VERSION = '020261208';
+    public const MODULE_VERSION = '020261214';
     public const MODULE_AUTHOR = 'Projet nebule';
     public const MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
     public const MODULE_LOGO = '47e168b254f2dfd0a4414a0b96f853eed3df0315aecb8c9e8e505fa5d0df0e9c.sha2.256';
@@ -1259,6 +1259,68 @@ $this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metro
             $visited[$next] = true;
             $current = $next;
         }
+    }
+
+    /**
+     * Recherche l'objet texte de description d'un objet dans une liste de contextes de groupes.
+     * Le lien de description a la forme :
+     *   l>NID de l'objet>NID de la description>nebule/objet/description>NID du groupe
+     * La recherche est récursive sur la liste des contextes, du plus spécifique au plus général.
+     * Ne sont retenus que les liens signés par une des entités du groupe des rédacteurs de
+     * l'élément courant, cf Module::_display_InlineRightsItem().
+     * L'objet de description doit être de type texte, cf References::REFERENCE_OBJECT_TEXT.
+     * Retourne un tableau avec l'ID de l'objet texte de description le plus récent dans la clé
+     * 'nid', l'ID du groupe de contexte dans la clé 'group' et la date du lien dans la clé 'date',
+     * ou un tableau de chaînes vides si non trouvé.
+     *
+     * @param string $objectNID
+     * @param array  $contextNIDs
+     * @return array
+     */
+    protected function _findObjectDescription(string $objectNID, array $contextNIDs = array()): array {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $description = array('nid' => '', 'group' => '', 'date' => '');
+        if (!\Nebule\Library\Node::checkNID($objectNID)) {
+            return $description;
+        }
+        $descRID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_DESC);
+        $node = $this->_cacheInstance->newNode($objectNID);
+        foreach ($contextNIDs as $groupNID) {
+            $links = $node->getLinksOnFields('', '', 'l', $objectNID, '', $descRID, $groupNID, 'all');
+            foreach ($links as $link) {
+                // Filtre social sur les rédacteurs de l'élément courant.
+                $signed = false;
+                foreach ($link->getSignersEID() as $signer) {
+                    if (isset($this->_currentItemWritersList[$signer])) {
+                        $signed = true;
+                        break;
+                    }
+                }
+                if (!$signed) {
+                    continue;
+                }
+
+                // L'objet de description doit être de type texte.
+                // Le type est lu avec la classe sociale 'all' : le lien de type peut être
+                // signé par une entité non autorité, cf SocialAuthority.
+                $nid = $link->getParsed()['bl/rl/nid2'];
+                $descInstance = $this->_cacheInstance->newNode($nid);
+                if ($descInstance->getType('all') !== References::REFERENCE_OBJECT_TEXT) {
+                    continue;
+                }
+
+                // Retient le lien de description le plus récent.
+                if ($description['nid'] === '' || $link->getDate() > $description['date']) {
+                    $description['nid'] = $nid;
+                    $description['group'] = $groupNID;
+                    $description['date'] = $link->getDate();
+                }
+            }
+            if ($description['nid'] !== '') {
+                break;
+            }
+        }
+        return $description;
     }
 
     protected function _getDefaultItem(string $rid): string {

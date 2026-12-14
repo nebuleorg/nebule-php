@@ -29,7 +29,7 @@ class ModuleFolders extends Module {
     const MODULE_COMMAND_NAME = 'fld';
     const MODULE_DEFAULT_VIEW = 'roots';
     const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261208';
+    const MODULE_VERSION = '020261214';
     const MODULE_AUTHOR = 'Projet nebule';
     const MODULE_LICENCE = 'GNU GLP v3 2025-2026';
     const MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
@@ -343,7 +343,8 @@ class ModuleFolders extends Module {
     /**
      * Construit la liste des liens de retour vers les dossiers racines et sous-dossiers
      * qui contiennent l'objet donné.
-     * Utilisé par le hook 'groupsOfObject' du module des objets pour la vue dspgrp.
+     * Utilisé par le hook 'groupsOfObject' du module des objets pour la vue disp
+     * avec l'argument URL dspgrp.
      *
      * @param string $nid
      * @return array
@@ -467,10 +468,26 @@ class ModuleFolders extends Module {
                     $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
                     $instance->setSocial($this->_socialClass);
                     $instance->setNID($node);
-                    $instance->setLink('?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
-                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . ModuleObjects::MODULE_REGISTERED_VIEWS[5]
-                        . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $item
-                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID());
+                    $link = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
+                        . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . ModuleObjects::MODULE_REGISTERED_VIEWS[0]
+                        . '&' . ModuleObjects::COMMAND_DISPLAY_GROUPS . '=1';
+                    $description = $this->_findObjectDescription($item, array_reverse($this->_path));
+                    $descriptionGroup = $description['group'];
+                    if ($descriptionGroup === ''
+                        && $this->_instanceCurrentFolder !== null
+                    ) {
+                        $descriptionGroup = $this->_instanceCurrentFolder->getID();
+                    }
+                    if ($descriptionGroup !== '') {
+                        $link .= '&' . ModuleObjects::COMMAND_DISPLAY_DESCRIPTION . '=1'
+                            . '&' . ModuleObjects::COMMAND_DESCRIPTION_GROUP . '=' . $descriptionGroup;
+                        if ($description['nid'] !== '') {
+                            $link .= '&' . ModuleObjects::COMMAND_DISPLAY_DESCRIPTION_TEXT . '=' . $description['nid'];
+                        }
+                    }
+                    $link .= '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $item
+                        . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID();
+                    $instance->setLink($link);
                     $instance->setEnableColor(true);
                     $instance->setEnableIcon(true);
                     $instance->setEnableName(true);

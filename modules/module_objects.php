@@ -28,7 +28,7 @@ class ModuleObjects extends Module {
     const MODULE_COMMAND_NAME = 'obj';
     const MODULE_DEFAULT_VIEW = 'disp';
     const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261208';
+    const MODULE_VERSION = '020261214';
     const MODULE_AUTHOR = 'Projet nebule';
     const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     const MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
@@ -41,7 +41,7 @@ class ModuleObjects extends Module {
         'nav',
         'prot',
         'sprot',
-        'dspgrp',
+        'dscmod',
     );
     const MODULE_REGISTERED_ICONS = array(
         '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256',    // 0 : Objet.
@@ -55,6 +55,11 @@ class ModuleObjects extends Module {
     const MODULE_APP_ICON_LIST = array();
     const MODULE_APP_DESC_LIST = array();
     const MODULE_APP_VIEW_LIST = array();
+
+    const COMMAND_DISPLAY_GROUPS = 'dspgrp';
+    const COMMAND_DISPLAY_DESCRIPTION = 'dspdsc';
+    const COMMAND_DISPLAY_DESCRIPTION_TEXT = 'dspdsctxt';
+    const COMMAND_DESCRIPTION_GROUP = 'dscgrp';
 
     const DEFAULT_ATTRIBS_DISPLAY_NUMBER = 10;
 
@@ -326,7 +331,7 @@ class ModuleObjects extends Module {
                 $this->_displayObjectProtectionShare();
                 break;
             case $this::MODULE_REGISTERED_VIEWS[5]:
-                $this->_displayObjectContentGroups();
+                $this->_displayObjectDescriptionModify();
                 break;
             default:
                 $this->_displayObjectContent();
@@ -342,6 +347,9 @@ class ModuleObjects extends Module {
     public function displayModuleInline(): void
     {
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
+            case $this::MODULE_REGISTERED_VIEWS[0]:
+                $this->_display_InlineObjectContent();
+                break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
                 $this->_display_InlineObjectDescription();
                 break;
@@ -382,7 +390,32 @@ class ModuleObjects extends Module {
     }
 
 
+    /**
+     * Affichage de la vue disp.
+     * Affiche l'objet, avec en option les liens de retour vers les groupes qui
+     * contiennent l'objet si l'argument URL dspgrp est présent, et la description
+     * de l'objet si l'argument URL dspdsc est présent. L'objet texte de description
+     * est donné par l'argument URL dspdsctxt.
+     */
     private function _displayObjectContent(): void {
+        $this->_displayObject();
+
+        // Affiche la description de l'objet.
+        if ($this->getHaveInput(self::COMMAND_DISPLAY_DESCRIPTION)) {
+            $this->_displayObjectTextDescription();
+        }
+
+        // Affiche les liens de retour vers les groupes contenant l'objet.
+        if ($this->getHaveInput(self::COMMAND_DISPLAY_GROUPS)) {
+            $this->_displayObjectGroupsLinks();
+        }
+    }
+
+
+    /**
+     * Affichage de l'objet courant.
+     */
+    private function _displayObject(): void {
         $instanceIcon = $this->_cacheInstance->newNodeByType(References::REF_IMG['lo']);
         $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
         $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
@@ -413,14 +446,54 @@ class ModuleObjects extends Module {
 
 
     /**
-     * Affichage de la vue dspgrp.
-     * Affiche l'objet tel que la vue disp, avec en plus les liens de retour
-     * vers les groupes qui contiennent l'objet.
+     * Affichage d'un objet en ligne, avec une entête réduite.
+     * Utilisable pour afficher plusieurs objets les uns après les autres.
+     *
+     * @param \Nebule\Library\Node $node
+     */
+    private function _displayObjectInline(\Nebule\Library\Node $node): void {
+        $instanceIcon = $this->_cacheInstance->newNodeByType(References::REF_IMG['lo']);
+        $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+        $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
+        $instance->setSocial($this->_socialClass);
+        $instance->setNID($node);
+        $instance->setLink('?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
+            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[0]
+            . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $node->getID()
+            . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID());
+        $instance->setEnableColor(true);
+        $instance->setEnableIcon(true);
+        $instance->setEnableName(true);
+        $instance->setEnableNID(true);
+        $instance->setEnableFlags(false);
+        $instance->setEnableStatus(false);
+        $instance->setEnableContent(true);
+        $instance->setEnableJS(false);
+        $instance->setEnableRefs(false);
+        $instance->setIcon($instanceIcon);
+        $instance->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
+        $instance->display();
+    }
+
+
+    /**
+     * Affichage de la vue disp en ligne, comme élément inserré dans une page web.
+     */
+    private function _display_InlineObjectContent(): void {
+        $object = $this->_nebuleInstance->getCurrentObjectInstance();
+        if (!is_a($object, '\Nebule\Library\Node')) {
+            return;
+        }
+        $this->_displayObjectInline($object);
+    }
+
+
+    /**
+     * Affiche les liens de retour vers les groupes qui contiennent l'objet.
      * Les liens de retour sont fournis par les modules via le hook 'groupsOfObject'.
      */
-    private function _displayObjectContentGroups(): void {
-        $this->_displayObjectContent();
-
+    private function _displayObjectGroupsLinks(): void {
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $object = $this->_nebuleInstance->getCurrentObjectInstance();
         foreach ($this->_applicationInstance->getModulesListInstances() as $module) {
@@ -451,6 +524,174 @@ class ModuleObjects extends Module {
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->setEnableWarnIfEmpty(false);
         $instanceList->display();
+    }
+
+
+    /**
+     * Affiche la description de l'objet.
+     * La description est un objet texte lié à l'objet. L'objet texte de description
+     * est donné explicitement par l'argument URL dspdsctxt. La description est affichée
+     * comme un objet en ligne, avec une entête réduite.
+     */
+    private function _displayObjectTextDescription(): void {
+        // Affiche la description si l'objet texte est donné et présent.
+        $haveDescription = false;
+        $descriptionNID = $this->getFilterInput(self::COMMAND_DISPLAY_DESCRIPTION_TEXT);
+        if (\Nebule\Library\Node::checkNID($descriptionNID)) {
+            $textInstance = $this->_cacheInstance->newNode($descriptionNID);
+            if ($textInstance->checkPresent()) {
+                $this->_displayObjectInline($textInstance);
+                $haveDescription = true;
+            }
+        }
+
+        // Bouton de modification ou de création de la description si l'entité connectée a les droits.
+        $groupNID = $this->getFilterInput(self::COMMAND_DESCRIPTION_GROUP);
+        if ($this->_getHaveDescriptionModifyRights($groupNID)) {
+            $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+            $instanceButton = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            $instanceButton->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY);
+            $instanceButton->setMessage($haveDescription ? '::ModifyDescription' : '::CreateDescription');
+            $link = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
+                . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[5]
+                . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $this->_nebuleInstance->getCurrentObjectOID()
+                . '&' . self::COMMAND_DESCRIPTION_GROUP . '=' . $groupNID;
+            if ($haveDescription) {
+                $link .= '&' . self::COMMAND_DISPLAY_DESCRIPTION_TEXT . '=' . $descriptionNID;
+            }
+            $link .= '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID();
+            $instanceButton->setLink($link);
+            $instanceList->addItem($instanceButton);
+            $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
+            $instanceList->setEnableWarnIfEmpty(false);
+            $instanceList->display();
+        }
+    }
+
+
+    /**
+     * Vérifie si l'entité connectée a le droit de modifier la description
+     * d'un objet dans le contexte du groupe donné.
+     * L'entité doit être déverrouillée et être une des entités rédactrices du groupe,
+     * cf Module::_display_InlineRightsItem().
+     *
+     * @param string $groupNID
+     * @return boolean
+     */
+    private function _getHaveDescriptionModifyRights(string $groupNID): bool {
+        if (!$this->_unlocked) {
+            return false;
+        }
+        if (!\Nebule\Library\Node::checkNID($groupNID)) {
+            return false;
+        }
+        $groupInstance = $this->_cacheInstance->newGroup($groupNID);
+        $this->_getCurrentItemFounders($groupInstance);
+        $this->_getCurrentItemSocialList($groupInstance);
+        return isset($this->_currentItemWritersList[$this->_entitiesInstance->getConnectedEntityEID()]);
+    }
+
+
+    /**
+     * Affichage de la vue dscmod.
+     * Affiche l'objet, le résultat de l'action d'écriture de la description,
+     * un bouton de retour vers l'objet, et un formulaire d'écriture de la description.
+     * La description est un objet texte lié à l'objet par un lien
+     * l>objet>texte>nebule/objet/description>groupe, cf Module::_findObjectDescription().
+     * L'écriture est faite par l'action ActionsObjects::WRITE_DESCRIPTION.
+     */
+    private function _displayObjectDescriptionModify(): void {
+        $objectNID = $this->_nebuleInstance->getCurrentObjectOID();
+        $groupNID = $this->getFilterInput(self::COMMAND_DESCRIPTION_GROUP);
+        if (!\Nebule\Library\Node::checkNID($objectNID)
+            || !\Nebule\Library\Node::checkNID($groupNID)
+        ) {
+            $this->_displaySimpleTitle('::ModifyDescription', $this::MODULE_REGISTERED_ICONS[0]);
+            $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
+            $instance->setMessage('::Nothing');
+            $instance->display();
+            return;
+        }
+
+        // Vérifie les droits de modification.
+        if (!$this->_getHaveDescriptionModifyRights($groupNID)) {
+            $this->_displaySimpleTitle('::ModifyDescription', $this::MODULE_REGISTERED_ICONS[0]);
+            $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
+            $instance->setMessage('::DescriptionNoRights');
+            $instance->display();
+            return;
+        }
+
+        // Affiche l'objet.
+        $this->_displayObjectInline($this->_nebuleInstance->getCurrentObjectInstance());
+
+        // Affiche le résultat de l'action d'écriture de la description.
+        $actionsObjects = $this->_applicationInstance->getActionInstance()->getInstanceActionsObjects();
+        if ($actionsObjects !== null
+            && $actionsObjects->getWriteDescription()
+        ) {
+            $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            if ($actionsObjects->getWriteDescriptionError()) {
+                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
+                $instance->setMessage('::DescriptionNotModified');
+            } else {
+                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
+                $instance->setMessage('::DescriptionModified');
+            }
+            $instance->display();
+        }
+
+        // Affiche le bouton de retour vers l'objet.
+        $description = $this->_findObjectDescription($objectNID, array($groupNID));
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $instanceButton = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+        $instanceButton->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_BACK);
+        $instanceButton->setMessage('::DisplayObject');
+        $link = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . ModuleObjects::MODULE_COMMAND_NAME
+            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[0]
+            . '&' . ModuleObjects::COMMAND_DISPLAY_GROUPS . '=1'
+            . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $objectNID
+            . '&' . self::COMMAND_DESCRIPTION_GROUP . '=' . $groupNID;
+        if ($description['nid'] !== '') {
+            $link .= '&' . ModuleObjects::COMMAND_DISPLAY_DESCRIPTION . '=1'
+                . '&' . ModuleObjects::COMMAND_DISPLAY_DESCRIPTION_TEXT . '=' . $description['nid'];
+        }
+        $link .= '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID();
+        $instanceButton->setLink($link);
+        $instanceList->addItem($instanceButton);
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceList->setEnableWarnIfEmpty(false);
+        $instanceList->display();
+
+        // Affiche le formulaire d'écriture de la description.
+        $text = '';
+        $oldDescriptionNID = $this->getFilterInput(self::COMMAND_DISPLAY_DESCRIPTION_TEXT);
+        if (\Nebule\Library\Node::checkNID($oldDescriptionNID)) {
+            $oldTextInstance = $this->_cacheInstance->newNode($oldDescriptionNID);
+            if ($oldTextInstance->checkPresent()) {
+                $text = (string)$oldTextInstance->getContent();
+            }
+        }
+        $commonLink = '?' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+            . '&' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[5]
+            . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $objectNID
+            . '&' . \Nebule\Library\ActionsObjects::WRITE_DESCRIPTION . '=' . $objectNID
+            . '&' . \Nebule\Library\ActionsObjects::WRITE_DESCRIPTION_GROUP . '=' . $groupNID
+            . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
+        $instanceQuery = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
+        $instanceQuery->setType(\Nebule\Library\DisplayQuery::QUERY_TEXTAREA);
+        $instanceQuery->setInputValue($text);
+        $instanceQuery->setInputName(\Nebule\Library\ActionsObjects::WRITE_DESCRIPTION_TEXT);
+        $instanceQuery->setIconText('::Description');
+        $instanceQuery->setTextareaRows(10);
+        $instanceQuery->setWithFormOpen(true);
+        $instanceQuery->setWithFormClose(true);
+        $instanceQuery->setLink($commonLink);
+        $instanceQuery->setWithSubmit(true);
+        $instanceQuery->display();
     }
 
 
@@ -1371,6 +1612,11 @@ class ModuleObjects extends Module {
             '::AttribNotDisplayable' => 'Propriété non affichable !',
             '::closeGroup' => 'Groupe fermé',
             '::openGroup' => 'Groupe ouvert',
+            '::ModifyDescription' => 'Modifier la description',
+            '::CreateDescription' => 'Créer la description',
+            '::DescriptionNoRights' => 'Pas de droit de modification de la description.',
+            '::DescriptionModified' => 'Description modifiée.',
+            '::DescriptionNotModified' => "La description n'a pas été modifiée.",
         ],
         'en-en' => [
             '::ModuleName' => 'Objects module',
@@ -1418,6 +1664,11 @@ class ModuleObjects extends Module {
             '::AttribNotDisplayable' => 'Attribut not displayable!',
             '::closeGroup' => 'Closed group',
             '::openGroup' => 'Opened group',
+            '::ModifyDescription' => 'Modify description',
+            '::CreateDescription' => 'Create description',
+            '::DescriptionNoRights' => 'No rights to modify the description.',
+            '::DescriptionModified' => 'Description modified.',
+            '::DescriptionNotModified' => 'The description was not modified.',
         ],
         'es-co' => [
             '::ModuleName' => 'Módulo de objetos',
@@ -1465,6 +1716,11 @@ class ModuleObjects extends Module {
             '::AttribNotDisplayable' => 'Attribut not displayable!',
             '::closeGroup' => 'Closed group',
             '::openGroup' => 'Opened group',
+            '::ModifyDescription' => 'Modificar la descripción',
+            '::CreateDescription' => 'Crear la descripción',
+            '::DescriptionNoRights' => 'Sin derechos para modificar la descripción.',
+            '::DescriptionModified' => 'Descripción modificada.',
+            '::DescriptionNotModified' => 'La descripción no fue modificada.',
         ],
     ];
 }

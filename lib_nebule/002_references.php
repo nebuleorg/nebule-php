@@ -100,6 +100,7 @@ class References {
     public const REFERENCE_NEBULE_OBJET_PREFIX = 'nebule/objet/prefix';
     public const REFERENCE_NEBULE_OBJET_SUFFIX = 'nebule/objet/suffix';
     public const REFERENCE_NEBULE_OBJET_LIEN = 'nebule/objet/lien';
+    public const REFERENCE_NEBULE_OBJET_DESC = 'nebule/objet/description';
     public const REFERENCE_NEBULE_OBJET_DATE = 'nebule/objet/date';
     public const REFERENCE_NEBULE_OBJET_DATE_ANNEE = 'nebule/objet/date/annee';
     public const REFERENCE_NEBULE_OBJET_DATE_MOIS = 'nebule/objet/date/mois';
@@ -184,6 +185,7 @@ class References {
         self::REFERENCE_NEBULE_OBJET_PREFIX,
         self::REFERENCE_NEBULE_OBJET_SUFFIX,
         self::REFERENCE_NEBULE_OBJET_LIEN,
+        self::REFERENCE_NEBULE_OBJET_DESC,
         self::REFERENCE_NEBULE_OBJET_DATE,
         self::REFERENCE_NEBULE_OBJET_DATE_ANNEE,
         self::REFERENCE_NEBULE_OBJET_DATE_MOIS,
@@ -260,6 +262,7 @@ class References {
         self::REFERENCE_NEBULE_OBJET_PREFIX,
         self::REFERENCE_NEBULE_OBJET_SUFFIX,
         self::REFERENCE_NEBULE_OBJET_LIEN,
+        self::REFERENCE_NEBULE_OBJET_DESC,
         self::REFERENCE_NEBULE_OBJET_DATE,
         self::REFERENCE_NEBULE_OBJET_DATE_ANNEE,
         self::REFERENCE_NEBULE_OBJET_DATE_MOIS,
