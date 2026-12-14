@@ -3045,7 +3045,7 @@ function blk_parse(string $block): array {
     $bs_rs1_sig = strtok('>');
 
     // Check hash value.
-    $bs_rs1_sig_sign = strtok($bs_rs1_sig, '.');
+    $bs_rs1_sig_sign = strtok((string)$bs_rs1_sig, '.');
 
     // Check algo value.
     $bs_rs1_sig_algo = strtok('.');
