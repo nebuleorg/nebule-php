@@ -337,6 +337,12 @@ h1 {
  * @copyright Projet nebule
  * @link www.nebule.org
  */
+/**
+ * Actions spécifiques à l'application.
+ * Le code d'action local historique est désactivé (commenté) ; le traitement
+ * des actions est assuré par la classe Actions et ses sous-classes de la
+ * librairie (fichiers 75x).
+ */
 class Action extends Actions
 {
     // TODO move actions if needed.

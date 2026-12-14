@@ -41,6 +41,12 @@ class ActionsGroups extends Actions implements ActionsInterface {
 
 
     public function initialisation(): void {}
+    /**
+     * Traite les actions génériques sur les groupes.
+     * Détecte chaque action par la présence de son argument d'entrée, puis
+     * délègue à la fonction de traitement dédiée : création, suppression,
+     * synchronisation, ajout, retrait et création-ajout de membre.
+     */
     public function genericActions(): void {
         if ($this->_nebuleInstance->getHaveInput(self::CREATE)) {
             $this->_createGroup();
@@ -61,6 +67,11 @@ class ActionsGroups extends Actions implements ActionsInterface {
             $this->_addCreateMember();
         }
     }
+    /**
+     * Traite les actions spéciales sur les groupes.
+     * Aucune action spéciale : les actions sur les groupes nécessitent une
+     * entité déverrouillée et sont donc toutes génériques.
+     */
     public function specialActions(): void {}
 
 
@@ -74,6 +85,13 @@ class ActionsGroups extends Actions implements ActionsInterface {
     public function getCreateGID(): string { return $this->_createGID; }
     public function getCreateInstance(): ?Group { return $this->_createInstance; }
     public function getCreateError(): bool { return $this->_createError; }
+    /**
+     * Crée un groupe.
+     * Lit le nom dans l'argument CREATE_NAME, le contexte dans CREATE_CONTEXT,
+     * et les options groupe fermé (CREATE_CLOSED), obfuscation
+     * (CREATE_OBFUSCATED) et création d'un contenu (CREATE_WITH_CONTENT).
+     * Nécessite l'option groupée GroupCreateGroupAction.
+     */
     protected function _createGroup(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateGroupAction')) {
@@ -131,6 +149,12 @@ class ActionsGroups extends Actions implements ActionsInterface {
     protected bool $_deleteError = false;
     public function getDelete(): bool { return $this->_deleteGroup; }
     public function getDeleteError(): bool { return $this->_deleteError; }
+    /**
+     * Supprime le marqueur de groupe d'un objet.
+     * Lit l'ID du groupe dans l'argument DELETE ; retire le marqueur de groupe
+     * fermé s'il est présent.
+     * Nécessite l'option groupée GroupDeleteGroup.
+     */
     protected function _deleteGroup(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteGroup')) {
@@ -164,6 +188,13 @@ class ActionsGroups extends Actions implements ActionsInterface {
     public function getSynchro(): bool { return $this->_synchroGroup; }
     public function getSynchroNID(): string { return $this->_synchroNID; }
     public function getSynchroError(): bool { return $this->_synchroError; }
+    /**
+     * Synchronise un groupe depuis un autre serveur.
+     * Lit l'ID dans l'argument SYNCHRO_NID et l'URL du serveur dans
+     * SYNCHRO_URL.
+     * Fonction à implémenter (TODO).
+     * Nécessite l'option groupée GroupSynchronizeItem.
+     */
     protected function _synchroGroup(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeItem')) {
@@ -184,6 +215,12 @@ class ActionsGroups extends Actions implements ActionsInterface {
     protected bool $_actionAddMemberError = true;
     public function getAddMember(): string { return $this->_actionAddMember; }
     public function getAddMemberError(): bool { return $this->_actionAddMemberError; }
+    /**
+     * Ajoute un membre au groupe en cours.
+     * Lit l'ID du membre dans l'argument ADD_MEMBER et son typage dans
+     * TYPED_MEMBER ; l'obfuscation est demandée par ADD_MEMBER_OBFUSCATED.
+     * Nécessite l'option groupée GroupAddToGroup.
+     */
     protected function _addMember(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddToGroup')) {
@@ -214,6 +251,12 @@ class ActionsGroups extends Actions implements ActionsInterface {
     protected bool $_actionRemoveMemberError = false;
     public function getRemoveMember(): string { return $this->_actionRemoveMember; }
     public function getRemoveMemberError(): bool { return $this->_actionRemoveMemberError; }
+    /**
+     * Retire un membre du groupe en cours.
+     * Lit l'ID du membre dans l'argument REMOVE_MEMBER et son typage dans
+     * TYPED_MEMBER.
+     * Nécessite l'option groupée GroupAddToGroup.
+     */
     protected function _removeMember(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddToGroup')) {
@@ -243,6 +286,14 @@ class ActionsGroups extends Actions implements ActionsInterface {
     protected bool $_actionAddCreateMemberError = true;
     public function getAddCreateMember(): string { return $this->_actionAddCreateMember; }
     public function getAddCreateMemberError(): bool { return $this->_actionAddCreateMemberError; }
+    /**
+     * Crée un objet et l'ajoute comme membre du groupe en cours.
+     * Lit la description du membre dans l'argument CREATE_MEMBER, son nom,
+     * son contexte, son contenu et son typage (CREATE_MEMBER_*), et les
+     * options groupe (CREATE_MEMBER_IS_GROUP), protection
+     * (CREATE_MEMBER_PROTECTED) et obfuscation (CREATE_MEMBER_OBFUSCATED).
+     * Nécessite l'option groupée GroupAddToGroup.
+     */
     protected function _addCreateMember(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddToGroup')) {

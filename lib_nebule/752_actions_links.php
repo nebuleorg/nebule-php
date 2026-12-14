@@ -33,87 +33,62 @@ class ActionsLinks extends Actions implements ActionsInterface {
 
 
     public function initialisation(): void {}
+    /**
+     * Traite les actions génériques sur les liens et blocs de liens.
+     * Détecte chaque action par la présence de son argument d'entrée, puis
+     * délègue à la fonction de traitement dédiée : obfuscation d'un lien,
+     * synchronisation des liens d'un objet, ajout d'une propriété.
+     */
     public function genericActions(): void {
-        $this->_extractActionObfuscateLink();
-        $this->_extractActionSynchronizeObjectLinks();
-        $this->_extractActionAddProperty();
-
-        if ($this->_actionObfuscateLinkInstance !== null
-            && $this->_actionObfuscateLinkInstance != ''
-            && is_a($this->_actionObfuscateLinkInstance, 'Nebule\Library\LinkRegister')
-            && $this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
-        ) {
-            $this->_actionObfuscateLink();
+        if ($this->getHaveInput(self::OBFUSCATE)) {
+            $this->_obfuscateLink();
         }
-        if ($this->_actionSynchronizeObjectLinksInstance != '') {
-            $this->_actionSynchronizeObjectLinks();
+        if ($this->getHaveInput(self::SYNCHRONIZE)) {
+            $this->_synchronizeObjectLinks();
         }
-        if ($this->_actionAddProperty != '') {
-            $this->_actionAddProperty();
+        if ($this->getHaveInput(self::ADD_PROPERTY)) {
+            $this->_addProperty();
         }
     }
+    /**
+     * Traite les actions spéciales sur les liens.
+     * Nécessite l'option groupée GroupUploadLink ou une entité déverrouillée.
+     * Détecte et traite la signature de liens (arguments SIGN1 à SIGN3), le
+     * téléchargement d'un lien pré-signé (UPLOAD_SIGNED) et d'un fichier de
+     * liens pré-signés (UPLOAD_FILE_LINKS).
+     */
     public function specialActions(): void {
         // Vérifie que l'action de chargement de lien soit permise.
         if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadLink')
             || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
         ) {
-            if ($this->_nebuleInstance->getHaveInput(self::SIGN1)) {
-                $this->_actionSignLinkNew($this::SIGN1, $this::SIGN1_OBFUSCATE);
+            // Liens à signer.
+            if ($this->getHaveInput(self::SIGN1)) {
+                $this->_actionSignLinkNew(self::SIGN1, self::SIGN1_OBFUSCATE);
             }
-            if ($this->_nebuleInstance->getHaveInput(self::SIGN2)) {
-                $this->_actionSignLinkNew($this::SIGN2, $this::SIGN2_OBFUSCATE);
+            if ($this->getHaveInput(self::SIGN2)) {
+                $this->_actionSignLinkNew(self::SIGN2, self::SIGN2_OBFUSCATE);
             }
-            if ($this->_nebuleInstance->getHaveInput(self::SIGN3)) {
-                $this->_actionSignLinkNew($this::SIGN3, $this::SIGN3_OBFUSCATE);
+            if ($this->getHaveInput(self::SIGN3)) {
+                $this->_actionSignLinkNew(self::SIGN3, self::SIGN3_OBFUSCATE);
             }
 
-
-            // Extrait les actions.
-            //$this->_extractActionSignLink1();
-            //$this->_extractActionSignLink2();
-            //$this->_extractActionSignLink3();
-            $this->_extractActionUploadLink();
-            $this->_extractActionUploadFileLinks();
-        }
-
-        if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadLink')
-            && ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
-                || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
-                || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
-            )
-        ) {
-            // Lien à signer 1.
-            /*if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
-                && $this->_actionSignLinkInstance1 != ''
-            )
-                $this->_actionSignLink($this->_actionSignLinkInstance1, $this->_actionSignLinkInstance1Obfuscate);
-
-            // Lien à signer 2.
-            if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
-                && is_a($this->_actionSignLinkInstance2, 'Nebule\Library\LinkRegister')
-            )
-                $this->_actionSignLink($this->_actionSignLinkInstance2, $this->_actionSignLinkInstance2Obfuscate);
-
-            // Lien à signer 3.
-            if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
-                && is_a($this->_actionSignLinkInstance3, 'Nebule\Library\LinkRegister')
-            )
-                $this->_actionSignLink($this->_actionSignLinkInstance3, $this->_actionSignLinkInstance3Obfuscate);*/
-
-            // Liens pré-signés.
-            if ($this->_actionUploadLinkInstance !== null
-                && is_a($this->_actionUploadLinkInstance, 'Nebule\Library\LinkRegister')
-            ) {
-                $this->_actionUploadLink_DISABLED($this->_actionUploadLinkInstance);
+            // Lien pré-signé.
+            if ($this->getHaveInput(self::UPLOAD_SIGNED)) {
+                $this->_uploadLink();
             }
 
             // Fichier de liens pré-signés.
-            if ($this->_actionUploadFileLinks) {
-                $this->_actionUploadFileLinks();
+            if (isset($_FILES[self::UPLOAD_FILE_LINKS])) {
+                $this->_uploadFileLinks();
             }
         }
     }
 
+    /**
+     * Écrit un lien pré-signé téléchargé.
+     * Fonction désactivée en attente de refactoring : le corps est commenté.
+     */
     protected function _actionUploadLink_DISABLED(LinkRegister $link): void
     {
         /*if (!$link->getValid()
@@ -149,22 +124,28 @@ class ActionsLinks extends Actions implements ActionsInterface {
 
 
     protected ?BlocLink $_actionObfuscateLinkInstance = null;
-    protected function _extractActionObfuscateLink(): void
+    /**
+     * Obfusque un lien signé.
+     * Lit l'ID du bloc de lien dans l'argument OBFUSCATE et dissimule le lien
+     * s'il est valide et signé. Nécessite l'option groupée GroupObfuscateLink
+     * et l'option permitObfuscatedLink.
+     * Le traitement est partiellement désactivé (FIXME).
+     */
+    protected function _obfuscateLink(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupObfuscateLink')) {
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupObfuscateLink')
+            || !$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+        ) {
             return;
         }
 
         $arg = $this->getFilterInput(self::OBFUSCATE);
-
-        if ($arg != '') {
-            $this->_actionObfuscateLinkInstance = $this->_cacheInstance->newBlockLink($arg);
+        if ($arg == '') {
+            return;
         }
-    }
-    protected function _actionObfuscateLink(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+
+        $this->_actionObfuscateLinkInstance = $this->_cacheInstance->newBlockLink($arg);
         if ($this->_actionObfuscateLinkInstance === null
             || !$this->_actionObfuscateLinkInstance->getValid()
             || !$this->_actionObfuscateLinkInstance->getSigned() // FIXME
@@ -207,6 +188,17 @@ class ActionsLinks extends Actions implements ActionsInterface {
                 $blockLinkInstance->write();
         }
     }*/
+    /**
+     * Signe un lien à partir de sa forme texte.
+     * Si l'entité est déverrouillée, le lien est recréé et signé par l'entité
+     * fantôme, avec obfuscation possible via l'argument $sign_obfuscate ;
+     * sinon le lien n'est écrit que s'il est déjà signé et que les droits
+     * permitPublicUploadLink ou permitPublicUploadCodeAuthoritiesLink le
+     * permettent.
+     *
+     * @param string $sign          Nom de l'argument portant le lien à signer.
+     * @param string $sign_obfuscate Nom de l'argument de demande d'obfuscation.
+     */
     protected function _actionSignLinkNew(string $sign, string $sign_obfuscate): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $link = $this->getFilterInput($sign);
@@ -266,37 +258,53 @@ class ActionsLinks extends Actions implements ActionsInterface {
     }*/
 
     protected ?BlocLink $_actionUploadLinkInstance = null;
-    protected function _extractActionUploadLink(): void
+    /**
+     * Télécharge un lien pré-signé.
+     * Lit le lien dans l'argument UPLOAD_SIGNED, vérifie sa validité, sa
+     * signature et le droit du signataire, puis le transmet à l'écriture.
+     * Nécessite l'option groupée GroupUploadLink et un des droits
+     * permitPublicUploadLink, permitPublicUploadCodeAuthoritiesLink ou une
+     * entité déverrouillée.
+     */
+    protected function _uploadLink(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadLink')
-            && ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadLink')
+            || !($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
                 || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
                 || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
             )
         ) {
-            $arg = $this->getFilterInput(self::UPLOAD_SIGNED);
+            return;
+        }
 
-            $permitNotCodeMaster = false;
-            if ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
-                || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
-            ) {
-                $permitNotCodeMaster = true;
-            }
+        $arg = $this->getFilterInput(self::UPLOAD_SIGNED);
+        if ($arg == '') {
+            return;
+        }
 
-            if ($arg != '') {
-                $instance = $this->_cacheInstance->newBlockLink($arg);
-                if ($instance->getValid()
-                    && $instance->getSigned()
-                    && ($instance->getSignersEID() == $this->_authoritiesInstance->getCodeAuthoritiesEID()
-                        || $permitNotCodeMaster
-                    )
-                ) {
-                    $this->_actionUploadLinkInstance = $instance;
-                }
-                unset($instance);
+        $permitNotCodeMaster = false;
+        if ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
+            || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
+        ) {
+            $permitNotCodeMaster = true;
+        }
+
+        $instance = $this->_cacheInstance->newBlockLink($arg);
+        if ($instance->getValid()
+            && $instance->getSigned()
+            && ($instance->getSignersEID() == $this->_authoritiesInstance->getCodeAuthoritiesEID()
+                || $permitNotCodeMaster
+            )
+        ) {
+            $this->_actionUploadLinkInstance = $instance;
+
+            // Lien pré-signé.
+            if (is_a($this->_actionUploadLinkInstance, 'Nebule\\Library\\LinkRegister')) {
+                $this->_actionUploadLink_DISABLED($this->_actionUploadLinkInstance);
             }
         }
+        unset($instance);
     }
 
     /*protected ?BlocLink $_actionObfuscateLinkInstance = null;
@@ -334,51 +342,65 @@ class ActionsLinks extends Actions implements ActionsInterface {
     {
         return $this->_actionUploadFileLinks;
     }
-    protected function _extractActionUploadFileLinks(): void
+    /**
+     * Télécharge un fichier de liens pré-signés.
+     * Vérifie les droits, la présence et la taille du fichier, sauvegarde ses
+     * métadonnées, puis délègue l'écriture des liens à _writeUploadFileLinks().
+     * Nécessite l'option groupée GroupUploadFileLinks et un des droits
+     * permitPublicUploadLink, permitPublicUploadCodeAuthoritiesLink ou une
+     * entité déverrouillée.
+     */
+    protected function _uploadFileLinks(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadFileLinks')
-            && ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadFileLinks')
+            || !($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
                 || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
                 || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
             )
         ) {
-            // Lit le contenu de la variable _FILE si un fichier est téléchargé.
-            if (isset($_FILES[self::UPLOAD_FILE_LINKS]['error'])
-                && $_FILES[self::UPLOAD_FILE_LINKS]['error'] == UPLOAD_ERR_OK
-                && trim($_FILES[self::UPLOAD_FILE_LINKS]['name']) != ''
-            ) {
-                // Extraction des méta données du fichier.
-                $upname = mb_convert_encoding(strtok(trim((string)htmlspecialchars($_FILES[self::UPLOAD_FILE_LINKS]['name'])), "\n"), 'UTF-8');
-                $upsize = $_FILES[self::UPLOAD_FILE_LINKS]['size'];
-                $uppath = $_FILES[self::UPLOAD_FILE_LINKS]['tmp_name'];
-
-                // Si le fichier est bien téléchargé.
-                if (file_exists($uppath)) {
-                    // Si le fichier n'est pas trop gros.
-                    if ($upsize <= $this->_configurationInstance->getOptionUntyped('ioReadMaxData')) {
-                        // Ecriture des variables.
-                        $this->_actionUploadFileLinks = true;
-                        $this->_actionUploadFileLinksName = $upname;
-                        $this->_actionUploadFileLinksSize = $upsize;
-                        $this->_actionUploadFileLinksPath = $uppath;
-                    } else {
-                        $this->_metrologyInstance->addLog('action _extractActionUploadFileLinks File size too big', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
-                        $this->_actionUploadFileLinksError = true;
-                        $this->_actionUploadFileLinksErrorMessage = 'File size too big';
-                    }
-                } else {
-                    $this->_metrologyInstance->addLog('action _extractActionUploadFileLinks File upload error', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
-                    $this->_actionUploadFileLinksError = true;
-                    $this->_actionUploadFileLinksErrorMessage = 'File upload error';
-                }
-            }
+            return;
         }
+
+        // Extrait les méta données du fichier téléchargé.
+        if (!isset($_FILES[self::UPLOAD_FILE_LINKS]['error'])
+            || $_FILES[self::UPLOAD_FILE_LINKS]['error'] != UPLOAD_ERR_OK
+            || trim($_FILES[self::UPLOAD_FILE_LINKS]['name']) == ''
+        ) {
+            return;
+        }
+        $upname = mb_convert_encoding(strtok(trim((string)htmlspecialchars($_FILES[self::UPLOAD_FILE_LINKS]['name'])), "\n"), 'UTF-8');
+        $upsize = $_FILES[self::UPLOAD_FILE_LINKS]['size'];
+        $uppath = $_FILES[self::UPLOAD_FILE_LINKS]['tmp_name'];
+
+        // Si le fichier est bien téléchargé.
+        if (!file_exists($uppath)) {
+            $this->_metrologyInstance->addLog('action _uploadFileLinks File upload error', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionUploadFileLinksError = true;
+            $this->_actionUploadFileLinksErrorMessage = 'File upload error';
+            return;
+        }
+        // Si le fichier n'est pas trop gros.
+        if ($upsize > $this->_configurationInstance->getOptionUntyped('ioReadMaxData')) {
+            $this->_metrologyInstance->addLog('action _uploadFileLinks File size too big', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionUploadFileLinksError = true;
+            $this->_actionUploadFileLinksErrorMessage = 'File size too big';
+            return;
+        }
+
+        // Ecriture des variables.
+        $this->_actionUploadFileLinks = true;
+        $this->_actionUploadFileLinksName = $upname;
+        $this->_actionUploadFileLinksSize = $upsize;
+        $this->_actionUploadFileLinksPath = $uppath;
+
+        $this->_writeUploadFileLinks();
     }
+
     /**
      * Transfert un fichier de liens pré-signés et les ajoute.
      *
-     * Cette fonction est appelée par la fonction specialActions().
+     * Cette fonction est appelée par la fonction _uploadFileLinks().
      * Elle est utilisée par l'application upload et le module module_upload de l'application sylabe.
      * Le fonctionnement est identique dans ces deux usages même si l'affichage ne le montre pas.
      *
@@ -406,10 +428,8 @@ class ActionsLinks extends Actions implements ActionsInterface {
      *
      * @return void
      */
-    protected function _actionUploadFileLinks(): void
+    protected function _writeUploadFileLinks(): void
     {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-
         // Ecrit les liens correctement signés.
         $updata = file($this->_actionUploadFileLinksPath);
         $nbLinks = 0; // FIXME unused
@@ -452,7 +472,13 @@ class ActionsLinks extends Actions implements ActionsInterface {
     {
         return $this->_actionSynchronizeObjectLinksInstance;
     }
-    protected function _extractActionSynchronizeObjectLinks(): void
+    /**
+     * Synchronise les liens d'un objet.
+     * Lit l'ID de l'objet dans l'argument SYNCHRONIZE ; si l'ID est valide,
+     * synchronise les liens de l'objet.
+     * Nécessite l'option groupée GroupSynchronizeObjectLinks.
+     */
+    protected function _synchronizeObjectLinks(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObjectLinks')) {
@@ -461,13 +487,10 @@ class ActionsLinks extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::SYNCHRONIZE, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionSynchronizeObjectLinksInstance = $this->_cacheInstance->newNodeByType($arg);
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionSynchronizeObjectLinks(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionSynchronizeObjectLinksInstance = $this->_cacheInstance->newNodeByType($arg);
 
         echo $this->_displayInstance->convertInlineIconFace('DEFAULT_ICON_SYNLNK') . $this->_displayInstance->convertInlineObjectColor($this->_actionSynchronizeObjectLinksInstance);
 
@@ -490,7 +513,16 @@ class ActionsLinks extends Actions implements ActionsInterface {
     {
         return $this->_actionAddPropertyErrorMessage;
     }
-    protected function _extractActionAddProperty(): void
+    /**
+     * Ajoute une propriété à l'objet en cours.
+     * Lit la propriété dans l'argument ADD_PROPERTY, l'objet concerné dans
+     * ADD_PROPERTY_OBJECT (objet en cours si absent) et sa valeur dans
+     * ADD_PROPERTY_VALUE. Crée si besoin les objets textes de la propriété et
+     * de la valeur, puis écrit le lien l>objet>valeur>propriété signé par
+     * l'entité fantôme.
+     * Nécessite l'option groupée GroupAddProperty.
+     */
+    protected function _addProperty(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddProperty')) {
@@ -498,42 +530,36 @@ class ActionsLinks extends Actions implements ActionsInterface {
         }
 
         $argAdd = $this->getFilterInput(self::ADD_PROPERTY, FILTER_FLAG_ENCODE_LOW);
-
-        if ($argAdd != '') {
-            $this->_actionAddProperty = $argAdd;
+        if ($argAdd == '') {
+            return;
         }
+        $this->_actionAddProperty = $argAdd;
 
         // Si on crée une nouvelle propriété.
-        if ($this->_actionAddProperty != '') {
-            $argObj = $this->getFilterInput(self::ADD_PROPERTY_OBJECT, FILTER_FLAG_ENCODE_LOW);
-            $argVal = $this->getFilterInput(self::ADD_PROPERTY_VALUE);
-            $argPrt = filter_has_var(INPUT_POST, self::ADD_PROPERTY_PROTECTED);
-            $argObf = filter_has_var(INPUT_POST, self::ADD_PROPERTY_OBFUSCATED);
+        $argObj = $this->getFilterInput(self::ADD_PROPERTY_OBJECT, FILTER_FLAG_ENCODE_LOW);
+        $argVal = $this->getFilterInput(self::ADD_PROPERTY_VALUE);
+        $argPrt = filter_has_var(INPUT_POST, self::ADD_PROPERTY_PROTECTED);
+        $argObf = filter_has_var(INPUT_POST, self::ADD_PROPERTY_OBFUSCATED);
 
-            // Sauvegarde les valeurs.
-            if ($argVal != '') {
-                if ($argObj == '') {
-                    $this->_actionAddPropertyObject = $this->_nebuleInstance->getCurrentObjectOID();
-                } else {
-                    $this->_actionAddPropertyObject = $argObj;
-                }
-                $this->_actionAddPropertyValue = $argVal;
-                if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
-                    $this->_actionAddPropertyProtected = $argPrt;
-                }
-                if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
-                    $this->_actionAddPropertyObfuscateLinks = $argObf;
-                }
+        // Sauvegarde les valeurs.
+        if ($argVal != '') {
+            if ($argObj == '') {
+                $this->_actionAddPropertyObject = $this->_nebuleInstance->getCurrentObjectOID();
             } else {
-                $this->_metrologyInstance->addLog('action _extractActionAddProperty null value', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
-                $this->_actionAddPropertyError = true;
-                $this->_actionAddPropertyErrorMessage = 'Valeur vide.';
+                $this->_actionAddPropertyObject = $argObj;
             }
+            $this->_actionAddPropertyValue = $argVal;
+            if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
+                $this->_actionAddPropertyProtected = $argPrt;
+            }
+            if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
+                $this->_actionAddPropertyObfuscateLinks = $argObf;
+            }
+        } else {
+            $this->_metrologyInstance->addLog('action _addProperty null value', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionAddPropertyError = true;
+            $this->_actionAddPropertyErrorMessage = 'Valeur vide.';
         }
-    }
-    protected function _actionAddProperty(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $prop = $this->_actionAddProperty;
         $propID = $this->getNidFromData($prop);

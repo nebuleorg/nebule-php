@@ -275,6 +275,11 @@ h1 {
 
 
 
+/**
+ * Actions spécifiques à l'application.
+ * Aucune action locale : le traitement des actions est hérité de la classe
+ * Actions et de ses sous-classes de la librairie (fichiers 75x).
+ */
 class Action extends Actions {}
 
 class Translate extends Translates {}

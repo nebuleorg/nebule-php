@@ -35,67 +35,59 @@ class ActionsObjects extends Actions implements ActionsInterface {
     const UPLOAD_TEXT_TYPE = 'action_object_upload_text_type';
     const UPLOAD_TEXT_PROTECT = 'action_object_upload_text_protect';
     const UPLOAD_TEXT_OBFUSCATED = 'action_object_upload_text_obf';
+    const WRITE_DESCRIPTION = 'action_object_write_description';
+    const WRITE_DESCRIPTION_TEXT = 'action_object_write_description_text';
+    const WRITE_DESCRIPTION_GROUP = 'action_object_write_description_group';
 
 
 
     public function initialisation(): void {}
+    /**
+     * Traite les actions génériques sur les objets.
+     * Détecte chaque action par la présence de son argument d'entrée, puis
+     * délègue à la fonction de traitement dédiée qui vérifie les droits et
+     * la validité des valeurs.
+     */
     public function genericActions(): void {
-        if ($this->_nebuleInstance->getHaveInput(self::UPLOAD_FILE)) {
+        if ($this->getHaveInput(self::UPLOAD_FILE)) {
             $this->_uploadFile();
         }
-
-
-
-        // FIXME
-        $this->_extractActionDeleteObject();
-        $this->_extractActionProtectObject();
-        $this->_extractActionUnprotectObject();
-        $this->_extractActionShareProtectObjectToEntity();
-        $this->_extractActionShareProtectObjectToGroupOpened();
-        $this->_extractActionShareProtectObjectToGroupClosed();
-        $this->_extractActionCancelShareProtectObjectToEntity();
-        $this->_extractActionSynchronizeObject();
-        //$this->_extractActionUploadFile();
-        $this->_extractActionUploadText();
-
-        if ($this->_actionDeleteObject
-            && is_a($this->_actionDeleteObjectInstance, 'Nebule\Library\Node')
-        ) {
-            $this->_actionDeleteObject();
+        if ($this->getHaveInput(self::DELETE)) {
+            $this->_deleteObject();
         }
-
-        if ($this->_actionProtectObjectInstance != ''
-            && is_a($this->_actionProtectObjectInstance, 'Nebule\Library\Node')
-        ) {
-            $this->_actionProtectObject();
+        if ($this->getHaveInput(self::PROTECT)) {
+            $this->_protectObject();
         }
-        if ($this->_actionUnprotectObjectInstance != ''
-            && is_a($this->_actionUnprotectObjectInstance, 'Nebule\Library\Node')
-        ) {
-            $this->_actionUnprotectObject();
+        if ($this->getHaveInput(self::UNPROTECT)) {
+            $this->_unprotectObject();
         }
-        if ($this->_actionShareProtectObjectToEntity != '') {
-            $this->_actionShareProtectObjectToEntity();
+        if ($this->getHaveInput(self::SHARE_PROTECT_TO_ENTITY)) {
+            $this->_shareProtectObjectToEntity();
         }
-        if ($this->_actionShareProtectObjectToGroupOpened != '') {
-            $this->_actionShareProtectObjectToGroupOpened();
+        if ($this->getHaveInput(self::SHARE_PROTECT_TO_GROUP_OPENED)) {
+            $this->_shareProtectObjectToGroupOpened();
         }
-        if ($this->_actionShareProtectObjectToGroupClosed != '') {
-            $this->_actionShareProtectObjectToGroupClosed();
+        if ($this->getHaveInput(self::SHARE_PROTECT_TO_GROUP_CLOSED)) {
+            $this->_shareProtectObjectToGroupClosed();
         }
-        if ($this->_actionCancelShareProtectObjectToEntity != '') {
-            $this->_actionCancelShareProtectObjectToEntity();
+        if ($this->getHaveInput(self::CANCEL_SHARE_PROTECT_TO_ENTITY)) {
+            $this->_cancelShareProtectObjectToEntity();
         }
-
-        if ($this->_actionSynchronizeObjectInstance != '') {
-            $this->_actionSynchronizeObject();
+        if ($this->getHaveInput(self::SYNCHRONIZE)) {
+            $this->_synchronizeObject();
         }
-        //if ($this->_uploadFile)
-        //    $this->_actionUploadFile();
-        if ($this->_actionUploadText) {
-            $this->_actionUploadText();
+        if ($this->getHaveInput(self::UPLOAD_TEXT)) {
+            $this->_uploadText();
+        }
+        if ($this->getHaveInput(self::WRITE_DESCRIPTION)) {
+            $this->_writeDescription();
         }
     }
+    /**
+     * Traite les actions spéciales sur les objets.
+     * Aucune action spéciale : les actions sur les objets nécessitent une
+     * entité déverrouillée et sont donc toutes génériques.
+     */
     public function specialActions(): void {}
 
 
@@ -107,37 +99,39 @@ class ActionsObjects extends Actions implements ActionsInterface {
     protected bool $_actionDeleteObjectObfuscate = false;
     public function getDeleteObject(): bool { return $this->_actionDeleteObject; }
     public function getDeleteObjectID(): string { return $this->_actionDeleteObjectID; }
-    protected function _extractActionDeleteObject(): void {
+    /**
+     * Supprime un objet.
+     * Lit l'ID de l'objet dans l'argument DELETE, l'option de force dans
+     * DELETE_FORCE et l'option d'obfuscation dans DELETE_OBFUSCATE.
+     * Nécessite l'option groupée GroupDeleteObject.
+     */
+    protected function _deleteObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteObject')) {
             return;
         }
 
         $argObject = $this->getFilterInput(self::DELETE, FILTER_FLAG_ENCODE_LOW);
-        $argForce = filter_has_var(INPUT_GET, self::DELETE_FORCE);
-        $argObfuscate = filter_has_var(INPUT_GET, self::DELETE_OBFUSCATE);
 
         // Extraction de l'objet à supprimer.
-        if (Node::checkNID($argObject)) {
-            $this->_actionDeleteObjectID = $argObject;
-            $this->_actionDeleteObjectInstance = $this->_cacheInstance->newNodeByType($argObject);
-            $this->_actionDeleteObject = true;
+        if (!Node::checkNID($argObject)) {
+            return;
         }
+        $this->_actionDeleteObjectID = $argObject;
+        $this->_actionDeleteObjectInstance = $this->_cacheInstance->newNodeByType($argObject);
+        $this->_actionDeleteObject = true;
 
         // Extraction si la suppression doit être forcée.
-        if ($argForce) {
+        if (filter_has_var(INPUT_GET, self::DELETE_FORCE)) {
             $this->_actionDeleteObjectForce = true;
         }
 
         // Extraction si la suppression doit être cachée.
-        if ($argObfuscate
+        if (filter_has_var(INPUT_GET, self::DELETE_OBFUSCATE)
             && $this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
         ) {
             $this->_actionDeleteObjectObfuscate = true;
         }
-    }
-    protected function _actionDeleteObject(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         // Suppression de l'objet.
         if ($this->_actionDeleteObjectForce) {
@@ -148,7 +142,12 @@ class ActionsObjects extends Actions implements ActionsInterface {
     }
 
     protected ?Node $_actionProtectObjectInstance = null;
-    protected function _extractActionProtectObject(): void {
+    /**
+     * Protège un objet.
+     * Lit l'ID de l'objet dans l'argument PROTECT.
+     * Nécessite l'option groupée GroupProtectObject.
+     */
+    protected function _protectObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupProtectObject')) {
             return;
@@ -156,19 +155,22 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::PROTECT, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionProtectObjectInstance = $this->_cacheInstance->newNodeByType($arg);
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionProtectObject(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionProtectObjectInstance = $this->_cacheInstance->newNodeByType($arg);
 
         // Demande de protection de l'objet.
         $this->_actionProtectObjectInstance->setProtected();
     }
 
     protected ?Node $_actionUnprotectObjectInstance = null;
-    protected function _extractActionUnprotectObject(): void {
+    /**
+     * Retire la protection d'un objet.
+     * Lit l'ID de l'objet dans l'argument UNPROTECT.
+     * Nécessite l'option groupée GroupUnprotectObject.
+     */
+    protected function _unprotectObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUnprotectObject')) {
             return;
@@ -176,19 +178,22 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::UNPROTECT, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionUnprotectObjectInstance = $this->_cacheInstance->newNodeByType($arg);
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionUnprotectObject(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionUnprotectObjectInstance = $this->_cacheInstance->newNodeByType($arg);
 
-        // Demande de protection de l'objet.
+        // Demande de suppression de la protection de l'objet.
         $this->_actionUnprotectObjectInstance->setUnprotected();
     }
 
     protected string $_actionShareProtectObjectToEntity = '';
-    protected function _extractActionShareProtectObjectToEntity(): void {
+    /**
+     * Partage la protection de l'objet en cours vers une entité.
+     * Lit l'ID de l'entité dans l'argument SHARE_PROTECT_TO_ENTITY.
+     * Nécessite l'option groupée GroupShareProtectObjectToEntity.
+     */
+    protected function _shareProtectObjectToEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToEntity')) {
             return;
@@ -196,19 +201,23 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::SHARE_PROTECT_TO_ENTITY, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionShareProtectObjectToEntity = $arg;
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionShareProtectObjectToEntity(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionShareProtectObjectToEntity = $arg;
 
-        // Demande de protection de l'objet.
+        // Demande de partage de la protection de l'objet.
         $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($this->_actionShareProtectObjectToEntity);
     }
 
     protected string $_actionShareProtectObjectToGroupOpened = '';
-    protected function _extractActionShareProtectObjectToGroupOpened(): void {
+    /**
+     * Partage la protection de l'objet en cours vers les membres d'un groupe
+     * ouvert.
+     * Lit l'ID du groupe dans l'argument SHARE_PROTECT_TO_GROUP_OPENED.
+     * Nécessite l'option groupée GroupShareProtectObjectToGroupOpened.
+     */
+    protected function _shareProtectObjectToGroupOpened(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToGroupOpened')) {
             return;
@@ -216,14 +225,12 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::SHARE_PROTECT_TO_GROUP_OPENED, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionShareProtectObjectToGroupOpened = $arg;
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionShareProtectObjectToGroupOpened(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionShareProtectObjectToGroupOpened = $arg;
 
-        // Demande de protection de l'objet.
+        // Demande de partage de la protection de l'objet.
         $group = $this->_cacheInstance->newGroup($this->_actionShareProtectObjectToGroupOpened);
         foreach ($group->getListMembersID('myself') as $id) {
             $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($id);
@@ -232,7 +239,13 @@ class ActionsObjects extends Actions implements ActionsInterface {
     }
 
     protected string $_actionShareProtectObjectToGroupClosed = '';
-    protected function _extractActionShareProtectObjectToGroupClosed(): void {
+    /**
+     * Partage la protection de l'objet en cours vers les membres d'un groupe
+     * fermé.
+     * Lit l'ID du groupe dans l'argument SHARE_PROTECT_TO_GROUP_CLOSED.
+     * Nécessite l'option groupée GroupShareProtectObjectToGroupClosed.
+     */
+    protected function _shareProtectObjectToGroupClosed(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupShareProtectObjectToGroupClosed')) {
             return;
@@ -240,14 +253,12 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::SHARE_PROTECT_TO_GROUP_CLOSED, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionShareProtectObjectToGroupClosed = $arg;
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionShareProtectObjectToGroupClosed(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionShareProtectObjectToGroupClosed = $arg;
 
-        // Demande de protection de l'objet.
+        // Demande de partage de la protection de l'objet.
         $group = $this->_cacheInstance->newGroup($this->_actionShareProtectObjectToGroupClosed);
         foreach ($group->getListMembersID('myself') as $id) {
             $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($id);
@@ -256,7 +267,12 @@ class ActionsObjects extends Actions implements ActionsInterface {
     }
 
     protected string $_actionCancelShareProtectObjectToEntity = '';
-    protected function _extractActionCancelShareProtectObjectToEntity(): void {
+    /**
+     * Annule le partage de la protection de l'objet en cours vers une entité.
+     * Lit l'ID de l'entité dans l'argument CANCEL_SHARE_PROTECT_TO_ENTITY.
+     * Nécessite l'option groupée GroupCancelShareProtectObjectToEntity.
+     */
+    protected function _cancelShareProtectObjectToEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCancelShareProtectObjectToEntity')) {
             return;
@@ -264,20 +280,24 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::CANCEL_SHARE_PROTECT_TO_ENTITY, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionCancelShareProtectObjectToEntity = $arg;
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionCancelShareProtectObjectToEntity(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionCancelShareProtectObjectToEntity = $arg;
 
-        // Demande d'annulation de protection de l'objet.
+        // Demande d'annulation de partage de la protection de l'objet.
         $this->_nebuleInstance->getCurrentObjectInstance()->cancelShareProtectionTo($this->_actionCancelShareProtectObjectToEntity);
     }
 
     protected ?Node $_actionSynchronizeObjectInstance = null;
     public function getSynchronizeObjectInstance(): ?Node { return $this->_actionSynchronizeObjectInstance; }
-    protected function _extractActionSynchronizeObject(): void {
+    /**
+     * Synchronise un objet depuis un autre serveur.
+     * Lit l'ID de l'objet dans l'argument SYNCHRONIZE ; si l'ID est valide,
+     * synchronise l'objet.
+     * Nécessite l'option groupée GroupSynchronizeObject.
+     */
+    protected function _synchronizeObject(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObject')) {
             return;
@@ -285,12 +305,10 @@ class ActionsObjects extends Actions implements ActionsInterface {
 
         $arg = $this->getFilterInput(self::SYNCHRONIZE, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionSynchronizeObjectInstance = $this->_cacheInstance->newNodeByType($arg);
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionSynchronizeObject(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionSynchronizeObjectInstance = $this->_cacheInstance->newNodeByType($arg);
 
         echo $this->_displayInstance->convertInlineIconFace('DEFAULT_ICON_SYNOBJ') . $this->_displayInstance->convertInlineObjectColor($this->_actionSynchronizeObjectInstance);
 
@@ -318,6 +336,15 @@ class ActionsObjects extends Actions implements ActionsInterface {
     public function getUploadObjectID(): string { return $this->_uploadFileID; }
     public function getUploadObjectError(): bool { return $this->_uploadFileError; }
     public function getUploadObjectErrorMessage(): string { return $this->_uploadFileErrorMessage; }
+    /**
+     * Retourne le type mime d'un fichier à partir de son extension, en
+     * lisant le fichier système /etc/mime.types.
+     * Retourne 'application/octet-stream' si le type ne peut pas être
+     * déterminé.
+     *
+     * @param string $f Nom du fichier avec son extension.
+     * @return string Type mime.
+     */
     protected function _getFilenameTypeMime(string $f): string {
         $m = '/etc/mime.types';
         $e = substr(strrchr($f, '.'), 1);
@@ -338,6 +365,16 @@ class ActionsObjects extends Actions implements ActionsInterface {
         }
         return 'application/octet-stream';
     }
+    /**
+     * Télécharge un fichier et le nebulise.
+     * Extrait le fichier de la variable _FILES et ses métadonnées (nom,
+     * extension, type mime, taille), ainsi que les options de mise à jour
+     * (UPLOAD_FILE_UPDATE), de protection (UPLOAD_FILE_PROTECT), d'obfuscation
+     * (UPLOAD_FILE_OBFUSCATED) et de groupe (UPLOAD_FILE_GROUP).
+     * Crée l'objet et ses liens de type, nom et suffix, puis, selon les
+     * options, le lien de mise à jour de l'objet en cours et l'ajout au groupe.
+     * Nécessite l'option groupée GroupUploadFile.
+     */
     protected function _uploadFile(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadFile')) {
@@ -476,50 +513,51 @@ class ActionsObjects extends Actions implements ActionsInterface {
     public function getUploadTextID(): string { return $this->_actionUploadTextID; }
     public function getUploadTextError(): bool { return $this->_actionUploadTextError; }
     public function getUploadTextErrorMessage(): string { return $this->_actionUploadTextErrorMessage; }
-    protected function _extractActionUploadText(): void {
+    /**
+     * Télécharge un texte et le nebulise.
+     * Lit le texte dans l'argument UPLOAD_TEXT, son nom dans
+     * UPLOAD_TEXT_NAME, son type mime dans UPLOAD_TEXT_TYPE, et les options
+     * de protection (UPLOAD_TEXT_PROTECT) et d'obfuscation des liens
+     * (UPLOAD_TEXT_OBFUSCATED).
+     * Crée l'objet texte et ses liens de type et de nom.
+     * Nécessite l'option groupée GroupUploadText.
+     */
+    protected function _uploadText(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadText')) {
             return;
         }
 
-        $arg = filter_has_var(INPUT_POST, self::UPLOAD_TEXT);
-
-        // Extraction du lien et stockage pour traitement.
-        if ($arg !== false) {
-            $argText = $this->getFilterInput(self::UPLOAD_TEXT, FILTER_FLAG_NO_ENCODE_QUOTES);
-            $argName = $this->getFilterInput(self::UPLOAD_TEXT_NAME, FILTER_FLAG_NO_ENCODE_QUOTES);
-            $argType = $this->getFilterInput(self::UPLOAD_TEXT_TYPE, FILTER_FLAG_NO_ENCODE_QUOTES);
-
-            // Extrait les options de téléchargement.
-            $argPrt = filter_has_var(INPUT_POST, self::UPLOAD_TEXT_PROTECT);
-            $argObf = filter_has_var(INPUT_POST, self::UPLOAD_TEXT_OBFUSCATED);
-
-            if (strlen($argText) != 0) {
-                $this->_actionUploadText = true;
-                $this->_actionUploadTextContent = $argText;
-                $this->_actionUploadTextName = $argName;
-                if ($argType != '') {
-                    $this->_actionUploadTextType = $argType;
-                } else {
-                    $this->_actionUploadTextType = References::REFERENCE_OBJECT_TEXT;
-                }
-
-                if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
-                    $this->_actionUploadTextProtect = $argPrt;
-                }
-                if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
-                    $this->_actionUploadTextObfuscateLinks = $argObf;
-                }
-            }
+        $argText = $this->getFilterInput(self::UPLOAD_TEXT, FILTER_FLAG_NO_ENCODE_QUOTES);
+        if ($argText === '') {
+            return;
         }
-    }
-    protected function _actionUploadText(): void {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+
+        // Extraction du texte et des options de téléchargement.
+        $this->_actionUploadText = true;
+        $this->_actionUploadTextContent = $argText;
+        $this->_actionUploadTextName = $this->getFilterInput(self::UPLOAD_TEXT_NAME, FILTER_FLAG_NO_ENCODE_QUOTES);
+        $argType = $this->getFilterInput(self::UPLOAD_TEXT_TYPE, FILTER_FLAG_NO_ENCODE_QUOTES);
+        if ($argType != '') {
+            $this->_actionUploadTextType = $argType;
+        } else {
+            $this->_actionUploadTextType = References::REFERENCE_OBJECT_TEXT;
+        }
+        if ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')
+            && filter_has_var(INPUT_POST, self::UPLOAD_TEXT_PROTECT)
+        ) {
+            $this->_actionUploadTextProtect = true;
+        }
+        if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+            && filter_has_var(INPUT_POST, self::UPLOAD_TEXT_OBFUSCATED)
+        ) {
+            $this->_actionUploadTextObfuscateLinks = true;
+        }
 
         // Crée l'instance de l'objet.
         $instance = new Node($this->_nebuleInstance, '0', $this->_actionUploadTextContent, $this->_actionUploadTextProtect);
         if ($instance === false) {
-            $this->_metrologyInstance->addLog('action _actionUploadText cant create object instance', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_metrologyInstance->addLog('action _uploadText cant create object instance', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
             $this->_uploadFileError = true;
             $this->_uploadFileErrorMessage = "L'instance de l'objet n'a pas pu être créée.";
             return;
@@ -528,21 +566,98 @@ class ActionsObjects extends Actions implements ActionsInterface {
         // Lit l'ID.
         $id = $instance->getID();
         if ($id == '0') {
-            $this->_metrologyInstance->addLog('action _actionUploadText cant create object', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_metrologyInstance->addLog('action _uploadText cant create object', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
             $this->_uploadFileError = true;
             $this->_uploadFileErrorMessage = "L'objet n'a pas pu être créé.";
             return;
         }
         $this->_actionUploadTextID = $id;
 
-        // Définition de la date et du signataire.
-        //$signer	= $this->_nebuleInstance->getCurrentEntity();
-        //$date = date(DATE_ATOM);
-
         $instance->setType($this->_actionUploadTextType);
         $instance->setName($this->_actionUploadTextName);
 
         unset($id, $instance);
+    }
+
+
+    protected bool $_actionWriteDescription = false;
+    protected string $_actionWriteDescriptionObject = '';
+    protected string $_actionWriteDescriptionText = '';
+    protected string $_actionWriteDescriptionGroup = '';
+    protected bool $_actionWriteDescriptionError = false;
+    protected string $_actionWriteDescriptionErrorMessage = 'Initialisation de l\'écriture de la description.';
+    public function getWriteDescription(): bool { return $this->_actionWriteDescription; }
+    public function getWriteDescriptionError(): bool { return $this->_actionWriteDescriptionError; }
+    public function getWriteDescriptionErrorMessage(): string { return $this->_actionWriteDescriptionErrorMessage; }
+
+    /**
+     * Écrit la description d'un objet.
+     * La description est un objet texte lié à l'objet par un lien
+     * l>objet>texte>nebule/objet/description>groupe.
+     * L'argument WRITE_DESCRIPTION porte l'ID de l'objet décrit,
+     * l'argument WRITE_DESCRIPTION_GROUP porte l'ID du groupe de contexte,
+     * et le champ WRITE_DESCRIPTION_TEXT porte le texte de la description.
+     * La description est créée si les arguments sont valides, et le lien est
+     * signé par l'entité connectée. L'objet de description est typé comme
+     * objet texte, cf References::REFERENCE_OBJECT_TEXT.
+     * Un nouveau lien suffit : la lecture de la description retient le lien le plus récent.
+     */
+    protected function _writeDescription(): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupAddProperty')) {
+            return;
+        }
+
+        $argObject = $this->getFilterInput(self::WRITE_DESCRIPTION, FILTER_FLAG_ENCODE_LOW);
+        $argText = $this->getFilterInput(self::WRITE_DESCRIPTION_TEXT, FILTER_FLAG_NO_ENCODE_QUOTES);
+        $argGroup = $this->getFilterInput(self::WRITE_DESCRIPTION_GROUP, FILTER_FLAG_ENCODE_LOW);
+
+        if ($argObject === '' || $argText === '' || $argGroup === '') {
+            return;
+        }
+        if (!Node::checkNID($argObject) || !Node::checkNID($argGroup)) {
+            $this->_metrologyInstance->addLog('action _writeDescription invalid object or group', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionWriteDescriptionError = true;
+            $this->_actionWriteDescriptionErrorMessage = "L'objet ou le groupe n'est pas valide.";
+            return;
+        }
+
+        $this->_actionWriteDescription = true;
+        $this->_actionWriteDescriptionObject = $argObject;
+        $this->_actionWriteDescriptionText = $argText;
+        $this->_actionWriteDescriptionGroup = $argGroup;
+
+        $objectID = $this->_actionWriteDescriptionObject;
+        $groupID = $this->_actionWriteDescriptionGroup;
+        $text = $this->_actionWriteDescriptionText;
+        $this->_metrologyInstance->addLog('action write description on ' . $objectID . ' for group ' . $groupID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '00000000');
+
+        $object = $this->_cacheInstance->newNode($objectID);
+        if (!is_a($object, 'Nebule\\Library\\Node')) {
+            $this->_metrologyInstance->addLog('action _writeDescription cant create object instance', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionWriteDescriptionError = true;
+            $this->_actionWriteDescriptionErrorMessage = "L'instance de l'objet n'a pas pu être créée.";
+            return;
+        }
+
+        $signer = array('eid' => $this->_entitiesInstance->getConnectedEntityInstance());
+        if (!$object->setProperty(References::REFERENCE_NEBULE_OBJET_DESC, $text, false, false, $signer, $groupID)) {
+            $this->_metrologyInstance->addLog('action _writeDescription cant write description', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionWriteDescriptionError = true;
+            $this->_actionWriteDescriptionErrorMessage = "La description n'a pas pu être écrite.";
+            return;
+        }
+
+        // Attribue le type texte à l'objet de description,
+        // cf Module::_findObjectDescription().
+        $descriptionID = $this->getNidFromData($text);
+        $descriptionInstance = $this->_cacheInstance->newNode($descriptionID);
+        if (!$descriptionInstance->setType(References::REFERENCE_OBJECT_TEXT, false, false, $signer)) {
+            $this->_metrologyInstance->addLog('action _writeDescription cant set description type', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            $this->_actionWriteDescriptionError = true;
+            $this->_actionWriteDescriptionErrorMessage = "Le type de l'objet de description n'a pas pu être écrit.";
+            return;
+        }
     }
 
 }

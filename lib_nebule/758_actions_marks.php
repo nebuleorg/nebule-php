@@ -21,76 +21,82 @@ class ActionsMarks extends Actions implements ActionsInterface {
 
 
     public function initialisation(): void {}
+    /**
+     * Traite les actions génériques sur les marques d'objets.
+     * Détecte chaque action par la présence de son argument d'entrée, puis
+     * délègue à la fonction de traitement dédiée.
+     */
     public function genericActions(): void {
-        $this->_extractActionMarkObject();
-        $this->_extractActionUnmarkObject();
-        $this->_extractActionUnmarkAllObjects();
-
-        if ($this->_actionMarkObject != '') {
-            $this->_actionMarkObject();
+        if ($this->getHaveInput(self::MARK)) {
+            $this->_markObject();
         }
-        if ($this->_actionUnmarkObject != '') {
-            $this->_actionUnmarkObject();
+        if ($this->getHaveInput(self::UNMARK)) {
+            $this->_unmarkObject();
         }
-        if ($this->_actionUnmarkAllObjects) {
-            $this->_actionUnmarkAllObjects();
+        if ($this->getHaveInput(self::UNMARK_ALL)) {
+            $this->_unmarkAllObjects();
         }
     }
+    /**
+     * Traite les actions spéciales sur les marques d'objets.
+     * Aucune action spéciale.
+     */
     public function specialActions(): void {}
 
 
 
     protected string $_actionMarkObject = '';
-    protected function _extractActionMarkObject(): void
+    /**
+     * Marque un objet pour l'application.
+     * Lit l'ID de l'objet dans l'argument MARK ; si l'ID est valide,
+     * ajoute la marque à la liste de l'application.
+     */
+    protected function _markObject(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $arg = $this->getFilterInput(self::MARK, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionMarkObject = $arg;
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionMarkObject(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionMarkObject = $arg;
 
+        // Demande de marquage de l'objet.
         $this->_applicationInstance->setMarkObject($this->_actionMarkObject);
     }
 
     protected string $_actionUnmarkObject = '';
-    protected function _extractActionUnmarkObject(): void
+    /**
+     * Retire la marque d'un objet pour l'application.
+     * Lit l'ID de l'objet dans l'argument UNMARK ; si l'ID est valide,
+     * retire la marque de la liste de l'application.
+     */
+    protected function _unmarkObject(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $arg = $this->getFilterInput(self::UNMARK, FILTER_FLAG_ENCODE_LOW);
 
-        if (Node::checkNID($arg)) {
-            $this->_actionUnmarkObject = $arg;
+        if (!Node::checkNID($arg)) {
+            return;
         }
-    }
-    protected function _actionUnmarkObject(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_actionUnmarkObject = $arg;
 
+        // Demande de démarquage de l'objet.
         $this->_applicationInstance->setUnmarkObject($this->_actionUnmarkObject);
     }
 
     protected bool $_actionUnmarkAllObjects = false;
-    protected function _extractActionUnmarkAllObjects(): void
+    /**
+     * Retire les marques de tous les objets de l'application.
+     * Détectée par la présence de l'argument UNMARK_ALL.
+     */
+    protected function _unmarkAllObjects(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
-        $arg = filter_has_var(INPUT_GET, self::UNMARK_ALL);
-
-        if ($arg !== false) {
-            $this->_actionUnmarkAllObjects = true;
-        }
-    }
-    protected function _actionUnmarkAllObjects(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-
+        // Demande de démarquage de tous les objets.
         $this->_applicationInstance->setUnmarkAllObjects();
     }
 

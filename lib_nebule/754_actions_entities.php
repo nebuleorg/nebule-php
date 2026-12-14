@@ -45,6 +45,14 @@ class ActionsEntities extends Actions implements ActionsInterface {
 
 
     public function initialisation(): void {}
+    /**
+     * Traite les actions génériques sur les entités.
+     * Détecte chaque action par la présence de son argument d'entrée, puis
+     * délègue à la fonction de traitement dédiée.
+     * Exception : la synchronisation d'une nouvelle entité, dont l'extraction
+     * et le traitement sont séparés car le code de traitement est désactivé
+     * (voir _extractActionSynchronizeNewEntity()).
+     */
     public function genericActions(): void {
         if ($this->getHaveInput(self::SYNCHRONIZE)) {
             $this->_synchronize();
@@ -81,6 +89,11 @@ class ActionsEntities extends Actions implements ActionsInterface {
             $this->_SynchronizeNew();
         }
     }
+    /**
+     * Traite les actions spéciales sur les entités.
+     * Détecte la création d'une entité (argument CREATE) si elle est permise
+     * publiquement ou si l'entité connectée est déverrouillée.
+     */
     public function specialActions(): void {
         if (($this->_configurationInstance->getOptionAsBoolean('permitPublicCreateEntity')
             || $this->_entitiesInstance->getConnectedEntityIsUnlocked())
@@ -94,6 +107,10 @@ class ActionsEntities extends Actions implements ActionsInterface {
 
     private ?Entity $_actionSynchronizeEntityInstance = null;
     public function getSynchronizeEntityInstance(): ?Entity { return $this->_actionSynchronizeEntityInstance; }
+    /**
+     * Synchronise une entité.
+     * Fonction désactivée en attente de refactoring : le corps est commenté.
+     */
     private function _synchronize(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
@@ -139,6 +156,13 @@ class ActionsEntities extends Actions implements ActionsInterface {
     private string $_actionSynchronizeNewEntityURL = '';
     private ?Entity $_actionSynchronizeNewEntityInstance = null;
     public function getSynchronizeNewEntityInstance(): ?Entity { return $this->_actionSynchronizeNewEntityInstance; }
+    /**
+     * Extrait la demande de synchronisation d'une nouvelle entité depuis une
+     * URL.
+     * Exception au modèle commun : l'extraction et le traitement sont séparés
+     * car le code est désactivé en attente de refactoring.
+     * Nécessite l'option groupée GroupSynchronizeNewEntity.
+     */
     private function _extractActionSynchronizeNewEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeNewEntity')) {
@@ -194,6 +218,10 @@ class ActionsEntities extends Actions implements ActionsInterface {
             }
         }*/
     }
+    /**
+     * Synchronise une nouvelle entité depuis une URL.
+     * Fonction désactivée en attente de refactoring : le corps est commenté.
+     */
     private function _SynchronizeNew(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
@@ -261,6 +289,11 @@ class ActionsEntities extends Actions implements ActionsInterface {
 
     private bool $_changeProperty = false;
     public function getChangeProperty(): bool { return $this->_changeProperty; }
+    /**
+     * Ancienne version groupée du changement des propriétés de l'entité en
+     * cours. Conservée en référence, remplacée par les fonctions _changeName()
+     * à _changeNickname().
+     */
     private function _changePropertyOld(): void { // TODO do the same on 753_actions_objects.php
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changeProperty = false;
@@ -323,26 +356,51 @@ class ActionsEntities extends Actions implements ActionsInterface {
     public function getChangeFirstnameOk(): bool { return $this->_changeFirstnameOk; }
     public function getChangeNicknameTry(): bool { return $this->_changeNicknameTry; }
     public function getChangeNicknameOk(): bool { return $this->_changeNicknameOk; }
+    /**
+     * Change le nom de l'entité en cours.
+     * Lit la valeur dans l'argument CHANGE_NAME et délègue au changement de
+     * propriété générique.
+     */
     private function _changeName(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changeNameTry = true;
         $this->_changePrefixOk = $this->_changeProperty(self::CHANGE_NAME, References::REFERENCE_NEBULE_OBJET_NOM);
     }
+    /**
+     * Change le préfixe du nom de l'entité en cours.
+     * Lit la valeur dans l'argument CHANGE_PREFIX et délègue au changement de
+     * propriété générique.
+     */
     private function _changePrefix(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changePrefixTry = true;
         $this->_changePrefixOk = $this->_changeProperty(self::CHANGE_PREFIX, References::REFERENCE_NEBULE_OBJET_PREFIX);
     }
+    /**
+     * Change le suffixe du nom de l'entité en cours.
+     * Lit la valeur dans l'argument CHANGE_SUFFIX et délègue au changement de
+     * propriété générique.
+     */
     private function _changeSuffix(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changeSuffixTry = true;
         $this->_changeSuffixOk = $this->_changeProperty(self::CHANGE_SUFFIX, References::REFERENCE_NEBULE_OBJET_SUFFIX);
     }
+    /**
+     * Change le prénom de l'entité en cours.
+     * Lit la valeur dans l'argument CHANGE_FIRSTNAME et délègue au changement
+     * de propriété générique.
+     */
     private function _changeFirstname(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changeFirstnameTry = true;
         $this->_changeFirstnameOk = $this->_changeProperty(self::CHANGE_FIRSTNAME, References::REFERENCE_NEBULE_OBJET_PRENOM);
     }
+    /**
+     * Change le surnom de l'entité en cours.
+     * Lit la valeur dans l'argument CHANGE_NICKNAME et délègue au changement
+     * de propriété générique.
+     */
     private function _changeNickname(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changeNicknameTry = true;
@@ -355,6 +413,12 @@ class ActionsEntities extends Actions implements ActionsInterface {
     private bool $_deletePropertyOk = false;
     public function getDeletePropertyTry(): bool { return $this->_deletePropertyTry; }
     public function getDeleteProperty(): bool { return $this->_deletePropertyOk; }
+    /**
+     * Supprime les propriétés de l'entité en cours dont la suppression est
+     * demandée : nom (DELETE_NAME), préfixe (DELETE_PREFIX), suffixe
+     * (DELETE_SUFFIX), prénom (DELETE_FIRSTNAME) et surnom (DELETE_NICKNAME).
+     * Nécessite l'option groupée GroupCreateLink.
+     */
     private function _deleteProperties(): void { // TODO do the same on 753_actions_objects.php
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_deletePropertyTry = true;
@@ -389,6 +453,12 @@ class ActionsEntities extends Actions implements ActionsInterface {
     private bool $_changePasswordOk = false;
     public function getChangePasswordOk(): bool { return $this->_changePasswordOk; }
     public function getChangePasswordTry(): bool { return $this->_changePasswordTry; }
+    /**
+     * Change le mot de passe de la clé privée de l'entité connectée.
+     * Lit les mots de passe dans les arguments CHANGE_PASSWORD1 et
+     * CHANGE_PASSWORD2 ; les deux doivent être identiques et non vides.
+     * Nécessite l'option groupée GroupCreateEntityAction.
+     */
     private function _changePassword(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $this->_changePasswordTry = true;
@@ -428,6 +498,15 @@ class ActionsEntities extends Actions implements ActionsInterface {
     public function getCreateKeyInstance(): ?Node { return $this->_createKeyInstance; }
     public function getCreateError(): bool { return $this->_createError; }
     public function getCreateErrorMessage(): string { return $this->_createErrorMessage; }
+    /**
+     * Crée une nouvelle entité.
+     * Lit l'identité (nom, prénom, surnom, préfixe, suffixe), le type, l'algorithme
+     * de signature, les mots de passe (CREATE_*) et l'option d'obfuscation des
+     * liens. Crée l'entité et sa clé privée protégée par le mot de passe, définit
+     * l'entité comme connectée, puis écrit ses propriétés.
+     * Nécessite un token valide, l'option groupée GroupCreateEntityAction et,
+     * si l'entité n'est pas déverrouillée, le droit permitPublicCreateEntity.
+     */
     private function _create(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ((!$this->_entitiesInstance->getConnectedEntityIsUnlocked() && !$this->_configurationInstance->getOptionAsBoolean('permitPublicCreateEntity'))
@@ -545,6 +624,13 @@ class ActionsEntities extends Actions implements ActionsInterface {
             }
         }
     }
+    /**
+     * Écrit une propriété sur l'entité elle-même si le contenu n'est pas vide.
+     *
+     * @param Entity $instance  Instance de l'entité concernée.
+     * @param string $reference Référence de la propriété.
+     * @param string $content  Contenu à écrire.
+     */
     private function _writeEntitySelfProperty(Entity $instance, string $reference, string $content): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($content !== '') {

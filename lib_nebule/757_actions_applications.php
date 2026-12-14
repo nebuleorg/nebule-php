@@ -19,12 +19,20 @@ class ActionsApplications extends Actions implements ActionsInterface {
 
 
     public function initialisation(): void {}
+    /**
+     * Traite les actions génériques sur les applications.
+     * Détecte la synchronisation d'une application par la présence de
+     * l'argument SYNCHRONIZE et délègue à la fonction de traitement dédiée.
+     */
     public function genericActions(): void {
-        $this->_extractActionSynchronizeApplication();
-        if ($this->_actionSynchronizeApplicationInstance != '') {
-            $this->_actionSynchronizeApplication();
+        if ($this->getHaveInput(self::SYNCHRONIZE)) {
+            $this->_synchronizeApplication();
         }
     }
+    /**
+     * Traite les actions spéciales sur les applications.
+     * Aucune action spéciale.
+     */
     public function specialActions(): void {}
 
 
@@ -34,24 +42,30 @@ class ActionsApplications extends Actions implements ActionsInterface {
     {
         return $this->_actionSynchronizeApplicationInstance;
     }
-    protected function _extractActionSynchronizeApplication(): void
+    /**
+     * Synchronise une application : ses liens, puis les liens et objets liés.
+     * Lit l'ID de l'application dans l'argument SYNCHRONIZE ; si l'ID est
+     * valide, synchronise l'objet et tous les objets des liens le référençant.
+     * Nécessite l'option groupée GroupSynchronizeApplication et le droit
+     * permitPublicSynchronizeApplication ou une entité déverrouillée.
+     */
+    protected function _synchronizeApplication(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeApplication')
-            && ($this->_configurationInstance->getOptionAsBoolean('permitPublicSynchronizeApplication')
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeApplication')
+            || !($this->_configurationInstance->getOptionAsBoolean('permitPublicSynchronizeApplication')
                 || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
             )
         ) {
-            $arg = $this->getFilterInput(self::SYNCHRONIZE, FILTER_FLAG_ENCODE_LOW);
-
-            if (Node::checkNID($arg)) {
-                $this->_actionSynchronizeApplicationInstance = $this->_cacheInstance->newNodeByType($arg);
-            }
+            return;
         }
-    }
-    protected function _actionSynchronizeApplication(): void
-    {
-//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+
+        $arg = $this->getFilterInput(self::SYNCHRONIZE, FILTER_FLAG_ENCODE_LOW);
+
+        if (!Node::checkNID($arg)) {
+            return;
+        }
+        $this->_actionSynchronizeApplicationInstance = $this->_cacheInstance->newNodeByType($arg);
 
         echo $this->_displayInstance->convertInlineIconFace('DEFAULT_ICON_SYNOBJ') . $this->_displayInstance->convertInlineObjectColor($this->_actionSynchronizeApplicationInstance);
 

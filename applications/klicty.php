@@ -4451,6 +4451,11 @@ XMnzfCnGuGhmrTzPGyGE02ZWs+/NhKDkOQ8h3Igx7oYQdmKMQzPrm1nXzDpmdj2EcNXMLpvZxRDCd8zs
  * @copyright Projet nebule
  * @link www.nebule.org
  */
+/**
+ * Actions spécifiques à l'application.
+ * Contient une action locale de téléchargement de fichier (voir _uploadFile()),
+ * actuellement non branchée dans le traitement des actions.
+ */
 class Action extends Actions
 {
     /*
@@ -4465,217 +4470,222 @@ class Action extends Actions
 
 
     /**
-     * Extrait pour action si un fichier est téléchargé vers le serveur.
+     * Transfert un fichier et le nebulise.
+     * Extrait les métadonnées du fichier téléchargé (nom, extension, type mime,
+     * taille), les options de mise à jour, protection et obfuscation, ainsi que
+     * le temps de vie et le nombre de vues spécifiques à klicty.
+     * Crée ensuite l'objet, les liens de type, nom, suffix, de temps de vie, de
+     * nombre de vues, et le lien de mise à jour de l'objet en cours.
+     * Nécessite les droits permitWrite, permitWriteObject et permitWriteLink,
+     * et une entité déverrouillée.
+     *
+     * Note : cette fonction n'est actuellement pas branchée dans le traitement
+     * des actions ; le téléchargement de fichier est traité par la fonction
+     * ActionsObjects::_uploadFile() de la librairie (753_actions_objects.php).
      */
-    protected function _extractActionUploadFile(): void
+    protected function _uploadFile(): void
     {
         // Vérifie que la création de liens et l'écriture d'objets soient authorisées.
-        if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')
-            && $this->_configurationInstance->getOptionAsBoolean('permitWriteObject')
-            && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-            && $this->_unlocked
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitWrite')
+            || !$this->_configurationInstance->getOptionAsBoolean('permitWriteObject')
+            || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
+            || !$this->_unlocked
         ) {
-            $this->_metrologyInstance->addLog('Extract action upload file', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000'); // Log
+            return;
+        }
+        $this->_metrologyInstance->addLog('Extract action upload file', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000'); // Log
 
-            /*
+        /*
 			 *  ------------------------------------------------------------------------------------------
 			 *  DANGER DANGER DANGER DANGER DANGER DANGER DANGER DANGER DANGER DANGER DANGER DANGER DANGER
 			 *  ------------------------------------------------------------------------------------------
 			 */
-            // Lit le contenu de la variable _FILE si un fichier est téléchargé.
-            if (isset($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['error'])
-                && $_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['error'] == UPLOAD_ERR_OK
-                && trim($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['name']) != ''
-            ) {
-                // Extraction des méta données du fichier.
-                $upfname = mb_convert_encoding(strtok(trim((string)htmlspecialchars($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['name'])), "\n"), 'UTF-8');
-                $upinfo = pathinfo($upfname);
-                $upext = $upinfo['extension'];
-                $upname = basename($upfname, '.' . $upext);
-                $upsize = $_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['size'];
-                $uppath = $_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['tmp_name'];
-                $uptype = '';
-                // Si le fichier est bien téléchargé.
-                if (file_exists($uppath)) {
-                    // Si le fichier n'est pas trop gros.
-                    if ($upsize <= $this->_configurationInstance->getOptionUntyped('klictyIOReadMaxDataPHP')) {
-                        // Lit le type mime.
-                        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                        $uptype = finfo_file($finfo, $uppath);
-                        finfo_close($finfo);
-                        if ($uptype == 'application/octet-stream') {
-                            $uptype = $this->_getFilenameTypeMime("$upname.$upext");
-                        }
-
-                        // Extrait les options de téléchargement.
-                        $argUpd = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_UPDATE);
-                        $argPrt = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_PROTECT);
-                        $argObf = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_OBFUSCATED);
-
-                        // Spécifique klicty.
-                        $argLifeTime = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_UPLOAD_FILE_LIFETIME, FILTER_FLAG_ENCODE_LOW);
-                        if ($argLifeTime != '1h' && $argLifeTime != '2h'
-                            && $argLifeTime != '1d' && $argLifeTime != '2d'
-                            && $argLifeTime != '1w' && $argLifeTime != '2w'
-                            && $argLifeTime != '1m' && $argLifeTime != '2m'
-                            && $argLifeTime != '1y' && $argLifeTime != '2y'
-                        ) {
-                            $argLifeTime = '1m';
-                        }
-                        $argShowTime = intval($this->getFilterInput(self::DEFAULT_COMMAND_ACTION_UPLOAD_FILE_SHOWTIME));
-                        if ($argShowTime < 0 || $argShowTime > 10) {
-                            $argShowTime = 0;
-                        }
-
-                        // Ecriture des variables.
-                        $this->_actionUploadFile = true;
-                        $this->_actionUploadFileName = $upname;
-                        $this->_actionUploadFileExtension = $upext;
-                        $this->_actionUploadFileType = $uptype;
-                        $this->_actionUploadFileSize = $upsize;
-                        $this->_actionUploadFilePath = $uppath;
-                        $this->_actionUploadFileUpdate = $argUpd;
-                        $this->_actionUploadFileProtect = $argPrt;
-                        $this->_actionUploadFileObfuscateLinks = $argObf;
-
-                        // Spécifique klicty.
-                        $this->_actionUploadFileLifeTime = $argLifeTime;
-                        $this->_actionUploadFileShowTime = $argShowTime;
-                    } else {
-                        $this->_actionUploadFileError = true;
-                        $this->_actionUploadFileErrorMessage = 'Le fichier dépasse la taille limite de transfert.';
-                    }
-                } else {
-                    $this->_actionUploadFileError = true;
-                    $this->_actionUploadFileErrorMessage = "Le fichier n'a pas été correctement transferé vers le serveur.";
-                }
-                unset($upfname, $upinfo, $upext, $upname, $upsize, $uppath, $uptype);
-            }
-        }
-    }
-
-
-    /**
-     * Transfert un fichier et le nebulise.
-     */
-    protected function _actionUploadFile(): void
-    {
-        // Vérifie que la création d'objet soit authorisée.
-        if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')
-            && $this->_configurationInstance->getOptionAsBoolean('permitWriteObject')
-            && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-            && $this->_unlocked
+        // Lit le contenu de la variable _FILE si un fichier est téléchargé.
+        if (!isset($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['error'])
+            || $_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['error'] != UPLOAD_ERR_OK
+            || trim($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['name']) == ''
         ) {
-            $this->_metrologyInstance->addLog('Action upload file', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000'); // Log
+            return;
+        }
 
-            // Lit le contenu du fichier.
-            $data = file_get_contents($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['tmp_name']);
+        // Extraction des méta données du fichier.
+        $upfname = mb_convert_encoding(strtok(trim((string)htmlspecialchars($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['name'])), "\n"), 'UTF-8');
+        $upinfo = pathinfo($upfname);
+        $upext = $upinfo['extension'];
+        $upname = basename($upfname, '.' . $upext);
+        $upsize = $_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['size'];
+        $uppath = $_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['tmp_name'];
+        $uptype = '';
 
-            // Ecrit le contenu dans l'objet.
-            $instance = new \Nebule\Library\Node($this->_nebuleInstance, '0', $data, $this->_actionUploadFileProtect);
-            if ($instance === false) {
-                $this->_actionUploadFileError = true;
-                $this->_actionUploadFileErrorMessage = "L'instance de l'objet n'a pas pu être créée.";
-                return;
-            }
+        // Si le fichier est bien téléchargé.
+        if (!file_exists($uppath)) {
+            $this->_actionUploadFileError = true;
+            $this->_actionUploadFileErrorMessage = "Le fichier n'a pas été correctement transferé vers le serveur.";
+            unset($upfname, $upinfo, $upext, $upname, $upsize, $uppath, $uptype);
+            return;
+        }
 
-            // Lit l'ID.
-            $id = $instance->getID();
-            unset($data);
-            if ($id == '0') {
-                $this->_actionUploadFileError = true;
-                $this->_actionUploadFileErrorMessage = "L'objet n'a pas pu être créé.";
-                return;
-            }
-            $this->_actionUploadFileID = $id;
+        // Si le fichier n'est pas trop gros.
+        if ($upsize > $this->_configurationInstance->getOptionUntyped('klictyIOReadMaxDataPHP')) {
+            $this->_actionUploadFileError = true;
+            $this->_actionUploadFileErrorMessage = 'Le fichier dépasse la taille limite de transfert.';
+            unset($upfname, $upinfo, $upext, $upname, $upsize, $uppath, $uptype);
+            return;
+        }
 
-            // Définition du signataire.
-            $signer = $this->_entitiesInstance->getGhostEntityInstance();
+        // Lit le type mime.
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $uptype = finfo_file($finfo, $uppath);
+        finfo_close($finfo);
+        if ($uptype == 'application/octet-stream') {
+            $uptype = $this->_getFilenameTypeMime("$upname.$upext");
+        }
 
-            // Création du type mime.
-            if ($this->_actionUploadFileType != '') {
-                // Crée l'objet avec le texte.
-                $textID = $this->createTextAsObject($this->_actionUploadFileType);
-                if ($textID !== false) {
-                    // Crée le lien.
-                    $req = 'l';
-                    $nid1 = $id;
-                    $nid2 = $textID;
-                    $nid3 = $this->getNidFromData('nebule/objet/type');
-                    $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
-                }
-            }
+        // Extrait les options de téléchargement.
+        $argUpd = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_UPDATE);
+        $argPrt = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_PROTECT);
+        $argObf = filter_has_var(INPUT_POST, \Nebule\Library\ActionsObjects::UPLOAD_FILE_OBFUSCATED);
 
-            // Crée l'objet du nom.
-            if ($this->_actionUploadFileName != '') {
-                // Crée l'objet avec le texte.
-                $textID = $this->createTextAsObject($this->_actionUploadFileName);
-                if ($textID !== false) {
-                    // Crée le lien.
-                    $req = 'l';
-                    $nid1 = $id;
-                    $nid2 = $textID;
-                    $nid3 = $this->getNidFromData('nebule/objet/nom');
-                    $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
-                }
-            }
+        // Spécifique klicty.
+        $argLifeTime = $this->getFilterInput(self::DEFAULT_COMMAND_ACTION_UPLOAD_FILE_LIFETIME, FILTER_FLAG_ENCODE_LOW);
+        if ($argLifeTime != '1h' && $argLifeTime != '2h'
+            && $argLifeTime != '1d' && $argLifeTime != '2d'
+            && $argLifeTime != '1w' && $argLifeTime != '2w'
+            && $argLifeTime != '1m' && $argLifeTime != '2m'
+            && $argLifeTime != '1y' && $argLifeTime != '2y'
+        ) {
+            $argLifeTime = '1m';
+        }
+        $argShowTime = intval($this->getFilterInput(self::DEFAULT_COMMAND_ACTION_UPLOAD_FILE_SHOWTIME));
+        if ($argShowTime < 0 || $argShowTime > 10) {
+            $argShowTime = 0;
+        }
 
-            // Crée l'objet de l'extension.
-            if ($this->_actionUploadFileExtension != '') {
-                // Crée l'objet avec le texte.
-                $textID = $this->createTextAsObject($this->_actionUploadFileExtension);
-                if ($textID !== false) {
-                    // Crée le lien.
-                    $req = 'l';
-                    $nid1 = $id;
-                    $nid2 = $textID;
-                    $nid3 = $this->getNidFromData('nebule/objet/suffix');
-                    $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
-                }
-            }
+        // Ecriture des variables.
+        $this->_actionUploadFile = true;
+        $this->_actionUploadFileName = $upname;
+        $this->_actionUploadFileExtension = $upext;
+        $this->_actionUploadFileType = $uptype;
+        $this->_actionUploadFileSize = $upsize;
+        $this->_actionUploadFilePath = $uppath;
+        $this->_actionUploadFileUpdate = $argUpd;
+        $this->_actionUploadFileProtect = $argPrt;
+        $this->_actionUploadFileObfuscateLinks = $argObf;
 
-            // Spécifique klicty.
-            // Crée l'objet du temps de vie.
-            if ($this->_actionUploadFileLifeTime != '') {
-                // Crée l'objet avec le texte.
-                $textID = $this->createTextAsObject($this->_actionUploadFileLifeTime);
-                if ($textID !== false) {
-                    // Crée le lien.
-                    $req = 'l';
-                    $nid1 = $id;
-                    $nid2 = $textID;
-                    $nid3 = $this->getNidFromData(Application::APPLICATION_EXPIRATION_DATE);
-                    $this->_createLink($signer, $req, $nid1, $nid2, $nid3, false);
-                }
-            }
-            // Crée l'objet du nombre de vues.
-            if ($this->_actionUploadFileShowTime != 0) {
-                // Crée l'objet avec le texte.
-                $text = (string)$this->_actionUploadFileShowTime;
-                $textID = $this->createTextAsObject($text);
-                if ($textID !== false) {
-                    // Crée le lien.
-                    $req = 'l';
-                    $nid1 = $id;
-                    $nid2 = $textID;
-                    $nid3 = $this->getNidFromData(Application::APPLICATION_EXPIRATION_COUNT);
-                    $this->_createLink($signer, $req, $nid1, $nid2, $nid3, false);
-                }
-            }
+        // Spécifique klicty.
+        $this->_actionUploadFileLifeTime = $argLifeTime;
+        $this->_actionUploadFileShowTime = $argShowTime;
+        unset($upfname, $upinfo, $upext, $upname, $upsize, $uppath, $uptype);
 
-            // Si mise à jour de l'objet en cours.
-            if ($this->_actionUploadFileUpdate) {
+        $this->_metrologyInstance->addLog('Action upload file', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000'); // Log
+
+        // Lit le contenu du fichier.
+        $data = file_get_contents($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['tmp_name']);
+
+        // Ecrit le contenu dans l'objet.
+        $instance = new \Nebule\Library\Node($this->_nebuleInstance, '0', $data, $this->_actionUploadFileProtect);
+        if ($instance === false) {
+            $this->_actionUploadFileError = true;
+            $this->_actionUploadFileErrorMessage = "L'instance de l'objet n'a pas pu être créée.";
+            return;
+        }
+
+        // Lit l'ID.
+        $id = $instance->getID();
+        unset($data);
+        if ($id == '0') {
+            $this->_actionUploadFileError = true;
+            $this->_actionUploadFileErrorMessage = "L'objet n'a pas pu être créé.";
+            return;
+        }
+        $this->_actionUploadFileID = $id;
+
+        // Définition du signataire.
+        $signer = $this->_entitiesInstance->getGhostEntityInstance();
+
+        // Création du type mime.
+        if ($this->_actionUploadFileType != '') {
+            // Crée l'objet avec le texte.
+            $textID = $this->createTextAsObject($this->_actionUploadFileType);
+            if ($textID !== false) {
                 // Crée le lien.
-                $req = 'u';
-                $nid1 = $this->_applicationInstance->getCurrentObjectID();
-                $nid2 = $id;
-                $nid3 = '0';
+                $req = 'l';
+                $nid1 = $id;
+                $nid2 = $textID;
+                $nid3 = $this->getNidFromData('nebule/objet/type');
                 $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
             }
-
-            // Affichage des actions.
-            $this->_displayInstance->displayInlineAllActions();
         }
+
+        // Crée l'objet du nom.
+        if ($this->_actionUploadFileName != '') {
+            // Crée l'objet avec le texte.
+            $textID = $this->createTextAsObject($this->_actionUploadFileName);
+            if ($textID !== false) {
+                // Crée le lien.
+                $req = 'l';
+                $nid1 = $id;
+                $nid2 = $textID;
+                $nid3 = $this->getNidFromData('nebule/objet/nom');
+                $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
+            }
+        }
+
+        // Crée l'objet de l'extension.
+        if ($this->_actionUploadFileExtension != '') {
+            // Crée l'objet avec le texte.
+            $textID = $this->createTextAsObject($this->_actionUploadFileExtension);
+            if ($textID !== false) {
+                // Crée le lien.
+                $req = 'l';
+                $nid1 = $id;
+                $nid2 = $textID;
+                $nid3 = $this->getNidFromData('nebule/objet/suffix');
+                $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
+            }
+        }
+
+        // Spécifique klicty.
+        // Crée l'objet du temps de vie.
+        if ($this->_actionUploadFileLifeTime != '') {
+            // Crée l'objet avec le texte.
+            $textID = $this->createTextAsObject($this->_actionUploadFileLifeTime);
+            if ($textID !== false) {
+                // Crée le lien.
+                $req = 'l';
+                $nid1 = $id;
+                $nid2 = $textID;
+                $nid3 = $this->getNidFromData(Application::APPLICATION_EXPIRATION_DATE);
+                $this->_createLink($signer, $req, $nid1, $nid2, $nid3, false);
+            }
+        }
+        // Crée l'objet du nombre de vues.
+        if ($this->_actionUploadFileShowTime != 0) {
+            // Crée l'objet avec le texte.
+            $text = (string)$this->_actionUploadFileShowTime;
+            $textID = $this->createTextAsObject($text);
+            if ($textID !== false) {
+                // Crée le lien.
+                $req = 'l';
+                $nid1 = $id;
+                $nid2 = $textID;
+                $nid3 = $this->getNidFromData(Application::APPLICATION_EXPIRATION_COUNT);
+                $this->_createLink($signer, $req, $nid1, $nid2, $nid3, false);
+            }
+        }
+
+        // Si mise à jour de l'objet en cours.
+        if ($this->_actionUploadFileUpdate) {
+            // Crée le lien.
+            $req = 'u';
+            $nid1 = $this->_applicationInstance->getCurrentObjectID();
+            $nid2 = $id;
+            $nid3 = '0';
+            $this->_createLink($signer, $req, $nid1, $nid2, $nid3, $this->_actionUploadFileObfuscateLinks);
+        }
+
+        // Affichage des actions.
+        $this->_displayInstance->displayInlineAllActions();
     }
 
     /**

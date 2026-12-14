@@ -131,6 +131,12 @@ abstract class Actions extends Functions implements ActionsInterface {
 
 
 
+    /**
+     * Point d'entrée du traitement des actions.
+     * Enchaîne, dans l'ordre : les actions spéciales, les actions génériques,
+     * les actions de l'application en cours, puis les actions des modules de
+     * l'application.
+     */
     public function getActions(): void {
         $this->specialActions();
         $this->genericActions();
@@ -140,6 +146,11 @@ abstract class Actions extends Functions implements ActionsInterface {
 
 
 
+    /**
+     * Traite les actions spéciales de chaque sous-classe d'actions.
+     * Ces actions ne nécessitent pas d'entité déverrouillée : chaque
+     * sous-classe fait ses propres vérifications de droits et de token.
+     */
     public function specialActions(): void {
         $this->_metrologyInstance->addLog('call special actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '6f9dfb64');
         try {
@@ -201,6 +212,11 @@ abstract class Actions extends Functions implements ActionsInterface {
         $this->_metrologyInstance->addLog('call special actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '88ff0291');
     }
 
+    /**
+     * Traite les actions génériques de chaque sous-classe d'actions.
+     * Nécessite un token d'action valide et une entité connectée déverrouillée ;
+     * chaque sous-classe fait ensuite ses propres vérifications de droits.
+     */
     public function genericActions(): void {
         $this->_metrologyInstance->addLog('call generic actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '84b627f1');
         if (!$this->_tokenizeInstance->checkActionToken() || !$this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
@@ -265,8 +281,17 @@ abstract class Actions extends Functions implements ActionsInterface {
         $this->_metrologyInstance->addLog('call generic actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'b2046b14');
     }
 
+    /**
+     * Traite les actions spécifiques de l'application en cours.
+     * Vide dans la librairie : à surcharger par la classe Action de
+     * l'application si elle a des actions locales.
+     */
     public function applicationsActions():void {}
 
+    /**
+     * Traite les actions du module en cours de l'application.
+     * Nécessite un token d'action valide.
+     */
     public function modulesActions():void {
         $this->_nebuleInstance->getMetrologyInstance()->addLog('call modules actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '9476cec8');
         if (!$this->_tokenizeInstance->checkActionToken()) {
@@ -290,6 +315,18 @@ abstract class Actions extends Functions implements ActionsInterface {
 
 
     // Common functions for subclasses
+    /**
+     * Change une propriété de l'entité en cours (nom, prénom, surnom,
+     * préfixe ou suffixe).
+     * Lit la nouvelle valeur dans l'entrée $nameInput, la compare à la valeur
+     * existante, puis écrit le nouveau lien de propriété ou supprime l'ancien.
+     * Nécessite l'option groupée GroupCreateLink.
+     *
+     * @param string $nameInput    Nom de l'argument d'entrée portant la valeur.
+     * @param string $nameProperty Référence de la propriété à changer.
+     * @param string $social       Classe sociale de lecture de l'ancienne valeur.
+     * @return bool True si l'opération aboutit.
+     */
     protected function _changeProperty(string $nameInput, string $nameProperty, string $social = 'self'): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')) {
@@ -316,6 +353,14 @@ abstract class Actions extends Functions implements ActionsInterface {
         } else
             return $this->_deleteProperty($nameProperty);
     }
+    /**
+     * Supprime une propriété de l'entité en cours.
+     * Écrit un lien de suppression (x>) pour chaque lien de propriété $name
+     * existant.
+     *
+     * @param string $name Référence de la propriété à supprimer.
+     * @return bool True si au moins un lien a été supprimé.
+     */
     protected function _deleteProperty(string $name): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $instance = $this->_nebuleInstance->getCurrentEntityInstance();
