@@ -12,7 +12,7 @@ use Nebule\Library\References;
 const BOOTSTRAP_NAME = 'bootstrap';
 const BOOTSTRAP_SURNAME = 'nebule/bootstrap';
 const BOOTSTRAP_AUTHOR = 'Project nebule';
-const BOOTSTRAP_VERSION = '020261212';
+const BOOTSTRAP_VERSION = '020261215';
 const BOOTSTRAP_LICENCE = 'GNU GPL v3 2010-2026';
 const BOOTSTRAP_WEBSITE = 'www.nebule.org';
 const BOOTSTRAP_CODING = 'application/x-httpd-php';
@@ -613,7 +613,7 @@ const LIB_CONFIGURATIONS_DEFAULT = array(
     'permitCheckSignOnVerify' => 'true',
     'permitBufferIO' => 'true',
     'modeRescue' => 'false',
-    'codeBranch' => 'stable',
+    'codeBranch' => 'develop',
     'cryptoHashAlgorithm' => 'sha2.256',
     'cryptoAsymmetricAlgorithm' => 'rsa.2048',
     'ioReadMaxLinks' => '2000',
@@ -4314,13 +4314,30 @@ function app_getCode(string $iid): string {
 
     // Get newest link
     // TODO inverser la liste
-    $resultLink=$links[0];
+    $resultLink = array();
     foreach ($links as $link)
     {
         if (obj_checkTypeMime($link['bl/rl/nid2'], BOOTSTRAP_CODING)
-            && lnk_dateCompare($link['bl/rc/mod'],$link['bl/rc/chr'],$resultLink['bl/rc/mod'],$resultLink['bl/rc/chr']) > 0
+            && ($resultLink === array()
+                || lnk_dateCompare($link['bl/rc/mod'],$link['bl/rc/chr'],$resultLink['bl/rc/mod'],$resultLink['bl/rc/chr']) > 0
+            )
         ) {
             $resultLink = $link;
+        }
+    }
+    if ($resultLink === array())
+    {
+        // Sur une installation vierge, aucun des OID candidats n'est encore
+        // synchronisé : le type MIME ne peut pas être vérifié localement et le
+        // filtre ci-dessus les élimine tous. Repli sur le lien le plus récent,
+        // le type sera vérifié après la synchronisation de l'objet choisi.
+        $resultLink = $links[0];
+        foreach ($links as $link)
+        {
+            if (lnk_dateCompare($link['bl/rc/mod'],$link['bl/rc/chr'],$resultLink['bl/rc/mod'],$resultLink['bl/rc/chr']) > 0)
+            {
+                $resultLink = $link;
+            }
         }
     }
 
@@ -4533,7 +4550,7 @@ function bootstrap_loadLibraryPOO(array &$bootstrapLibraryState): void {
             if (class_exists(nebule::class, false)) {
                 log_add('find class \Nebule\Library\nebule to instancing',
                     'info', __FUNCTION__, 'daff566b');
-                if ((float)BOOTSTRAP_FUNCTION_VERSION >= (float)\Nebule\Library\nebule::NEBULE_FUNCTION_VERSION) {
+                if ((float)\Nebule\Library\nebule::NEBULE_FUNCTION_VERSION >= (float)BOOTSTRAP_FUNCTION_VERSION) {
                     log_add('instancing new class \Nebule\Library\nebule',
                         'info', __FUNCTION__, '79835c0f');
 
@@ -6634,6 +6651,12 @@ function bootstrap_firstDisplay10LocaleEntity(): bool {
             $nebuleGhostPrivateEntity = '0';
             // Génère une nouvelle entité avec la bibliothèque.
             $createAlgo = lib_getOptionAsString('cryptoAsymmetricAlgorithm');
+            // Sur une instance vierge, aucune entité connectée n'est déverrouillée :
+            // la bibliothèque n'autorise la création d'une entité que par l'option
+            // publique. Le forçage en cache ne dure que le temps de la requête de
+            // premier chargement ; il ne modifie ni le fichier d'options, ni la
+            // posture de l'instance une fois installée.
+            $nebuleInstance->getConfigurationInstance()->setOptionCache('permitPublicCreateEntity', 'true');
             $instance = new \Nebule\Library\Entity($nebuleInstance, 'new');
             $instance->createNewEntity($createAlgo);
             $generateOK = false;
