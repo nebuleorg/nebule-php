@@ -63,7 +63,7 @@ class Application extends Applications
     const APPLICATION_NAME = 'option';
     const APPLICATION_SURNAME = 'nebule/option';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
+    const APPLICATION_VERSION = '020261216';
     const APPLICATION_LICENCE = 'GNU GPL v3 2016-2026';
     const APPLICATION_WEBSITE = 'www.nebule.org';
     const APPLICATION_NODE = '555555712c23ff20740c50e6f15e275f695fe95728142c3f8ba2afa3b5a89b3cd0879211.none.288';
@@ -1303,17 +1303,13 @@ input[type=password], input[type=text], input[type=email] {
         echo '<div id="apps">' . "\n";
 
         $instanceAppsID = $this->_cacheInstance->newNodeByType(\Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS);
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK2 refAppsID=' . \Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK3 refPHP=' . $referencePHP, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK4 nid=' . $instanceAppsID->getID(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
 
         $appListed = array();
         $linksList = array();
         foreach ($this->_authoritiesInstance->getCodeAuthoritiesEID() as $eid) {
-            $linksList = $instanceAppsID->getLinksOnFields($eid, '', 'f', \Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS, '', $referencePHP); // FIXME
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK5 size=' . sizeof($linksList), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
+            $linksList = $instanceAppsID->getLinksOnFields($eid, '', 'f', \Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS, '', $referencePHP);
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
                 if (isset($appListed[$hashTarget])) {
@@ -1321,7 +1317,6 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK5 size=' . sizeof($l
                 }
                 $appListed[$hashTarget] = true;
                 $hashTargetInstance = new \Nebule\Library\Node($this->_nebuleInstance, $hashTarget);
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK6 target=' . $hashTarget, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
 
                 $instanceApplication = new \Nebule\Library\DisplayObject($this->_applicationInstance);
                 $instanceApplication->setNID($hashTargetInstance);
@@ -1359,7 +1354,6 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK6 target=' . $hashTa
             && !$this->_rescueInstance->getModeRescue()
         ) {
             $linksList = $instanceAppsID->getLinksOnFields($this->_entitiesInstance->getServerEntityEID(), '', 'f', \Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS, '', $referencePHP);
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK7 size=' . sizeof($linksList), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
                 if (isset($appListed[$hashTarget])) {
@@ -1367,7 +1361,6 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK7 size=' . sizeof($l
                 }
                 $appListed[$hashTarget] = true;
                 $hashTargetInstance = new \Nebule\Library\Node($this->_nebuleInstance, $hashTarget);
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK8 target=' . $hashTarget, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
 
                 $instanceApplication = new \Nebule\Library\DisplayObject($this->_applicationInstance);
                 $instanceApplication->setNID($hashTargetInstance);
@@ -1399,7 +1392,6 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK8 target=' . $hashTa
             && !$this->_rescueInstance->getModeRescue()
         ) {
             $linksList = $instanceAppsID->getLinksOnFields($this->_entitiesInstance->getDefaultEntityEID(), '', 'f', \Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS, '', $referencePHP);
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK9 size=' . sizeof($linksList), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
                 if (isset($appListed[$hashTarget])) {
@@ -1407,7 +1399,6 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK9 size=' . sizeof($l
                 }
                 $appListed[$hashTarget] = true;
                 $hashTargetInstance = new \Nebule\Library\Node($this->_nebuleInstance, $hashTarget);
-$this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashTarget, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
 
                 $instanceApplication = new \Nebule\Library\DisplayObject($this->_applicationInstance);
                 $instanceApplication->setNID($hashTargetInstance);
@@ -1536,10 +1527,13 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashT
                     $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
                     $this->_setCommonEntityFlags($instanceEntity, $instance);
                     $instanceEntity->setFlagProtection(true);
-                    $instanceEntity->setEnableRefs(true);
-                    $instanceEntity->setRefs($this->_recoveryInstance->getRecoveryEntitiesSigners()[$instance->getID()]);
+                    $recoverySigner = $this->_recoveryInstance->getRecoveryEntitiesSigners()[$instance->getID()] ?? '0';
+                    if ($recoverySigner != '0') {
+                        $instanceEntity->setEnableRefs(true);
+                        $instanceEntity->setRefs(array($recoverySigner));
+                    }
                     if ($this->_permitAction($instance)
-                        && $this->_authoritiesInstance->getLocalAuthoritiesSigners()[$instance->getID()] == $this->_entitiesInstance->getGhostEntityEID()
+                        && $recoverySigner == $this->_entitiesInstance->getGhostEntityEID()
                     ) {
                         $list[0]['name'] = 'Remove';
                         $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
@@ -1647,19 +1641,19 @@ $this->_nebuleInstance->getMetrologyInstance()->addLog('MARK10 target=' . $hashT
         $instanceMessage1 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage1->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage1->setMessage("The recovery entities can, if needed, unprotect an object. This can be a security choose in an enterprise or legal contraint in some countries.");
-        $instanceMessage1->setRatio(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceMessage1->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instanceMessage1->setIconText('Type');
         $instanceList->addItem($instanceMessage1);
         $instanceMessage2 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage2->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
         $instanceMessage2->setMessage("Whatever the entity that protect an object, the protection is automatically and silently shared with recovery entities. All recovery entities are displayed here, none are hidden.");
-        $instanceMessage2->setRatio(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceMessage2->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instanceMessage2->setIconText('Type');
         $instanceList->addItem($instanceMessage2);
         $instanceMessage3 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage3->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage3->setMessage("An entity can be added as recovery entity and later can be removed. Entities marqued as instance entity or default entity can't be removed, they are forced by two options on the environment file : 'permitServerEntityAsRecovery' and 'permitDefaultEntityAsRecovery'.");
-        $instanceMessage3->setRatio(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceMessage3->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instanceMessage3->setIconText('Type');
         $instanceList->addItem($instanceMessage3);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);

@@ -63,8 +63,18 @@ class Recovery extends Functions
     public function setLinkedRecoveryEntities(Entities $entitiesInstance): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        $this->_recoveryEntities = array();
-        $this->_recoveryEntitiesInstances = array();
+        // Ne réinitialise pas toute la liste : les entités serveur et défaut,
+        // ajoutées comme entités de recouvrement forcées (signataire '0'),
+        // se cumulent avec celles déclarées par des liens. Seules les entités
+        // issues des liens sont purgées avant relecture, afin qu'une
+        // révocation par lien 'x' soit bien prise en compte.
+        foreach ($this->_recoveryEntitiesSigners as $eid => $signer) {
+            if ($signer !== '0') {
+                unset($this->_recoveryEntities[$eid]);
+                unset($this->_recoveryEntitiesInstances[$eid]);
+                unset($this->_recoveryEntitiesSigners[$eid]);
+            }
+        }
 
         if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')) {
             return;
@@ -72,34 +82,35 @@ class Recovery extends Functions
 
         $refRecovery = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT);
 
+        // Les liens de recouvrement sont créés par l'action d'ajout de la page
+        // des options avec la forme : f>serverEID>cibleEID>refRecovery.
         $list = array();
         if ($this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsAuthority')) {
             $filter = array(
                 'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $refRecovery,
-                'bl/rl/nid2' => $entitiesInstance->getServerEntityEID(),
-                'bl/rl/nid3' => '',
+                'bl/rl/nid1' => $entitiesInstance->getServerEntityEID(),
+                'bl/rl/nid3' => $refRecovery,
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getServerEntityEID(),
             );
-            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'strict', false);
+            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'authority', false);
         }
 
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority')) {
             $filter = array(
                 'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $refRecovery,
-                'bl/rl/nid2' => $entitiesInstance->getServerEntityEID(),
-                'bl/rl/nid3' => '',
+                'bl/rl/nid1' => $entitiesInstance->getServerEntityEID(),
+                'bl/rl/nid3' => $refRecovery,
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getDefaultEntityEID(),
             );
-            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'strict', false);
+            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'authority', false);
         }
 
         foreach ($list as $link) {
             $instance = $this->_cacheInstance->newNodeByType($link->getParsed()['bl/rl/nid2'], \Nebule\Library\Cache::TYPE_ENTITY);
-            $this->_addAsLocalRecovery($instance, $link->getParsed()['bs/rs1/eid']);
+            $signers = $link->getSignersEID();
+            $this->_addAsLocalRecovery($instance, $signers[0] ?? '0');
         }
         unset($list);
     }

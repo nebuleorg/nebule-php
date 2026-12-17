@@ -2851,7 +2851,14 @@ class Node extends Functions implements nodeInterface {
 
         foreach ($filter as $fieldName => $filterValue) {
             $fieldValue = '';
-            if (isset($parsedLink[$fieldName])) {
+            // Les champs de signature (bs/rs*) sont portés par le bloc de liens,
+            // pas par le registre de lien : ils sont lus depuis le parse du bloc.
+            if (str_starts_with($fieldName, 'bs/')) {
+                $parsedBloc = $link->getBlocLink()->getParsed();
+                if (isset($parsedBloc[$fieldName])) {
+                    $fieldValue = $parsedBloc[$fieldName];
+                }
+            } elseif (isset($parsedLink[$fieldName])) {
                 $fieldValue = $parsedLink[$fieldName];
             }
 

@@ -254,7 +254,7 @@ class Authorities extends Functions
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getServerEntityEID(),
             );
-            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'strict', false);
+            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'authority', false);
         }
 
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority') && !$this->_rescueInstance->getModeRescue()) {
@@ -266,7 +266,7 @@ class Authorities extends Functions
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getDefaultEntityEID(),
             );
-            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'strict', false);
+            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'authority', false);
         }
 
         foreach ($list as $link) {
