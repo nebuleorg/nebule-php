@@ -1674,7 +1674,7 @@ class ModuleObjects extends Module {
             '::ModuleName' => 'Módulo de objetos',
             '::MenuName' => 'Objetos',
             '::ModuleDescription' => 'Módulo de gestión de objetos.',
-            '::ModuleHelp' => 'This module permit to see and manage objects.',
+            '::ModuleHelp' => 'Este módulo permite ver y gestionar objetos.',
             '::AppTitle1' => 'Objetos',
             '::AppDesc1' => 'Display objects.',
             '::DisplayObject' => 'Display object',

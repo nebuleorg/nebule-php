@@ -506,8 +506,8 @@ class ModuleAdmin extends Module
         'fr-fr' => [
             '::ModuleName' => "Module d'administration",
             '::MenuName' => 'Options',
-            '::ModuleDescription' => 'Module de gestion des options de configuration et de personnalisation.',
-            '::ModuleHelp' => "Ce module permet de voir et de gérer les options.",
+            '::ModuleDescription' => "Module d'affichage des options de configuration et de personnalisation, des autorités locales et des entités de recouvrement.",
+            '::ModuleHelp' => "Ce module permet de voir les options, les autorités locales et les entités de recouvrement.",
             '::AppTitle1' => 'Options',
             '::AppDesc1' => 'Modifier les options.',
             '::display:AppOptions' => "Options de l'application",
@@ -552,8 +552,8 @@ class ModuleAdmin extends Module
         'en-en' => [
             '::ModuleName' => 'Administration module',
             '::MenuName' => 'Options',
-            '::ModuleDescription' => 'Options management module for configration and customisation.',
-            '::ModuleHelp' => 'This module permit to see and manage options.',
+            '::ModuleDescription' => 'Module to display configuration and customisation options, local authorities and recovery entities.',
+            '::ModuleHelp' => 'This module permit to see options, local authorities and recovery entities.',
             '::AppTitle1' => 'Options',
             '::AppDesc1' => 'Modify all options.',
             '::display:AppOptions' => "Application's options",
@@ -598,8 +598,8 @@ class ModuleAdmin extends Module
         'es-co' => [
             '::ModuleName' => 'Administration module',
             '::MenuName' => 'Options',
-            '::ModuleDescription' => 'Options management module for configration and customisation.',
-            '::ModuleHelp' => 'This module permit to see and manage options.',
+            '::ModuleDescription' => 'Módulo para mostrar opciones de configuración y personalización, autoridades locales y entidades de recuperación.',
+            '::ModuleHelp' => 'Este módulo permite ver opciones, autoridades locales y entidades de recuperación.',
             '::AppTitle1' => 'Options',
             '::AppDesc1' => 'Modify all options.',
             '::display:AppOptions' => "Application's options",

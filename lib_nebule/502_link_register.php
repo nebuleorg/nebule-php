@@ -350,7 +350,6 @@ abstract class HelpLinkRegister {
                 <li><a href="#ls">LS / Structure</a></li>
                 <li><a href="#lelpo">LELPO / Liens à Propos d’un Objet</a></li>
                 <li><a href="#lelco">LELCO / Liens Contenu dans un Objet</a></li>
-                <li><a href="#le">LE / Entête</a></li>
                 <li><a href="#lr">LR / Registre</a>
                     <ul>
                         <li><a href="#lrsi">LRSI / La signature du lien</a></li>
@@ -369,9 +368,10 @@ abstract class HelpLinkRegister {
                                 <li><a href="#lrax">LRAX / Action <code>x</code> – Suppression de lien</a></li>
                             </ul>
                         </li>
-                        <li><a href="#lrhs">LRHS / Le champ <code>NID1</code></a></li>
-                        <li><a href="#lrhc">LRHC / Le champ <code>NID2</code></a></li>
-                        <li><a href="#lrhm">LRHM / Le champ <code>NID3</code></a></li>
+                        <li><a href="#lrc1">LRC1 / Le champ <code>NID1</code></a></li>
+                        <li><a href="#lrc2">LRC2 / Le champ <code>NID2</code></a></li>
+                        <li><a href="#lrc3">LRC3 / Le champ <code>NID3</code></a></li>
+                        <li><a href="#lrc4">LRC4 / Le champ <code>NID4</code></a></li>
                     </ul>
                 </li>
                 <li><a href="#l1">L1 / Lien simple</a></li>
@@ -442,11 +442,10 @@ abstract class HelpLinkRegister {
         <p align="center"><code>REQ>NID>NID>NID>NID</code></p>
 
         <?php Displays::docDispTitle(5, 'lelpo', 'Liens à Propos d’un Objet'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Les liens d’un objet sont consultables séquentiellement. Ils doivent être perçus comme des méta-données d’un
             objet.</p>
-        <p>Les liens sont séparés soit par un caractère espace «&nbsp;», soit par un retour chariot «&nbsp;\n&nbsp;». Un
-            lien est donc une suite de caractères ininterrompue, c'est-à-dire sans espace ou retour à la ligne.</p>
+        <p>Les blocs de liens sont séparés par un retour chariot «&nbsp;\n&nbsp;». Un bloc de liens est donc une suite
+            de caractères ininterrompue, c'est-à-dire sans espace ou retour à la ligne.</p>
         <p>La taille du lien dépend de la taille de chaque champ.</p>
 
         <?php Displays::docDispTitle(5, 'lelco', 'Liens Contenu dans un Objet'); ?>
@@ -462,12 +461,6 @@ abstract class HelpLinkRegister {
         <p>Les objets contenants des liens ne sont pas reconnus et exploités lors de la lecture des liens. Ceux-ci
             doivent d’abord être extraits et injectés dans les liens des objets concernés. En clair, on ne peut pas s’en
             servir facilement pour de l’anonymisation.</p>
-
-        <?php Displays::docDispTitle(2, 'le', 'Entête'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L’entête des liens est constitué du texte <code>nebule/liens/version/1.2</code>. Il est séparé du premier
-            lien soit par un caractère espace «&nbsp;», soit par un retour chariot «&nbsp;\n&nbsp;».</p>
-        <p>Il doit être transmis avec les liens, en premier.</p>
 
         <?php Displays::docDispTitle(2, 'lr', 'Registre'); ?>
         <p>Le registre de lien décrit la syntaxe du lien :</p>
@@ -491,16 +484,18 @@ abstract class HelpLinkRegister {
             liens conteneur, dans son bloc de signature BS (cf <a href="#b">B</a>).</p>
         <p>Chaque registre de signature RS du bloc BS contient l’identifiant de l’entité signataire EID et la
             signature SIG calculée sur le contenu du bloc BH_BL.</p>
-        <p>La signature ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;»
-            et de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
+        <p>Le champ SIG est de la forme <code>sign.algo.size</code>. La valeur de la signature ne contient que des
+            caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et de «&nbsp;a&nbsp;» à
+            «&nbsp;f&nbsp;» en minuscule.</p>
 
 
         <?php Displays::docDispTitle(5, 'lrusi', 'Le signataire du lien'); ?>
         <p>Le registre de lien ne contient pas de champ signataire. L’entité qui génère le lien et le signe est
             désignée dans chaque registre de signature RS du bloc BS du bloc de liens conteneur (cf <a href="#b">B</a>),
             par son identifiant EID.</p>
-        <p>L’identifiant EID ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à
-            «&nbsp;9&nbsp;» et de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
+        <p>L’identifiant EID est de la forme <code>hash.algo.size</code>. Sa partie empreinte ne contient que des
+            caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et de «&nbsp;a&nbsp;» à
+            «&nbsp;f&nbsp;» en minuscule.</p>
 
 
         <?php Displays::docDispTitle(3, 'lrt', 'La chronologie du lien'); ?>
@@ -513,8 +508,8 @@ abstract class HelpLinkRegister {
         <?php Displays::docDispTitle(3, 'lra', 'Le champ <code>REQ</code>'); ?>
         <p>Le champ <code>REQ</code> détermine la façon dont le lien doit être utilisé.</p>
         <p>Quand on parle du type d’un lien, on fait référence à son champ <code>REQ</code>.</p>
-        <p>L’interprétation de ce champ est limité au premier caractère. Des caractères alpha-numériques supplémentaires
-            sont autorisés, mais ignorés.</p>
+        <p>L’interprétation de ce champ est limité à un seul caractère. Aucun caractère supplémentaire n’est
+            autorisé.</p>
         <p>Cette interprétation est basée sur un vocabulaire particulier. Ce vocabulaire est spécifique à
             <i>nebule v2.0</i>.</p>
         <p>Le vocabulaire ne reconnaît que les 9 caractères <code>l</code>, <code>f</code>, <code>u</code>,
@@ -595,14 +590,14 @@ abstract class HelpLinkRegister {
             un lien dissimulé, les liens de dissimulation sont attachés à des objets virtuels translatés depuis les
             identifiants des objets originaux (cf <a href="#ld">LD</a>).</p>
         <p>L'option <code>permitObfuscatedLink</code> permet de désactiver la dissimulation (offuscation) des liens des
-            objets. Dans ce cas le lien de type <code>c</code> est rejeté comme invalide avec le code erreur 43.</p>
+            objets. Dans ce cas le lien de type <code>c</code> est rejeté comme invalide.</p>
 
 
         <?php Displays::docDispTitle(4, 'lrak', 'Action <code>k</code> – Chiffrement d’objet'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Désigne la version chiffrée de l’objet (cf. <a href="#cko">CKO</a>).</p>
         <p>L'option <code>permitProtectedObject</code> permet de désactiver la protection (chiffrement) des objets. Dans
-            ce cas le lien de type <code>k</code> est rejeté comme invalide avec le code erreur 42.</p>
+            ce cas le lien de type <code>k</code> est rejeté comme invalide.</p>
 
         <?php Displays::docDispTitle(4, 'lras', 'Action <code>s</code> – Subdivision d’objet'); ?>
         <p>Désigne un fragment de l’objet.</p>
@@ -623,44 +618,57 @@ abstract class HelpLinkRegister {
         <p>Supprime un ou plusieurs liens précédemment mis en place.</p>
         <p>Les liens concernés par la suppression sont les liens antérieurs de type <code>l</code>, <code>f</code>,
             <code>u</code>, <code>d</code>, <code>e</code>, <code>k</code> et <code>s</code>. Ils sont repérés par les
-            champs NID, c’est à dire sur <code>NID1>NID2>NID3</code>. Les champs nuls sont
+            champs NID, c'est-à-dire sur <code>NID1>NID2>NID3</code>. Les champs nuls sont
             strictement pris en compte.</p>
         <p>La chronologie portée par le bloc de liens conteneur permet de déterminer l’antériorité du lien et donc de
             déterminer sa suppression ou pas.</p>
         <p>C’est la seule action sur les liens et non sur les objets.</p>
 
 
-        <?php Displays::docDispTitle(4, 'lrhs', 'Le champ <code>NID1</code>'); ?>
+        <?php Displays::docDispTitle(4, 'lrc1', 'Le champ <code>NID1</code>'); ?>
         <p>Le champ <code>NID1</code> est le premier identifiant de nœud du registre. Il désigne l’objet de départ de
             la relation.</p>
-        <p>Le champ <code>NID1</code> contient un identifiant de nœud, généralement l’empreinte hexadécimale d’un
-            objet, c’est à dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en
-            minuscule.</p>
+        <p>Le champ <code>NID1</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
+            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
+            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
+            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
 
 
-        <?php Displays::docDispTitle(4, 'lrhc', 'Le champ <code>NID2</code>'); ?>
+        <?php Displays::docDispTitle(4, 'lrc2', 'Le champ <code>NID2</code>'); ?>
         <p>Le champ <code>NID2</code> est le second identifiant de nœud du registre. Il désigne l’objet d’arrivée de
             la relation.</p>
-        <p>Le champ <code>NID2</code> contient un identifiant de nœud, généralement l’empreinte hexadécimale d’un
-            objet, c’est à dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en
-            minuscule.</p>
-        <p>Il peut être nul, c’est à dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
+        <p>Le champ <code>NID2</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
+            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
+            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
+            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
+        <p>Il peut être nul, c'est-à-dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
 
 
-        <?php Displays::docDispTitle(4, 'lrhm', 'Le champ <code>NID3</code>'); ?>
+        <?php Displays::docDispTitle(4, 'lrc3', 'Le champ <code>NID3</code>'); ?>
         <p>Le champ <code>NID3</code> est le troisième identifiant de nœud du registre. Il désigne l’objet contenant
             une caractérisation du lien entre l’objet NID1 et l’objet NID2.</p>
-        <p>Le champ <code>NID3</code> contient un identifiant de nœud, généralement l’empreinte hexadécimale d’un
-            objet, c’est à dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en
-            minuscule.</p>
-        <p>Il peut être nul, c’est à dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
+        <p>Le champ <code>NID3</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
+            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
+            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
+            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
+        <p>Il peut être nul, c'est-à-dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
+
+
+        <?php Displays::docDispTitle(4, 'lrc4', 'Le champ <code>NID4</code>'); ?>
+        <p>Le champ <code>NID4</code> est le quatrième identifiant de nœud du registre. Il désigne l’objet contenant
+            une contextualisation du lien entre l’objet NID1 et l’objet NID2.</p>
+        <p>Le champ <code>NID4</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
+            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
+            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
+            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
+        <p>Il peut être nul, c'est-à-dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
 
 
         <?php Displays::docDispTitle(2, 'l1', 'Lien simple'); ?>
-        <p>Le registre du lien simple a ses champs <code>NID2</code> et <code>NID3</code> égaux à «&nbsp;0&nbsp;».
+        <p>Le registre du lien simple a son champ <code>NID2</code> égal à «&nbsp;0&nbsp;».
         </p>
         <p>Il ressemble à :</p>
-        <p class="pcenter"><code>REQ>NID1>0>0</code></p>
+        <p class="pcenter"><code>REQ>NID1>0</code></p>
 
 
         <?php Displays::docDispTitle(2, 'l2', 'Lien double'); ?>
@@ -677,15 +685,15 @@ abstract class HelpLinkRegister {
 
         <?php Displays::docDispTitle(2, 'ls', 'Stockage'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Tous les liens sont stockés dans un même emplacement ou sont visible comme étant dans un même emplacement.
+        <p>Tous les liens sont stockés dans un même emplacement où sont visibles comme étant dans un même emplacement.
             Cet emplacement ne contient pas les contenus des objets (cf <a href="#oos">OOS</a>).</p>
-        <p>Le lien dissimulé est stocké dans le même emplacement mais dispose de fichiers de stockages différents du
+        <p>Le lien dissimulé est stocké dans le même emplacement, mais dispose de fichiers de stockages différents du
             fait de la spécificité (cf <a href="#lsds">LSDS</a>).</p>
 
         <?php Displays::docDispTitle(3, 'lsa', 'Arborescence'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Sur un système de fichiers, tous les liens sont stockés dans des fichiers contenus dans le dossier <code>pub/l/</code>
-            (<code>l</code> comme lien).</p>
+        <p>Sur un système de fichiers, tous les liens sont stockés dans des fichiers contenus dans le dossier
+            <code>pub/l/</code> (<code>l</code> comme lien).</p>
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(3, 'lsd', 'Dissimulation'); ?>
@@ -696,14 +704,14 @@ abstract class HelpLinkRegister {
 
         <?php Displays::docDispTitle(5, 'lsdrp', 'Registre public'); ?>
         <p>Le registre du lien de dissimulation, public par nature, est conforme au registre des autres liens (cf <a
-                    href="#lr">LR</a>). Si ce lien ne respectait pas cette structure il serait automatiquement ignoré ou
-            rejeté. Son stockage et sa transmission ont cependant quelques particularités.</p>
-        <p>La protection du lien de dissimulation est portée par le bloc de liens conteneur (cf <a href="#lrsi">LRSI</a>
+                    href="#lr">LR</a>). Si ce lien ne respectait pas cette structure, il serait automatiquement ignoré
+            ou rejeté. Son stockage et sa transmission ont cependant quelques particularités.</p>
+        <p>La protection du lien de dissimulation est portée par le bloc de liens conteneur (CF <a href="#lrsi">LRSI</a>
             et <a href="#lrusi">LRHSI</a>) : la signature et l’entité signataire font office d’émetteur du lien
             dissimulé.</p>
-        <p>La chronologie portée par le bloc de liens conteneur (cf <a href="#lrt">LRT</a>) a une valeur non
+        <p>La chronologie portée par le bloc de liens conteneur (CF <a href="#lrt">LRT</a>) a une valeur non
             significative et surtout pas liée à la chronologie du lien dissimulé.</p>
-        <p>Le champ <code>REQ</code> (cf <a href="#lra">LRA</a>) du registre est de type <code>c</code> (cf <a
+        <p>Le champ <code>REQ</code> (cf <a href="#lra">LRA</a>) du registre est de type <code>c</code> (CF <a
                     href="#lra">LRA</a> et <a href="#lrac">LRAC</a>).</p>
         <p>Le champ <code>NID1</code> fait référence à l’entité destinataire du lien, celle qui peut le
             déchiffrer. A part l’entité signataire portée par le bloc, c’est le seul champ qui fait référence à un

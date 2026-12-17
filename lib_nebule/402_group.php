@@ -752,7 +752,10 @@ abstract class HelpGroup {
 
         <?php Displays::docDispTitle(3, 'ogm', 'Membres'); ?>
         <?php Displays::docDispTitle(4, 'ogmt', 'Membres typés'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le lien de rattachement d’un membre à un groupe peut être typé. Le type de rattachement est porté par le
+            champ nid3 du lien de type <code>f</code> : au lieu de reprendre l’ID du groupe, le champ nid3 contient l’ID
+            du type de rattachement. Un membre non typé est un membre dont le type de rattachement est l’ID du groupe
+            lui-même. Le rattachement peut aussi porter un index de positionnement en champ nid4.</p>
 
         <?php Displays::docDispTitle(4, 'ogmp', 'Protection des membres'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -1049,17 +1052,17 @@ abstract class HelpGroup {
         </ul>
 
         <?php Displays::docDispTitle(3, 'ogs', 'Stockage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'ogt', 'Transfert'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(3, 'ogr', 'Réservation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Les objets réservés spécifiquement pour les groupes :</p>
         <ul>
             <li>nebule/objet/groupe</li>
+            <li>nebule/objet/groupe/entite</li>
+            <li>nebule/objet/groupe/suivi</li>
             <li>nebule/objet/groupe/ferme</li>
             <li>nebule/objet/groupe/protege</li>
             <li>nebule/objet/groupe/dissimule</li>
@@ -1067,7 +1070,6 @@ abstract class HelpGroup {
 
         <?php Displays::docDispTitle(3, 'ogi', 'Implémentation'); ?>
         <?php Displays::docDispTitle(4, 'ogio', 'Implémentation des Options'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Les options spécifiques aux groupes :</p>
         <ul>
             <li><code>permitWriteGroup</code> : permet toute écriture de groupes.</li>
@@ -1078,25 +1080,30 @@ abstract class HelpGroup {
             <li><code>permitWriteObject</code> : permet toute écriture d’objets ;</li>
             <li><code>permitCreateObject</code> : permet la création locale d’objets ;</li>
             <li><code>permitWriteLink</code> : permet toute écriture de liens ;</li>
-            <li><code>permitCreateLink</code> : permet la création locale de liens.</li>
+            <li><code>permitCreateLink</code> : permet la création locale de liens ;</li>
+            <li><code>permitProtectedObject</code> : permet la protection des objets, et donc des membres ;</li>
+            <li><code>permitObfuscatedLink</code> : permet la dissimulation des liens, et donc des groupes.</li>
         </ul>
         <p>Il est nécessaire à la création d’un groupe de pouvoir écrire des objets comme le nom du groupe, même si
             l’objet du groupe ne sera pas créé.</p>
 
         <?php Displays::docDispTitle(4, 'ogia', 'Implémentation des Actions'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Dans les actions, on retrouve les chaînes :</p>
         <ul>
-            <li><code>creagrp</code> : Crée un groupe.</li>
-            <li><code>creagrpnam</code> : Nomme le groupe à créer.</li>
-            <li><code>creagrpcld</code> : Marque fermé le groupe à créer.</li>
-            <li><code>creagrpobf</code> : Dissimule les liens du groupe à créer.</li>
-            <li><code>actdelgrp</code> : Supprime un groupe.</li>
-            <li><code>actaddtogrp</code> : Ajoute l’objet courant membre à groupe.</li>
-            <li><code>actremtogrp</code> : Retire l’objet courant membre d’un groupe.</li>
-            <li><code>actadditogrp</code> : Ajoute un objet membre au groupe courant.</li>
-            <li><code>actremitogrp</code> : Retire un objet membre du groupe courant.</li>
+            <li><code>action_group_create</code> : Crée un groupe.</li>
+            <li><code>action_group_create_name</code> : Nomme le groupe à créer.</li>
+            <li><code>action_group_create_close</code> : Marque fermé le groupe à créer.</li>
+            <li><code>action_group_create_obf</code> : Dissimule les liens du groupe à créer.</li>
+            <li><code>action_group_del</code> : Supprime un groupe.</li>
+            <li><code>action_group_add_member</code> : Ajoute l’objet passé en argument membre du groupe courant.</li>
+            <li><code>action_group_add_member_obf</code> : Dissimule le lien d’ajout du membre.</li>
+            <li><code>action_group_del_member</code> : Retire l’objet passé en argument du groupe courant.</li>
+            <li><code>action_group_typ_member</code> : Type le rattachement du membre ajouté ou retiré.</li>
+            <li><code>action_group_synchro</code> : Synchronise un groupe.</li>
+            <li><code>action_group_create_member</code> : Crée un objet et l’ajoute membre du groupe courant.</li>
         </ul>
+        <p>Ces actions sont traitées par la bibliothèque et utilisées notamment par le module <em>groups</em> et
+            l’application <em>klicty</em>.</p>
 
         <?php
     }

@@ -46,14 +46,14 @@ abstract class HelpModules {
         ?>
 
         <?php Displays::docDispTitle(3, 'oam', 'Module'); ?>
-        <p>Le module est une classe enfant de la classe <i>Modules</i>. Cela permet d'étendre les fonctionnalités d'une
+        <p>Le module est une classe enfant de la classe <i>Module</i>. Cela permet d'étendre les fonctionnalités d'une
             application. Un module peut être par défaut présent dans une application, c'est-à-dire présent dans l'objet
             de l'application. Dans ce cas son nom doit être présent dans la liste des modules intégrés à l'application.
         </p>
-        <p>Il y a plusieurs types de modules dans une application. :</p>
+        <p>Il y a plusieurs types de modules dans une application :</p>
         <ul>
             <li>Le type interne (internal) correspond aux modules intégrés dans l'objet de l'application.</li>
-            <li>Le type externe (external) correspond uax modules non intégrés dans l'objet de l'application. Ils sont
+            <li>Le type externe (external) correspond aux modules non intégrés dans l'objet de l'application. Ils sont
                 détectés par des liens dédiés et chargés puis instanciés par l'application.</li>
             <li>Le type traduction (translate) correspond aux modules externes à l'application et dédiés à la
                 traduction, mais avec des capacités réduites.</li>
@@ -64,18 +64,23 @@ abstract class HelpModules {
         <p>Pour activer les modules, internes et/ou externes, dans la classe <i>Application</i> d'une application, il
             faut positionner la constante <b>USE_MODULES = true</b>. L'option <i>permitApplicationModules</i> doit être
             à true. Les modules internes sont intégrés par défaut dans l'objet d'une application. Pour être utilisé, ils
-            doivent tous être déclarés dans la constance <b>LIST_MODULES_INTERNAL</b> sous forme d'une liste.</p>
-        <p>Les modules externes peuvent être pris en compte via le lien des modules si la constance
+            doivent tous être déclarés dans la constante <b>LIST_MODULES_INTERNAL</b> sous forme d'une liste.</p>
+        <p>Les modules externes peuvent être pris en compte via le lien des modules si la constante
             <b>USE_MODULES_EXTERNAL = true</b> en plus de la <b>USE_MODULES = true</b>. Les options
             <i>permitApplicationModules</i> et <i>permitApplicationModulesExternal</i> doivent être à true.</p>
-        <p>Les modules externes de traduction peuvent être pris en compte via le lien des modules si la constance
-            <b>USE_MODULES_TRANSLATE = true</b> en plus de la <b>USE_MODULES = true</b>. Ces modules n'ont aucun code
-            exécuté et exposent uniquement un tableau avec des traductions. Les options <i>permitApplicationModules</i>
+        <p>Les modules externes de traduction peuvent être pris en compte via le lien des modules si la constante
+            <b>USE_MODULES_TRANSLATE = true</b> en plus de la <b>USE_MODULES = true</b>. Ces modules n'exécutent aucune
+            fonctionnalité et exposent uniquement un tableau avec des traductions. Les options <i>permitApplicationModules</i>
             et <i>permitApplicationModulesTranslate</i> doivent être à true.</p>
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(4, 'oamn', 'Nommage'); ?>
-        <p>A faire...</p>
+        <p>Un module applicatif est une classe enfant de la classe <i>Module</i> qui implémente l'interface
+            <i>ModuleInterface</i>. Son nom de classe doit commencer par <b>Module</b>. Elle est définie dans l'espace
+            de nom de l'application et le nom de la classe doit être présent dans la liste <b>LIST_MODULES_INTERNAL</b>
+            pour être chargée comme module interne.</p>
+        <p>Un module de traduction est une classe enfant de la classe <i>ModuleTranslates</i> qui implémente l'interface
+            <i>ModuleTranslateInterface</i>. Son nom de classe doit commencer par <b>ModuleTranslate</b>.</p>
 
         <?php Displays::docDispTitle(4, 'oamp', 'Protection'); ?>
         <p>A faire...</p>
@@ -87,8 +92,9 @@ abstract class HelpModules {
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(4, 'oamc', 'Création'); ?>
-        <p>Un module est une classe enfant de la classe <i>Modules</i> ou de la classe <i>ModuleTranslates</i>.</p>
-        <p>Les modules sont chargés par la classe <i>Applications</i> dont hérite toutes les applications. </p>
+        <p>Un module est une classe enfant de la classe <i>Module</i> ou de la classe <i>ModuleTranslates</i>.</p>
+        <p>Les modules sont chargés par la classe <i>ApplicationModules</i> instanciée par la classe <i>Applications</i>
+            dont héritent toutes les applications. </p>
         <p>Liste des liens à générer lors de la création d'un module.</p>
         <p>A faire...</p>
 

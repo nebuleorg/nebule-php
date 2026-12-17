@@ -1702,7 +1702,7 @@ CPR:(c) nebule/qantion 2020
 
         <?php Displays::docDispTitle(5, 'omcpmod', 'MOP'); ?>
         <p>Définit le mode d'exploitation de la monnaie.</p>
-        <p>Si une capacité n'est pas présente elle ne peut être invoquée, même si elle est forcée.</p>
+        <p>Toujours à la valeur <i>CTL</i>.</p>
         <p>Présence obligatoire en ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omcpaid', 'AID'); ?>
@@ -1837,10 +1837,46 @@ CPR:(c) nebule/qantion 2020
         </ul>
 
         <?php Displays::docDispTitle(4, 'omio', 'Implémentation des Options'); ?>
-        <p>A faire...</p>
+        <p>Les options spécifiques aux monnaies :</p>
+        <ul>
+            <li><code>permitCurrency</code> : permet l'usage des monnaies, des sacs de jetons et des jetons ;</li>
+            <li><code>permitWriteCurrency</code> : permet l'écriture des monnaies, des sacs de jetons et des
+                jetons ;</li>
+            <li><code>permitCreateCurrency</code> : permet la création des monnaies, des sacs de jetons et des
+                jetons ;</li>
+            <li><code>permitWriteTransaction</code> : déclarée pour permettre l'écriture des transactions, sans usage
+                dans le code actuel ;</li>
+            <li><code>permitObfuscatedTransaction</code> : déclarée pour permettre les transactions sur des liens
+                obfusqués, sans usage dans le code actuel.</li>
+        </ul>
+        <p>Les valeurs par défaut sont <code>permitCurrency=true</code>, <code>permitWriteCurrency=true</code>,
+            <code>permitCreateCurrency=false</code>, <code>permitWriteTransaction=true</code> et
+            <code>permitObfuscatedTransaction=false</code>.</p>
+        <p>Les options qui ont une influence sur les monnaies :</p>
+        <ul>
+            <li><code>permitWrite</code> : permet toute écriture ;</li>
+            <li><code>permitWriteObject</code> : permet toute écriture d'objets ;</li>
+            <li><code>permitWriteLink</code> : permet toute écriture de liens.</li>
+        </ul>
+        <p>Si l'option <code>permitCurrency</code> n'est pas permise, aucune monnaie, sac de jetons ou jeton ne peut
+            être chargé ni créé. La création d'une monnaie, d'un sac de jetons ou d'un jeton nécessite que l'entité
+            soit déverrouillée et que les options <code>permitWrite</code>, <code>permitWriteObject</code>,
+            <code>permitWriteLink</code>, <code>permitCurrency</code>, <code>permitWriteCurrency</code> et
+            <code>permitCreateCurrency</code> soient toutes permises. C'est représenté par les groupes d'options
+            <code>GroupCreateCurrency</code>, <code>GroupCreateTokenPool</code> et
+            <code>GroupCreateTokens</code>.</p>
 
         <?php Displays::docDispTitle(4, 'omia', 'Implémentation des Actions'); ?>
-        <p>A faire...</p>
+        <p>Les actions sur les monnaies, sacs de jetons et jetons sont portées par le module qantion
+            (modules/module_qantion.php). On retrouve les chaînes :</p>
+        <ul>
+            <li><code>creacur</code> : Crée une monnaie.</li>
+            <li><code>creactp</code> : Crée un sac de jetons.</li>
+            <li><code>creactk</code> : Crée des jetons.</li>
+            <li><code>creactkcnt</code> : Nombre de jetons à créer avec <code>creactk</code>.</li>
+        </ul>
+        <p>Ces actions sont soumises aux groupes d'options <code>GroupCreateCurrency</code>,
+            <code>GroupCreateTokenPool</code> et <code>GroupCreateTokens</code>.</p>
 
         <?php Displays::docDispTitle(3, 'omo', 'Oubli'); ?>
         <p>L'oubli vonlontaire de certains liens et objets n'est encore ni théorisé ni implémenté mais deviendra
@@ -1856,9 +1892,7 @@ CPR:(c) nebule/qantion 2020
         <pre>
 TYP:tokenpool
 SID:5f3ad5265bb3306b3266e1935d067d9ec15965d0a970554bc6161eb3328907a9
-CAP:TYP MOD SID CAP AID MID NAM UNI DTA DTC DTD COM CPR IDM IDR IDP VMD VID TRS CID PID FID BID VAL CLB CLD SVC TID
 CID:daf832e3042cc849efcd5b6531df835a9c5f6251b2101e20972f9a9db2a8ae24
-FID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
 MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
 </pre>
         <p>Un sac de jetons va disposer de plusieurs propriétés connues par leurs abréviations, voir <a href="#omgcp">OMGCP</a>.
@@ -1929,22 +1963,23 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
         <?php Displays::docDispTitle(5, 'omgcpcap', 'CAP'); ?>
         <p>Liste des capacités connues du sac de jetons.</p>
         <p>Si une capacité n'est pas présente elle ne peut être invoquée, même si elle est forcée.</p>
-        <p>Présence obligatoire en ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du sac de
+            jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpcid', 'CID'); ?>
         <p>Identifiant de l’objet de la monnaie auquel est rattaché le sac de jetons (<i>currency</i>).</p>
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence obligatoire en ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence obligatoire en ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpfid', 'FID'); ?>
         <p>Identifiant de l'entité ayant forgé le sac de jetons (<i>forge</i>).</p>
-        <p>L'entité forge doit désigner une entité de gestion, par défaut c'est elle-même.</p>
+        <p>La valeur est forcée à l'entité qui crée le sac de jetons.</p>
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>N'est pas écrite dans l'objet du sac de jetons, mais enregistrée via un lien.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpmid', 'MID'); ?>
@@ -1952,7 +1987,7 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie.</p>
 
         <?php Displays::docDispTitle(5, 'omgcppid', 'PID'); ?>
@@ -1969,27 +2004,28 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
             (<code>IDM</code>/<code>IDR</code>/<code>IDP</code>).</p>
         <p>L’autorité de temps peut être spécifique pour chaque jeton mais il est plus logique qu’elle soit commune à
             une monnaie ou dans certains cas à un sac de jetons.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du sac de
+            jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpdtc', 'DTC'); ?>
         <p>Date de création du sac de jetons.</p>
         <p>Forme texte libre limitée à 128 caractères. Doit pourvoir être interprété comme une date.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpdtd', 'DTD'); ?>
         <p>Date de suppression programmée du sac de jetons.</p>
         <p> Forme texte libre limitée à 128 caractères. Doit pourvoir être interprété comme une date pour être
             fonctionel.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpcom', 'COM'); ?>
         <p>Commentaire texte libre limité à 4096 caractères.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpcpr', 'CPR'); ?>
         <p>Licence du jeton sous forme d’une texte libre limité à 1024 caractères.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpidm', 'IDM'); ?>
@@ -2009,7 +2045,8 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
             ce mécanisme au niveau du sac de jetons et de tous les jetons en dépendant.</p>
         <p>Un jeton peut se déprécier avec le temps mais une entité peut demander à l’autorité émettrice de la monnaie
             un échange de jeton ancien contre un jeton plus jeune, si l’autorité émettrice le permet.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du sac de
+            jetons.</p>
         <p>CF <a href="#omcpidm">C/IDM</a>.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpidr', 'IDR'); ?>
@@ -2017,7 +2054,8 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
         </p>
         <p>Égal à 1 (un), taux constant donc pas de variation.</p>
         <p>Doit être activé par <code>IDM</code>.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du sac de
+            jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omgcpidp', 'IDP'); ?>
         <p>Périodicité d’application du taux de variation du mécanisme d’inflation/déflation (<i>period</i>) des jetons
@@ -2025,7 +2063,8 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
         <p>Unité exprimée en minutes.</p>
         <p>Si à 0 (zéro), la période n'est pas utilisé, donc la variation est non effective.</p>
         <p>Doit être activé par <code>IDM</code>.</p>
-        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du sac de
+            jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omgcptcn', 'TCN'); ?>
         <p>Non utilisé !!!</p>
@@ -2070,12 +2109,8 @@ MID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
         <pre>
 TYP:cryptoken
 SID:5f3ad5265bb3306b3266e1935d067d9ec15965d0a970554bc6161eb3328907a9
-CAP:TYP MOD SID CAP AID MID NAM UNI DTA DTC DTD COM CPR IDM IDR IDP VMD VID TRS CID PID FID BID VAL CLB CLD SVC TID
 CID:daf832e3042cc849efcd5b6531df835a9c5f6251b2101e20972f9a9db2a8ae24
 PID:37aa32a2cec224ae908226eb1c600fbeacd5faf1f84b2e292c0be808c0296333
-FID:f0f7cf5c921320b97daedeb7c53f2417921c747c77b696f8a25ff29277661d2f
-NAM:poux
-UNI:pou
 VAL:100
 </pre>
         <p>Un jeton va disposer de plusieurs propriétés connues par leurs abréviations, voir <a href="#omjcp">OMJCP</a>.
@@ -2175,22 +2210,21 @@ VAL:100
         <p>Liste des capacités connues du jeton.</p>
         <p>Si une capacité n'est pas présente elle ne peut être invoquée, même si elle est forcée.</p>
         <p>Le contenu de cette propriété est hérité de la monnaie.</p>
-        <p>Présence obligatoire en ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>N'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpcid', 'CID'); ?>
         <p>Identifiant de l’objet de la monnaie (<i>currency</i>).</p>
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence obligatoire en ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence obligatoire en ligne 3 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcppid', 'PID'); ?>
         <p>Identifiant de l’objet du sac de jetons (<i>pool</i>).</p>
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence facultative sans ordre après la ligne 2 dans l'objet si l'objet n'est pas virtuel.</p>
-        <p>Présence obligatoire en ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence obligatoire en ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcptid', 'TID'); ?>
         <p>Identifiant du jeton.</p>
@@ -2202,12 +2236,13 @@ VAL:100
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>N'est pas écrite dans l'objet du jeton, mais enregistrée via un lien. La valeur est forcée à l'entité qui
+            crée le jeton.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie ou du sac de jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpbid', 'BID'); ?>
         <p>Identifiant du bloc de forge (<i>blockchain</i>).</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie ou du sac de jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpnam', 'NAM'); ?>
@@ -2215,20 +2250,20 @@ VAL:100
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpuni', 'UNI'); ?>
         <p>Le nom de l'unité de la monnaie en 3 lettres maximum. Pas de chiffre.</p>
         <p>Une monnaie peut tout à fait réutiliser un sac de jetons et des propriétés d’une autre monnaie sans qu’il y
             ai conflit dans la gestion des jetons et de leurs transactions. Les valeurs associées peuvent être copiées
             sans que cela ne pose de problème.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpval', 'VAL'); ?>
         <p>Indication de valeur numérique initiale du jeton dans l’unité de la monnaie qui utilise le jeton.</p>
         <p>C’est une valeur strictement numérique.</p>
         <p>Par défaut, si non présent, la valeur est à interpréter comme équivalente à 1 (un).</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpdta', 'DTA'); ?>
         <p>Identifiant de l’entité autorité de temps pour les limites de temps.</p>
@@ -2237,27 +2272,27 @@ VAL:100
             (<code>IDM</code>/<code>IDR</code>/<code>IDP</code>).</p>
         <p>L’autorité de temps peut être spécifique pour chaque jeton mais il est plus logique qu’elle soit commune à
             une monnaie ou dans certains cas à un sac de jetons.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpdtc', 'DTC'); ?>
         <p>Date de création du jeton.</p>
         <p>Forme texte libre limitée à 128 caractères. Doit pourvoir être interprété comme une date.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpdtd', 'DTD'); ?>
         <p>Date de suppression programmée du jeton.</p>
         <p> Forme texte libre limitée à 128 caractères. Doit pourvoir être interprété comme une date pour être
             fonctionel.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpcom', 'COM'); ?>
         <p>Commentaire texte libre limité à 4096 caractères.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie ou du sac de jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpcpr', 'CPR'); ?>
         <p>Licence du jeton sous forme d’une texte libre limité à 1024 caractères.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
         <p>Cette propriété ne peut pas être hérité de la monnaie ou du sac de jetons.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpidm', 'IDM'); ?>
@@ -2276,14 +2311,14 @@ VAL:100
             ce mécanisme au niveau du jeton.</p>
         <p>Un jeton peut se déprécier avec le temps mais une entité peut demander à l’autorité émettrice de la monnaie
             un échange de jeton ancien contre un jeton plus jeune, si l’autorité émettrice le permet.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du jeton.</p>
         <p>CF <a href="#omcpidm">C/IDM</a>.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpidr', 'IDR'); ?>
         <p>Taux de variation du mécanisme d’inflation/déflation (<i>rate</i>) du jeton.</p>
         <p>Égal à 1 (un), taux constant donc pas de variation.</p>
         <p>Doit être activé par <code>IDM</code>.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpidp', 'IDP'); ?>
         <p>Périodicité d’application du taux de variation du mécanisme d’inflation/déflation (<i>period</i>) du jeton.
@@ -2291,12 +2326,12 @@ VAL:100
         <p>Unité exprimée en minutes.</p>
         <p>Si à 0 (zéro), la période n'est pas utilisé, donc la variation est non effective.</p>
         <p>Doit être activé par <code>IDM</code>.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Le contenu de cette propriété est hérité de la monnaie et n'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpsvc', 'SVC'); ?>
         <p>Le jeton fait référence à un type de service rendu (<i>service</i>).</p>
         <p>Taille limitée à 1024 caractères.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpclb', 'CLB'); ?>
         <p>Le jeton peut être désactivé (<i>cancelable</i>).</p>
@@ -2308,7 +2343,7 @@ VAL:100
             peuvent être générés désactivés et activés à posteriori.</p>
         <p>Un jeton désactivé ne peut pas faire parti d’une transaction.</p>
         <p>La taille est de un caractère maximum.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>Présence facultative sans ordre après la ligne 4 dans l'objet si l'objet n'est pas virtuel.</p>
 
         <?php Displays::docDispTitle(5, 'omjcpcld', 'CLD'); ?>
         <p>Le jeton est désactivé (<i>canceled</i>).</p>
@@ -2316,14 +2351,14 @@ VAL:100
         <p>Si cette option est présente, quelque soit son contenu, cela désactive le jeton.</p>
         <p>Un jeton désactivé ne peut pas faire parti d’une transaction.</p>
         <p>La taille est de un caractère maximum.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>N'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(5, 'omjcptrs', 'TRS'); ?>
         <p>Liste des méthodes de transaction supportées.</p>
         <p>Les modes sont définis dans le chapitre <a href="omjm">modes de transfert</a>. Les modes supportés sont
             écrits les uns après les autres sur une seule ligne et séparés par un caractère espace.</p>
         <p>Le contenu de cette propriété est hérité de la monnaie.</p>
-        <p>Présence facultative sans ordre après la ligne 5 dans l'objet si l'objet n'est pas virtuel.</p>
+        <p>N'est pas écrite dans l'objet du jeton.</p>
 
         <?php Displays::docDispTitle(3, 'omjs', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>

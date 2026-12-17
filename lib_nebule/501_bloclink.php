@@ -1032,6 +1032,7 @@ abstract class HelpBlocLink {
         <li><a href="#b">B / Bloc de liens</a>
             <ul>
                 <li><a href="#bd">BD / Description</a></li>
+                <li><a href="#bs">BD / Structure</a></li>
                 <li><a href="#bc">BC / Construction</a>
                     <ul>
                         <li><a href="#bcb">BCB / Blocs</a>
@@ -1075,15 +1076,18 @@ abstract class HelpBlocLink {
             sécuriser. Voir <a href="#l">L</a>.</p>
         <p>On parlera par facilité de bloc de liens BL pour la partie opérationnelle contenant uniquement les registres
             de liens RL. Cependant, le bloc de liens doit être compris aussi avec le bloc d'entête BH permettant sa
-            transmission et le loc de signature permettant sa sécurisation. Sa sureté de fonctionnement est gérée par sa
-            structure rigide prédéfinit par le bloc d'entête.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p style="color:red;">Cette partie est périmée avec la nouvelle version de liens !</p>
-        <p>Le lien est la matérialisation dans un graphe d’une relation entre deux objets pondéré par un troisième
-            objet.</p>
+            transmission et le bloc de signature BS permettant sa sécurisation. Sa sureté de fonctionnement est gérée
+            par sa structure rigide prédéfinit par le bloc d'entête.</p>
+        <p>Le lien est la matérialisation dans un graphe d’une relation entre deux nœuds, généralement des objets.
+            Le type de cette relation est défini par un troisième nœud, et la relation peut être contextualisée
+            avec un quatrième nœud, ou plus.</p>
 
         <?php Displays::docDispTitle(2, 'bd', 'Description'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un bloc de liens est une chaîne de caractères figée et signée. Il agrège un ou plusieurs registres de liens
+            afin de les rendre transférables et sécurisés. Les registres de liens ne sont pas signés individuellement :
+            c'est le bloc de liens qui les contient qui est signé par une entité avec sa clé privée.</p>
+        <p>Si le bloc n'est pas signé, ou si sa signature n'est pas vérifiable, le lien est lisible mais
+            inutilisable.</p>
 
         <?php Displays::docDispTitle(2, 'bs', 'Structure'); ?>
         <p>Le bloc de liens est enregistré dans une structure avec un format définit et contraint afin de pouvoir être
@@ -1102,7 +1106,7 @@ abstract class HelpBlocLink {
                                     <li>TYP : link</li>
                                 </ul>
                             </li>
-                            <li>RV : VERS:SUB
+                            <li>RV : VER:SUB
                                 <ul>
                                     <li>VER : 2</li>
                                     <li>SUB : 0</li>
@@ -1136,59 +1140,98 @@ abstract class HelpBlocLink {
         </ul>
 
         <?php Displays::docDispTitle(2, 'bc', 'Construction'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un nouveau bloc de liens est créé par une instance de la classe <i>BlocLink</i> en mode <code>new</code>.
+            Le bloc d'entête est alors pré-rempli avec la forme <code>nebule:link</code> et la version par défaut des
+            liens portée par l'option <i>defaultLinksVersion</i>.</p>
+        <p>Les registres de liens sont ajoutés un à un avec la méthode <code>addLink()</code>, dans la limite du
+            nombre fixé par l'option <i>linkMaxRL</i>. Le bloc est ensuite signé avec la méthode <code>sign()</code>
+            par une entité déverrouillée, par défaut l'entité connectée. La signature n'est possible que si l'option
+            <i>permitCreateLink</i> est activée.</p>
+        <p>L'écriture avec la méthode <code>write()</code> n'est possible que si les options <i>permitWrite</i> et
+            <i>permitWriteLink</i> sont activées et si le bloc est signé et valide.</p>
 
         <?php Displays::docDispTitle(3, 'bcb', 'Blocs'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le bloc de liens est composé de trois blocs : le bloc d'entête BH, le bloc de liens BL et le bloc de
+            signature BS. Ils sont séparés par le caractère underscore «&nbsp;_&nbsp;».</p>
 
         <?php Displays::docDispTitle(4, 'bcbh', "Bloc d'entête"); ?>
         <p>Le bloc d'entête contient les registres <a href="#bcrf">RF</a> et <a href="#bcrv">RV</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le registre de forme doit être exactement <code>nebule:link</code> et le registre de version doit
+            correspondre à la version courante des liens, <code>2:0</code>.</p>
 
         <?php Displays::docDispTitle(4, 'bcbl', 'Bloc de liens'); ?>
         <p>Le bloc de liens contient les registres <a href="#bcrc">RC</a> et <a href="#bcrl">RL</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le nombre de registres de liens RL est limité par l'option <i>linkMaxRL</i>, et la taille du bloc par la
+            constante <i>BlocLink::LINK_MAX_BL_SIZE</i>.</p>
 
         <?php Displays::docDispTitle(4, 'bcbs', 'Bloc de signature'); ?>
-        <p>Le bloc d'entête contient les registres <a href="#bcrs">RS</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le bloc de signature contient les registres <a href="#bcrs">RS</a>.</p>
+        <p>Le nombre de registres de signature RS est limité par l'option <i>linkMaxRS</i>.</p>
 
         <?php Displays::docDispTitle(3, 'bcr', 'Registres'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Chaque bloc est découpé en registres. Le bloc d'entête BH contient le registre de forme RF et le registre
+            de version RV. Le bloc de liens BL contient le registre de chronologie RC suivi des registres de liens
+            RL. Le bloc de signature BS contient un ou plusieurs registres de signature RS.</p>
 
         <?php Displays::docDispTitle(4, 'bcrf', 'Registre de forme'); ?>
-        <p>Le registre de forme est le premier registre du <a href="#BCBH">bloc d'entête</a>.
+        <p>Le registre de forme est le premier registre du <a href="#bcbh">bloc d'entête</a>.
             Il contient les éléments <a href="#bceapp">APP</a> et <a href="#bcetyp">TYP</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Il est de la forme <code>APP:TYP</code>. L'élément APP doit être <code>nebule</code> et l'élément TYP
+            doit être <code>link</code>.</p>
 
         <?php Displays::docDispTitle(4, 'bcrv', 'Registre de version'); ?>
-        <p>Le registre de version est le second et dernier registre du <a href="#BCBH">bloc d'entête</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le registre de version est le second et dernier registre du <a href="#bcbh">bloc d'entête</a>.</p>
+        <p>Il est de la forme <code>VER:SUB</code>. La version courante des liens est <code>2:0</code>, portée par
+            la constante <i>BlocLink::LINK_VERSION</i>. Les nouveaux liens utilisent la version de l'option
+            <i>defaultLinksVersion</i>.</p>
 
         <?php Displays::docDispTitle(4, 'bcrc', 'Registre de chronologie'); ?>
-        <p>Le registre de chronologie est le premier registre du <a href="#BCBL">bloc de liens</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le registre de chronologie est le premier registre du <a href="#bcbl">bloc de liens</a>.</p>
+        <p>Il est de la forme <code>MOD>CHR</code>. Le mode MOD doit être <code>0</code>. Le champ CHR est une
+            valeur numérique d'au plus 15 chiffres, débutant par <code>0</code>, correspondant au résultat de la
+            commande <code>date \"+0%Y%m%d%H%M%S\"</code>.</p>
 
         <?php Displays::docDispTitle(4, 'bcrl', 'Registre de liens'); ?>
-        <p>Le registre de liens est le second registre et les suivants du <a href="#BCBL">bloc de liens</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le registre de liens est le second registre et les suivants du <a href="#bcbl">bloc de liens</a>.</p>
+        <p>Il est de la forme <code>REQ>NID>NID>NID...</code>. Le nombre d'identifiants de nœuds NID est limité par
+            l'option <i>linkMaxUIDbyRL</i> et la taille du registre par la constante
+            <i>BlocLink::LINK_MAX_RL_SIZE</i>.</p>
 
         <?php Displays::docDispTitle(4, 'bcrs', 'Registre de signature'); ?>
-        <p>Le registre de signature est le ou les registres du <a href="#BCBL">bloc de signature</a>.</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le registre de signature est le ou les registres du <a href="#bcbs">bloc de signature</a>.</p>
+        <p>Il est de la forme <code>EID>SIG</code> : l'identifiant de l'entité signataire EID, au format
+            <code>hash.algo.size</code>, suivi de la signature du bloc BH_BL au format
+            <code>sign.algo.size</code>.</p>
 
         <?php Displays::docDispTitle(3, 'bce', 'Eléments'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les éléments sont les valeurs contenues dans les registres. Le registre de forme RF contient les éléments
+            application APP et type de contenu TYP. Le registre de version RV contient les éléments de version VER
+            et SUB. Le registre de chronologie RC contient les éléments mode MOD et chronologie CHR. Les registres de
+            liens RL contiennent l'élément requête REQ et les identifiants de nœuds NID. Les registres de signature
+            RS contiennent l'identifiant de l'entité signataire EID et la signature SIG.</p>
 
         <?php Displays::docDispTitle(4, 'bceapp', 'Application'); ?>
-        <p>L'élément application (APP) est le premier élément du <a href="#BCBH">Registre de forme</a>.</p>
+        <p>L'élément application (APP) est le premier élément du <a href="#bcrf">Registre de forme</a>.</p>
+        <p>Sa valeur est <code>nebule</code>.</p>
+
+        <?php Displays::docDispTitle(4, 'bcetyp', 'Type de contenu'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(2, 'bt', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le bloc de liens est une chaîne de caractères figée et signée, il se transfère tel quel. Lors d'un
+            transfert par fichier de liens, chaque ligne contient un bloc de liens complet BH_BL_BS ; les lignes
+            d'entête débutant par <code>nebule/liens/version/</code> sont ignorées.</p>
+        <p>Seuls les blocs correctement signés sont acceptés en écriture, selon les droits <i>permitUploadLink</i>,
+            <i>permitPublicUploadLink</i>, <i>permitPublicUploadCodeAuthoritiesLink</i> ou le déverrouillage de
+            l'entité connectée.</p>
 
         <?php Displays::docDispTitle(2, 'bv', 'Vérification'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La vérification d'un bloc de liens est faite à son instanciation. La structure des blocs BH, BL et BS est
+            contrôlée, ainsi que les registres de signature du bloc BS.</p>
+        <p>Le bloc de liens est déclaré valide si sa structure est correcte et si au moins un registre de signature
+            est valide. Un registre de signature est valide si son format est correct et si la signature
+            cryptographique est vérifiée avec la clé publique de l'entité signataire. La vérification cryptographique
+            n'est faite que si l'option <i>permitCheckSignOnVerify</i> est activée.</p>
 
         <?php
     }

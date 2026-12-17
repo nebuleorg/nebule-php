@@ -1045,8 +1045,10 @@ abstract class HelpEntity {
             déverrouillage de la valeur de sa clé cryptographique privée.</p>
         <p>L’indication de la fonction de prise d’empreinte (hash) ainsi que le type de biclé cryptographique sont
             impératifs. Le lien est identique à celui défini pour un objet.</p>
-        <p>Pour l'instant, seul le type RSA est supporté, mais à l'avenir tout mécanisme de chiffrement asymétrique
-            pourra être supporté.</p>
+        <p>Plusieurs types d'algorithmes asymétriques sont supportés : RSA, DSA et EC via le backend openssl, ed25519
+            via le backend sodium, ML-DSA et SLH-DSA via le backend PQC. Seuls les algorithmes capables de signer sont
+            acceptés pour une entité. L'algorithme par défaut est défini par l'option
+            <i>cryptoAsymmetricAlgorithm</i>.</p>
         <p>Le type mime <code>mime-type:application/x-pem-file</code> est suffisant pour indiquer que cet objet est une
             entité. <i>Des valeurs équivalentes pourront être définies ultérieurement</i>.</p>
         <p>Toutes les autres indications sont optionnelles.</p>
@@ -1131,12 +1133,41 @@ abstract class HelpEntity {
         <p>La dissimulation de liens n'est pas supportée.</p>
 
         <?php Displays::docDispTitle(3, 'oel', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les liens spécifiques aux entités sont :</p>
+        <ul>
+            <li>Lien de type <code>l</code> : empreinte de la clé publique, empreinte de
+                ‘<?php echo References::REFERENCE_OBJECT_ENTITY; ?>’, empreinte de
+                ‘<?php echo References::REFERENCE_NEBULE_OBJET_TYPE; ?>’. Définit l'objet clé publique comme
+                entité ;</li>
+            <li>Lien de type <code>l</code> : empreinte de la clé publique, objet contenant le nom canonique de
+                l'algorithme cryptographique (ex : <code>rsa.2048</code>), empreinte de
+                ‘<?php echo References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME; ?>’. Définit l'algorithme de la
+                clé de l'entité ;</li>
+            <li>Lien de type <code>l</code> : empreinte de la clé privée, empreinte de
+                ‘<?php echo References::REFERENCE_OBJECT_ENTITY; ?>’, empreinte de
+                ‘<?php echo References::REFERENCE_NEBULE_OBJET_TYPE; ?>’. Définit l'objet clé privée comme objet
+                entité ;</li>
+            <li>Lien de type <code>f</code> : empreinte de la clé publique, empreinte de la clé privée, empreinte de
+                ‘<?php echo References::REFERENCE_PRIVATE_KEY; ?>’. Relie la clé privée à l'entité ;</li>
+            <li>Liens de type <code>l</code> vers les références de nommage (<code>nebule/objet/nom</code>,
+                <code>nebule/objet/prenom</code>, <code>nebule/objet/surnom</code>, <code>nebule/objet/prefix</code>,
+                <code>nebule/objet/suffix</code>) : propriétés de nommage de l'entité ;</li>
+            <li>Lien de type <code>l</code> vers la référence
+                ‘<?php echo References::REFERENCE_NEBULE_OBJET_ENTITE_TYPE; ?>’ : type de l'entité (humain ou
+                robot).</li>
+        </ul>
+        <p>Au changement du mot de passe de la clé privée, un lien de type <code>x</code> supprime l'ancienne clé
+            privée et un lien de type <code>u</code> relie l'ancienne clé privée à la nouvelle.</p>
+        <p>Des liens de type <code>f</code> vers la référence
+            ‘<?php echo References::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE; ?>’, signés par l'entité serveur,
+            désignent des autorités locales secondaires. Des liens de type <code>f</code> vers la référence
+            ‘<?php echo References::REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT; ?>’, signés par l'entité serveur,
+            désignent des entités de recouvrement.</p>
 
         <?php Displays::docDispTitle(3, 'oec', 'Création'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>La première étape consiste en la génération d’une biclé (public/privé) cryptographique. Cette biclé peut être
-            de type RSA ou équivalent. Aujourd’hui, seul RSA est reconnu.</p>
+        <p>La première étape consiste en la génération d’une biclé (public/privé) cryptographique. L’algorithme peut
+            être RSA, DSA, EC, ed25519 ou ML-DSA / SLH-DSA ; seuls les algorithmes capables de signer sont
+            acceptés.</p>
         <p>On extrait la clé publique de la biclé. Le calcul de l’empreinte cryptographique de la clé publique donne
             l’identifiant de l’entité. On écrit dans les objets (o/*) l’objet avec comme contenu la clé publique et
             comme id son empreinte cryptographique.</p>
@@ -1171,6 +1202,15 @@ abstract class HelpEntity {
                     <li>Empreinte de ‘<?php echo References::REFERENCE_PRIVATE_KEY; ?>’.</li>
                 </ul>
             </li>
+            <li>Lien 4 :
+                <ul>
+                    <li>Lien de type <code>l</code> ;</li>
+                    <li>Identifiant de la clé <span style="font-weight:bold;">publique</span></li>
+                    <li>Objet contenant le nom canonique de l’algorithme cryptographique (ex :
+                        <code>rsa.2048</code>)</li>
+                    <li>Empreinte de ‘<?php echo References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME; ?>’.</li>
+                </ul>
+            </li>
         </ul>
         <p>C’est le minimum vital pour une entité. Ensuite, d’autres propriétés peuvent être ajoutées à l’entité (id clé
             publique) comme son nom, son type, etc…</p>
@@ -1181,7 +1221,6 @@ abstract class HelpEntity {
             lien reliant l’objet de mot de passe à la clé privée de la nouvelle entité.</p>
 
         <?php Displays::docDispTitle(3, 'oes', 'Stockage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'oet', 'Transfert'); ?>
@@ -1193,14 +1232,84 @@ abstract class HelpEntity {
         <?php Displays::docDispTitle(3, 'oei', 'Implémentation'); ?>
 
         <?php Displays::docDispTitle(4, 'oeio', 'Implémentation des Options'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les options spécifiques aux entités :</p>
+        <ul>
+            <li><code>permitWriteEntity</code> : permet toute écriture liée aux entités. Activée par défaut ;</li>
+            <li><code>permitAuthenticateEntity</code> : permet aux entités de s'authentifier sur l'instance du
+                serveur, c'est-à-dire de déverrouiller leur clé privée avec un mot de passe. Activée par défaut ;</li>
+            <li><code>permitPublicCreateEntity</code> : permet à quiconque de créer une nouvelle entité, sans
+                qu'une entité soit déverrouillée. Désactivée par défaut ;</li>
+            <li><code>permitServerEntityAsAuthority</code> : déclare l'entité serveur de l'instance comme autorité
+                locale. Désactivée par défaut ;</li>
+            <li><code>permitDefaultEntityAsAuthority</code> : déclare l'entité par défaut comme autorité locale.
+                Désactivée par défaut ;</li>
+            <li><code>permitLocalSecondaryAuthorities</code> : permet de désigner des autorités locales
+                secondaires par des liens signés par l'entité serveur ou l'entité par défaut. Activée par défaut
+                ;</li>
+            <li><code>permitRecoveryEntities</code> : active le mécanisme de recouvrement. Les entités de
+                recouvrement locales sont listées et les nouvelles protections d'objets sont automatiquement
+                partagées avec elles. Désactivée par défaut ;</li>
+            <li><code>permitServerEntityAsRecovery</code> : déclare l'entité serveur de l'instance comme entité de
+                recouvrement. Désactivée par défaut ;</li>
+            <li><code>permitDefaultEntityAsRecovery</code> : déclare l'entité par défaut comme entité de
+                recouvrement. Désactivée par défaut ;</li>
+            <li><code>permitRecoveryRemoveEntity</code> : permet à une entité de retirer le partage de la
+                protection de ses objets avec une entité de recouvrement. Désactivée par défaut.</li>
+        </ul>
+        <p>Les options qui ont une influence sur les entités :</p>
+        <ul>
+            <li><code>defaultEntity</code> : définit l'entité par défaut utilisée en place de l'entité serveur à
+                la connexion ;</li>
+            <li><code>cryptoAsymmetricAlgorithm</code> : définit l'algorithme cryptographique par défaut des clés
+                des entités ;</li>
+            <li><code>permitWrite</code>, <code>permitWriteObject</code>, <code>permitWriteLink</code> : via les
+                options groupées <code>GroupCreateEntity</code>, <code>GroupCreateEntityAction</code>,
+                <code>GroupSynchronizeEntity</code> et <code>GroupSynchronizeNewEntity</code>, conditionnent la
+                création et la synchronisation des entités ;</li>
+            <li><code>permitObfuscatedLink</code> : conditionne la dissimulation des liens à la création d'une
+                entité.</li>
+        </ul>
 
         <?php Displays::docDispTitle(4, 'oeia', 'Implémentation des Actions'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Dans les actions, on retrouve les chaînes :</p>
+        <ul>
+            <li><code>action_entity_create</code> : crée une nouvelle entité. Nécessite l'option groupée
+                <code>GroupCreateEntityAction</code> et un token valide, plus l'option
+                <code>permitPublicCreateEntity</code> si aucune entité n'est déverrouillée ;</li>
+            <li><code>action_entity_create_prefix</code>, <code>action_entity_create_suffix</code>,
+                <code>action_entity_create_firstname</code>, <code>action_entity_create_nickname</code>,
+                <code>action_entity_create_name</code> : portent les éléments du nom de l'entité à créer ;</li>
+            <li><code>action_entity_create_pwd1</code> et <code>action_entity_create_pwd2</code> : portent le mot
+                de passe de la clé privée de l'entité à créer ;</li>
+            <li><code>action_entity_create_algo</code> : porte l'algorithme cryptographique des clés ;</li>
+            <li><code>action_entity_create_type</code> : porte le type de l'entité à créer (humain ou robot) ;</li>
+            <li><code>action_entity_create_autonomy</code> : porte le choix d'indépendance de l'entité à créer.
+                Affichée par le module <i>entities</i>, non encore traitée par la bibliothèque ;</li>
+            <li><code>action_entity_create_obf</code> : demande la dissimulation des liens de l'entité à créer,
+                si l'option <code>permitObfuscatedLink</code> est active ;</li>
+            <li><code>action_entity_change_name</code>, <code>action_entity_change_prefix</code>,
+                <code>action_entity_change_suffix</code>, <code>action_entity_change_firstname</code>,
+                <code>action_entity_change_nickname</code> : changent les propriétés de nommage de l'entité en
+                cours. Nécessitent l'option groupée <code>GroupCreateLink</code> ;</li>
+            <li><code>action_entity_change_pwd</code>, <code>action_entity_change_pwd1</code>,
+                <code>action_entity_change_pwd2</code> : changent le mot de passe de la clé privée de l'entité
+                connectée. Nécessitent l'option groupée <code>GroupCreateEntityAction</code> ;</li>
+            <li><code>action_entity_del_name</code>, <code>action_entity_del_prefix</code>,
+                <code>action_entity_del_suffix</code>, <code>action_entity_del_firstname</code>,
+                <code>action_entity_del_nickname</code> : suppriment les propriétés de nommage de l'entité en
+                cours. Nécessitent l'option groupée <code>GroupCreateLink</code> ;</li>
+            <li><code>action_entity_synchro</code> : synchronise une entité. Fonction désactivée en attente de
+                refactoring ;</li>
+            <li><code>action_entity_synchro_new</code> : synchronise une nouvelle entité depuis une URL.
+                Nécessite l'option groupée <code>GroupSynchronizeNewEntity</code>. Fonction désactivée en attente
+                de refactoring.</li>
+        </ul>
+        <p>Le déverrouillage d'une entité (authentification) ne passe pas par une action : il utilise la requête de
+            mot de passe du module d'affichage, sous le contrôle de l'option
+            <code>permitAuthenticateEntity</code>.</p>
 
         <?php Displays::docDispTitle(3, 'oeo', 'Oubli'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L'oubli vonlontaire de certains liens et objets n'est encore ni théorisé ni implémenté, mais deviendra
+        <p>L'oubli volontaire de certains liens et objets n'est encore ni théorisé ni implémenté, mais deviendra
             indispensable lorsque l'espace viendra à manquer (cf <a href="#cn">CN</a>).</p>
 
         <?php

@@ -136,7 +136,7 @@ class ModuleLang extends Module
         'fr-fr' => [
             '::ModuleName' => 'Module des langues',
             '::MenuName' => 'Langages',
-            '::ModuleDescription' => 'Module de gestion des langues',
+            '::ModuleDescription' => 'Module de sélection de la langue pour les applications',
             '::ModuleHelp' => 'Ce module permet de sélectionner une langue pour les applications.',
             '::AppTitle1' => 'Langues',
             '::AppDesc1' => 'Gestion des langues',
@@ -146,8 +146,8 @@ class ModuleLang extends Module
         'en-en' => [
             '::ModuleName' => 'Languages module',
             '::MenuName' => 'Languages',
-            '::ModuleDescription' => 'Languages management module',
-            '::ModuleHelp' => 'This module permit to manage and change languages.',
+            '::ModuleDescription' => 'Module to select the language for applications',
+            '::ModuleHelp' => 'This module permit to select a language for the applications.',
             '::AppTitle1' => 'Languages',
             '::AppDesc1' => 'Manage languages',
             '::display:Current' => 'Selected language',
@@ -156,8 +156,8 @@ class ModuleLang extends Module
         'es-co' => [
             '::ModuleName' => 'Languages module',
             '::MenuName' => 'Languages',
-            '::ModuleDescription' => 'Languages management module.',
-            '::ModuleHelp' => 'This module permit to manage and change  languages.',
+            '::ModuleDescription' => 'Módulo para seleccionar el idioma de las aplicaciones.',
+            '::ModuleHelp' => 'Este módulo permite seleccionar un idioma para las aplicaciones.',
             '::AppTitle1' => 'Languages',
             '::AppDesc1' => 'Manage languages',
             '::display:Current' => 'Selected language',

@@ -57,14 +57,16 @@ abstract class HelpSocial {
             de pondération fonctionne sur la base de modèles de classification dites sociales, c'est-à-dire sur la
             façon dont les personnes, ici les entités, interagissent.</p>
         <p>Il y a un certain nombre de classifications implémentées dans la bibliothèque :</p>
+        <p>Chaque classe calcule pour chaque lien un score social : seuls les liens de score 1 sont conservés.
+            La classe sociale par défaut est <b>authority</b>.</p>
         <ul>
             <li><b>myself</b> : Classe de gestion du côté social des liens limités à l'entité en cours.</li>
             <li><b>notmyself</b> : Classe de gestion du côté social des liens limités à tout sauf l'entité en cours.</li>
-            <li><b>self</b> : Classe de gestion du côté social des liens limités à l'entité en cours d'affichage.
-                Ce peut être une entité différente de l'entité déverrouillée.</li>
-            <li><b>notself</b> : Classe de gestion du côté social des liens limités à tout sauf l'entité en cours
-                d'affichage. Ce peut être une entité différente de l'entité déverrouillée.</li>
-            <li><b>authority</b> : Classe de gestion du côté social stricte des liens générés par des autorités locales
+            <li><b>self</b> : Classe de gestion du côté social des liens dont l'objet en premier champ est
+                signataire du lien, c'est-à-dire des liens auto-signés.</li>
+            <li><b>notself</b> : Classe de gestion du côté social des liens dont aucun champ ne référence leur
+                signataire, c'est-à-dire tout sauf les liens auto-signés.</li>
+            <li><b>authority</b> : Classe de gestion du côté social des liens générés par des autorités locales
                 et globales.</li>
             <li><b>all</b> : Classe de gestion du côté social des liens, garde tout.</li>
             <li><b>none</b> : Classe de gestion du côté social des liens, supprime tout.</li>

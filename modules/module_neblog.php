@@ -1423,7 +1423,7 @@ class ModuleNeblog extends Module
             '::ModuleName' => 'Blogs module',
             '::MenuName' => 'Blogs',
             '::ModuleDescription' => 'Blogs management module',
-            '::ModuleHelp' => 'This module permit to see blogs, to manage related and to change of current content of a blog.',
+            '::ModuleHelp' => 'This module permit to see and manage blogs, their posts and pages.',
             '::AppTitle1' => 'Blogs',
             '::AppDesc1' => 'Manage blogs',
             '::posts' => 'Posts',

@@ -1549,7 +1549,7 @@ input[type=password], input[type=text], input[type=email] {
             if ($this->_unlocked) {
                 $instanceWarn = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
                 $instanceWarn->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-                $instanceWarn->setMessage('On authority removing, need a second page reload to update the liste.');
+                $instanceWarn->setMessage('On recovery removing, need a second page reload to update the liste.');
                 $instanceList->addItem($instanceWarn);
             }
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);

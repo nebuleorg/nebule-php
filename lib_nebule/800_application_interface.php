@@ -198,10 +198,10 @@ abstract class HelpApplications {
             <li>Application</li>
             <li>Display</li>
             <li>Action</li>
-            <li>Traduction</li>
+            <li>Translate</li>
         </ul>
         <p>Elles dépendent respectivement des classes de l’application de référence Applications, Displays, Actions et
-            Traductions dans la librairie nebule.</p>
+            Translates dans la librairie nebule.</p>
         <p>Les applications peuvent gérer des modules pour les rendre plus souples dans leur fonctionnement et
             adaptatives. CF <a href="#oam">OAM</a>.</p>
 
@@ -277,19 +277,29 @@ abstract class HelpApplications {
                 <div id="appslist">
                     <div class="apps" style="background:#000000;"><span class="appstitle">Nb</span><br/><span
                             class="appsname">break</span></div>
-                    <div class="apps" style="background:#111111;"><span class="appstitle">Nf</span><br/><span
+                    <div class="apps" style="background:#070707;"><span class="appstitle">Nf</span><br/><span
                             class="appsname">flush</span></div>
-                    <div class="apps" style="background:#222222;"><span class="appstitle">N0</span><br/><span
+                    <div class="apps" style="background:#101010;"><span class="appstitle">N0</span><br/><span
                             class="appsname">defolt</span></div>
-                    <div class="apps" style="background:#333333;"><span class="appstitle">N3</span><br/><span
-                            class="appsname">doctech</span></div>
-                    <div class="apps" style="background:#444444;"><span class="appstitle">N9</span><br/><span
+                    <div class="apps" style="background:#171717;"><span class="appstitle">N3</span><br/><span
+                            class="appsname">doctec</span></div>
+                    <div class="apps" style="background:#202020;"><span class="appstitle">N4</span><br/><span
+                            class="appsname">app 4</span></div>
+                    <div class="apps" style="background:#272727;"><span class="appstitle">N5</span><br/><span
+                            class="appsname">app 5</span></div>
+                    <div class="apps" style="background:#303030;"><span class="appstitle">N6</span><br/><span
+                            class="appsname">app 6</span></div>
+                    <div class="apps" style="background:#373737;"><span class="appstitle">N7</span><br/><span
+                            class="appsname">app 7</span></div>
+                    <div class="apps" style="background:#404040;"><span class="appstitle">N8</span><br/><span
+                            class="appsname">app 8</span></div>
+                    <div class="apps" style="background:#505050;"><span class="appstitle">N9</span><br/><span
                             class="appsname">sleep</span></div>
                     <div class="apps" style="background:#d09020;"><span class="appstitle">At</span><br/><span
                             class="appsname">atrium</span></div>
                     <div class="apps" style="background:#902060;"><span class="appstitle">Au</span><br/><span
                             class="appsname">autent</span></div>
-                    <div class="apps" style="background:#206090;"><span class="appstitle">Au</span><br/><span
+                    <div class="apps" style="background:#206090;"><span class="appstitle">En</span><br/><span
                             class="appsname">entity</span></div>
                     <div class="apps" style="background:#c02030;"><span class="appstitle">Sy</span><br/><span
                             class="appsname">sylabe</span></div>
@@ -341,9 +351,9 @@ abstract class HelpApplications {
             </div>
         </div>
         <p>On définit un objet de référence, dit IID, un objet qui sera virtuel puisqu'il n’aura pas de contenu.
-            Sa seule contrainte est que l’empreinte est exprimée en hexadécimal. Par convention, il est recommandé
-            que la taille de l’empreinte des objets virtuels soit comprise en 129 et 191 bits. Cet IID
-            peut être généré aléatoirement ou au contraire avoir un contenu pré-déterminé, ou mixer les deux.</p>
+            Sa seule contrainte est que l’empreinte est exprimée en hexadécimal sur 36 octets, soit 72 caractères,
+            avec le suffixe <code>.none.288</code>. Cet IID peut être généré aléatoirement ou au contraire avoir un
+            contenu pré-déterminé, ou mixer les deux.</p>
         <p>Chaque application doit avoir un IID qui lui est réservé. Utiliser l’IID d’une
             autre application revient à tenter de mettre à jour l’application, non à en faire une nouvelle.</p>
         <p>Par exemple avec la commande : <code>openssl rand -hex 36</code></p>
@@ -378,16 +388,14 @@ abstract class HelpApplications {
         <p>Pour les liens de définition initiale ou de mise à jour du code, voir <a href="#oaice">OAICE</a>.</p>
 
         <p>Exemple de modèle d'application :</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <pre>
 &lt;?php
 declare(strict_types=1);
-namespace Nebule\Application\share;
-use Nebule\Library\Metrology;
-use Nebule\Library\Actions;
+namespace Nebule\Application\Share;
+use Nebule\Library\nebule;
 use Nebule\Library\Applications;
 use Nebule\Library\Displays;
-use Nebule\Library\References;
+use Nebule\Library\Actions;
 use Nebule\Library\Translates;
 
 class Application extends Applications
@@ -395,60 +403,26 @@ class Application extends Applications
     const APPLICATION_NAME = 'share';
     const APPLICATION_SURNAME = 'nebule/share';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL 2024-2026';
-    const APPLICATION_WEBSITE = 'www.neblog.org';
-    const APPLICATION_NODE = '70428bfe9e818c0140c06fd681a669370158f1290e589594e9397e567b020796cb29.sha2.256';
+    const APPLICATION_VERSION = '020261217';
+    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    const APPLICATION_WEBSITE = 'www.nebule.org';
+    const APPLICATION_NODE = 'a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4.none.288';
     const APPLICATION_CODING = 'application/x-httpd-php';
     const USE_MODULES = true;
     const USE_MODULES_TRANSLATE = true;
     const USE_MODULES_EXTERNAL = false;
-    const LIST_MODULES_INTERNAL = array('module_neblog', 'module_lang_fr-fr');
+    const LIST_MODULES_INTERNAL = array();
     const LIST_MODULES_EXTERNAL = array();
-// ------------------------------------------------------------------------------------------
 
-class Application extends Applications
-{
-	/**
-	 * Constructeur.
-	 *
-	 * @param nebule $nebuleInstance
-	 * @return void
-	 */
-	public function __construct(nebule $nebuleInstance)
-	{
-		$this->_nebuleInstance = $nebuleInstance;
-	}
-
-	// Tout par défaut.
+    // Tout par défaut.
 }
 
 class Display extends Displays
 {
-	const DEFAULT_LOGO_BOOTSTRAP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaX
-HeAAABMElEQVR42u3ZQWqDQBTG8Tdp6VjEda5gyBnEeIkcxZ20mRuVrt0MIrhKyB3chFoIhULBalfZhCy6kBmI/7dVnPHHm3E+VC
-LyKjOuhcy8AAAAAAAAAAAAAAAAAAAAAJhjPU7xkHEcX3xMXim1894Bvl5+qrHZAwAAAAAAfH+KfI6thP8CLAEAyAJkAbIAewAAAA
-AAAFmADgAAALIAWYAswB4AAAAAAEAWoAMAAIAsMGEVRbEyxmz/c29VVYckSd5czOtBRDYuBrLWfmitP+M4XoZh+Hzrnr7vf621+z
-zPbdu2P3cFICJSluUpCIKvLMvWt67XdX1M0/Td1cs7B7h0wjAMp2sEl23vFeB6OWitn1y3vXeAy3KIoui767rOGNM0TXP2cprkJM
-hBCAAAAJhx/QGiUnc0nJCIeAAAAABJRU5ErkJggg==';
-
-	/**
-	 * Constructeur.
-	 *
-	 * @param Applications $applicationInstance
-	 * @return void
-	 */
-	public function __construct(Applications $applicationInstance)
-	{
-		$this->_applicationInstance = $applicationInstance;
-	}
-
-
-
 	/**
 	 * Affichage de la page.
 	 */
-	public function display()
+	public function display(): void
 	{
 		?>
 &lt;!DOCTYPE html>
@@ -463,48 +437,10 @@ hBCAAAAJhx/QGiUnc0nJCIeAAAAABJRU5ErkJggg==';
 
 class Action extends Actions
 {
-	const ACTION_APPLY_DELAY = 5;
-	/**
-	 * Constructeur.
-	 *
-	 * @param Applications $applicationInstance
-	 * @return void
-	 */
-	public function __construct(Applications $applicationInstance)
-	{
-		$this->_applicationInstance = $applicationInstance;
-	}
-
-
-
-	/**
-	 * Traitement des actions génériques.
-	 */
-	public function genericActions()
-	{
-		$this->_metrology->addLog('Generic actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-
-		// Rien.
-
-		$this->_metrology->addLog('Generic actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-	}
-
-
-
-	/**
-	 * Traitement des actions spéciales, qui peuvent être réalisées sans entité déverrouillée.
-	 */
-	public function specialActions()
-	{
-		$this->_metrology->addLog('Special actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-
-		// Rien.
-
-		$this->_metrology->addLog('Special actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-	}
+	// Tout par défaut.
 }
 
-class Traduction extends Traductions
+class Translate extends Translates
 {
 	/**
 	 * Initialisation de la table de traduction.
@@ -623,7 +559,12 @@ class Traduction extends Traductions
         </ul>
 
         <?php Displays::docDispTitle(4, 'oaiu', 'Mise à Jour'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le code d'une application est mis à jour en nébulisant le nouveau fichier de code comme nouvel objet,
+            puis en le déclarant par un lien de type <code>f</code> signé entre l'IID de l'application et le
+            nouvel OID, sur la branche de code en cours. Voir <a href="#oaice">OAICE</a>.</p>
+        <p>La bibliothèque mémorise l'OID courant de l'application et son instance dans la session. La présence
+            de la commande <i><?php echo References::COMMAND_UPDATE; ?></i> sur l'URL force la recherche d'une
+            nouvelle version du code de l'application et le remplacement de l'instance en session.</p>
 
         <?php Displays::docDispTitle(4, 'oais', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
@@ -648,6 +589,9 @@ class Traduction extends Traductions
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APPLICATIONS=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APPLICATIONS; ?> : Référence pour retrouver les applications.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_DIRECT=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_DIRECT; ?> : Référence pour désigner les applications sans pré-chargement.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_ACTIVE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_ACTIVE; ?> : Référence pour désigner les applications activées.</li>
+            <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES; ?> : Référence pour désigner les modules d'applications.</li>
+            <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE; ?> : Référence pour désigner les modules de traduction d'applications.</li>
+            <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE; ?> : Référence pour désigner les modules d'applications activés.</li>
         </ul>
 
         <?php Displays::docDispTitle(4, 'oaig', "Applications d'Interfaçage Génériques"); ?>
@@ -661,47 +605,59 @@ class Traduction extends Traductions
 
         <?php Displays::docDispTitle(5, 'oaiga', 'Au - authen'); ?>
         <p>IID=9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>autent</b> est l'application d'authentification interactive des entités.
+            Elle utilise le module dédié ModuleAutent. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaige', 'En - entity'); ?>
         <p>IID=206090aec4ba9e2eaa66737d34ced59cfe73b8342fc020efbd321eded7c8b46440e0875a.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>entity</b> est l'application de gestion des entités.
+            Elle utilise les modules ModuleEntities et ModuleGroupEntities. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigs', 'Sy - sylabe'); ?>
         <p>IID=c02030d3b77c52b3e18f36ee9035ed2f3ff68f66425f2960f973ea5cd1cc0240a4d28de1.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>sylabe</b> est l'application de référence des possibilités de nebule.
+            Elle utilise un grand nombre de modules (objets, groupes, entités, conversations, monnaies, galeries,
+            dossiers, web logs...). Site de référence : www.sylabe.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigk', 'Kl - klicty'); ?>
         <p>IID=d0b02052a575f63a4e87ff320df443a8b417be1b99e8e40592f8f98cbd1adc58c221d501.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>klicty</b> est l'application de partage d'objets à durée limitée.
+            Site de référence : www.klicty.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigm', 'Me - messae'); ?>
         <p>IID=2060a0d21853a42093f01d2e4809c2a5e9300b4ec31afbaf18af66ec65586d6c78b2823a.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>messae</b> est l'application de gestion des conversations et messages.
+            Elle utilise le module ModuleMessages. Site de référence : www.messae.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaign', 'Ne - neblog'); ?>
         <p>IID=05c3dd94a9ae4795c888cb9a6995d1e5a23b43816e2e7fb908b6841694784bc3ecda8adf.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>neblog</b> est l'application de gestion des web logs.
+            Elle utilise le module ModuleNeblog. Site de référence : www.neblog.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigq', 'Qa - qantion'); ?>
         <p>IID=20a04016698cd3c996fa69e90bbf3e804c582b8946a5d60e9880cdb24b36b5d376208939.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>qantion</b> est l'application de gestion des monnaies.
+            Elle utilise le module ModuleQantion. Site de référence : www.qantion.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigt', 'At - atrium'); ?>
         <p>IID=d09020c0df1b5746a11e2eb1446055526c84e85964ef86a53a5385122d2a90debda48270.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>atrium</b> est l'application de gestion des galeries.
+            Elle utilise les modules ModuleGalleries et ModuleObjects. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigp', 'Pf - portfolio'); ?>
         <p>IID=60004013fb89ff390da02a1ca427eded51f09d8f6ef4affc192ad8de265155aa8046da6e.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>portfolio</b> est l'application de gestion des dossiers partagés.
+            Elle utilise les modules ModuleFolders et ModuleObjects. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigo', 'No - option'); ?>
         <p>IID=555555712c23ff20740c50e6f15e275f695fe95728142c3f8ba2afa3b5a89b3cd0879211.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>option</b> est l'application de gestion des options de configuration.
+            Elle n'utilise pas de modules. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigu', 'Nu - upload'); ?>
         <p>IID=6666661d0923f08d50de4d70be7dc3014e73de3325b6c7b16efd1a6f5a12f5957b68336d.none.288</p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'application <b>upload</b> est l'application de chargement de mises à jour, c'est-à-dire de dépôt
+            de nouveaux objets et liens sur l'instance. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(4, 'oaim', 'Commandes'); ?>
         <p>Il est possible d'interagir avec l'application au moyen de commandes dans l'URL.
@@ -729,10 +685,41 @@ class Traduction extends Traductions
         </ul>
 
         <?php Displays::docDispTitle(4, 'oaio', 'Implémentation des Options'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les applications obéissent aux options de configuration suivantes, voir <a href="#cco">CCO</a> :</p>
+        <ul>
+            <li><b>defaultApplication</b> : application chargée par défaut quand aucune n'est demandée ou
+                mémorisée. Valeur par défaut : <i>1</i>.</li>
+            <li><b>permitApplication1</b> à <b>permitApplication9</b> : autorisent l'accès aux applications
+                intégrées correspondantes, voir <a href="#oala">OALA</a>. Valeurs par défaut : <i>true</i> pour
+                les applications 1 à 3, <i>false</i> pour les applications 4 à 9.
+                L'application 0 n'a pas d'option et ne peut pas être bloquée.</li>
+            <li><b>permitApplicationModules</b> : autorise l'usage des modules par les applications.
+                Valeur par défaut : <i>true</i>.</li>
+            <li><b>permitApplicationModulesExternal</b> : autorise l'usage des modules externes.
+                Valeur par défaut : <i>false</i>.</li>
+            <li><b>permitApplicationModulesTranslate</b> : autorise l'usage des modules de traduction.
+                Valeur par défaut : <i>true</i>.</li>
+            <li><b>permitSynchronizeApplication</b> : autorise la synchronisation des applications.
+                Fait partie du groupe d'options <i>GroupSynchronizeApplication</i>, avec
+                <i>permitWrite</i>, <i>permitWriteLink</i>, <i>permitWriteObject</i>,
+                <i>permitSynchronizeObject</i> et <i>permitSynchronizeLink</i>.
+                Valeur par défaut : <i>false</i>.</li>
+            <li><b>permitPublicSynchronizeApplication</b> : autorise la synchronisation des applications
+                sans entité déverrouillée. Valeur par défaut : <i>false</i>.</li>
+        </ul>
 
         <?php Displays::docDispTitle(4, 'oaia', 'Implémentation des Actions'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les actions sur les applications sont implémentées dans la classe ActionsApplications
+            (757_actions_applications.php) :</p>
+        <ul>
+            <li><b>actsynapp</b> : synchronisation d'une application. L'argument porte l'IID de l'application
+                à synchroniser. L'action synchronise les liens de l'application, puis les liens et objets des
+                nœuds liés à l'application par des liens de type <code>l</code>. C'est une action générique :
+                elle nécessite un jeton valide et, en plus du groupe d'options
+                <i>GroupSynchronizeApplication</i>, soit l'option <i>permitPublicSynchronizeApplication</i>
+                à <i>true</i>, soit une entité connectée déverrouillée.</li>
+        </ul>
+        <p>Il n'y a pas d'action spéciale sur les applications.</p>
 
         <?php Displays::docDispTitle(3, 'oab', 'Bootstrap'); ?>
         <?php Displays::docDispTitle(4, 'oabd', 'Description'); ?>
@@ -1177,19 +1164,25 @@ tE=0.5937s
 
         <?php Displays::docDispTitle(5, 'oala5', 'Application 5'); ?>
         <p>Son accès peut être bloqué par l'option <b>permitApplication5</b> à <i>false</i> ou un lien équivalent.</p>
-        <p>Non utilisé, redirigé vers l'application 0.</p>
+        <p>Non utilisé, affiche une page minimale similaire à l'application 0.</p>
 
         <?php Displays::docDispTitle(5, 'oala6', 'Application 6'); ?>
         <p>Son accès peut être bloqué par l'option <b>permitApplication6</b> à <i>false</i> ou un lien équivalent.</p>
-        <p>Non utilisé, redirigé vers l'application 0.</p>
+        <p>Non utilisé, affiche une page minimale similaire à l'application 0.</p>
 
         <?php Displays::docDispTitle(5, 'oala7', 'Application 7'); ?>
         <p>Son accès peut être bloqué par l'option <b>permitApplication7</b> à <i>false</i> ou un lien équivalent.</p>
-        <p>Non utilisé, redirigé vers l'application 0.</p>
+        <p>Non utilisé, affiche une page minimale similaire à l'application 0.</p>
 
         <?php Displays::docDispTitle(5, 'oala8', 'Application 8'); ?>
+        <p>C'est l'application d'affichage du graphe des liens : l'arborescence des liens d'un nœud est tracée sous
+            la forme d'un graphe circulaire dans une image PNG, stockée comme objet puis affichée. Le nœud central
+            est l'objet courant, sélectionné par la commande <i>obj</i>. La valeur <i>h</i> trace l'historique
+            des liens générés.</p>
+        <p>La présence de la commande <i><?php echo LIB_ARG_SWITCH_APPLICATION; ?>=8</i> sur l'URL déclenche l'affichage
+            de cette page dédiée de la <i>bibliothèque</i>.</p>
         <p>Son accès peut être bloqué par l'option <b>permitApplication8</b> à <i>false</i> ou un lien équivalent.</p>
-        <p>Non utilisé, redirigé vers l'application 0.</p>
+        <p>Elle est désactivée par défaut.</p>
 
         <?php Displays::docDispTitle(5, 'oala9', 'Application 9'); ?>
         <p>C'est une application utilisée pour la mise à l'arrêt de l'instance, comme une mise en sommeil, dans le but
@@ -1229,7 +1222,15 @@ tE=0.5937s
         </ul>
 
         <?php Displays::docDispTitle(4, 'oalz', 'Mode sommeil'); ?>
-        <p>À définir...</p>
+        <p>La mise en sommeil est gérée par l'application 9, voir <a href="#oala9">OALA9</a>. La présence du
+            fichier <i><?php echo References::INTERNAL_SLEEP_STATE; ?></i> (References::INTERNAL_SLEEP_STATE)
+            dans le dossier des objets active la mise en sommeil interne, dite douce. La présence du fichier
+            <i><?php echo References::EXTERNAL_SLEEP_STATE; ?></i> (References::EXTERNAL_SLEEP_STATE), créé par
+            un programme externe, active la mise en sommeil externe, dite profonde. Dans les deux cas, le
+            routeur charge systématiquement l'application 9 au lieu de toute autre application.</p>
+        <p>La commande <i><?php echo References::COMMAND_SLEEP; ?>=true</i> sur l'application 9 crée le fichier
+            de mise en sommeil interne et entre en mode sommeil. La commande
+            <i><?php echo References::COMMAND_SLEEP; ?>=false</i> supprime ce fichier et sort du mode sommeil.</p>
 
         <?php HelpModules::echoDocumentationCore();
     }

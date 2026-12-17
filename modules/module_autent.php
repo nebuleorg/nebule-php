@@ -307,8 +307,8 @@ class ModuleAutent extends Module {
         'es-co' => [
             '::ModuleName' => 'Authentication module',
             '::MenuName' => 'Authenticate',
-            '::ModuleDescription' => 'Authentication management module',
-            '::ModuleHelp' => 'This module permit to authenticate with an entity.',
+            '::ModuleDescription' => 'Módulo de gestión de la autenticación.',
+            '::ModuleHelp' => 'Este módulo permite autenticarse con una entidad.',
             '::AppTitle1' => 'Authentication',
             '::AppDesc1' => 'Manage authentication',
         ],

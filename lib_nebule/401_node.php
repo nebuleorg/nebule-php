@@ -3618,18 +3618,16 @@ abstract class HelpNode {
             Cette empreinte est à même d'empêcher la modification du contenu d'un objet, intentionnellement ou non (cf.
             <a href="#co">CO</a>).</p>
         <?php Displays::docDispTitle(3, 'ooa', 'Objet virtuel'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Un objet virtuel est un objet numérique qui ne contient pas de contenu, et donc pour lequel on ne peut pas
             associer de contenu. La forme la plus simple de l'objet virtuel est une empreinte aléatoire avec un
-            algorithm de prise d'empreinte valide.</p>
+            algorithme de prise d'empreinte valide.</p>
         <p>Afin de distinguer les objets virtuels des objets numériques avec contenus pour ne pas faire une recherche de
             contenu inutile, l'identifiant est généré aléatoirement et est associé à l'algorithme <b>none</b>. Par
             exemple :</p>
         <p style="text-align:center"><b><?php echo References::RID_SECURITY_AUTHORITY; ?></b></p>
-        <p>La taille de l'empreinte aléatoire est cohérente avec le champ de taille avant l'algorithme.</p>
+        <p>La taille de l'empreinte aléatoire est cohérente avec le champ de taille après l'algorithme.</p>
 
         <?php Displays::docDispTitle(3, 'oon', 'Nommage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Le nommage à l’affichage du nom des objets repose sur plusieurs propriétés :</p>
         <ol>
             <li>nom</li>
@@ -3697,14 +3695,13 @@ abstract class HelpNode {
         <?php Displays::docDispTitle(4, 'oosa', 'Arborescence'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Sur un système de fichiers, tous les contenus des objets sont stockés dans des fichiers contenus dans le
-            dossier <code>pub/o/</code> (<code>o</code> comme objet).</p>
+            dossier <code>o/</code> (<code>o</code> comme objet).</p>
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(3, 'oot', 'Transfert'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(3, 'oor', 'Réservation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Les différents objets réservés pour les besoins de la bibliothèque nebule :</p>
         <ul>
             <?php
@@ -3724,10 +3721,66 @@ abstract class HelpNode {
 
         <?php Displays::docDispTitle(3, 'ooi', 'Implémentation'); ?>
         <?php Displays::docDispTitle(4, 'ooio', 'Implémentation des Options'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les options qui ont une influence sur les objets :</p>
+        <ul>
+            <li><code>permitWrite</code> : permet toute écriture d’objets et de liens ;</li>
+            <li><code>permitWriteObject</code> : permet toute écriture d’objets ;</li>
+            <li><code>permitCreateObject</code> : permet la création locale d’objets ;</li>
+            <li><code>permitSynchronizeObject</code> : permet la synchronisation d’objets depuis un autre serveur ;</li>
+            <li><code>permitWriteLink</code> : permet toute écriture de liens sur les objets ;</li>
+            <li><code>permitCreateLink</code> : permet la création locale de liens sur les objets ;</li>
+            <li><code>permitSynchronizeLink</code> : permet la synchronisation des liens d’objets ;</li>
+            <li><code>permitProtectedObject</code> : permet la protection des objets ;</li>
+            <li><code>permitDeleteObjectOnUnknownHash</code> : permet la suppression des objets dont l’algorithme de
+                prise d’empreinte est inconnu ou invalide ;</li>
+            <li><code>permitCheckObjectHash</code> : permet la vérification de l’empreinte du contenu des objets ;</li>
+            <li><code>permitListInvalidLinks</code> : permet la prise en compte des liens invalides ;</li>
+            <li><code>permitListOtherHash</code> : permet la recherche de liens signés avec d’autres types
+                d’empreinte ;</li>
+            <li><code>permitBufferIO</code> : permet la mise en mémoire tampon des lectures d’objets ;</li>
+            <li><code>permitRecoveryEntities</code> : permet le partage de la protection avec les entités de
+                recouvrement ;</li>
+            <li><code>permitRecoveryRemoveEntity</code> : permet le retrait d’une entité de recouvrement des partages
+                de protection.</li>
+        </ul>
+        <p>L’écriture de liens sur un objet, comme les propriétés, les marques et la protection, nécessite de plus que
+            l’entité connectée soit déverrouillée.</p>
 
         <?php Displays::docDispTitle(4, 'ooia', 'Implémentation des Actions'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Dans les actions sur les objets (<code>753_actions_objects.php</code>), on retrouve les chaînes :</p>
+        <ul>
+            <li><code>action_object_del</code> : supprime un objet ; l’argument <code>action_object_del_force</code>
+                force la suppression et l’argument <code>action_object_del_obf</code> demande la dissimulation ;</li>
+            <li><code>action_object_protect</code> : protège un objet ;</li>
+            <li><code>action_object_unprotect</code> : retire la protection d’un objet ;</li>
+            <li><code>action_object_share_protect_ent</code> : partage la protection de l’objet en cours vers une
+                entité ;</li>
+            <li><code>action_object_share_protect_group_open</code> : partage la protection de l’objet en cours vers
+                les membres d’un groupe ouvert ;</li>
+            <li><code>action_object_share_protect_group_close</code> : partage la protection de l’objet en cours vers
+                les membres d’un groupe fermé ;</li>
+            <li><code>action_object_unshare_protect_ent</code> : annule le partage de la protection de l’objet en
+                cours vers une entité ;</li>
+            <li><code>action_object_synchro</code> : synchronise un objet depuis un autre serveur ;</li>
+            <li><code>action_object_upload_file</code> : téléverse un fichier et le nebulise ; les arguments
+                <code>action_object_upload_file_update</code>, <code>action_object_upload_file_protect</code>,
+                <code>action_object_upload_file_obf</code>, <code>action_object_upload_file_group</code> et
+                <code>action_object_upload_file_group_typed</code> portent les options associées ;</li>
+            <li><code>action_object_upload_text</code> : téléverse un texte et le nebulise ; les arguments
+                <code>action_object_upload_text_name</code>, <code>action_object_upload_text_type</code>,
+                <code>action_object_upload_text_protect</code> et <code>action_object_upload_text_obf</code> portent
+                les options associées ;</li>
+            <li><code>action_object_write_description</code> : écrit une description de l’objet ; l’argument
+                <code>action_object_write_description_text</code> porte le texte et l’argument
+                <code>action_object_write_description_group</code> porte l’ID du groupe de contexte.</li>
+        </ul>
+        <p>Dans les actions sur les marques d’objets (<code>758_actions_marks.php</code>), on retrouve les
+            chaînes :</p>
+        <ul>
+            <li><code>actmarkobj</code> : marque un objet pour l’application ;</li>
+            <li><code>actunmarkobj</code> : retire la marque d’un objet ;</li>
+            <li><code>actunmarkallobj</code> : retire les marques de tous les objets.</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'oov', 'Vérification'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -3760,7 +3813,7 @@ abstract class HelpNode {
 
         <?php Displays::docDispTitle(3, 'orc', 'Création'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Liste des liens à générer lors de la création d'une entité.</p>
+        <p>Liste des liens à générer lors de la création d'une référence.</p>
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(3, 'ors', 'Stockage'); ?>
@@ -3775,10 +3828,21 @@ abstract class HelpNode {
 
         <?php Displays::docDispTitle(3, 'ori', 'Implémentation'); ?>
         <?php Displays::docDispTitle(4, 'orio', 'Implémentation des Options'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les références sont des objets comme les autres : aucune option ne leur est spécifique. Les options qui ont
+            une influence sur leur création et sur l’écriture de leurs liens sont celles des objets (cf
+            <a href="#ooio">OOIO</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oria', 'Implémentation des Actions'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les références sont des objets comme les autres : les actions sur les objets s’y appliquent (cf
+            <a href="#ooia">OOIA</a>). Pour la création et le changement des références des applications, le module de
+            gestion (<code>module_manage.php</code>) utilise les chaînes :</p>
+        <ul>
+            <li><code>actaddnam</code> : porte le nom de la référence à créer ;</li>
+            <li><code>actaddrid</code> : porte l’ID de l’objet de référence à créer ;</li>
+            <li><code>actchrid</code> : porte l’ID de l’objet de référence dont on change le code ;</li>
+            <li><code>actaddid</code> : porte l’ID de l’objet du code de l’application ;</li>
+            <li><code>actadddsc</code> : définie mais non utilisée.</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'oro', 'Oubli'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

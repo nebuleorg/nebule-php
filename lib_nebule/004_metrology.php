@@ -367,8 +367,8 @@ abstract class HelpMetrology {
         <ul>
             <li><code>tB</code> : Temps de chargement du boostrap après la bibliothèque PP.</li>
             <li><code>tL</code> : Temps de chargement du boostrap après la bibliothèque POO.</li>
-            <li><code>tP</code> : Temps de chargement du boostrap après préchargement de l'application.</li>
-            <li><code>tA</code> : Temps de chargement du boostrap après l'application sans préchargement.</li>
+            <li><code>tA</code> : Temps de chargement du boostrap après l'application.</li>
+            <li><code>tE</code> : Temps de chargement du boostrap à la fin de l'exécution.</li>
         </ul>
         <p>Ces mesures de temps internes permettent de faire des comparaisons de performances entre serveurs.</p>
 
@@ -405,7 +405,33 @@ abstract class HelpMetrology {
 
         <?php Displays::docDispTitle(2, 'mj', 'Journalisation'); ?>
         <?php Displays::docDispTitle(3, 'mjs', 'Journalisation Système'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La journalisation système s'appuie sur le service syslog du serveur. Elle est activée par l'option
+            <b>permitLogs</b> et filtrée par l'option <b>logsLevel</b>, en lecture seule, toutes deux lues dans le
+            fichier des options.</p>
+        <p>Les niveaux de journalisation de la bibliothèque orientée objet sont portés par des constantes de la classe
+            <code>Metrology</code> :</p>
+        <ul>
+            <li><code>LOG_LEVEL_NORMAL</code> = 0 : niveau par défaut ;</li>
+            <li><code>LOG_LEVEL_ERROR</code> = 1 : erreurs ;</li>
+            <li><code>LOG_LEVEL_AUDIT</code> = 2 : audit ;</li>
+            <li><code>LOG_LEVEL_DEVELOP</code> = 4 : développement, aussi utilisé pour les alertes via
+                <code>LOG_LEVEL_WARNING</code> ;</li>
+            <li><code>LOG_LEVEL_FUNCTION</code> = 8 : suivi des appels des fonctions ;</li>
+            <li><code>LOG_LEVEL_DEBUG</code> = 16 : debug.</li>
+        </ul>
+        <p>Une trace est écrite si son niveau est inférieur ou égal au niveau demandé par l'option <b>logsLevel</b>.
+            Le nom du niveau affiché dans la trace est <code>normal</code>, <code>error</code>, <code>audit</code>,
+            <code>develop</code>, <code>function</code> ou <code>debug</code>.</p>
+        <p>Le bootstrap, en PHP procédural, journalise avec des niveaux textuels : <code>debug</code>,
+            <code>info</code>, <code>msg</code>, <code>normal</code>, <code>warning</code> et <code>error</code>. Les
+            traces de niveau <code>debug</code> ne sont pas envoyées au service syslog, seulement au fichier de debug
+            (cf <a href="#mjd">MJD</a>).</p>
+        <p>Le format d'une trace est identique pour les deux systèmes :
+            <code>LogT=0.123456 LogL="error(1)" LogI="1111c0de" LogF="maFonction" LogM="mon message"</code>, avec
+            <code>LogT</code> le temps relatif au début d'exécution du code, <code>LogL</code> le niveau,
+            <code>LogI</code> l'identifiant unique de la trace sur 8 caractères hexadécimaux, <code>LogF</code> la
+            fonction émettrice et <code>LogM</code> le message. Les traces de niveau debug de la bibliothèque orientée
+            objet ajoutent le champ <code>LogMem</code> avec la mémoire utilisée.</p>
 
         <?php Displays::docDispTitle(3, 'mjd', 'Debug'); ?>
         <p>Si l'option <b>permitLogsOnDebugFile</b> est activée, un fichier
@@ -468,10 +494,7 @@ abstract class HelpMetrology {
         <?php Displays::docDispTitle(4, 'mjcc', 'Codes communs'); ?>
         <p>Liste non exhaustive de codes de journalisation (applications) :</p>
         <ul>
-            <li><code>41ba02a9</code> : Error. Erreur lors de l'initialisation de l'instance de l'application par le bootstrap.</li>
-            <li><code>d121af4c</code> : Error. Erreur lors de l'initialisation de l'instance de traduction de l'application par le bootstrap.</li>
-            <li><code>4bb6af65</code> : Error. Erreur lors de l'initialisation de l'instance d'affichage de l'application par le bootstrap.</li>
-            <li><code>308b8a96</code> : Error. Erreur lors de l'initialisation de l'instance des actions de l'application par le bootstrap.</li>
+            <li><code>41ba02a9</code> : Error. Erreur lors de l'initialisation de l'instance de l'application par le routeur.</li>
             <li style="color: red; font-weight: bold">A compléter...</li>
         </ul>
         <?php Displays::docDispTitle(4, 'mjct', 'Codes tokenize'); ?>
@@ -482,8 +505,6 @@ abstract class HelpMetrology {
             <li><code>b221e760</code> : Error. Ticket inconnu.</li>
             <li><code>8957de86</code> : Debug. Generate new token.</li>
             <li><code>d767b2ca</code> : Debug. Option permitActionWithoutToken=true token always valid.</li>
-            <li><code>80fa0154</code> : Error. Cannot get token from GET.</li>
-            <li><code>65b5e0cc</code> : Error. Cannot get token from POST.</li>
         </ul>
 
         <?php Displays::docDispTitle(4, 'mjcl', 'Codes librairie'); ?>

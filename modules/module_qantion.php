@@ -125,8 +125,8 @@ class ModuleQantion extends Module
         'fr-fr' => [
             '::ModuleName' => 'Qantion module',
             '::MenuName' => 'Qantion',
-            '::ModuleDescription' => 'Qantion management module.',
-            '::ModuleHelp' => 'This module permit to see and manage qantion.',
+            '::ModuleDescription' => 'Module de gestion des questions et des sondages.',
+            '::ModuleHelp' => 'Ce module permet de voir et de gérer les questions et les sondages.',
             '::AppTitle1' => 'Qantion',
             '::AppDesc1' => 'Manage qantion.',
             '::display:Current' => 'Selected qantion',
@@ -135,8 +135,8 @@ class ModuleQantion extends Module
         'en-en' => [
             '::ModuleName' => 'Qantion module',
             '::MenuName' => 'Qantion',
-            '::ModuleDescription' => 'Qantion management module.',
-            '::ModuleHelp' => 'This module permit to see and manage qantion.',
+            '::ModuleDescription' => 'Questions and polls management module.',
+            '::ModuleHelp' => 'This module permit to see and manage questions and polls.',
             '::AppTitle1' => 'Qantion',
             '::AppDesc1' => 'Manage qantion.',
             '::display:Current' => 'Selected qantion',
@@ -145,8 +145,8 @@ class ModuleQantion extends Module
         'es-co' => [
             '::ModuleName' => 'Qantion module',
             '::MenuName' => 'Qantion',
-            '::ModuleDescription' => 'Qantion management module.',
-            '::ModuleHelp' => 'This module permit to see and manage qantion.',
+            '::ModuleDescription' => 'Módulo de gestión de preguntas y encuestas.',
+            '::ModuleHelp' => 'Este módulo permite ver y gestionar preguntas y encuestas.',
             '::AppTitle1' => 'Qantion',
             '::AppDesc1' => 'Manage qantion.',
             '::display:Current' => 'Selected qantion',

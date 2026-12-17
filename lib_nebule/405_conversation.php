@@ -126,9 +126,9 @@ abstract class HelpConversation {
         <p>Soit c’est un objet dit virtuel qui n’a pas et n’aura jamais de contenu. Cela n’empêche pas qu’il puisse
             avoir d’autres types mime. Dans ce cas l’identifiant de conversation a une forme commune aux objets
             virtuels.</p>
-        <p>La création d’un objet virtuel comme conversation se fait en créant pour identifiant la concaténation d’un
-            hash (<em>sha256</em>) d’une valeur aléatoire de 128bits et de la chaîne <code>006e6562756c652f6f626a65742f636f6e766572736174696f6e</code>.
-            Soit un identifiant complet de la taille de 116 caractères.</p>
+        <p>La création d’un objet virtuel comme conversation se fait en créant pour identifiant la concaténation d’une
+            valeur aléatoire de 288bits mise en hexadécimal et de la chaîne <code>.none.288</code>.
+            Soit un identifiant complet de la taille de 81 caractères.</p>
 
         <?php Displays::docDispTitle(3, 'ocn', 'Nommage'); ?>
         <p>Le nommage à l’affichage du nom des conversations repose sur une seule propriété :</p>
@@ -453,6 +453,7 @@ abstract class HelpConversation {
         <p>Les objets réservés spécifiquement pour les conversations :</p>
         <ul>
             <li>nebule/objet/conversation</li>
+            <li>nebule/objet/conversation/suivie</li>
             <li>nebule/objet/conversation/fermee</li>
             <li>nebule/objet/conversation/protegee</li>
             <li>nebule/objet/conversation/dissimulee</li>
@@ -469,7 +470,9 @@ abstract class HelpConversation {
             <li><code>permitWriteObject</code> : permet toute écriture d’objets ;</li>
             <li><code>permitCreateObject</code> : permet la création locale d’objets ;</li>
             <li><code>permitWriteLink</code> : permet toute écriture de liens ;</li>
-            <li><code>permitCreateLink</code> : permet la création locale de liens.</li>
+            <li><code>permitCreateLink</code> : permet la création locale de liens ;</li>
+            <li><code>permitProtectedObject</code> : permet la protection des objets, et donc des membres ;</li>
+            <li><code>permitObfuscatedLink</code> : permet la dissimulation des liens, et donc des conversations.</li>
         </ul>
         <p>Il est nécessaire à la création d’une conversation de pouvoir écrire des objets comme le nom de la
             conversation, même si l’objet de la conversation ne sera pas créé.</p>
@@ -477,16 +480,25 @@ abstract class HelpConversation {
         <?php Displays::docDispTitle(4, 'ocia', 'Implémentation des Actions'); ?>
         <p>Dans les actions, on retrouve les chaînes :</p>
         <ul>
-            <li><code>creagrp</code> : Crée une conversation.</li>
-            <li><code>creagrpnam</code> : Nomme la conversation à créer.</li>
-            <li><code>creagrpcld</code> : Marque fermée la conversation à créer.</li>
-            <li><code>creagrpobf</code> : Dissimule les liens de la conversation à créer.</li>
-            <li><code>actdelgrp</code> : Supprime une conversation.</li>
-            <li><code>actaddtogrp</code> : Ajoute l’objet courant membre à conversation.</li>
-            <li><code>actremtogrp</code> : Retire l’objet courant membre d’une conversation.</li>
-            <li><code>actadditogrp</code> : Ajoute un objet membre à la conversation courant.</li>
-            <li><code>actremitogrp</code> : Retire un objet membre de la conversation courant.</li>
+            <li><code>creacvt</code> : Crée une conversation.</li>
+            <li><code>creacvtnam</code> : Nomme la conversation à créer.</li>
+            <li><code>creacvtcld</code> : Marque fermée la conversation à créer.</li>
+            <li><code>creacvtprt</code> : Marque protégée la conversation à créer.</li>
+            <li><code>creacvtobf</code> : Dissimule les liens de la conversation à créer.</li>
+            <li><code>actdelcvt</code> : Supprime une conversation.</li>
+            <li><code>actaddtocvt</code> : Ajoute l’objet courant membre à la conversation passée en argument.</li>
+            <li><code>actremtocvt</code> : Retire l’objet courant membre de la conversation passée en argument.</li>
+            <li><code>actadditocvt</code> : Abonne l’objet courant à la conversation passée en argument.</li>
+            <li><code>actremitocvt</code> : Retire l’objet courant abonné de la conversation passée en argument.</li>
+            <li><code>creamsg</code> : Crée un message dans la conversation courante.</li>
+            <li><code>creamsgprt</code> : Protège le contenu du message à créer.</li>
+            <li><code>creamsgobf</code> : Dissimule les liens du message à créer.</li>
+            <li><code>creaupprot</code> : Protège le contenu du message à créer.</li>
+            <li><code>creaupobf</code> : Dissimule les liens du message à créer.</li>
         </ul>
+        <p>Les chaînes <code>creamsgprt</code> et <code>creamsgobf</code> sont définies pour le message à créer, mais
+            ce sont les chaînes <code>creaupprot</code> et <code>creaupobf</code>, héritées du téléversement de texte,
+            qui sont lues avec <code>creamsg</code> pour protéger et dissimuler le message.</p>
 
         <?php
     }

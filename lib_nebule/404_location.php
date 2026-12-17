@@ -157,7 +157,9 @@ abstract class HelpLocalisation {
             d’une autre entité devient de fait une localisation valide même si cela n’est pas explicitement définit.</p>
 
         <?php Displays::docDispTitle(3, 'oln', 'Nommage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une localisation est matérialisée par un objet dont le contenu est l'adresse sous forme de texte. Le
+            contenu est passé en minuscules et les espaces extrêmes sont supprimés. Les protocoles reconnus sont
+            <code>http</code> et <code>https</code> ; une adresse sans protocole reconnu est refusée.</p>
 
         <?php Displays::docDispTitle(3, 'olp', 'Protection'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -166,7 +168,12 @@ abstract class HelpLocalisation {
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(3, 'oll', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une localisation est une propriété portée par un lien de type <code>l</code>, avec comme objet méta
+            :</p>
+        <ul>
+            <li><code>nebule/objet/localisation</code> pour un objet ;</li>
+            <li><code>nebule/objet/entite/localisation</code> pour une entité.</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'olc', 'Création'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -174,7 +181,6 @@ abstract class HelpLocalisation {
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(3, 'ols', 'Stockage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'olt', 'Transfert'); ?>
@@ -184,10 +190,13 @@ abstract class HelpLocalisation {
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(4, 'olio', 'Implémentation des Options'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L'option <code>permitLocalisationStats</code> permet l'usage de statistiques sur les localisations.
+            Elle est prise en compte par la classe <i>Localisation</i> dans le mécanisme de pondération des
+            localisations, encore à implémenter. Activée par défaut.</p>
 
         <?php Displays::docDispTitle(4, 'olia', 'Implémentation des Actions'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Aucune action sur les localisations n'est implémentée : la classe <i>ActionsLocations</i>
+            (756_actions_locations.php) ne définit aucune chaîne d'action.</p>
 
         <?php
     }

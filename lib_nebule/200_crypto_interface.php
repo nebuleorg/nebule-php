@@ -362,7 +362,7 @@ abstract class HelpCrypto {
             <li>La fonction utilisée est non réversible.</li>
         </ol>
         <p>Il est donc extrêmement difficile de créer deux contenus différents ayants la même empreinte et extrêmement peu probable de trouver par hasard deux contenus différents ayants la même empreinte. Par 'extrêmement' on entend impossible avec les technologies actuelles ou prévisibles dans un proche avenir. Même à moyen terme, affabli, ces fonctions de prise d'empreinte seront à même d'empêcher une falsification massive des données.</p>
-        <p>La fonction de prise d’empreinte actuellement recommandée est <code>sha256</code>. Elle remplie toutes les exigences évoquées ci-dessus. Aucune faille ne permet de remettre en question de façon significative sa résistance et sa non-réversibilité à cours terme.</p>
+        <p>La fonction de prise d’empreinte actuellement recommandée est <code>sha2.256</code>. Elle remplie toutes les exigences évoquées ci-dessus. Aucune faille ne permet de remettre en question de façon significative sa résistance et sa non-réversibilité à cours terme.</p>
         <p>Pour certains petits besoins spécifiques, la fonction de prise d’empreinte peut être minimaliste, donc rapide et non sécurisée. Cependant, celle-ci doit faire au minimum 2 octets. Les valeurs sur un octets sont susceptibles d’être interprétées, comme la valeur <code>0</code> qui ne désigne aucun objet.</p>
         <p>Avec le temps, les fonctions de prise d'empreinte vont évoluer avec les besoins et la technologie.</p>
         <p>L’empreinte d’un objet doit être vérifiée lors de la fin de la réception de l’objet. L’empreinte d’un objet devrait être vérifiée avant chaque utilisation de cet objet. Un contenu d'objet avec une empreinte qui ne lui correspond pas doit être supprimé. Lors de la suppression d’un objet, les liens de cet objet sont conservés. La vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf <a href="#oov">OOV</a> et <a href="#lv">LV</a>).</p>
@@ -604,7 +604,30 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(2, 'ck', 'Cryptographie'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La bibliothèque cryptographique est organisée autour d'une façade, la classe <code>Crypto</code>, et de
+            plusieurs backends : <code>openssl</code>, <code>sodium</code>, <code>pqc</code> (post-quantique) et
+            <code>software</code> (implémentation de secours). Chaque backend déclare les algorithmes qu'il supporte ;
+            la façade agrège ces déclarations dans un registre d'algorithmes et route chaque opération vers le backend
+            qui porte l'algorithme.</p>
+        <p>Les algorithmes sont nommés de façon canonique <code>algorithme.taille</code>, avec pour le chiffrement
+            symétrique une précision supplémentaire du mode. Les familles d'algorithmes supportés :</p>
+        <ul>
+            <li>Prise d'empreinte : <code>sha1.128</code>, <code>sha2.224</code>, <code>sha2.256</code>,
+                <code>sha2.384</code>, <code>sha2.512</code>, <code>sha3.256</code>, <code>sha3.512</code>,
+                <code>blake2b.256</code>, <code>blake2b.512</code> ;</li>
+            <li>Chiffrement symétrique : <code>aes.128.cbc</code>, <code>aes.128.ctr</code>, <code>aes.192.cbc</code>,
+                <code>aes.192.ctr</code>, <code>aes.256.cbc</code>, <code>aes.256.ctr</code>,
+                <code>xsalsa20.poly1305</code>, et <code>xor.simple</code> en secours ;</li>
+            <li>Chiffrement et signature asymétriques : <code>rsa.1024</code>, <code>rsa.2048</code>,
+                <code>rsa.4096</code>, <code>dsa.2048</code>, <code>ec.256</code>, <code>ec.384</code>,
+                <code>ec.521</code>, <code>ed25519.256</code> (signature), <code>x25519.256</code> (chiffrement),
+                et les algorithmes de signature post-quantiques <code>mldsa.44</code>, <code>mldsa.65</code>,
+                <code>mldsa.87</code>, <code>slhdsa.sha2.*</code> et <code>slhdsa.shake.*</code>.</li>
+        </ul>
+        <p>Les algorithmes par défaut sont définis par les options <code>cryptoHashAlgorithm</code>,
+            <code>cryptoSymmetricAlgorithm</code> et <code>cryptoAsymmetricAlgorithm</code>. L'algorithme de prise
+            d'empreinte par défaut est <code>sha2.256</code>, le chiffrement symétrique par défaut est
+            <code>aes.256.ctr</code> et l'algorithme asymétrique par défaut est <code>rsa.2048</code>.</p>
 
         <?php Displays::docDispTitle(3, 'ckl', 'Cryptographie du Lien'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -667,9 +690,9 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <p>Il faut aussi un moyen de préciser l’algorithme de chiffrement derrière. Une application aura besoin de connaître cet algorithme pour déchiffrer le <i>flux</i> d’octets. En suivant la <a class="external text" title="http://www.rfc-editor.org/rfc/rfc2046.txt" href="http://www.rfc-editor.org/rfc/rfc2046.txt" rel="nofollow">rfc2046</a>, il reste la possibilité de créer quelque chose en <code>application/x-...</code></p>
         <p>Voici donc comment seront définis les objets chiffrés dans nebule :</p>
         <ul>
-            <li><code>application/x-encrypted/aes-256-ctr</code></li>
-            <li><code>application/x-encrypted/aes-256-cbc</code></li>
-            <li><code>application/x-encrypted/rsa</code></li>
+            <li><code>application/x-encrypted/aes.256.ctr</code></li>
+            <li><code>application/x-encrypted/aes.256.cbc</code></li>
+            <li><code>application/x-encrypted/rsa.2048</code></li>
             <li>Etc…</li>
         </ul>
         <p>En fonction de l’algorithme invoqué, on sait si c’est du chiffrement symétrique ou asymétrique, et donc en principe si c’est pour une clé de session ou pas.</p>
@@ -679,11 +702,10 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <p>Comment se comporter face à un objet que l’on sait (lien k) chiffré dans un autre objet mais qui est disponible chez d’autres entités ? Si on est destinataire légitime de cet objet, on ne le propage pas en clair. On ne télécharge pas la version en clair. On garde la version chiffrée.</p>
 
         <?php Displays::docDispTitle(3, 'cka', 'Aléas cryptographiques'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>L'aléa de qualité cryptographique est défini comme une suite de bits reconnue comme aléatoire, c'est à dire lorsque son état futur est parfaitement imprédictible, y compris en disposant de l'intégralité de l'aléa généré par la machine dans le passé. Elle est nécessaire à certains processus cryptographiques.</p>
         <p>L'aléa de qualité cryptographique étant long à générer, il doit être utilisé avec précaution pour ne pas se retrouver épuisée lorsque le besoin est réel.</p>
         <p>Cependant, l'aléa peut être utile dans certaines fonctions sans pour autant nécessiter d'être de bonne qualité. Il faut donc disposer d'un aléa de qualité cryptographique et un aléa généraliste.</p>
-        <p>La bibliothèque propose dans son code deux générations d'aléa.</p>
+        <p>La bibliothèque propose dans son code deux qualités d'aléa, portées par les constantes <code>RANDOM_PSEUDO</code> et <code>RANDOM_STRONG</code> de la classe <code>Crypto</code>.</p>
 
         <?php Displays::docDispTitle(2, 'cs', 'Sociabilité'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

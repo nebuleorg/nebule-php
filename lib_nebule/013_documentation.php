@@ -94,7 +94,7 @@ class Documentation extends Functions
         <p>Le projet nebule est un moteur de gestion d'objets utilisant une combinaison des principes de
             <a href="https://en.wikipedia.org/wiki/Distributed_hash_table">DHT</a> et de
             <a href="https://en.wikipedia.org/wiki/Resource_Description_Framework">RDF</a>.
-            Cela peut être vu comme une forme de <a href="https://en.wikipedia.org/wiki/Graph_database">base de donnée
+            Cela peut être vu comme une forme de <a href="https://en.wikipedia.org/wiki/Graph_database">base de données
             graphe</a> orienté de type <a href="https://en.wikipedia.org/wiki/Hypergraph">hypergraphe</a>.</p>
         <p>Les objets sont les contenants de tout ce que l'on peut manipuler sous forme numérique.
             Les objets, tels les sommets d'un graphe, sont liés par des liens, tel les arêtes du graphe.
