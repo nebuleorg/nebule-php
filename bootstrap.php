@@ -4595,11 +4595,42 @@ function bootstrap_loadLibraryPOO(array &$bootstrapLibraryState): void {
  * @return void
  */
 function bootstrap_saveLibraryPOO(): void {
-    global $nebuleInstance, $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID;
+    global $nebuleInstance;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     if (!$nebuleInstance instanceof \Nebule\Library\nebule) {
         return;
+    }
+
+    $encoded = bootstrap_getLibraryPOOState();
+
+    session_start();
+    // Remove the old serialized format if present.
+    unset($_SESSION['bootstrapLibraryIID'], $_SESSION['bootstrapLibraryOID'],
+        $_SESSION['bootstrapLibrarySID'], $_SESSION['bootstrapLibraryInstances']);
+    if (is_string($encoded) && $encoded !== '') {
+        log_add('save library state on session', 'info', __FUNCTION__, '01fc1f8f');
+        $_SESSION['bootstrapLibraryState'] = $encoded;
+    } else {
+        log_add('save library state on session failed', 'error', __FUNCTION__, '4f5e6d7c');
+    }
+    session_write_close();
+}
+
+/**
+ * Build the library POO state as JSON for the session.
+ * Used to save the state at the end of bootstrap load, and by the first
+ * synchronization display to persist the state while the session is still
+ * open, before the streamed display closes it.
+ *
+ * @return string JSON encoded state, or '' on error
+ */
+function bootstrap_getLibraryPOOState(): string {
+    global $nebuleInstance, $bootstrapLibraryIID, $bootstrapLibraryOID, $bootstrapLibrarySID;
+    log_add('track functions', 'debug', __FUNCTION__, '3c1a7e2b');
+
+    if (!$nebuleInstance instanceof \Nebule\Library\nebule) {
+        return '';
     }
 
     $state = array(
@@ -4609,19 +4640,7 @@ function bootstrap_saveLibraryPOO(): void {
         'sid' => $bootstrapLibrarySID,
         'state' => $nebuleInstance->getSessionState(),
     );
-    $encoded = json_encode($state);
-
-    session_start();
-    // Remove the old serialized format if present.
-    unset($_SESSION['bootstrapLibraryIID'], $_SESSION['bootstrapLibraryOID'],
-        $_SESSION['bootstrapLibrarySID'], $_SESSION['bootstrapLibraryInstances']);
-    if (is_string($encoded)) {
-        log_add('save library state on session', 'info', __FUNCTION__, '01fc1f8f');
-        $_SESSION['bootstrapLibraryState'] = $encoded;
-    } else {
-        log_add('save library state on session failed', 'error', __FUNCTION__, '4f5e6d7c');
-    }
-    session_write_close();
+    return (string)json_encode($state);
 }
 
 
@@ -5734,6 +5753,18 @@ function bootstrap_echoLinkNID(string $nid, string $name = ''): void {
  */
 function bootstrap_displayApplicationFirst(): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+
+    // Ouvre la session PHP ici : l'affichage en flux du premier chargement
+    // envoie les en-têtes HTTP dès les premiers flush(), après quoi plus
+    // aucune session ne peut être ouverte. La session ouverte maintenant
+    // reste active pendant tout l'affichage, ce qui permet de persister
+    // l'entité instance du serveur déverrouillée à l'étape 10 : d'abord par
+    // écriture directe dans $_SESSION, puis par la première écriture de slot
+    // de la bibliothèque qui referme la session et persiste l'ensemble.
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
     bootstrap_firstInitEnv();
     bootstrap_htmlHeader('first');
     bootstrap_htmlTop();
@@ -6686,8 +6717,26 @@ function bootstrap_firstDisplay10LocaleEntity(): bool {
 
             // Définit l'entité comme entité instance du serveur.
             file_put_contents(LIB_LOCAL_ENTITY_FILE, $nebuleGhostPublicEntity);
-            $ghost = new \Nebule\Library\Entity($nebuleInstance, $nebuleGhostPublicEntity);
-            $ghost->setPrivateKeyPassword($nebuleGhostPasswordEntity);
+            // L'instance vient du cache : seules les entités du cache ont
+            // leur état sauvegardé dans l'état de session de la bibliothèque,
+            // puis restauré au chargement suivant.
+            $ghost = $nebuleInstance->getCacheInstance()->newEntity($nebuleGhostPublicEntity);
+            if (!$ghost->setPrivateKeyPassword($nebuleGhostPasswordEntity)) {
+                log_add('error unlock new server entity', 'error', __FUNCTION__, '1f0e9d74');
+                echo '<span class="error">Unlock new server entity ERROR!</span><br />' . "\n";
+            }
+            // Persiste le déverrouillage pendant que la session est encore
+            // active, ouverte au début du premier chargement : l'état de la
+            // bibliothèque porte l'entité déverrouillée, et les slots
+            // désignent l'entité comme fantôme et connectée. La première
+            // écriture de slot de la bibliothèque (setGhostEntity)
+            // referme la session et persiste l'ensemble ; les écritures de
+            // slots suivantes (setGhostEntityPassword) échouent alors sans
+            // gravité et l'appel garde son effet en mémoire pour la fin du
+            // premier chargement.
+            $_SESSION['bootstrapLibraryState'] = bootstrap_getLibraryPOOState();
+            $_SESSION['Options']['nebuleGhostEntityInstance'] = $nebuleGhostPublicEntity;
+            $_SESSION['Options']['nebuleConnectedEntityInstance'] = $nebuleGhostPublicEntity;
             $nebuleInstance->getEntitiesInstance()->setGhostEntity($ghost);
             $nebuleInstance->getEntitiesInstance()->setGhostEntityPassword($nebuleGhostPasswordEntity);
 

@@ -1134,6 +1134,13 @@ input[type=password], input[type=text], input[type=email] {
                     ) {
                         $instanceQuery = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
                         $instanceQuery->setType(\Nebule\Library\DisplayQuery::QUERY_STRING);
+                        $instanceQuery->setLink('?'
+                            . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . self::VIEW_OPTIONS
+                            . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+                        $instanceQuery->setHiddenInput1(Action::COMMAND_OPTION_NAME, $optionName);
+                        $instanceQuery->setInputName(Action::COMMAND_OPTION_VALUE);
+                        $instanceQuery->setInputValue($this->_configurationInstance->getOptionAsString($optionName));
                         $instanceQuery->setMessage('Change value');
                     } else {
                         $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
@@ -1740,57 +1747,41 @@ input[type=password], input[type=text], input[type=email] {
  */
 /**
  * Actions spécifiques à l'application.
- * Le code d'action local historique est désactivé (commenté) ; le traitement
- * des actions est assuré par la classe Actions et ses sous-classes de la
- * librairie (fichiers 75x).
+ * Ajoute le changement d'une option locale aux actions génériques héritées
+ * de la classe Actions et ses sous-classes de la librairie (fichiers 75x).
  */
 class Action extends Actions
 {
-    // FIXME
-    //const COMMAND_OPTION_NAME = 'name';
-    //const COMMAND_OPTION_VALUE = 'value';
+    const COMMAND_OPTION_NAME = 'name';
+    const COMMAND_OPTION_VALUE = 'value';
 
-    /*public function genericActions():void
+    /**
+     * Traite les actions génériques : d'abord celles héritées de la classe
+     * Actions de la librairie, puis le changement d'une option locale.
+     * Le changement d'option nécessite un token d'action valide, une entité
+     * connectée déverrouillée qui est l'entité locale de serveur, et les
+     * droits d'écriture.
+     */
+    public function genericActions():void
     {
         $this->_metrologyInstance->addLog('generic actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1f5dd135');
 
-        if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()
-            && $this->_entitiesInstance->getGhostEntityEID() == $this->_entitiesInstance->getServerEntityEID()
-            && $this->_nebuleInstance->getTokenizeInstance()->checkActionToken()
-            && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink'))
+        parent::genericActions();
+
+        if (!$this->_nebuleInstance->getTokenizeInstance()->checkActionToken()
+            || !$this->_entitiesInstance->getConnectedEntityIsUnlocked()
+            || $this->_entitiesInstance->getGhostEntityEID() != $this->_entitiesInstance->getServerEntityEID()
+            || !$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))
         ) {
-            $this->_extractActionChangeOption();
-            $this->_extractActionSignLink1();
-
-            if ($this->_actionOptionName != '')
-                $this->_actionChangeOption();
-
-            if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()
-                && $this->_configurationInstance->getOptionAsBoolean('permitUploadLink')
-                && $this->_actionSignLinkInstance1 != ''
-                && is_a($this->_actionSignLinkInstance1, 'Link') // FIXME la classe
-            )
-                $this->_actionSignLink($this->_actionSignLinkInstance1);
+            return;
         }
+
+        $this->_extractActionChangeOption();
+        if ($this->_actionOptionName != '')
+            $this->_actionChangeOption();
 
         $this->_metrologyInstance->addLog('generic actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'bb221384');
     }
-
-
-    public function specialActions():void
-    {
-        $this->_metrologyInstance->addLog('special actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '4e9ebfc1');
-
-        if ($this->_nebuleInstance->getTokenizeInstance()->checkActionToken()) {
-            $this->_extractActionSynchronizeApplication();
-
-            if ($this->_actionSynchronizeApplicationInstance != '')
-                $this->_actionSynchronizeApplication();
-        }
-
-        $this->_metrologyInstance->addLog('special actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1bb0ef71');
-    }
-
 
 
     protected string $_actionOptionName = '';
@@ -1807,7 +1798,7 @@ class Action extends Actions
             $argValue = $this->getFilterInput(self::COMMAND_OPTION_VALUE);
 
             $okOption = false;
-            foreach (Configuration::OPTIONS_LIST as $option) {
+            foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $option) {
                 if ($argName == $option) {
                     $okOption = true;
                     break;
@@ -1821,7 +1812,6 @@ class Action extends Actions
                 $this->_actionOptionName = $argName;
                 $this->_actionOptionValue = $argValue;
             }
-            unset($arg);
         }
     }
 
@@ -1833,7 +1823,7 @@ class Action extends Actions
             && $this->_entitiesInstance->getConnectedEntityIsUnlocked()
         ) {
 
-            $listOptionsType = $this->_configurationInstance->getListOptionsType();
+            $listOptionsType = \Nebule\Library\Configuration::getListOptionsType();
             $okOption = false;
             $okValue = '';
             $type = $listOptionsType[$this->_actionOptionName];
@@ -1852,15 +1842,11 @@ class Action extends Actions
                 $this->_metrologyInstance->addLog('action unknown option type', Metrology::LOG_LEVEL_ERROR, __METHOD__, '0db1fc8f');
 
             if ($okOption && $okValue != '') {
-            $this->_metrologyInstance->addLog('action change option ' . $this->_actionOptionName . ' = ' . $this->_actionOptionValue, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'ae2be3f7');
+                $this->_metrologyInstance->addLog('action change option ' . $this->_actionOptionName . ' = ' . $this->_actionOptionValue, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'ae2be3f7');
                 $this->_configurationInstance->setOptionEnvironment($this->_actionOptionName, $okValue);
-                $this->_displayInstance->displayInlineAllActions();
             }
-
-            // Affichage des actions.
-            $this->_displayInstance->displayInlineAllActions();
         }
-    }*/
+    }
 }
 
 
