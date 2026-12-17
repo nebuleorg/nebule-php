@@ -167,6 +167,8 @@ class ModuleTranslateFRFR extends ModuleTranslates
             '::display:object:flag:unlocked' => 'Cet entité est déverrouillée.',
             '::display:object:flag:activated' => 'Cet objet est activé.',
             '::display:object:flag:unactivated' => "Cet objet n'est pas activé.",
+            '::display:object:flag:forced' => 'Cet objet est forcé.',
+            '::display:object:flag:unforced' => "Cet objet n'est pas forcé.",
             '::list:empty' => 'Liste vide',
             '::yes' => 'Oui',
             '::no' => 'Non',

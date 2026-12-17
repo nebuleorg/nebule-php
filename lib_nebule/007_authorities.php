@@ -32,8 +32,7 @@ class Authorities extends Functions
         '_authoritiesInstances',
         '_localAuthoritiesID',
         '_localAuthoritiesInstances',
-        '_localPrimaryAuthoritiesID',
-        '_localPrimaryAuthoritiesInstances',
+        '_localAuthoritiesForced',
         '_localAuthoritiesSigners',
         '_specialEntitiesID',
     );
@@ -56,8 +55,7 @@ class Authorities extends Functions
     private array $_authoritiesInstances = array();
     private array $_localAuthoritiesID = array();
     private array $_localAuthoritiesInstances = array();
-    private array $_localPrimaryAuthoritiesID = array();
-    private array $_localPrimaryAuthoritiesInstances = array();
+    private array $_localAuthoritiesForced = array();
     private array $_localAuthoritiesSigners = array();
     private array $_specialEntitiesID = array();
 
@@ -191,6 +189,7 @@ class Authorities extends Functions
             $this->_specialEntitiesID[$item] = $item;
             $this->_localAuthoritiesID[$item] = $item;
             $this->_localAuthoritiesInstances[$item] =$this->_codeAuthoritiesInstance[$item];
+            $this->_localAuthoritiesForced[$item] = true;
             $this->_localAuthoritiesSigners[$item] = $this->_puppetmasterID;
         }
         foreach ($this->_directoryAuthoritiesID as $item) {
@@ -205,7 +204,7 @@ class Authorities extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $eid = $instance->getID();
         if ($this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsAuthority') && !$this->_rescueInstance->getModeRescue()) {
-            $this->_addAsLocalAuthority($instance, $eid);
+            $this->_addAsLocalAuthority($instance, $eid, '0', true);
             $this->_metrologyInstance->addLog('Add server entity as authority', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '0ccb0886');
         }
     }
@@ -214,43 +213,80 @@ class Authorities extends Functions
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $eid = $instance->getID();
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority') && !$this->_rescueInstance->getModeRescue()) {
-            $this->_addAsLocalAuthority($instance, $eid);
+            $this->_addAsLocalAuthority($instance, $eid, '0', true);
             $this->_metrologyInstance->addLog('Add default entity as authority', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '95cc6196');
         }
     }
 
-    private function _addAsLocalAuthority(Entity $instance, String $eid, string $signer='0'): void {
-            $this->_authoritiesID[$eid] = $eid;
-            $this->_authoritiesInstances[$eid] = $instance;
-            $this->_specialEntitiesID[$eid] = $eid;
-            $this->_localAuthoritiesID[$eid] = $eid;
-            $this->_localAuthoritiesInstances[$eid] = $instance;
-            $this->_localAuthoritiesSigners[$eid] = $signer;
-            $this->_localPrimaryAuthoritiesID[$eid] = $eid;
-            $this->_localPrimaryAuthoritiesInstances[$eid] = $instance;
+    /**
+     * Ajoute une entité comme autorité locale.
+     *
+     * Le marqueur $forced indique si la désignation comme autorité locale
+     * vient de la configuration (serveur, défaut ou autorités de code) ou
+     * d'un lien signé. Seules les autorités non forcées peuvent être
+     * révoquées par un lien.
+     *
+     * @param Entity $instance
+     * @param string $eid
+     * @param string $signer
+     * @param boolean $forced
+     * @return void
+     */
+    private function _addAsLocalAuthority(Entity $instance, string $eid, string $signer='0', bool $forced=false): void {
+        if ($eid == '0') {
+            return;
+        }
+        $this->_authoritiesID[$eid] = $eid;
+        $this->_authoritiesInstances[$eid] = $instance;
+        $this->_specialEntitiesID[$eid] = $eid;
+        $this->_localAuthoritiesID[$eid] = $eid;
+        $this->_localAuthoritiesInstances[$eid] = $instance;
+        $this->_localAuthoritiesSigners[$eid] = $signer;
+        $this->_localAuthoritiesForced[$eid] = $forced;
     }
 
     /**
-     * Ajoute des autres entités marquées comme autorités locales.
+     * Ajoute les entités marquées comme autorités locales par des liens.
+     *
+     * Ne réinitialise pas toute la liste : les autorités locales forcées,
+     * définies par la configuration (serveur, défaut ou autorités de code),
+     * se cumulent avec celles déclarées par des liens. Seules les autorités
+     * non forcées, issues des liens, sont purgées avant relecture, afin
+     * qu'une révocation par lien 'x' soit bien prise en compte.
      *
      * @param Entities $entitiesInstance
      * @return void
      */
     public function setLinkedLocalAuthorities(Entities $entitiesInstance): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        foreach ($this->_localAuthoritiesID as $eid => $id) {
+            if (!($this->_localAuthoritiesForced[$eid] ?? false)) {
+                unset($this->_localAuthoritiesID[$eid]);
+                unset($this->_localAuthoritiesInstances[$eid]);
+                unset($this->_localAuthoritiesSigners[$eid]);
+                unset($this->_localAuthoritiesForced[$eid]);
+                if (!$this->getIsGlobalAuthorityEID($eid)) {
+                    unset($this->_authoritiesID[$eid]);
+                    unset($this->_authoritiesInstances[$eid]);
+                    unset($this->_specialEntitiesID[$eid]);
+                }
+            }
+        }
+
         if (!$this->_configurationInstance->getOptionAsBoolean('permitLocalSecondaryAuthorities')) {
             return;
         }
 
         $refAuthority = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE);
 
+        // Les liens d'autorités locales sont créés par l'action d'ajout de la
+        // page des options avec la forme : f>serverEID>cibleEID>refAuthority.
         $list = array();
         if ($this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsAuthority') && !$this->_rescueInstance->getModeRescue()) {
             $filter = array(
                 'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $refAuthority,
-                'bl/rl/nid2' => $entitiesInstance->getServerEntityEID(),
-                'bl/rl/nid3' => '',
+                'bl/rl/nid1' => $entitiesInstance->getServerEntityEID(),
+                'bl/rl/nid3' => $refAuthority,
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getServerEntityEID(),
             );
@@ -260,9 +296,8 @@ class Authorities extends Functions
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority') && !$this->_rescueInstance->getModeRescue()) {
             $filter = array(
                 'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $refAuthority,
-                'bl/rl/nid2' => $entitiesInstance->getServerEntityEID(),
-                'bl/rl/nid3' => '',
+                'bl/rl/nid1' => $entitiesInstance->getServerEntityEID(),
+                'bl/rl/nid3' => $refAuthority,
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getDefaultEntityEID(),
             );
@@ -270,11 +305,16 @@ class Authorities extends Functions
         }
 
         foreach ($list as $link) {
-            $eid = $link->getParsed()['bl/rl/nid1'];
+            $eid = $link->getParsed()['bl/rl/nid2'];
+            if ($eid == '0' || $eid == '') {
+                continue;
+            }
             $instance = $this->_cacheInstance->newNodeByType($eid, \Nebule\Library\Cache::TYPE_ENTITY);
-            $this->_addAsLocalAuthority($instance, $eid, $link->getParsed()['bs/rs1/eid']);
+            $signers = $link->getSignersEID();
+            $this->_addAsLocalAuthority($instance, $eid, $signers[0] ?? '0');
             $this->_metrologyInstance->addLog('add as local authority EID=' . $eid, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '0074f2c6');
         }
+        unset($list);
     }
 
     /**
@@ -313,18 +353,13 @@ class Authorities extends Functions
     public function getLocalAuthoritiesSigners(): array { return $this->_localAuthoritiesSigners; }
 
     /**
-     * Lit la liste des ID des autorités locales.
+     * Lit la liste des marqueurs « forcé » des autorités locales.
+     * Une autorité locale forcée est définie par la configuration,
+     * les autres sont définies par des liens.
      *
-     * @return array:string
+     * @return array:boolean
      */
-    public function getLocalPrimaryAuthoritiesID(): array { return $this->_localPrimaryAuthoritiesID; }
-
-    /**
-     * Lit la liste des instances des autorités locales.
-     *
-     * @return array:Entity
-     */
-    public function getLocalPrimaryAuthoritiesInstance(): array { return $this->_localPrimaryAuthoritiesInstances; }
+    public function getLocalAuthoritiesForced(): array { return $this->_localAuthoritiesForced; }
 
     /**
      * Lit la liste des ID des entités avec des rôles.
@@ -340,6 +375,9 @@ class Authorities extends Functions
 
     public function getIsLocalAuthority(Entity $entity): bool { return $this->getIsLocalAuthorityEID($entity->getID()); }
     public function getIsLocalAuthorityEID(string $eid): bool { return in_array($eid, $this->_localAuthoritiesID); }
+
+    public function getIsForcedLocalAuthority(Entity $entity): bool { return $this->getIsForcedLocalAuthorityEID($entity->getID()); }
+    public function getIsForcedLocalAuthorityEID(string $eid): bool { return ($this->_localAuthoritiesForced[$eid] ?? false); }
 
     public function getIsPuppetMaster(Entity $entity): bool { return $this->getIsPuppetMasterEID($entity->getID()); }
     public function getIsPuppetMasterEID(string $eid): bool { return $eid == $this->_puppetmasterID; }

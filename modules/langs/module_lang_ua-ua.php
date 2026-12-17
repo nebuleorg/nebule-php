@@ -167,6 +167,8 @@ class ModuleTranslateUAUA extends ModuleTranslates
             '::display:object:flag:unlocked' => 'This entity is unlocked.',
             '::display:object:flag:activated' => 'This object is activated.',
             '::display:object:flag:unactivated' => 'This object is not activated.',
+            '::display:object:flag:forced' => 'This object is forced.',
+            '::display:object:flag:unforced' => 'This object is not forced.',
             '::list:empty' => 'Empty list',
             '::yes' => 'Yes',
             '::no' => 'No',

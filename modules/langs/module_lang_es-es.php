@@ -167,6 +167,8 @@ class ModuleTranslateESES extends ModuleTranslates
             '::display:object:flag:unlocked' => 'Esta entidad está desbloqueada.',
             '::display:object:flag:activated' => 'Este objeto está activado.',
             '::display:object:flag:unactivated' => 'Este objeto no está activado.',
+            '::display:object:flag:forced' => 'Este objeto está forzado.',
+            '::display:object:flag:unforced' => 'Este objeto no está forzado.',
             '::list:empty' => 'Empty list',
             '::yes' => 'Si',
             '::no' => 'No',

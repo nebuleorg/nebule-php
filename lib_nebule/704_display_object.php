@@ -363,6 +363,8 @@ namespace Nebule\Library;
  * $instance->setFlagUnlockedIcon($icon);
  * $instance->setFlagUnlockedText('Text');
  * $instance->setFlagUnlockedLink('https://nebule.org');
+ * $instance->setEnableFlagForced(false);
+ * $instance->setFlagForced(false);
  * $instance->setActivated(false);
  * $instance->setActivatedText('Text');
  * $instance->setFlagState('o');
@@ -401,6 +403,7 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     protected bool $_displayFlagObfuscate = false;
     protected bool $_displayFlagUnlocked = false;
     protected bool $_displayFlagActivated = false;
+    protected bool $_displayFlagForced = false;
     protected bool $_displayFlagState = false;
     protected bool $_displayStatus = false;
     protected bool $_displayContent = false;
@@ -426,6 +429,7 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     protected string $_flagUnlockedText = '::display:object:flag:locked';
     protected string $_flagUnlockedLink = '';
     protected bool $_flagActivated = false;
+    protected bool $_flagForced = false;
     protected string $_flagActivatedText = '::display:object:flag:unactivated';
     protected string $_flagState = '';
     protected ?Node $_flagStateIcon = null;
@@ -612,6 +616,26 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                         $menuContent .= $this->_translateInstance->getTranslate('::display:object:flag:activated');
                     } else {
                         $menuContent .= $this->_translateInstance->getTranslate('::display:object:flag:unactivated');
+                    }
+                    $menuContent .= '</div>' . "\n";
+                }
+                if ($this->_displayFlagForced) {
+                    $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsg';
+                    if ($this->_flagForced) {
+                        $menuContent .= 'OK';
+                    } else {
+                        $menuContent .= 'Info';
+                    }
+                    $menuContent .= '">';
+                    $menuContent .= $this->_getObjectFlagHTML(
+                        $this->_flagForced,
+                        Displays::DEFAULT_ICON_LL,
+                        '::display:object:flag:unforced',
+                        '::display:object:flag:forced');
+                    if ($this->_flagForced) {
+                        $menuContent .= $this->_translateInstance->getTranslate('::display:object:flag:forced');
+                    } else {
+                        $menuContent .= $this->_translateInstance->getTranslate('::display:object:flag:unforced');
                     }
                     $menuContent .= '</div>' . "\n";
                 }
@@ -830,6 +854,13 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                             Displays::DEFAULT_ICON_LL,
                             '::display:object:flag:unactivated',
                             '::display:object:flag:activated');
+                    }
+                    if ($this->_displayFlagForced) {
+                        $titleFlagsContent .= $this->_getObjectFlagHTML(
+                            $this->_flagForced,
+                            Displays::DEFAULT_ICON_LL,
+                            '::display:object:flag:unforced',
+                            '::display:object:flag:forced');
                     }
                     if ($this->_displayFlagEmotions) {
                         $titleFlagsContent .= $this->_getObjectFlagEmotionsHTML($this->_nid, false);
@@ -1397,6 +1428,14 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     }
     
     public function setActivatedText(string $text): void { $this->_flagActivatedText = trim((string)htmlspecialchars($text)); }
+
+    public function setEnableFlagForced(bool $enable = true): void {
+        $this->_displayFlagForced = $enable;
+    }
+
+    public function setFlagForced(bool $enable = true): void {
+        $this->_flagForced = $enable;
+    }
 
     public function setEnableFlagState(bool $enable = true): void {
         $this->_displayFlagState = $enable;

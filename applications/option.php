@@ -833,8 +833,8 @@ input[type=password], input[type=text], input[type=email] {
 
     /**
      * Affichage des autorités locales.
-     * Ces autorités sont définies par des options pour les autorités locales primaires,
-     *   et par des liens pour les autorités locales secondaires.
+     * Ces autorités sont soit forcées par la configuration (marqueur « is forced »),
+     *   soit désignées par des liens signés par l'entité serveur ou l'entité par défaut.
      *
      * @return void
      */
@@ -842,13 +842,14 @@ input[type=password], input[type=text], input[type=email] {
     {
         $refAuthority = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE, References::REFERENCE_CRYPTO_HASH_ALGORITHM);
 
-        // Primary local authorities
+        // Local authorities
         $instanceTitle = new \Nebule\Library\DisplayTitle($this->_applicationInstance);
-        $instanceTitle->setTitle('Primary local authorities');
+        $instanceTitle->setTitle('Local authorities');
         $instanceTitle->setIcon(null);
         $instanceTitle->setEnableEntity(true);
         $instanceTitle->display();
 
+        // Les entités à rôle global ne sont pas affichées dans cette liste.
         $listOkEntities = array(
             $this->_authoritiesInstance->getPuppetmasterEID() => true,
         );
@@ -860,30 +861,9 @@ input[type=password], input[type=text], input[type=email] {
             $listOkEntities[$id] = true;
         }
 
-        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        foreach ($this->_authoritiesInstance->getLocalPrimaryAuthoritiesInstance() as $instance) {
-            if (!isset($listOkEntities[$instance->getID()])
-                && $instance->getType('all') == \Nebule\Library\Entity::ENTITY_TYPE
-                && $instance->getIsPublicKey()
-            ) {
-                $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
-                $this->_setCommonEntityFlags($instanceEntity, $instance);
-                $instanceEntity->setFlagProtection(true);
-                $instanceEntity->setEnableRefs(false);
-                $instanceList->addItem($instanceEntity);
-            }
-            $listOkEntities[$instance->getID()] = true;
-        }
-        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
-        $instanceList->display();
-
-        // Secondary local authorities
-        $instanceTitle->setTitle('Secondary local authorities');
-        $instanceTitle->display();
-
         if ($this->_configurationInstance->getOptionAsBoolean('permitLocalSecondaryAuthorities')) {
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-            foreach ($this->_authoritiesInstance->getLocalPrimaryAuthoritiesInstance() as $instance) {
+            foreach ($this->_authoritiesInstance->getLocalAuthoritiesInstance() as $instance) {
                 if (!isset($listOkEntities[$instance->getID()])
                     && $instance->getType('all') == \Nebule\Library\Entity::ENTITY_TYPE
                     && $instance->getIsPublicKey()
@@ -891,18 +871,31 @@ input[type=password], input[type=text], input[type=email] {
                     $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
                     $this->_setCommonEntityFlags($instanceEntity, $instance);
                     $instanceEntity->setFlagProtection(true);
-                    $instanceEntity->setEnableRefs(true);
-                    $instanceEntity->setRefs($this->_authoritiesInstance->getLocalAuthoritiesSigners()[$instance->getID()]);
-                    if ($this->_permitAction($instance)
-                        && $this->_authoritiesInstance->getLocalAuthoritiesSigners()[$instance->getID()] == $this->_entitiesInstance->getGhostEntityEID()
-                    ) {
-                        $list[0]['name'] = 'Remove';
-                        $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
-                        $list[0]['link'] = '/?'
-                            . \Nebule\Library\ActionsLinks::SIGN1 . '=x>' . $this->_entitiesInstance->getServerEntityEID() . '>' . $instance->getID() . '>' . $refAuthority
-                            . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
-                            . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
-                        $instanceEntity->setSelfHookList($list);
+                    $instanceEntity->setEnableFlagForced(true);
+                    $forced = $this->_authoritiesInstance->getIsForcedLocalAuthority($instance);
+                    $instanceEntity->setFlagForced($forced);
+                    $authoritySigner = $this->_authoritiesInstance->getLocalAuthoritiesSigners()[$instance->getID()] ?? '0';
+                    if ($forced) {
+                        // Autorité locale définie par la configuration : non supprimable.
+                        $instanceEntity->setEnableRefs(false);
+                    } else {
+                        // Autorité locale désignée par un lien : supprimable.
+                        $instanceEntity->setEnableRefs(true);
+                        if ($authoritySigner != '0') {
+                            $instanceEntity->setRefs(array($authoritySigner));
+                        }
+                        if ($this->_permitAction($instance)
+                            && $authoritySigner == $this->_entitiesInstance->getGhostEntityEID()
+                        ) {
+                            $list = array();
+                            $list[0]['name'] = 'Remove';
+                            $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
+                            $list[0]['link'] = '/?'
+                                . \Nebule\Library\ActionsLinks::SIGN1 . '=x>' . $this->_entitiesInstance->getServerEntityEID() . '>' . $instance->getID() . '>' . $refAuthority
+                                . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                                . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
+                            $instanceEntity->setSelfHookList($list);
+                        }
                     }
                     $instanceList->addItem($instanceEntity);
                 }
@@ -1002,31 +995,30 @@ input[type=password], input[type=text], input[type=email] {
             echo $this->getDisplayObjectsList_DEPRECATED($list, 'medium');
             unset($list, $listEntities, $listSigners);
         }
-
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $instanceMessage1 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage1->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage1->setMessage("The local authorities are entities with specials capabilities on local
             server.<br/>&nbsp;");
-        $instanceMessage1->setRatio(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceMessage1->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
         $instanceMessage1->setIconText('Type');
         $instanceList->addItem($instanceMessage1);
         $instanceMessage2 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage2->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $instanceMessage2->setMessage("There are two levels of local authorities:<br />
-            1: Local forced authorities defined by options, known as primary local authorities.<br />
-            2: Local authorities defined by links from primary local authorities, known as secondary local authorities.
+        $instanceMessage2->setMessage("Local authorities have two origins:<br />
+            1: Forced authorities, set by configuration options. They are marked as 'is forced'.<br />
+            2: Authorities designated by links signed by the server entity or the default entity.
             <br/>&nbsp;");
-        $instanceMessage2->setRatio(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceMessage2->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
         $instanceMessage2->setIconText('Type');
         $instanceList->addItem($instanceMessage2);
         $instanceMessage3 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceMessage3->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $instanceMessage3->setMessage("An entity can be added as secondary authority and later can be removed.
+        $instanceMessage3->setMessage("An authority designated by a link can be removed.
             <br />
-            Primary authorities can't be removed, they are forced by two options on the environment file :
+            Forced authorities can't be removed, they are set by two options on the environment file :
             'permitServerEntityAsAuthority' and 'permitDefaultEntityAsAuthority'.<br/>&nbsp;");
-        $instanceMessage3->setRatio(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceMessage3->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
         $instanceMessage3->setIconText('Type');
         $instanceList->addItem($instanceMessage3);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
