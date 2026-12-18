@@ -81,7 +81,7 @@ class Transaction extends LinkRegister implements linkInterface
      *
      * @var array:string
      */
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_rawLink',
         '_parsedLink',
         '_parsedLinkObfuscated',

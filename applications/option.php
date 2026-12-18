@@ -60,17 +60,17 @@ use Nebule\Library\ModuleTranslates;
  */
 class Application extends Applications
 {
-    const APPLICATION_NAME = 'option';
-    const APPLICATION_SURNAME = 'nebule/option';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261217';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2016-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '555555712c23ff20740c50e6f15e275f695fe95728142c3f8ba2afa3b5a89b3cd0879211.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = false;
-    const USE_MODULES_TRANSLATE = false;
-    const USE_MODULES_EXTERNAL = false;
+    public const string APPLICATION_NAME = 'option';
+    public const string APPLICATION_SURNAME = 'nebule/option';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261217';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2016-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NODE = '555555712c23ff20740c50e6f15e275f695fe95728142c3f8ba2afa3b5a89b3cd0879211.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = false;
+    public const bool USE_MODULES_TRANSLATE = false;
+    public const bool USE_MODULES_EXTERNAL = false;
 }
 
 
@@ -84,7 +84,7 @@ class Application extends Applications
  */
 class Display extends Displays
 {
-    const DEFAULT_LOGO_APP0 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAAAAmJLR0QA/4ePzL8AAAA
+    public const string DEFAULT_LOGO_APP0 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAAAAmJLR0QA/4ePzL8AAAA
 JcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQfgDA0VKApKb6LRAAAEwklEQVRo3u2Zb2hbVRTAz0uWpFvSZmYlbdpXaiZz1jVtYxO2NYRMq5S1tJQNHGwy/FL
 wSwduUMSgzj/ph4IdpiDC8EuRDZVJXe1mYJ3Emq4l0TRLaofBxrF0GSFGEhtsmmXxQ7HvvvdukpeXp1bs/XYP557ze+/de+455xFwHv7VIQLYBvjPAJAye7u
 zb1hH5NUgYFjn7LO3kzLuVglum/C45ozR1CYmAGLxi07r7RzWlK1lwFKtAsjmXAt295WIYAC3jh3SUTM8AuX+rzHnP/yFQAC5t+jz1VQ4KiZUSrlcIgHIZFK
@@ -100,22 +100,22 @@ EtqM4uWshnMYcQ7sbp0xqnP18AZz97IKd6QkBuBKZw1YyB3XTPbyaEz0HdfjSDO0g5inPR/Wv9tHLM8t
 qS3Ldel+eePoJeqvm1LdbtEGxlVs0QjSpAAJB3k2qf6ZNl7dHtFnfBpXJw/v5ub9wNd/WKykpxR8fLoPLyu1m9Q5+y378WSKm/7DIZOmhR1CAOT+9f/bmZ+8
 usbXeaHrnRfoqLraLngIAgI+XAj/VishaEQEQi3/w9flFnNZMTPrbRosjm/tu4dzkOTcXAIL7r1tSNtTcWu8KWf25vMZsOpPWtzISCHOuK4ntf8f/e4A/AcO
 8sjeKv7mpAAAAAElFTkSuQmCC';
-    const DEFAULT_LOGO_MENU = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABAElEQVR42u3XvQmEQBC
+    public const string DEFAULT_LOGO_MENU = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABAElEQVR42u3XvQmEQBC
 G4e8OYxuwEvvYMu1DBDESw2VRtwLB0L30ghMM5Eb0nVTx52Fm9Hs555IeXG89vAAAAAAAAAAAAAAAAAAAAAB4YmVnXMQ5Z/LwVVXZd4DVy591b3YAAAAAAID
 1p8jy3tlVHoQRAAAAsgBZgCzADgAAAADIAmQBRgAAAMgCZAGyADsAAAAAIAuQBRgBAAC4fhY4UkVRqCzLQ+eGENS27b06IMaopmm0LMvuOdu2yXuvYRjuOQL
 TNKnv+93j4ziq6zqt63rfHRBjVF3Xpm1vvgS/x8Gi7U2W4K9xSCkpz3OFEP7a9pcAkKR5nvkPAAAAAACwrA/2026oVwXU/wAAAABJRU5ErkJggg==';
 
     // Les vues.
-    const VIEW_MENU = 'menu';
-    const VIEW_GLOBAL_AUTHORITIES = 'gauth';
-    const VIEW_LOCAL_AUTHORITIES = 'lauth';
-    const VIEW_OPTIONS = 'opts';
-    const VIEW_APPLICATIONS = 'apps';
-    const VIEW_RECOVERY = 'recv';
+    public const string VIEW_MENU = 'menu';
+    public const string VIEW_GLOBAL_AUTHORITIES = 'gauth';
+    public const string VIEW_LOCAL_AUTHORITIES = 'lauth';
+    public const string VIEW_OPTIONS = 'opts';
+    public const string VIEW_APPLICATIONS = 'apps';
+    public const string VIEW_RECOVERY = 'recv';
 
     // Application de référence pour les visualisations d'objets.
-    const REFERENCE_DISPLAY_APPLICATION = 'dd11110000000000006e6562756c65206170706c69636174696f6e73000000000000dd1111';
-    const REFERENCE_AUTHENTICATION_APPLICATION = '2';
+    public const string REFERENCE_DISPLAY_APPLICATION = 'dd11110000000000006e6562756c65206170706c69636174696f6e73000000000000dd1111';
+    public const string REFERENCE_AUTHENTICATION_APPLICATION = '2';
 
     protected array $_listDisplayModes = array('disp');
     protected array $_listDisplayViews = array(
@@ -1744,8 +1744,8 @@ input[type=password], input[type=text], input[type=email] {
  */
 class Action extends Actions
 {
-    const COMMAND_OPTION_NAME = 'name';
-    const COMMAND_OPTION_VALUE = 'value';
+    public const string COMMAND_OPTION_NAME = 'name';
+    public const string COMMAND_OPTION_VALUE = 'value';
 
     /**
      * Traite les actions génériques : d'abord celles héritées de la classe
@@ -1852,7 +1852,7 @@ class Action extends Actions
  */
 class Translate extends Translates
 {
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::INFO' => 'Information',
             '::NoPreload' => 'Non préchargé',

@@ -13,30 +13,30 @@ namespace Nebule\Library;
  */
 class ActionsGroups extends Actions implements ActionsInterface {
     // WARNING: the contents of constants for actions must be uniq for all actions classes!
-    const CREATE = 'action_group_create';
-    const CREATE_NAME = 'action_group_create_name';
-    const CREATE_CLOSED = 'action_group_create_close';
-    const CREATE_OBFUSCATED = 'action_group_create_obf';
-    const CREATE_CONTEXT = 'action_group_create_context';
-    const CREATE_WITH_CONTENT = 'action_group_with_content';
-    const SYNCHRO = 'action_group_synchro';
-    const SYNCHRO_NID = 'action_group_synchro_nid';
-    const SYNCHRO_URL = 'action_group_synchro_url';
-    const DELETE = 'action_group_del';
-    const ADD_MEMBER = 'action_group_add_member';
-    const ADD_MEMBER_OBFUSCATED = 'action_group_add_member_obf';
-    const REMOVE_MEMBER = 'action_group_del_member';
-    const TYPED_MEMBER = 'action_group_typ_member';
-    const CREATE_MEMBER = 'action_group_create_member';
-    const CREATE_MEMBER_NAME = 'action_group_create_member_name';
-    const CREATE_MEMBER_TYPE_MIME = 'action_group_create_member_type_mime';
-    const CREATE_MEMBER_CONTEXT = 'action_group_create_member_context';
-    const CREATE_MEMBER_OBFUSCATED = 'action_group_create_member_obf';
-    const CREATE_MEMBER_PROTECTED = 'action_group_create_member_prt';
-    const CREATE_MEMBER_IS_GROUP = 'action_group_create_member_is_group';
-    const CREATE_MEMBER_GROUP_TYPED = 'action_group_create_member_type';
-    const CREATE_MEMBER_CONTENT = 'action_group_create_member_content';
-    const CREATE_MEMBER_CONTENT_INDEX = 'action_group_create_member_content_index';
+    public const string CREATE = 'action_group_create';
+    public const string CREATE_NAME = 'action_group_create_name';
+    public const string CREATE_CLOSED = 'action_group_create_close';
+    public const string CREATE_OBFUSCATED = 'action_group_create_obf';
+    public const string CREATE_CONTEXT = 'action_group_create_context';
+    public const string CREATE_WITH_CONTENT = 'action_group_with_content';
+    public const string SYNCHRO = 'action_group_synchro';
+    public const string SYNCHRO_NID = 'action_group_synchro_nid';
+    public const string SYNCHRO_URL = 'action_group_synchro_url';
+    public const string DELETE = 'action_group_del';
+    public const string ADD_MEMBER = 'action_group_add_member';
+    public const string ADD_MEMBER_OBFUSCATED = 'action_group_add_member_obf';
+    public const string REMOVE_MEMBER = 'action_group_del_member';
+    public const string TYPED_MEMBER = 'action_group_typ_member';
+    public const string CREATE_MEMBER = 'action_group_create_member';
+    public const string CREATE_MEMBER_NAME = 'action_group_create_member_name';
+    public const string CREATE_MEMBER_TYPE_MIME = 'action_group_create_member_type_mime';
+    public const string CREATE_MEMBER_CONTEXT = 'action_group_create_member_context';
+    public const string CREATE_MEMBER_OBFUSCATED = 'action_group_create_member_obf';
+    public const string CREATE_MEMBER_PROTECTED = 'action_group_create_member_prt';
+    public const string CREATE_MEMBER_IS_GROUP = 'action_group_create_member_is_group';
+    public const string CREATE_MEMBER_GROUP_TYPED = 'action_group_create_member_type';
+    public const string CREATE_MEMBER_CONTENT = 'action_group_create_member_content';
+    public const string CREATE_MEMBER_CONTENT_INDEX = 'action_group_create_member_content_index';
 
 
 

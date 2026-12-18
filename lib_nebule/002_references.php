@@ -11,167 +11,167 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class References {
-    public const CONFIGURATION_FILE = 'c'; // Into folder /
-    public const LOCAL_ENTITY_FILE = 'e'; // Into folder /
-    public const HISTORY_FILE = 'f'; // Into folder /l/
-    public const LINKS_FOLDER = 'l'; // Into folder /
-    public const OBJECTS_FOLDER = 'o'; // Into folder /
-    public const BOOTSTRAP_FILE = 'index.php'; // Into folder /
-    public const VIRTUAL_NODE_SIZE = 36;
-    public const PUPPETMASTER_NAME = 'puppetmaster';
-    public const PUPPETMASTER_URL = 'http' . '://' . 'puppetmaster.nebule.org';
-    public const SECURITY_MASTER_NAME = 'cerberus';
-    public const SECURITY_MASTER_URL = 'http' . '://' . 'security.master.nebule.org';
-    public const CODE_MASTER_NAME = 'bachue';
-    public const CODE_MASTER_URL = 'http' . '://' . 'code.master.nebule.org';
-    public const DIRECTORY_MASTER_NAME = 'asabiyya';
-    public const DIRECTORY_MASTER_URL = 'http' . '://' . 'directory.master.nebule.org';
-    public const TIME_MASTER_NAME = 'kronos';
-    public const TIME_MASTER_URL = 'http' . '://' . 'time.master.nebule.org';
+    public const string CONFIGURATION_FILE = 'c'; // Into folder /
+    public const string LOCAL_ENTITY_FILE = 'e'; // Into folder /
+    public const string HISTORY_FILE = 'f'; // Into folder /l/
+    public const string LINKS_FOLDER = 'l'; // Into folder /
+    public const string OBJECTS_FOLDER = 'o'; // Into folder /
+    public const string BOOTSTRAP_FILE = 'index.php'; // Into folder /
+    public const int VIRTUAL_NODE_SIZE = 36;
+    public const string PUPPETMASTER_NAME = 'puppetmaster';
+    public const string PUPPETMASTER_URL = 'http' . '://' . 'puppetmaster.nebule.org';
+    public const string SECURITY_MASTER_NAME = 'cerberus';
+    public const string SECURITY_MASTER_URL = 'http' . '://' . 'security.master.nebule.org';
+    public const string CODE_MASTER_NAME = 'bachue';
+    public const string CODE_MASTER_URL = 'http' . '://' . 'code.master.nebule.org';
+    public const string DIRECTORY_MASTER_NAME = 'asabiyya';
+    public const string DIRECTORY_MASTER_URL = 'http' . '://' . 'directory.master.nebule.org';
+    public const string TIME_MASTER_NAME = 'kronos';
+    public const string TIME_MASTER_URL = 'http' . '://' . 'time.master.nebule.org';
 
     // Les commandes.
-    public const COMMAND_SWITCH_APPLICATION = 'a';
-    public const COMMAND_APPLICATION_BACK = 'c';
-    public const COMMAND_LOCAL_ENTITY_FILE = 'e'; // Into folder /
-    public const COMMAND_FLUSH = 'f';
-    public const COMMAND_RESCUE = 'r';
-    public const COMMAND_UPDATE = 'u';
-    public const COMMAND_TOKEN = 't';
-    public const COMMAND_SWITCH_GHOST = 'g';
-    public const COMMAND_SWITCH_CONNECTED = 's';
-    public const COMMAND_PASSWORD = 'p';
-    public const COMMAND_AUTH_ENTITY_LOGIN = 'login';
-    public const COMMAND_AUTH_ENTITY_LOGOUT = 'logout';
-    public const COMMAND_AUTH_ENTITY_MOD = 'auth';
-    public const COMMAND_AUTH_ENTITY_INFO = 'info';
-    public const COMMAND_SELECT_OBJECT = 'obj';
-    public const COMMAND_SELECT_ENTITY = 'ent';
-    public const COMMAND_SELECT_GROUP = 'grp';
-    public const COMMAND_SELECT_CONVERSATION = 'cvt';
-    public const COMMAND_SELECT_CURRENCY = 'cur';
-    public const COMMAND_SELECT_TOKENPOOL = 'tkp';
-    public const COMMAND_SELECT_TOKENCOIN = 'tkc';
-    public const COMMAND_SELECT_WALLET = 'wal';
-    public const COMMAND_SELECT_LINK = 'lnk';
-    public const COMMAND_SELECT_TRANSACTION = 'trs';
-    public const COMMAND_SLEEP = 'sleep';
-    public const INTERNAL_SLEEP_STATE = 's1';
-    public const EXTERNAL_SLEEP_STATE = 's2';
+    public const string COMMAND_SWITCH_APPLICATION = 'a';
+    public const string COMMAND_APPLICATION_BACK = 'c';
+    public const string COMMAND_LOCAL_ENTITY_FILE = 'e'; // Into folder /
+    public const string COMMAND_FLUSH = 'f';
+    public const string COMMAND_RESCUE = 'r';
+    public const string COMMAND_UPDATE = 'u';
+    public const string COMMAND_TOKEN = 't';
+    public const string COMMAND_SWITCH_GHOST = 'g';
+    public const string COMMAND_SWITCH_CONNECTED = 's';
+    public const string COMMAND_PASSWORD = 'p';
+    public const string COMMAND_AUTH_ENTITY_LOGIN = 'login';
+    public const string COMMAND_AUTH_ENTITY_LOGOUT = 'logout';
+    public const string COMMAND_AUTH_ENTITY_MOD = 'auth';
+    public const string COMMAND_AUTH_ENTITY_INFO = 'info';
+    public const string COMMAND_SELECT_OBJECT = 'obj';
+    public const string COMMAND_SELECT_ENTITY = 'ent';
+    public const string COMMAND_SELECT_GROUP = 'grp';
+    public const string COMMAND_SELECT_CONVERSATION = 'cvt';
+    public const string COMMAND_SELECT_CURRENCY = 'cur';
+    public const string COMMAND_SELECT_TOKENPOOL = 'tkp';
+    public const string COMMAND_SELECT_TOKENCOIN = 'tkc';
+    public const string COMMAND_SELECT_WALLET = 'wal';
+    public const string COMMAND_SELECT_LINK = 'lnk';
+    public const string COMMAND_SELECT_TRANSACTION = 'trs';
+    public const string COMMAND_SLEEP = 'sleep';
+    public const string INTERNAL_SLEEP_STATE = 's1';
+    public const string EXTERNAL_SLEEP_STATE = 's2';
     
     // Les références.
-    public const REFERENCE_OBJECT_TEXT = 'text/plain';
-    public const REFERENCE_OBJECT_HTML = 'text/html';
-    public const REFERENCE_OBJECT_CSS = 'text/css';
-    public const REFERENCE_OBJECT_PHP = 'text/x-php';
-    public const REFERENCE_OBJECT_APP_PHP = 'application/x-httpd-php';
-    public const REFERENCE_OBJECT_PNG = 'image/png';
-    public const REFERENCE_OBJECT_JPEG = 'image/jpeg';
-    public const REFERENCE_OBJECT_MP3 = 'audio/mpeg';
-    public const REFERENCE_OBJECT_OGG = 'audio/x-vorbis+ogg';
-    public const REFERENCE_OBJECT_PROTECTED = 'application/x-encrypted';
-    public const REFERENCE_OBJECT_ENTITY = 'application/x-pem-file';
-    public const REFERENCE_ENTITY_HEADER = '-----BEGIN PUBLIC KEY-----';
-    public const REFERENCE_PRIVATE_KEY = 'nebule/objet/entite/prive';
-    public const REFERENCE_CRYPTO_HASH_ALGORITHM = 'sha2.256';
-    public const RID_CODE_BRANCH = '50e1d0348892e7b8a555301983bccdb8a07871843ed8f392d539d3d90f37ea8c2a54d72a.none.288';
-    public const RID_SECURITY_AUTHORITY = 'a4b210d4fb820a5b715509e501e36873eb9e27dca1dd591a98a5fc264fd2238adf4b489d.none.288';
-    public const RID_CODE_AUTHORITY = '2b9dd679451eaca14a50e7a65352f959fc3ad55efc572dcd009c526bc01ab3fe304d8e69.none.288';
-    public const RID_TIME_AUTHORITY = 'bab7966fd5b483f9556ac34e4fac9f778d0014149f196236064931378785d81cae5e7a6e.none.288';
-    public const RID_DIRECTORY_AUTHORITY = '0a4c1e7930a65672379616a2637b84542049b416053ac0d9345300189791f7f8e05f3ed4.none.288';
-    public const RID_INTERFACE_APPLICATIONS='4046edc20127dfa1d99f645a7a4ca3db42e94feffa151319c406269bd6ede981c32b96e2.none.288';
-    public const RID_INTERFACE_APPLICATIONS_DIRECT = 'f202ca455549a1ddd553251f9c1df49ec6541c3412e52ed5f2ce2adfd772d07d0bfc2d28.none.288';
-    public const RID_INTERFACE_APPLICATIONS_ACTIVE = 'ae2b0dd506026c59b27ae93ef2d1ead7a2c893d2662d360c3937b699428010538b5c0af9.none.288';
-    public const DEFAULT_REDIRECT_AUTH_APP = '9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288';
-    public const RID_FOLLOWER = '3679a2435d005752d2698dafaa0a42f57f7bd4022e442a3b0fbb0d6191507b697fbd.none.272';
-    public const RID_OWNER = 'cf05011fbc65673e7da4c80072d24d8ecc00c900dc17a8141333e9324379ad6f667f.none.272';
-    public const RID_WRITER = '419b45938214772de54332940dc8606d99fe8a50961172b0717d960624502614c718.none.272';
+    public const string REFERENCE_OBJECT_TEXT = 'text/plain';
+    public const string REFERENCE_OBJECT_HTML = 'text/html';
+    public const string REFERENCE_OBJECT_CSS = 'text/css';
+    public const string REFERENCE_OBJECT_PHP = 'text/x-php';
+    public const string REFERENCE_OBJECT_APP_PHP = 'application/x-httpd-php';
+    public const string REFERENCE_OBJECT_PNG = 'image/png';
+    public const string REFERENCE_OBJECT_JPEG = 'image/jpeg';
+    public const string REFERENCE_OBJECT_MP3 = 'audio/mpeg';
+    public const string REFERENCE_OBJECT_OGG = 'audio/x-vorbis+ogg';
+    public const string REFERENCE_OBJECT_PROTECTED = 'application/x-encrypted';
+    public const string REFERENCE_OBJECT_ENTITY = 'application/x-pem-file';
+    public const string REFERENCE_ENTITY_HEADER = '-----BEGIN PUBLIC KEY-----';
+    public const string REFERENCE_PRIVATE_KEY = 'nebule/objet/entite/prive';
+    public const string REFERENCE_CRYPTO_HASH_ALGORITHM = 'sha2.256';
+    public const string RID_CODE_BRANCH = '50e1d0348892e7b8a555301983bccdb8a07871843ed8f392d539d3d90f37ea8c2a54d72a.none.288';
+    public const string RID_SECURITY_AUTHORITY = 'a4b210d4fb820a5b715509e501e36873eb9e27dca1dd591a98a5fc264fd2238adf4b489d.none.288';
+    public const string RID_CODE_AUTHORITY = '2b9dd679451eaca14a50e7a65352f959fc3ad55efc572dcd009c526bc01ab3fe304d8e69.none.288';
+    public const string RID_TIME_AUTHORITY = 'bab7966fd5b483f9556ac34e4fac9f778d0014149f196236064931378785d81cae5e7a6e.none.288';
+    public const string RID_DIRECTORY_AUTHORITY = '0a4c1e7930a65672379616a2637b84542049b416053ac0d9345300189791f7f8e05f3ed4.none.288';
+    public const string RID_INTERFACE_APPLICATIONS='4046edc20127dfa1d99f645a7a4ca3db42e94feffa151319c406269bd6ede981c32b96e2.none.288';
+    public const string RID_INTERFACE_APPLICATIONS_DIRECT = 'f202ca455549a1ddd553251f9c1df49ec6541c3412e52ed5f2ce2adfd772d07d0bfc2d28.none.288';
+    public const string RID_INTERFACE_APPLICATIONS_ACTIVE = 'ae2b0dd506026c59b27ae93ef2d1ead7a2c893d2662d360c3937b699428010538b5c0af9.none.288';
+    public const string DEFAULT_REDIRECT_AUTH_APP = '9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288';
+    public const string RID_FOLLOWER = '3679a2435d005752d2698dafaa0a42f57f7bd4022e442a3b0fbb0d6191507b697fbd.none.272';
+    public const string RID_OWNER = 'cf05011fbc65673e7da4c80072d24d8ecc00c900dc17a8141333e9324379ad6f667f.none.272';
+    public const string RID_WRITER = '419b45938214772de54332940dc8606d99fe8a50961172b0717d960624502614c718.none.272';
 
     // Les objets références de nebule.
-    public const REFERENCE_NEBULE_OBJET = 'nebule/objet';
-    public const REFERENCE_NEBULE_OBJET_HASH = 'nebule/objet/hash';
-    public const REFERENCE_NEBULE_OBJET_HOMOMORPHE = 'nebule/objet/homomorphe';
-    public const REFERENCE_NEBULE_OBJET_TYPE = 'nebule/objet/type';
-    public const RID_OBJECT_TYPE = '5312dedbae053266a3556f44aba2292f24cdf1c3213aa5b4934005dd582aefa0.sha2.256';
-    public const REFERENCE_NEBULE_OBJET_LOCALISATION = 'nebule/objet/localisation';
-    public const REFERENCE_NEBULE_OBJET_TAILLE = 'nebule/objet/taille';
-    public const REFERENCE_NEBULE_OBJET_PRENOM = 'nebule/objet/prenom';
-    public const REFERENCE_NEBULE_OBJET_NOM = 'nebule/objet/nom';
-    public const REFERENCE_NEBULE_OBJET_SURNOM = 'nebule/objet/surnom';
-    public const REFERENCE_NEBULE_OBJET_PREFIX = 'nebule/objet/prefix';
-    public const REFERENCE_NEBULE_OBJET_SUFFIX = 'nebule/objet/suffix';
-    public const REFERENCE_NEBULE_OBJET_LIEN = 'nebule/objet/lien';
-    public const REFERENCE_NEBULE_OBJET_DESC = 'nebule/objet/description';
-    public const REFERENCE_NEBULE_OBJET_DATE = 'nebule/objet/date';
-    public const REFERENCE_NEBULE_OBJET_DATE_ANNEE = 'nebule/objet/date/annee';
-    public const REFERENCE_NEBULE_OBJET_DATE_MOIS = 'nebule/objet/date/mois';
-    public const REFERENCE_NEBULE_OBJET_DATE_JOUR = 'nebule/objet/date/jour';
-    public const REFERENCE_NEBULE_OBJET_DATE_HEURE = 'nebule/objet/date/heure';
-    public const REFERENCE_NEBULE_OBJET_DATE_MINUTE = 'nebule/objet/date/minute';
-    public const REFERENCE_NEBULE_OBJET_DATE_SECONDE = 'nebule/objet/date/seconde';
-    public const REFERENCE_NEBULE_OBJET_DATE_ZONE = 'nebule/objet/date/zone';
-    public const REFERENCE_NEBULE_OBJET_ENTITE = 'nebule/objet/entite';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_TYPE = 'nebule/objet/entite/type';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME = 'nebule/objet/entite/algorithme';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI = 'nebule/objet/entite/suivi';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SECONDE = 'nebule/objet/entite/suivi/seconde';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MINUTE = 'nebule/objet/entite/suivi/minute';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_HEURE = 'nebule/objet/entite/suivi/heure';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_JOUR = 'nebule/objet/entite/suivi/jour';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SEMAINE = 'nebule/objet/entite/suivi/semaine';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MOIS = 'nebule/objet/entite/suivi/mois';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_ANNEE = 'nebule/objet/entite/suivi/annee';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_MAITRE = 'nebule/objet/entite/maitre';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_SECURITE = 'nebule/objet/entite/maitre/securite';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_CODE = 'nebule/objet/entite/maitre/code';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_ANNUAIRE = 'nebule/objet/entite/maitre/annuaire';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_TEMPS = 'nebule/objet/entite/maitre/temps';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE = 'nebule/objet/entite/autorite/locale';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT = 'nebule/objet/entite/recouvrement';
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP = 'nebule/objet/interface/web/php/bootstrap';
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE = 'nebule/objet/interface/web/php/bibliotheque';
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_APPLICATIONS = 'nebule/objet/interface/web/php/applications';
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_APP_DIRECT = 'nebule/objet/interface/web/php/applications/direct';
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_APP_ACTIVE = 'nebule/objet/interface/web/php/applications/active';
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES = 'fd66cdc1edfa0285d6ce9d8419847e54ec7df2d293921615d13d35a5879e7e311efff4ad.none.288'; // Web PHP
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE = '4a45d825cf72fbf331c07cb4bdd6c65ab13e3b6b10405400d82817ed48ff4691e8699a69.none.288'; // Web PHP
-    public const REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE = '1e1531707bb7b0be9f4664fe8010729090f592ed4c3f4e6e37c6365f865a192beee3e970.none.288'; // Web PHP
-    public const REFERENCE_NEBULE_OBJET_NOEUD = 'nebule/objet/noeud';
-    public const REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE = 'nebule/objet/image/reference';
-    public const REFERENCE_NEBULE_OBJET_EMOTION = 'nebule/objet/emotion';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_JOIE = 'nebule/objet/emotion/joie';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_CONFIANCE = 'nebule/objet/emotion/confiance';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_PEUR = 'nebule/objet/emotion/peur';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_SURPRISE = 'nebule/objet/emotion/surprise';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_TRISTESSE = 'nebule/objet/emotion/tristesse';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_DEGOUT = 'nebule/objet/emotion/degout';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_COLERE = 'nebule/objet/emotion/colere';
-    public const REFERENCE_NEBULE_OBJET_EMOTION_INTERET = 'nebule/objet/emotion/interet';
-    public const REFERENCE_NEBULE_OBJET_GROUPE = 'nebule/objet/groupe';
-    public const RID_OBJECT_GROUP = '0234bf0d4e61a87d880247ef152655e86bef336a07cfb0ebbbb6fd50a420aeae.sha2.256';
-    public const REFERENCE_NEBULE_OBJET_GROUPE_ENTITE = 'nebule/objet/groupe/entite';
-    public const RID_OBJECT_GROUP_ENTITY = '1b77cb5b819b3e6b226368848e2f32bc8731413762e5988b7a9b065b83357ad1.sha2.256';
-    public const REFERENCE_NEBULE_OBJET_GROUPE_SUIVI = 'nebule/objet/groupe/suivi';
-    public const REFERENCE_NEBULE_OBJET_GROUPE_FERME = 'nebule/objet/groupe/ferme';
-    public const REFERENCE_NEBULE_OBJET_GROUPE_PROTEGE = 'nebule/objet/groupe/protege';
-    public const REFERENCE_NEBULE_OBJET_GROUPE_DISSIMULE = 'nebule/objet/groupe/dissimule';
-    public const REFERENCE_NEBULE_OBJET_CONVERSATION = 'nebule/objet/conversation';
-    public const RID_OBJECT_CONVERSATION = '91d34358fb97fe6f53726e52edd8264d73efb9d95cd515bed534b2febd4086ce.sha2.256';
-    public const REFERENCE_NEBULE_OBJET_CONVERSATION_SUIVIE = 'nebule/objet/conversation/suivie';
-    public const REFERENCE_NEBULE_OBJET_CONVERSATION_FERMEE = 'nebule/objet/conversation/fermee';
-    public const REFERENCE_NEBULE_OBJET_CONVERSATION_PROTEGEE = 'nebule/objet/conversation/protegee';
-    public const REFERENCE_NEBULE_OBJET_CONVERSATION_DISSIMULEE = 'nebule/objet/conversation/dissimulee';
-    public const REFERENCE_NEBULE_OBJET_ARBORESCENCE = 'nebule/objet/arborescence';
-    public const REFERENCE_NEBULE_OBJET_MONNAIE = 'nebule/objet/monnaie';
-    public const REFERENCE_NEBULE_OBJET_MONNAIE_JETON = 'nebule/objet/monnaie/jeton';
-    public const REFERENCE_NEBULE_OBJET_MONNAIE_SAC = 'nebule/objet/monnaie/sac';
-    public const REFERENCE_NEBULE_OBJET_MONNAIE_PORTEFEUILLE = 'nebule/objet/monnaie/portefeuille';
-    public const REFERENCE_NEBULE_OBJET_MONNAIE_TRANSACTION = 'nebule/objet/monnaie/transaction';
-    public const REFERENCE_NEBULE_OPTION = 'nebule/option';
-    public const REFERENCE_NEBULE_REFERENCE = 'nebule/reference';
-    public const REFERENCE_NEBULE_DANGER = 'nebule/danger';
-    public const REFERENCE_NEBULE_WARNING = 'nebule/warning';
+    public const string REFERENCE_NEBULE_OBJET = 'nebule/objet';
+    public const string REFERENCE_NEBULE_OBJET_HASH = 'nebule/objet/hash';
+    public const string REFERENCE_NEBULE_OBJET_HOMOMORPHE = 'nebule/objet/homomorphe';
+    public const string REFERENCE_NEBULE_OBJET_TYPE = 'nebule/objet/type';
+    public const string RID_OBJECT_TYPE = '5312dedbae053266a3556f44aba2292f24cdf1c3213aa5b4934005dd582aefa0.sha2.256';
+    public const string REFERENCE_NEBULE_OBJET_LOCALISATION = 'nebule/objet/localisation';
+    public const string REFERENCE_NEBULE_OBJET_TAILLE = 'nebule/objet/taille';
+    public const string REFERENCE_NEBULE_OBJET_PRENOM = 'nebule/objet/prenom';
+    public const string REFERENCE_NEBULE_OBJET_NOM = 'nebule/objet/nom';
+    public const string REFERENCE_NEBULE_OBJET_SURNOM = 'nebule/objet/surnom';
+    public const string REFERENCE_NEBULE_OBJET_PREFIX = 'nebule/objet/prefix';
+    public const string REFERENCE_NEBULE_OBJET_SUFFIX = 'nebule/objet/suffix';
+    public const string REFERENCE_NEBULE_OBJET_LIEN = 'nebule/objet/lien';
+    public const string REFERENCE_NEBULE_OBJET_DESC = 'nebule/objet/description';
+    public const string REFERENCE_NEBULE_OBJET_DATE = 'nebule/objet/date';
+    public const string REFERENCE_NEBULE_OBJET_DATE_ANNEE = 'nebule/objet/date/annee';
+    public const string REFERENCE_NEBULE_OBJET_DATE_MOIS = 'nebule/objet/date/mois';
+    public const string REFERENCE_NEBULE_OBJET_DATE_JOUR = 'nebule/objet/date/jour';
+    public const string REFERENCE_NEBULE_OBJET_DATE_HEURE = 'nebule/objet/date/heure';
+    public const string REFERENCE_NEBULE_OBJET_DATE_MINUTE = 'nebule/objet/date/minute';
+    public const string REFERENCE_NEBULE_OBJET_DATE_SECONDE = 'nebule/objet/date/seconde';
+    public const string REFERENCE_NEBULE_OBJET_DATE_ZONE = 'nebule/objet/date/zone';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE = 'nebule/objet/entite';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_TYPE = 'nebule/objet/entite/type';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME = 'nebule/objet/entite/algorithme';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI = 'nebule/objet/entite/suivi';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SECONDE = 'nebule/objet/entite/suivi/seconde';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MINUTE = 'nebule/objet/entite/suivi/minute';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_HEURE = 'nebule/objet/entite/suivi/heure';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_JOUR = 'nebule/objet/entite/suivi/jour';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SEMAINE = 'nebule/objet/entite/suivi/semaine';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MOIS = 'nebule/objet/entite/suivi/mois';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_ANNEE = 'nebule/objet/entite/suivi/annee';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE = 'nebule/objet/entite/maitre';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_SECURITE = 'nebule/objet/entite/maitre/securite';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_CODE = 'nebule/objet/entite/maitre/code';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_ANNUAIRE = 'nebule/objet/entite/maitre/annuaire';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_TEMPS = 'nebule/objet/entite/maitre/temps';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE = 'nebule/objet/entite/autorite/locale';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT = 'nebule/objet/entite/recouvrement';
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP = 'nebule/objet/interface/web/php/bootstrap';
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE = 'nebule/objet/interface/web/php/bibliotheque';
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_APPLICATIONS = 'nebule/objet/interface/web/php/applications';
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_APP_DIRECT = 'nebule/objet/interface/web/php/applications/direct';
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_APP_ACTIVE = 'nebule/objet/interface/web/php/applications/active';
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES = 'fd66cdc1edfa0285d6ce9d8419847e54ec7df2d293921615d13d35a5879e7e311efff4ad.none.288'; // Web PHP
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE = '4a45d825cf72fbf331c07cb4bdd6c65ab13e3b6b10405400d82817ed48ff4691e8699a69.none.288'; // Web PHP
+    public const string REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE = '1e1531707bb7b0be9f4664fe8010729090f592ed4c3f4e6e37c6365f865a192beee3e970.none.288'; // Web PHP
+    public const string REFERENCE_NEBULE_OBJET_NOEUD = 'nebule/objet/noeud';
+    public const string REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE = 'nebule/objet/image/reference';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION = 'nebule/objet/emotion';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_JOIE = 'nebule/objet/emotion/joie';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_CONFIANCE = 'nebule/objet/emotion/confiance';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_PEUR = 'nebule/objet/emotion/peur';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_SURPRISE = 'nebule/objet/emotion/surprise';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_TRISTESSE = 'nebule/objet/emotion/tristesse';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_DEGOUT = 'nebule/objet/emotion/degout';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_COLERE = 'nebule/objet/emotion/colere';
+    public const string REFERENCE_NEBULE_OBJET_EMOTION_INTERET = 'nebule/objet/emotion/interet';
+    public const string REFERENCE_NEBULE_OBJET_GROUPE = 'nebule/objet/groupe';
+    public const string RID_OBJECT_GROUP = '0234bf0d4e61a87d880247ef152655e86bef336a07cfb0ebbbb6fd50a420aeae.sha2.256';
+    public const string REFERENCE_NEBULE_OBJET_GROUPE_ENTITE = 'nebule/objet/groupe/entite';
+    public const string RID_OBJECT_GROUP_ENTITY = '1b77cb5b819b3e6b226368848e2f32bc8731413762e5988b7a9b065b83357ad1.sha2.256';
+    public const string REFERENCE_NEBULE_OBJET_GROUPE_SUIVI = 'nebule/objet/groupe/suivi';
+    public const string REFERENCE_NEBULE_OBJET_GROUPE_FERME = 'nebule/objet/groupe/ferme';
+    public const string REFERENCE_NEBULE_OBJET_GROUPE_PROTEGE = 'nebule/objet/groupe/protege';
+    public const string REFERENCE_NEBULE_OBJET_GROUPE_DISSIMULE = 'nebule/objet/groupe/dissimule';
+    public const string REFERENCE_NEBULE_OBJET_CONVERSATION = 'nebule/objet/conversation';
+    public const string RID_OBJECT_CONVERSATION = '91d34358fb97fe6f53726e52edd8264d73efb9d95cd515bed534b2febd4086ce.sha2.256';
+    public const string REFERENCE_NEBULE_OBJET_CONVERSATION_SUIVIE = 'nebule/objet/conversation/suivie';
+    public const string REFERENCE_NEBULE_OBJET_CONVERSATION_FERMEE = 'nebule/objet/conversation/fermee';
+    public const string REFERENCE_NEBULE_OBJET_CONVERSATION_PROTEGEE = 'nebule/objet/conversation/protegee';
+    public const string REFERENCE_NEBULE_OBJET_CONVERSATION_DISSIMULEE = 'nebule/objet/conversation/dissimulee';
+    public const string REFERENCE_NEBULE_OBJET_ARBORESCENCE = 'nebule/objet/arborescence';
+    public const string REFERENCE_NEBULE_OBJET_MONNAIE = 'nebule/objet/monnaie';
+    public const string REFERENCE_NEBULE_OBJET_MONNAIE_JETON = 'nebule/objet/monnaie/jeton';
+    public const string REFERENCE_NEBULE_OBJET_MONNAIE_SAC = 'nebule/objet/monnaie/sac';
+    public const string REFERENCE_NEBULE_OBJET_MONNAIE_PORTEFEUILLE = 'nebule/objet/monnaie/portefeuille';
+    public const string REFERENCE_NEBULE_OBJET_MONNAIE_TRANSACTION = 'nebule/objet/monnaie/transaction';
+    public const string REFERENCE_NEBULE_OPTION = 'nebule/option';
+    public const string REFERENCE_NEBULE_REFERENCE = 'nebule/reference';
+    public const string REFERENCE_NEBULE_DANGER = 'nebule/danger';
+    public const string REFERENCE_NEBULE_WARNING = 'nebule/warning';
 
-    public const NODE_REFERENCES = array(
+    public const array NODE_REFERENCES = array(
         self::REFERENCE_NEBULE_OBJET,
         self::REFERENCE_NEBULE_OBJET_HASH,
         self::REFERENCE_NEBULE_OBJET_HOMOMORPHE,
@@ -247,7 +247,7 @@ class References {
         self::REFERENCE_NEBULE_WARNING,
     );
 
-    public const RESERVED_OBJECTS = array(
+    public const array RESERVED_OBJECTS = array(
         self::REFERENCE_NEBULE_OBJET,
         self::REFERENCE_NEBULE_OBJET_HASH,
         self::REFERENCE_NEBULE_OBJET_HOMOMORPHE,
@@ -363,11 +363,11 @@ class References {
         'slhdsa.shake.256f',
     );
 
-    public const ACTIVE_APPLICATIONS_WHITELIST = array(
+    public const array ACTIVE_APPLICATIONS_WHITELIST = array(
         '2121510000000000006e6562756c65206170706c69636174696f6e73000000000000212151.none.296',
     );
 
-    public const NEBULE_LOGO_LIGHT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs
+    public const string NEBULE_LOGO_LIGHT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs
 4c6QAAEz5JREFUeNrtnX2wVdV5h59zqgaDJkVQLFyMNvIhYkFESoAxiBrTjqk29hWLyYj0j6QznTZ+ZqaNE9PptDMag/kr6Uz8nMCIb01jYyetSqxWVFRAFF
 GMNZXvKIItWhVTbv/Y6+Lpjdx7zj77nLPW3r9n5o4yguz97vU+633XXntvEEIIIYQQQgghhBBCCCFEOakpBOnj7qOBvvAzDjgeOA44BhgVfo4CRgJHAkcAhz
 Vc/37gV8B+4F3gHWAf8BawF9gDvA7sAnYA24CtZrZH0ZcARGeSGjNr/PUE4LTwMxWYAnwaGN3jQ30T+A/gJWAT8DzwvJltPdS5CAlADJ3svwPMB2aHn1MG/Z
@@ -425,7 +425,7 @@ x40MwOKOklAAmhYfC7+zTgM8BcYDYwdZikijHRIduG+xTwOPCEmW081DkLCUAMLYXjgenANOBUYCIwBR
 C2Kel4si8oHwOMCj9HASOBjwFHhJ9aw+y9P/y8D7wD7CN7IeZeYA/wOrCL7MUZW8lesbZP0RdCCCGEEEIIIYQQQgghhIiR/wMLunxvKj8tigAAAABJRU5Erk
 Jggg==";
 
-    public const OBJ_IMG = array(
+    public const array OBJ_IMG = array(
         'nebule' => 'iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAARoElEQVR42u2dbbCcZX2Hrz1JMBSUAoEECCiVkLAEEgKkSBAwgFg
 GwZFb6NBOSVJn0H5peXXqSwVrdQZF6Cd0RiQ4kiH415ZpOlUECpKABBLewkIAayFAAgRCGxBylJx+2KdDwHCS7Ov9PHtdMzt8IGf32f/ev+v+388riIiIiIi
 IiIiIiIhINalZgvKTUtoTmFy89gUmAXsDewC7F69dgV2AnYGdgLFb/P4jwO+BYeAN4HVgI/AqsAF4BXgRWAc8DzwLrImIV6y+ApDehHx/4LDiVQemAR8G9uz
@@ -3708,7 +3708,7 @@ BGCV4n/mK5qm/ZqrRQEgxojAywB+peCfFtE07Q6uEAWAOMsN8OBTAIgDhYAHnwJAFBKC8wA28eATCgDF
 A/CapmlvcgYJIcRG/D8Y9FDJ9lYevAAAAABJRU5ErkJggg==',
     );
 
-    public const REF_IMG = array(
+    public const array REF_IMG = array(
         'nebule' => '5dd45288e66bcdd560a287697655c58a410fa76d564badc1f28fc328209f49881b92.none.272',
         'addent' => 'b598ec9eae41c186e554662d13cb5ad8b82b7a73d11742b6b475d0ba5078cda764ce.none.272',
         'addlnk' => 'ec42055c52ae0c4600795871b04851f3d2e8bc5338d886200e928b92344f0db535e5.none.272',

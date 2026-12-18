@@ -22,10 +22,10 @@ namespace Nebule\Library;
  * ------------------------------------------------------------------------------------------
  */
 class Node extends Functions implements nodeInterface {
-    const CRYPTO_SESSION_KEY_SIZE = 117; // FIXME utilisé par setProtected(), à refaire pour le cas général.
-    const DEFAULT_ICON_RID = '6e6562756c652f6f626a657400000000000000000000000000000000000000000000.none.272';
+    public const int CRYPTO_SESSION_KEY_SIZE = 117; // FIXME utilisé par setProtected(), à refaire pour le cas général.
+    public const string DEFAULT_ICON_RID = '6e6562756c652f6f626a657400000000000000000000000000000000000000000000.none.272';
 
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
             '_id',
             '_fullName',
             '_cachePropertyLink',

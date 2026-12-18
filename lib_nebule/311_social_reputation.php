@@ -16,7 +16,7 @@ namespace Nebule\Library;
  */
 class SocialReputation extends SocialMySelf implements SocialInterface
 {
-    const TYPE='reputation';
+    public const string TYPE='reputation';
 
     /**
      * Gère le classement social des liens.

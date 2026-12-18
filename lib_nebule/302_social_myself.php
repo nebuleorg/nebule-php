@@ -14,7 +14,7 @@ namespace Nebule\Library;
  * Sinon retourne un score de 0.
  */
 class SocialMySelf extends Social implements SocialInterface {
-    const TYPE='myself';
+    public const string TYPE='myself';
 
     protected function _initialisation(): void {}
 

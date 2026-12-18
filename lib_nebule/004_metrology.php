@@ -15,22 +15,22 @@ use Nebule\Library\nebule;
  */
 class Metrology extends Functions
 {
-    const DEFAULT_ACTION_STATE_SIZE = 64;
-    const LOG_LEVEL_NORMAL = 0;
-    const LOG_LEVEL_ERROR = 1;
-    const LOG_LEVEL_AUDIT = 2;
-    const LOG_LEVEL_WARNING = 4;
-    const LOG_LEVEL_DEVELOP = 4;
-    const LOG_LEVEL_FUNCTION = 8;
-    const LOG_LEVEL_DEBUG = 16;
-    const LOG_LEVEL_NAMES = array(
+    public const int DEFAULT_ACTION_STATE_SIZE = 64;
+    public const int LOG_LEVEL_NORMAL = 0;
+    public const int LOG_LEVEL_ERROR = 1;
+    public const int LOG_LEVEL_AUDIT = 2;
+    public const int LOG_LEVEL_WARNING = 4;
+    public const int LOG_LEVEL_DEVELOP = 4;
+    public const int LOG_LEVEL_FUNCTION = 8;
+    public const int LOG_LEVEL_DEBUG = 16;
+    public const array LOG_LEVEL_NAMES = array(
             '1' => 'error',
             '2' => 'audit',
             '4' => 'develop',
             '8' => 'function',
             '16' => 'debug',
     );
-    const DEFAULT_DEBUG_FILE = 'debug';
+    public const string DEFAULT_DEBUG_FILE = 'debug';
 
     private int $_countLinkRead = 0;
     private int $_countLinkVerify = 0;

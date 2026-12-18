@@ -10,18 +10,18 @@ namespace Nebule\Library;
  */
 class CryptoOpenssl extends Functions implements CryptoBackendInterface
 {
-    const SESSION_SAVED_VARS = array();
+    public const array SESSION_SAVED_VARS = array();
 
-    const TYPE = 'Openssl';
+    public const string TYPE = 'Openssl';
 
-    const HASH_ALGORITHM = array(
+    public const array HASH_ALGORITHM = array(
         'sha1.128',
         'sha2.224',
         'sha2.256',
         'sha2.384',
         'sha2.512',
     );
-    const TRANSLATE_HASH_ALGORITHM = array(
+    public const array TRANSLATE_HASH_ALGORITHM = array(
         'sha1.128' => 'sha1',
         'sha2.224' => 'sha224',
         'sha2.256' => 'sha256',
@@ -29,7 +29,7 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         'sha2.512' => 'sha512',
         '' => '',
     );
-    const TEST_HASH_ALGORITHM = array(
+    public const array TEST_HASH_ALGORITHM = array(
         'value'    => 'Bienvenue dans le projet nebule.',
         'sha1.128' => 'd689bc73bbf35e6547e6de4b0ea79a5fd3b83ffa',
         'sha2.224' => '8ee809ef3ec56e4e31273e2ee232697683d260db72d543ce6db4ab64',
@@ -38,7 +38,7 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         'sha2.512' => 'b9d7b17462c0e2657171975ee0bd37e8dc0cab5d6ebc6496864af2e261f16d35c16642898ba0af5174ad80bada202032c641595be0fc56e4d35599add72f8079',
     );
 
-    const SYMMETRIC_ALGORITHM = array(
+    public const array SYMMETRIC_ALGORITHM = array(
         'aes.128.cbc',
         'aes.128.ctr',
         'aes.192.cbc',
@@ -46,7 +46,7 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         'aes.256.cbc',
         'aes.256.ctr',
     );
-    const TRANSLATE_SYMMETRIC_ALGORITHM = array(
+    public const array TRANSLATE_SYMMETRIC_ALGORITHM = array(
         'aes.128.cbc' => 'aes-128-cbc',
         'aes.128.ctr' => 'aes-128-ctr',
         'aes.192.cbc' => 'aes-192-cbc',
@@ -56,7 +56,7 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         '' => '',
     );
 
-    const ASYMMETRIC_ALGORITHM = array(
+    public const array ASYMMETRIC_ALGORITHM = array(
         'rsa.1024',
         'rsa.2048',
         'rsa.4096',
@@ -66,7 +66,7 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
         'ec.521',
         //'ed25519.256',
     );
-    const TRANSLATE_ASYMMETRIC_ALGORITHM = array(
+    public const array TRANSLATE_ASYMMETRIC_ALGORITHM = array(
         'rsa.1024' => 'rsa1024',
         'rsa.2048' => 'rsa2048',
         'rsa.4096' => 'rsa4096',
@@ -78,7 +78,7 @@ class CryptoOpenssl extends Functions implements CryptoBackendInterface
     );
 
     // Courbes EC par taille de clé : P-256, P-384 et P-521 (FIPS 186-4).
-    const EC_CURVE_NAMES = array(
+    public const array EC_CURVE_NAMES = array(
         256 => 'prime256v1',
         384 => 'secp384r1',
         521 => 'secp521r1',

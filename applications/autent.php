@@ -60,19 +60,19 @@ use Nebule\Library\ModuleTranslates;
  */
 class Application extends Applications
 {
-    const APPLICATION_NAME = 'autent';
-    const APPLICATION_SURNAME = 'nebule/autent';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2023-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = true;
-    const USE_MODULES_TRANSLATE = true;
-    const USE_MODULES_EXTERNAL = true;
-    const LIST_MODULES_INTERNAL = array('ModuleAutent');
-    const LIST_MODULES_EXTERNAL = array();
+    public const string APPLICATION_NAME = 'autent';
+    public const string APPLICATION_SURNAME = 'nebule/autent';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261129';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2023-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NODE = '9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = true;
+    public const bool USE_MODULES_TRANSLATE = true;
+    public const bool USE_MODULES_EXTERNAL = true;
+    public const array LIST_MODULES_INTERNAL = array('ModuleAutent');
+    public const array LIST_MODULES_EXTERNAL = array();
 }
 
 
@@ -87,8 +87,8 @@ class Application extends Applications
  */
 class Display extends Displays
 {
-    const DEFAULT_DISPLAY_MODE = 'autent';
-    const DEFAULT_DISPLAY_VIEW = 'view';
+    public const string DEFAULT_DISPLAY_MODE = 'autent';
+    public const string DEFAULT_DISPLAY_VIEW = 'view';
 
     protected function _findCurrentDisplayMode(): void
     {

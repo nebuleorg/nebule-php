@@ -19,7 +19,7 @@ namespace Nebule\Library;
  */
 class SocialOnList extends SocialMySelf implements SocialInterface
 {
-    const TYPE='onlist';
+    public const string TYPE='onlist';
 
     /**
      * Gère le classement social des liens.

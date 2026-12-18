@@ -13,24 +13,24 @@ namespace Nebule\Library;
  */
 class Cache extends Functions
 {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_cache',
         '_cacheDateInsertion',
         '_flushCache',
     );
 
-    const TYPE_NODE = 'node';
-    const TYPE_GROUP = 'group';
-    const TYPE_ENTITY = 'entity';
-    const TYPE_LOCATION = 'location';
-    const TYPE_CONVERSATION = 'conversation';
-    const TYPE_CURRENCY = 'currency';
-    const TYPE_TOKENPOOL = 'tokenpool';
-    const TYPE_TOKEN = 'token';
-    const TYPE_WALLET = 'wallet';
-    const TYPE_BLOCLINK = 'bloclink';
-    const TYPE_LINK = 'link';
-    const TYPE_TRANSACTION = 'transaction';
+    public const string TYPE_NODE = 'node';
+    public const string TYPE_GROUP = 'group';
+    public const string TYPE_ENTITY = 'entity';
+    public const string TYPE_LOCATION = 'location';
+    public const string TYPE_CONVERSATION = 'conversation';
+    public const string TYPE_CURRENCY = 'currency';
+    public const string TYPE_TOKENPOOL = 'tokenpool';
+    public const string TYPE_TOKEN = 'token';
+    public const string TYPE_WALLET = 'wallet';
+    public const string TYPE_BLOCLINK = 'bloclink';
+    public const string TYPE_LINK = 'link';
+    public const string TYPE_TRANSACTION = 'transaction';
 
     private array $_knownNodeType = array(
         self::TYPE_NODE => '\Nebule\Library\Node',

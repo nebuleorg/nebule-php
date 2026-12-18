@@ -23,20 +23,20 @@ use Nebule\Library\ModuleTranslates;
  * @link www.nebule.org
  */
 class ModuleFolders extends Module {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'fld';
-    const MODULE_DEFAULT_VIEW = 'roots';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261214';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2025-2026';
-    const MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'fld';
+    public const string MODULE_DEFAULT_VIEW = 'roots';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261214';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2025-2026';
+    public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'roots',
         'root',
         'new_root',
@@ -50,7 +50,7 @@ class ModuleFolders extends Module {
         'add_file',
         'upload_file',
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         Displays::DEFAULT_ICON_LO,
         Displays::DEFAULT_ICON_LSTOBJ,
         Displays::DEFAULT_ICON_ADDOBJ,
@@ -61,19 +61,19 @@ class ModuleFolders extends Module {
         Displays::DEFAULT_ICON_LX,
         Displays::DEFAULT_ICON_SYNOBJ,
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('list');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('list');
 
-    const RESTRICTED_TYPE = 'Folder';
-    const RESTRICTED_CONTEXT = '2afeddf82c8f4171fc67b9073ba5be456abb2f4da7720bb6f0c903fb0b0a4231f7e3.none.272';
-    const FOLDER_CONTEXT = '967a0920b4091eda6c91a5234d0dc99a24b70c06740e24c8762995c6879a93b78c44.none.272';
-    const COMMAND_SELECT_ROOT = 'root';
-    const COMMAND_SELECT_ITEM = 'root';
-    const COMMAND_SELECT_FOLDER = 'folder';
-    const COMMAND_ACTION_GET_FLD_NID = 'actiongetnid';
-    const COMMAND_ACTION_GET_FLD_URL = 'actiongeturl';
+    public const string RESTRICTED_TYPE = 'Folder';
+    public const string RESTRICTED_CONTEXT = '2afeddf82c8f4171fc67b9073ba5be456abb2f4da7720bb6f0c903fb0b0a4231f7e3.none.272';
+    public const string FOLDER_CONTEXT = '967a0920b4091eda6c91a5234d0dc99a24b70c06740e24c8762995c6879a93b78c44.none.272';
+    public const string COMMAND_SELECT_ROOT = 'root';
+    public const string COMMAND_SELECT_ITEM = 'root';
+    public const string COMMAND_SELECT_FOLDER = 'folder';
+    public const string COMMAND_ACTION_GET_FLD_NID = 'actiongetnid';
+    public const string COMMAND_ACTION_GET_FLD_URL = 'actiongeturl';
 
     protected ?\Nebule\Library\Group $_instanceCurrentRoot = null;
     protected ?\Nebule\Library\Group $_instanceCurrentFolder = null;
@@ -913,7 +913,7 @@ class ModuleFolders extends Module {
 
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'en-en' => [
             '::ModuleName' => 'Folders module',
             '::MenuName' => 'Folders',

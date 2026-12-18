@@ -11,18 +11,18 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class App4 extends App0 {
-    public const APPLICATION_NAME = 'app4';
-    public const APPLICATION_SURNAME = 'nebule/app4';
-    public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261218';
-    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NAME = 'app4';
+    public const string APPLICATION_SURNAME = 'nebule/app4';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261218';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app4')
-    public const APPLICATION_NODE = '111111042a6be713be7cc5f7a12b57dda37cb2ff5ff7ce6d6e4a33fa143b79b35c6d0438.none.288';
-    public const APPLICATION_CODING = 'application/x-httpd-php';
+    public const string APPLICATION_NODE = '111111042a6be713be7cc5f7a12b57dda37cb2ff5ff7ce6d6e4a33fa143b79b35c6d0438.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
 
-    public const CUT_NID = 16;
-    public const CUT_NID3 = 32;
+    public const int CUT_NID = 16;
+    public const int CUT_NID3 = 32;
 
     public function display(): void {
         \Nebule\Library\Metrology::log_reopen('app4');

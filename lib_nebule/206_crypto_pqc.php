@@ -89,36 +89,36 @@ namespace Nebule\Library;
  */
 class CryptoPqc extends Functions implements CryptoBackendInterface
 {
-    const SESSION_SAVED_VARS = array();
+    public const array SESSION_SAVED_VARS = array();
 
-    const TYPE = 'Pqc';
+    public const string TYPE = 'Pqc';
 
     // Préfixe des clés privées PQC.
-    const KEY_PREFIX = 'pqc1.';
+    public const string KEY_PREFIX = 'pqc1.';
 
     // Modes de clé privée, driver cli : PEM clair ou PEM chiffré.
-    const KEY_MODE_PEM = 'pem';
-    const KEY_MODE_PEMENC = 'pemenc';
+    public const string KEY_MODE_PEM = 'pem';
+    public const string KEY_MODE_PEMENC = 'pemenc';
 
     // Modes de clé privée, driver func : hexa brut ou enveloppe chiffrée.
-    const KEY_MODE_RAW = 'raw';
-    const KEY_MODE_WRAPPED = 'wrapped';
+    public const string KEY_MODE_RAW = 'raw';
+    public const string KEY_MODE_WRAPPED = 'wrapped';
 
     // Driver cli : binaire, version minimale et paramètres.
-    const CLI_BINARY = 'openssl';
-    const CLI_MIN_VERSION = '3.5';
-    const CLI_PEM_CIPHER = 'aes-256-cbc';
-    const CLI_ENV_PASSWORD = 'NEBULE_PQC_PASS';
-    const CLI_ENV_OLD_PASSWORD = 'NEBULE_PQC_OLDPASS';
-    const CLI_ENV_NEW_PASSWORD = 'NEBULE_PQC_NEWPASS';
-    const CLI_TIMEOUT = 30;
+    public const string CLI_BINARY = 'openssl';
+    public const string CLI_MIN_VERSION = '3.5';
+    public const string CLI_PEM_CIPHER = 'aes-256-cbc';
+    public const string CLI_ENV_PASSWORD = 'NEBULE_PQC_PASS';
+    public const string CLI_ENV_OLD_PASSWORD = 'NEBULE_PQC_OLDPASS';
+    public const string CLI_ENV_NEW_PASSWORD = 'NEBULE_PQC_NEWPASS';
+    public const int CLI_TIMEOUT = 30;
 
     /**
      * Noms des algorithmes auprès du CLI openssl, indexés par nom canonique.
      * Un algorithme n'est déclaré via le driver cli que si le binaire
      * l'expose (openssl list -signature-algorithms).
      */
-    const CLI_ALGORITHMS = array(
+    public const array CLI_ALGORITHMS = array(
         'mldsa.44' => 'ML-DSA-44',
         'mldsa.65' => 'ML-DSA-65',
         'mldsa.87' => 'ML-DSA-87',
@@ -147,7 +147,7 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
      * existent. C'est ici qu'il faut ajouter les fonctions d'une
      * implémentation PQC en processus à venir.
      */
-    const PROBE_ALGORITHMS = array(
+    public const array PROBE_ALGORITHMS = array(
         'mldsa.44' => array(
             'keypair' => 'sodium_crypto_sign_mldsa44_keypair',
             'public' => 'sodium_crypto_sign_mldsa44_publickey',

@@ -13,11 +13,11 @@ namespace Nebule\Library;
  */
 class Tokenize extends Functions
 {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_validToken',
     );
 
-    const TOKEN_SIZE = 256; // Octets
+    public const int TOKEN_SIZE = 256; // Octets
 
     private bool $_validToken = false;
 

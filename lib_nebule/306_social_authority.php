@@ -15,7 +15,7 @@ namespace Nebule\Library;
  */
 class SocialAuthority extends SocialMySelf implements SocialInterface
 {
-    const TYPE='authority';
+    public const string TYPE='authority';
 
     /**
      * Gère le classement social des liens.

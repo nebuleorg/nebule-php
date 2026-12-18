@@ -23,16 +23,16 @@ use Nebule\Library\ModuleTranslates;
  */
 class ModuleTranslatePLPL extends ModuleTranslates
 {
-    const MODULE_LANGUAGE = 'pl-pl';
-    const MODULE_NAME = '::translateModule:pl-pl:ModuleName';
-    const MODULE_MENU_NAME = '::translateModule:pl-pl:MenuName';
-    const MODULE_DESCRIPTION = '::translateModule:pl-pl:ModuleDescription';
-    const MODULE_VERSION = '020261218';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = 'cb5d3baf0ff8af0e88f13e8caf42bfed0ff1a83b9a00cb92910bea874b9afa58.sha2.256';
-    const MODULE_INTERFACE = '3.0';
-    CONST TRANSLATE_TABLE = [
+    public const string MODULE_LANGUAGE = 'pl-pl';
+    public const string MODULE_NAME = '::translateModule:pl-pl:ModuleName';
+    public const string MODULE_MENU_NAME = '::translateModule:pl-pl:MenuName';
+    public const string MODULE_DESCRIPTION = '::translateModule:pl-pl:ModuleDescription';
+    public const string MODULE_VERSION = '020261218';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = 'cb5d3baf0ff8af0e88f13e8caf42bfed0ff1a83b9a00cb92910bea874b9afa58.sha2.256';
+    public const string MODULE_INTERFACE = '3.0';
+    public CONST array TRANSLATE_TABLE = [
         'en-en' => [
             '::translateModule:pl-pl:ModuleName' => 'Polish (Poland)',
             '::translateModule:pl-pl:MenuName' => 'Polish (Poland)',

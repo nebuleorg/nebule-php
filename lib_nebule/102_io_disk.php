@@ -12,9 +12,9 @@ namespace Nebule\Library;
  */
 class ioDisk extends io implements ioInterface
 {
-    const TYPE = 'Disk';
-    const FILTER = '/^\//';
-    const LOCALISATION = 'file://';
+    public const string TYPE = 'Disk';
+    public const string FILTER = '/^\//';
+    public const string LOCALISATION = 'file://';
 
     private int $_maxLink = 0;
     private int $_maxData = 0;

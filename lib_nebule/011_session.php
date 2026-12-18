@@ -13,7 +13,7 @@ namespace Nebule\Library;
  */
 class Session extends Functions
 {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_flushCache',
     );
 

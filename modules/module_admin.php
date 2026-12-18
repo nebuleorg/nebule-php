@@ -23,33 +23,33 @@ use Nebule\Library\ModuleTranslates;
  */
 class ModuleAdmin extends Module
 {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'adm';
-    const MODULE_DEFAULT_VIEW = 'options';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = '1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'adm';
+    public const string MODULE_DEFAULT_VIEW = 'options';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = '1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'appopt',
         'nebopt',
         'admins',
         'recovery',
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         '1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256',    // 0 : Icône admin.
         '3edf52669e7284e4cefbdbb00a8b015460271765e97a0d6ce6496b11fe530ce1.sha2.256',    // 1 : Icône liste entités.
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('options');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('options');
 
 
     /**
@@ -502,7 +502,7 @@ class ModuleAdmin extends Module
     }
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => "Module d'administration",
             '::MenuName' => 'Options',

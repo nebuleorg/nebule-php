@@ -13,7 +13,7 @@ namespace Nebule\Library;
  */
 class Social extends Functions implements SocialInterface
 {
-    const DEFAULT_CLASS = 'authority';
+    public const string DEFAULT_CLASS = 'authority';
 
     private ?SocialInterface $_defaultInstance = null;
 

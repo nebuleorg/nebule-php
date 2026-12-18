@@ -25,7 +25,7 @@ namespace Nebule\Library;
  */
 class BlocLink extends Functions implements blocLinkInterface
 {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
             '_rawBlocLink',
             '_linksType',
             '_links',
@@ -43,25 +43,25 @@ class BlocLink extends Functions implements blocLinkInterface
             '_newBL',
     );
 
-    const LINK_VERSION = '2:0';
-    const NID_MIN_HASH_SIZE = 64;
-    const NID_MIN_NONE_SIZE = 8;
-    const NID_MAX_HASH_SIZE = 8192;
-    const NID_MIN_ALGO_SIZE = 2;
-    const NID_MAX_ALGO_SIZE = 12;
+    public const string LINK_VERSION = '2:0';
+    public const int NID_MIN_HASH_SIZE = 64;
+    public const int NID_MIN_NONE_SIZE = 8;
+    public const int NID_MAX_HASH_SIZE = 8192;
+    public const int NID_MIN_ALGO_SIZE = 2;
+    public const int NID_MAX_ALGO_SIZE = 12;
     // Taille maximale de la partie signature (hexa) du champ SIG. Les
     // signatures PQC sont longues : jusqu'à 49856 octets pour slhdsa.256f,
     // soit 99712 caractères hexadécimaux. Distinct de NID_MAX_HASH_SIZE,
     // qui borne les valeurs de haché des NID.
-    const NID_MAX_SIG_SIZE = 102400;
-    const LINK_MAX_BL_SIZE = 16384;
-    const LINK_MAX_BS_SIZE = 102400;
-    const LINK_MAX_RL_SIZE = 4096;
+    public const int NID_MAX_SIG_SIZE = 102400;
+    public const int LINK_MAX_BL_SIZE = 16384;
+    public const int LINK_MAX_BS_SIZE = 102400;
+    public const int LINK_MAX_RL_SIZE = 4096;
     // Taille maximale du champ RS (NID>SIG) et de sa partie signature.
     // Couvre les signatures PQC les plus longues (slhdsa.256f = 99712
     // caractères hexadécimaux). Le plafond global reste la taille du bloc
     // lien (LINK_MAX_BL_SIZE + LINK_MAX_BS_SIZE).
-    const LINK_MAX_RS_SIZE = 102400;
+    public const int LINK_MAX_RS_SIZE = 102400;
 
     protected string $_rawBlocLink = '';
     protected string $_linksType = '';

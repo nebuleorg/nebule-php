@@ -14,20 +14,20 @@ use Nebule\Library\Module;
  * @link www.nebule.org
  */
 class ModuleGalleries extends Module {
-    public const MODULE_TYPE = 'Application';
-    public const MODULE_NAME = '::ModuleName';
-    public const MODULE_MENU_NAME = '::MenuName';
-    public const MODULE_COMMAND_NAME = 'glr';
-    public const MODULE_DEFAULT_VIEW = 'galleries';
-    public const MODULE_DESCRIPTION = '::ModuleDescription';
-    public const MODULE_VERSION = '020261214';
-    public const MODULE_AUTHOR = 'Projet nebule';
-    public const MODULE_LICENCE = 'GNU GLP v3 2025-2026';
-    public const MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
-    public const MODULE_HELP = '::ModuleHelp';
-    public const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'glr';
+    public const string MODULE_DEFAULT_VIEW = 'galleries';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261214';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2025-2026';
+    public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    public const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'galleries',
         'gallery',
         'new_gallery',
@@ -41,7 +41,7 @@ class ModuleGalleries extends Module {
         'add_file',
         'upload_file',
     );
-    public const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         Displays::DEFAULT_ICON_LO,
         Displays::DEFAULT_ICON_LSTOBJ,
         Displays::DEFAULT_ICON_ADDOBJ,
@@ -52,19 +52,19 @@ class ModuleGalleries extends Module {
         Displays::DEFAULT_ICON_LX,
         Displays::DEFAULT_ICON_SYNOBJ,
     );
-    public const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    public const MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
-    public const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    public const MODULE_APP_VIEW_LIST = array('list');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('list');
 
-    public const RESTRICTED_TYPE = 'Gallery';
-    public const RESTRICTED_CONTEXT = '583718a8303dbcb757a1d2acf463e2410c807ebd1e4f319d3a641d1a6686a096b018.none.272';
-    public const FOLDER_CONTEXT = '967a0920b4091eda6c91a5234d0dc99a24b70c06740e24c8762995c6879a93b78c44.none.272';
-    public const COMMAND_SELECT_GALLERY = 'glr';
-    public const COMMAND_SELECT_ITEM = 'glr';
-    public const COMMAND_SELECT_FOLDER = 'folder';
-    public const COMMAND_ACTION_GET_GLR_NID = 'actiongetnid';
-    public const COMMAND_ACTION_GET_GLR_URL = 'actiongeturl';
+    public const string RESTRICTED_TYPE = 'Gallery';
+    public const string RESTRICTED_CONTEXT = '583718a8303dbcb757a1d2acf463e2410c807ebd1e4f319d3a641d1a6686a096b018.none.272';
+    public const string FOLDER_CONTEXT = '967a0920b4091eda6c91a5234d0dc99a24b70c06740e24c8762995c6879a93b78c44.none.272';
+    public const string COMMAND_SELECT_GALLERY = 'glr';
+    public const string COMMAND_SELECT_ITEM = 'glr';
+    public const string COMMAND_SELECT_FOLDER = 'folder';
+    public const string COMMAND_ACTION_GET_GLR_NID = 'actiongetnid';
+    public const string COMMAND_ACTION_GET_GLR_URL = 'actiongeturl';
 
     protected ?\Nebule\Library\Group $_instanceCurrentGallery = null;
     protected ?\Nebule\Library\Group $_instanceCurrentFolder = null;
@@ -912,7 +912,7 @@ class ModuleGalleries extends Module {
 
 
 
-    public const TRANSLATE_TABLE = [
+    public const array TRANSLATE_TABLE = [
         'en-en' => [
             '::ModuleName' => 'Galleries module',
             '::MenuName' => 'Galleries',

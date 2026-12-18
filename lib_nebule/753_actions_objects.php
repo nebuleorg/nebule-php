@@ -14,30 +14,30 @@ namespace Nebule\Library;
  */
 class ActionsObjects extends Actions implements ActionsInterface {
     // WARNING: contents of constants for actions must be uniq for all actions classes!
-    const DELETE = 'action_object_del';
-    const DELETE_FORCE = 'action_object_del_force';
-    const DELETE_OBFUSCATE = 'action_object_del_obf';
-    const PROTECT = 'action_object_protect';
-    const UNPROTECT = 'action_object_unprotect';
-    const SHARE_PROTECT_TO_ENTITY = 'action_object_share_protect_ent';
-    const SHARE_PROTECT_TO_GROUP_OPENED = 'action_object_share_protect_group_open';
-    const SHARE_PROTECT_TO_GROUP_CLOSED = 'action_object_share_protect_group_close';
-    const CANCEL_SHARE_PROTECT_TO_ENTITY = 'action_object_unshare_protect_ent';
-    const SYNCHRONIZE = 'action_object_synchro';
-    const UPLOAD_FILE = 'action_object_upload_file';
-    const UPLOAD_FILE_UPDATE = 'action_object_upload_file_update';
-    const UPLOAD_FILE_PROTECT = 'action_object_upload_file_protect';
-    const UPLOAD_FILE_OBFUSCATED = 'action_object_upload_file_obf';
-    const UPLOAD_FILE_GROUP = 'action_object_upload_file_group';
-    const UPLOAD_FILE_GROUP_TYPED = 'action_object_upload_file_group_typed';
-    const UPLOAD_TEXT = 'action_object_upload_text';
-    const UPLOAD_TEXT_NAME = 'action_object_upload_text_name';
-    const UPLOAD_TEXT_TYPE = 'action_object_upload_text_type';
-    const UPLOAD_TEXT_PROTECT = 'action_object_upload_text_protect';
-    const UPLOAD_TEXT_OBFUSCATED = 'action_object_upload_text_obf';
-    const WRITE_DESCRIPTION = 'action_object_write_description';
-    const WRITE_DESCRIPTION_TEXT = 'action_object_write_description_text';
-    const WRITE_DESCRIPTION_GROUP = 'action_object_write_description_group';
+    public const string DELETE = 'action_object_del';
+    public const string DELETE_FORCE = 'action_object_del_force';
+    public const string DELETE_OBFUSCATE = 'action_object_del_obf';
+    public const string PROTECT = 'action_object_protect';
+    public const string UNPROTECT = 'action_object_unprotect';
+    public const string SHARE_PROTECT_TO_ENTITY = 'action_object_share_protect_ent';
+    public const string SHARE_PROTECT_TO_GROUP_OPENED = 'action_object_share_protect_group_open';
+    public const string SHARE_PROTECT_TO_GROUP_CLOSED = 'action_object_share_protect_group_close';
+    public const string CANCEL_SHARE_PROTECT_TO_ENTITY = 'action_object_unshare_protect_ent';
+    public const string SYNCHRONIZE = 'action_object_synchro';
+    public const string UPLOAD_FILE = 'action_object_upload_file';
+    public const string UPLOAD_FILE_UPDATE = 'action_object_upload_file_update';
+    public const string UPLOAD_FILE_PROTECT = 'action_object_upload_file_protect';
+    public const string UPLOAD_FILE_OBFUSCATED = 'action_object_upload_file_obf';
+    public const string UPLOAD_FILE_GROUP = 'action_object_upload_file_group';
+    public const string UPLOAD_FILE_GROUP_TYPED = 'action_object_upload_file_group_typed';
+    public const string UPLOAD_TEXT = 'action_object_upload_text';
+    public const string UPLOAD_TEXT_NAME = 'action_object_upload_text_name';
+    public const string UPLOAD_TEXT_TYPE = 'action_object_upload_text_type';
+    public const string UPLOAD_TEXT_PROTECT = 'action_object_upload_text_protect';
+    public const string UPLOAD_TEXT_OBFUSCATED = 'action_object_upload_text_obf';
+    public const string WRITE_DESCRIPTION = 'action_object_write_description';
+    public const string WRITE_DESCRIPTION_TEXT = 'action_object_write_description_text';
+    public const string WRITE_DESCRIPTION_GROUP = 'action_object_write_description_group';
 
 
 

@@ -12,7 +12,7 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class SocialSelf extends SocialMySelf implements SocialInterface {
-    const TYPE='self';
+    public const string TYPE='self';
 
     /**
      * @param array &$links

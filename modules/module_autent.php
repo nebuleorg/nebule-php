@@ -22,29 +22,29 @@ use Nebule\Library\ModuleTranslates;
  * @link www.nebule.org
  */
 class ModuleAutent extends Module {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'autent';
-    const MODULE_DEFAULT_VIEW = 'desc';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2024-2026';
-    const MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'autent';
+    public const string MODULE_DEFAULT_VIEW = 'desc';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2024-2026';
+    public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array('desc', 'login', 'logout');
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_VIEWS = array('desc', 'login', 'logout');
+    public const array MODULE_REGISTERED_ICONS = array(
         '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256',    // 0 : Objet.
         '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256',    // 1 : Objet.
         '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256',    // 2 : Objet.
     );
-    const MODULE_APP_TITLE_LIST = array();
-    const MODULE_APP_ICON_LIST = array();
-    const MODULE_APP_DESC_LIST = array();
-    const MODULE_APP_VIEW_LIST = array();
+    public const array MODULE_APP_TITLE_LIST = array();
+    public const array MODULE_APP_ICON_LIST = array();
+    public const array MODULE_APP_DESC_LIST = array();
+    public const array MODULE_APP_VIEW_LIST = array();
 
     private string $_comebackAppId = '';
 
@@ -287,7 +287,7 @@ class ModuleAutent extends Module {
         $instanceList->addItem($instance);
     }
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => "Module d'authentification",
             '::MenuName' => 'Authentification',

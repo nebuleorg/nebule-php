@@ -14,21 +14,21 @@ namespace Nebule\Library;
  */
 class ActionsLinks extends Actions implements ActionsInterface {
     // WARNING: the contents of constants for actions must be uniq for all actions classes!
-    const OBFUSCATE = 'actobflnk';
-    const SIGN1 = 'actsiglnk1';
-    const SIGN1_OBFUSCATE = 'actsiglnk1o';
-    const SIGN2 = 'actsiglnk2';
-    const SIGN2_OBFUSCATE = 'actsiglnk2o';
-    const SIGN3 = 'actsiglnk3';
-    const SIGN3_OBFUSCATE = 'actsiglnk3o';
-    const UPLOAD_SIGNED = 'actupsl';
-    const UPLOAD_FILE_LINKS = 'actupfl';
-    const SYNCHRONIZE = 'actsynlnk';
-    const ADD_PROPERTY = 'actaddprop';
-    const ADD_PROPERTY_OBJECT = 'actaddpropobj';
-    const ADD_PROPERTY_VALUE = 'actaddpropval';
-    const ADD_PROPERTY_PROTECTED = 'actaddpropprf';
-    const ADD_PROPERTY_OBFUSCATED = 'actaddpropobf';
+    public const string OBFUSCATE = 'actobflnk';
+    public const string SIGN1 = 'actsiglnk1';
+    public const string SIGN1_OBFUSCATE = 'actsiglnk1o';
+    public const string SIGN2 = 'actsiglnk2';
+    public const string SIGN2_OBFUSCATE = 'actsiglnk2o';
+    public const string SIGN3 = 'actsiglnk3';
+    public const string SIGN3_OBFUSCATE = 'actsiglnk3o';
+    public const string UPLOAD_SIGNED = 'actupsl';
+    public const string UPLOAD_FILE_LINKS = 'actupfl';
+    public const string SYNCHRONIZE = 'actsynlnk';
+    public const string ADD_PROPERTY = 'actaddprop';
+    public const string ADD_PROPERTY_OBJECT = 'actaddpropobj';
+    public const string ADD_PROPERTY_VALUE = 'actaddpropval';
+    public const string ADD_PROPERTY_PROTECTED = 'actaddpropprf';
+    public const string ADD_PROPERTY_OBFUSCATED = 'actaddpropobf';
 
 
 

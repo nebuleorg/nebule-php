@@ -14,9 +14,9 @@ namespace Nebule\Library;
  */
 class ActionsMarks extends Actions implements ActionsInterface {
     // WARNING: contents of constants for actions must be uniq for all actions classes!
-    const MARK = 'actmarkobj';
-    const UNMARK = 'actunmarkobj';
-    const UNMARK_ALL = 'actunmarkallobj';
+    public const string MARK = 'actmarkobj';
+    public const string UNMARK = 'actunmarkobj';
+    public const string UNMARK_ALL = 'actunmarkallobj';
 
 
 

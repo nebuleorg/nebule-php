@@ -11,15 +11,15 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class App9 extends App0 {
-    public const APPLICATION_NAME = 'app9';
-    public const APPLICATION_SURNAME = 'nebule/app9';
-    public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261218';
-    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NAME = 'app9';
+    public const string APPLICATION_SURNAME = 'nebule/app9';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261218';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app9')
-    public const APPLICATION_NODE = '11111109c5c09deab2fef36c3fc34a6bc602317c81fa4378f3d51e464ac8224b03c23a6c.none.288';
-    public const APPLICATION_CODING = 'application/x-httpd-php';
+    public const string APPLICATION_NODE = '11111109c5c09deab2fef36c3fc34a6bc602317c81fa4378f3d51e464ac8224b03c23a6c.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
 
     public function display(): void
     {

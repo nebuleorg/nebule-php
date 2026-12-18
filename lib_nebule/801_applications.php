@@ -15,19 +15,19 @@ use Nebule\Application\Option\Translate;
  */
 abstract class Applications extends Functions implements ApplicationInterface
 {
-    const APPLICATION_NAME = 'undef';
-    const APPLICATION_SURNAME = 'undef';
-    const APPLICATION_AUTHOR = 'undef';
-    const APPLICATION_VERSION = 'undef';
-    const APPLICATION_LICENCE = 'undef';
-    const APPLICATION_WEBSITE = 'undef';
-    const APPLICATION_NODE = 'undef';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = false;
-    const USE_MODULES_TRANSLATE = false;
-    const USE_MODULES_EXTERNAL = false;
-    const LIST_MODULES_INTERNAL = array();
-    const LIST_MODULES_EXTERNAL = array();
+    public const string APPLICATION_NAME = 'undef';
+    public const string APPLICATION_SURNAME = 'undef';
+    public const string APPLICATION_AUTHOR = 'undef';
+    public const string APPLICATION_VERSION = 'undef';
+    public const string APPLICATION_LICENCE = 'undef';
+    public const string APPLICATION_WEBSITE = 'undef';
+    public const string APPLICATION_NODE = 'undef';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = false;
+    public const bool USE_MODULES_TRANSLATE = false;
+    public const bool USE_MODULES_EXTERNAL = false;
+    public const array LIST_MODULES_INTERNAL = array();
+    public const array LIST_MODULES_EXTERNAL = array();
 
     protected ?ApplicationModules $_applicationModulesInstance = null;
     protected string $_applicationNamespace = '';

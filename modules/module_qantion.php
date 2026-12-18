@@ -23,27 +23,27 @@ use Nebule\Library\ModuleTranslates;
  */
 class ModuleQantion extends Module
 {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'qantion';
-    const MODULE_DEFAULT_VIEW = 'list';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2019-2026';
-    const MODULE_LOGO = '3638230cde600865159d5b5f7993d8a3310deb35aa1f6f8f57429b16472e03d6.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'qantion';
+    public const string MODULE_DEFAULT_VIEW = 'list';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2019-2026';
+    public const string MODULE_LOGO = '3638230cde600865159d5b5f7993d8a3310deb35aa1f6f8f57429b16472e03d6.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array('list');
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_VIEWS = array('list');
+    public const array MODULE_REGISTERED_ICONS = array(
         '3638230cde600865159d5b5f7993d8a3310deb35aa1f6f8f57429b16472e03d6.sha2.256',    // 0 : World.
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('list');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('list');
 
 
 
@@ -121,7 +121,7 @@ class ModuleQantion extends Module
 
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => 'Qantion module',
             '::MenuName' => 'Qantion',
@@ -161,10 +161,10 @@ class ModuleQantion extends Module
  * Here only old functions from the Actions class. Will be deleted soon...
  */
 class archiveActionsQantion {
-    const DEFAULT_COMMAND_ACTION_CREATE_CURRENCY = 'creacur';
-    const DEFAULT_COMMAND_ACTION_CREATE_TOKEN_POOL = 'creactp';
-    const DEFAULT_COMMAND_ACTION_CREATE_TOKENS = 'creactk';
-    const DEFAULT_COMMAND_ACTION_CREATE_TOKENS_COUNT = 'creactkcnt';
+    public const string DEFAULT_COMMAND_ACTION_CREATE_CURRENCY = 'creacur';
+    public const string DEFAULT_COMMAND_ACTION_CREATE_TOKEN_POOL = 'creactp';
+    public const string DEFAULT_COMMAND_ACTION_CREATE_TOKENS = 'creactk';
+    public const string DEFAULT_COMMAND_ACTION_CREATE_TOKENS_COUNT = 'creactkcnt';
 
     protected bool $_actionCreateCurrency = false;
     protected string $_actionCreateCurrencyID = '';

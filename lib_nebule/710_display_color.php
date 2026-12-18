@@ -18,7 +18,7 @@ namespace Nebule\Library;
  */
 class DisplayColor extends DisplayItemCSS implements DisplayInterface
 {
-    const ICON_ALPHA_COLOR_OID = '87b260416aa0f50736d3ca51bcb6aae3eff373bf471d5662883b8b6797e73e85.sha2.256';
+    public const string ICON_ALPHA_COLOR_OID = '87b260416aa0f50736d3ca51bcb6aae3eff373bf471d5662883b8b6797e73e85.sha2.256';
 
     private ?Node $_nid = null;
     private string $_name = '';

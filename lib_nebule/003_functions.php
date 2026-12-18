@@ -13,9 +13,9 @@ use Nebule\Library\nebule;
  */
 class Functions
 {
-    const SESSION_SAVED_VARS = array(); // Replaced on child classes.
-    const DEFAULT_CLASS = ''; // Replaced on child classes.
-    const TYPE = ''; // Replaced on child classes.
+    public const array SESSION_SAVED_VARS = array(); // Replaced on child classes.
+    public const string DEFAULT_CLASS = ''; // Replaced on child classes.
+    public const string TYPE = ''; // Replaced on child classes.
 
     protected ?nebule $_nebuleInstance = null;
     protected ?Metrology $_metrologyInstance = null;

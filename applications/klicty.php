@@ -63,55 +63,55 @@ use const Nebule\Bootstrap\BOOTSTRAP_NAME;
  */
 class Application extends Applications
 {
-    const APPLICATION_NAME = 'klicty';
-    const APPLICATION_SURNAME = 'nebule/klicty';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261212';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2015-2026';
-    const APPLICATION_WEBSITE = 'www.klicty.org';
-    const APPLICATION_NODE = 'd0b02052a575f63a4e87ff320df443a8b417be1b99e8e40592f8f98cbd1adc58c221d501.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = false;
-    const USE_MODULES_TRANSLATE = false;
-    const USE_MODULES_EXTERNAL = false;
-    const LIST_MODULES_INTERNAL = array(
+    public const string APPLICATION_NAME = 'klicty';
+    public const string APPLICATION_SURNAME = 'nebule/klicty';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261212';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2015-2026';
+    public const string APPLICATION_WEBSITE = 'www.klicty.org';
+    public const string APPLICATION_NODE = 'd0b02052a575f63a4e87ff320df443a8b417be1b99e8e40592f8f98cbd1adc58c221d501.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = false;
+    public const bool USE_MODULES_TRANSLATE = false;
+    public const bool USE_MODULES_EXTERNAL = false;
+    public const array LIST_MODULES_INTERNAL = array(
         'ModuleHelp',
     );
-    const LIST_MODULES_EXTERNAL = array();
+    public const array LIST_MODULES_EXTERNAL = array();
 
-    const APPLICATION_LICENCE_NAME = 'klicty'; // FIXME en double
-    const APPLICATION_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAA
+    public const string APPLICATION_LICENCE_NAME = 'klicty'; // FIXME en double
+    public const string APPLICATION_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAA
 CxMAAAsTAQCanBgAAAAHdElNRQffChcUJhhjX2MDAAABq0lEQVRIx52VPzMDQRiHn7uJGZVxCjTGZBgak0ipQSuNZgspTHyD6CioKJR8AxRG8VLShkZ7SaeRQhMpRIwZhSKKu1zuXzbLW+3uu/vsb3fv
 fq+FJlQWB2hLY/AcK3XhKjtsMB0aanLPuTwaAFSJUyYHbNeiItcagBqnSh591FiTTipA5XDTjxSLLgWpJQAqRw3zWO4hrED8u9HufRWOd5CMP1D1l39xw6h24QqzgEWVQqBAlbgKphzLofbbuGTbb5bk
 GmwATkMzDtSJVrwdtM78rlqLvfveEEQvJtWqxysnUqaIsgcopqTMEEUPMJWaNEFMg62yA9MGCJW1cTT54QgnExu4ZYmFCAL29a/ajvR/ZJGXqAp0Ktp2zG26wLw5Qho28BYb7Bojmt4z3iW4pog7D3CR
 Is0McQE2yAOtfyFa8tj7t3YjlxggZI7nGOKI76BXCTuS65vpK08hZ7IYYTMm7ZMxAFwphB1p3be0GWaGfHtjvtL1iD3IB8vwJ1PtxPxF6uTDN6D1xbzUkwaF1JkwsHYXp788rbRtcfbv0hYprsWI0ZgX
 17+W91+F34OCKNnSgAAAAABJRU5ErkJggg==';
-    const NEBULE_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAABrElEQVRIx52Vv0oDQRCHvztEEIKk
+    public const string NEBULE_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAABrElEQVRIx52Vv0oDQRCHvztEEIKk
 iEWaFKk97QUTu7zAghEEU6ROmUKfQOxiKUICghbzAumM4gNoUqcQJEVSeCJYKDmLO8/1vD+bTLVzs/Pt7M3dbyxSTJUpADMZJ++xYhOrNKhR1B5N6NOVgQFA7XPORsJxU1pykwJQ69yzRbo9sStvsQC1
 yRAv/lKaeVg4MvoHUJsMMbcQYYXFuyxmeXEBVgL3Pij+nVxk4xWrmjdnhxLgccd2WIGqcx1s6PHCsZ4vkXeirqkHywO5ARuAThhfkxPOUku3w1UncFX1b9+lnYH4sQ1V9XmNaMQY0fABtf8RQ0TNBxTj
 YkaIItiqnBQ1QaiyTSE5LG0uMwgFOz0uTXVBRldnGWc01WlKdGanqU1g7WSEjG1gsjRi4rexb9DxeETfB3SNvro4RBdskAHTpRBTGfzoQSv8necZiC8+Qq+lK9IjDhbwzAP6t/HJYQTiS47HULZ1Rarw
 CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD6bzIeP8G1Zl6c0qQU/YAAAAASUVORK5CYII=';
 
-    const APPLICATION_ENVIRONMENT_FILE = 'nebule.env';
-    const APPLICATION_DEFAULT_DISPLAY_METROLOGY = false;
-    const APPLICATION_DEFAULT_DISPLAY_UNSECURE_URL = true;
-    const APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT = false;
-    const APPLICATION_DEFAULT_DISPLAY_NAME_SIZE = 128;
-    const APPLICATION_DEFAULT_IO_READ_MAX_DATA = 1000000;
-    const APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT = false;
-    const APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS = false;
-    const APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT = false;
-    const APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS = false;
-    const APPLICATION_DEFAULT_LOG_UNLOCK_ENTITY = false;
-    const APPLICATION_DEFAULT_LOG_LOCK_ENTITY = false;
-    const APPLICATION_DEFAULT_LOAD_MODULES = 'd6105350a2680281474df5438ddcb3979e5575afba6fda7f646886e78394a4fb.sha2.256';
+    public const string APPLICATION_ENVIRONMENT_FILE = 'nebule.env';
+    public const bool APPLICATION_DEFAULT_DISPLAY_METROLOGY = false;
+    public const bool APPLICATION_DEFAULT_DISPLAY_UNSECURE_URL = true;
+    public const bool APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT = false;
+    public const int APPLICATION_DEFAULT_DISPLAY_NAME_SIZE = 128;
+    public const int APPLICATION_DEFAULT_IO_READ_MAX_DATA = 1000000;
+    public const bool APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT = false;
+    public const bool APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS = false;
+    public const bool APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT = false;
+    public const bool APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS = false;
+    public const bool APPLICATION_DEFAULT_LOG_UNLOCK_ENTITY = false;
+    public const bool APPLICATION_DEFAULT_LOG_LOCK_ENTITY = false;
+    public const string APPLICATION_DEFAULT_LOAD_MODULES = 'd6105350a2680281474df5438ddcb3979e5575afba6fda7f646886e78394a4fb.sha2.256';
 
     // Références de types mimes.
-    const REFERENCE_OBJECT_TEXT = 'text/plain';
+    public const string REFERENCE_OBJECT_TEXT = 'text/plain';
 
     // Gestion des expirations d'objets.
-    const APPLICATION_EXPIRATION_DATE = 'klicty/expiration/date';
-    const APPLICATION_EXPIRATION_COUNT = 'klicty/expiration/count';
+    public const string APPLICATION_EXPIRATION_DATE = 'klicty/expiration/date';
+    public const string APPLICATION_EXPIRATION_COUNT = 'klicty/expiration/count';
 
 
     public static function getOption($name)
@@ -595,20 +595,20 @@ CkCJUsZFcoEUVv7Ig7g4CymiI25EX2SEA3iZqZ6uybpAISPyBtI+JP+bHjfa6nSWHm0hZI+jmOHak1vD
  */
 class Display extends Displays
 {
-    const DEFAULT_DISPLAY_MODE = 'hlp';
-    const DEFAULT_DISPLAY_VIEW = '1st';
-    const DEFAULT_ABOUT_COMMAND = 'about';
-    const DEFAULT_OBJECT_LIST_COMMAND = 'objlst';
-    const DEFAULT_ENTITY_LIST_COMMAND = 'entlst';
-    const DEFAULT_GROUP_LIST_COMMAND = 'grplst';
-    const DEFAULT_OBJECT_ADD_COMMAND = 'objadd';
-    const DEFAULT_ENTITY_ADD_COMMAND = 'entadd';
-    const DEFAULT_GROUP_OBJECT_ADD_COMMAND = 'grpobjadd';
-    const DEFAULT_GROUP_ENTITY_ADD_COMMAND = 'grpentadd';
-    const DEFAULT_ENTITY_SYNC_COMMAND = 'entsync';
-    const DEFAULT_PROTEC_COMMAND = 'prt';
-    const DEFAULT_AUTH_COMMAND = 'auth';
-    const DEFAULT_APPLICATION_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAGF0lEQVR42u2bT0gbWRzH35vJTCZ0
+    public const string DEFAULT_DISPLAY_MODE = 'hlp';
+    public const string DEFAULT_DISPLAY_VIEW = '1st';
+    public const string DEFAULT_ABOUT_COMMAND = 'about';
+    public const string DEFAULT_OBJECT_LIST_COMMAND = 'objlst';
+    public const string DEFAULT_ENTITY_LIST_COMMAND = 'entlst';
+    public const string DEFAULT_GROUP_LIST_COMMAND = 'grplst';
+    public const string DEFAULT_OBJECT_ADD_COMMAND = 'objadd';
+    public const string DEFAULT_ENTITY_ADD_COMMAND = 'entadd';
+    public const string DEFAULT_GROUP_OBJECT_ADD_COMMAND = 'grpobjadd';
+    public const string DEFAULT_GROUP_ENTITY_ADD_COMMAND = 'grpentadd';
+    public const string DEFAULT_ENTITY_SYNC_COMMAND = 'entsync';
+    public const string DEFAULT_PROTEC_COMMAND = 'prt';
+    public const string DEFAULT_AUTH_COMMAND = 'auth';
+    public const string DEFAULT_APPLICATION_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAGF0lEQVR42u2bT0gbWRzH35vJTCZ0
 Qv4wA1JEqYVWLS0kBxsjrLZePDgUiobtJmehFwWpbj1lb3ZrIeghpZeeYrs0trCkSxNaq+4h3uJBSsNC1RQWhQRNzWQzmTEze4q43aLzLxN3ze84YSbvfeb3fr/f973fQADAT+AMGwLOuDUANAA0ADQA
 nGkzGf2HKIpCgiAQHMchgiAQAABEUZR4npc4jhMrlYr0vwPg9Xrtbrfb2dbWZmttbbXTNG0lSdJiNptNAABQLpcPWJYtZbPZQiaTyW9sbHxJpVK7yWQy/58FYLVa0enpaVd/f38nRVE2kiRJgiBwOfdy
 HMezLMvmcrn84uLix6mpqbVCoVCpxTih3pWgxWJBIpFIH8Mw3RiG6QJYEISDWCy2GggElkulkngqATQ1NeGTk5NX7t69OyD3TSs1juP4cDgcn5mZ+bCzs8PrEpMAAH1aH+L3+5ufPn3KMAzjMZlMaM3W
@@ -624,14 +624,14 @@ B0XPBApbZPx+f/OTJ09+OHfunG77BHpYsVgsjYyMzD979uxPJfcpPh1eX1/fp2m61NXVdem0HI+LoiiF
 zc7Ovr53796a4S0ykiSBeDy+7XA4ClevXm3BcRwzes2Hw+E34+Pja1o0g+YusUQisZ3JZDKdnZ0OiqIcRkw+nU5vTkxM/KpmzesOoBoYX758+RFF0T2Xy3WhVr2CHMfxc3Nzv42MjCytrq7q0kfcaJUF
 Nfpq7EizdAdFUfYz0yz9LTvN7fKGAPhH0DmLH0x8vVVWLBYrxWLxVJTQjY+mGgAaABoAGgDOsv0NZwFCCJnLgSUAAAAASUVORK5CYII=";
     // Voir const DEFAULT_LOGO_WELCOME à la fin...
-    const DEFAULT_APPLICATION_LOGO_LINK = '?dv=about';
-    const DEFAULT_LOGO_MENUS = '15eb7dcf0554d76797ffb388e4bb5b866e70a3a33e7d394a120e68899a16c690.sha2.256';
-    const DEFAULT_CSS_BACKGROUND = 'f6bc46330958c60be02d3d43613790427523c49bd4477db8ff9ca3a5f392b499.sha2.256';
+    public const string DEFAULT_APPLICATION_LOGO_LINK = '?dv=about';
+    public const string DEFAULT_LOGO_MENUS = '15eb7dcf0554d76797ffb388e4bb5b866e70a3a33e7d394a120e68899a16c690.sha2.256';
+    public const string DEFAULT_CSS_BACKGROUND = 'f6bc46330958c60be02d3d43613790427523c49bd4477db8ff9ca3a5f392b499.sha2.256';
 
     // Icônes de marquage.
-    const DEFAULT_ICON_MARK = '65fb7dbaaa90465da5cb270da6d3f49614f6fcebb3af8c742e4efaa2715606f0.sha2.256';
-    const DEFAULT_ICON_UNMARK = 'ee1d761617468ade89cd7a77ac96d4956d22a9d4cbedbec048b0c0c1bd3d00d2.sha2.256';
-    const DEFAULT_ICON_UNMARKALL = 'fa40e3e73b9c11cb5169f3916b28619853023edbbf069d3bd9be76387f03a859.sha2.256';
+    public const string DEFAULT_ICON_MARK = '65fb7dbaaa90465da5cb270da6d3f49614f6fcebb3af8c742e4efaa2715606f0.sha2.256';
+    public const string DEFAULT_ICON_UNMARK = 'ee1d761617468ade89cd7a77ac96d4956d22a9d4cbedbec048b0c0c1bd3d00d2.sha2.256';
+    public const string DEFAULT_ICON_UNMARKALL = 'fa40e3e73b9c11cb5169f3916b28619853023edbbf069d3bd9be76387f03a859.sha2.256';
 
 
     /**
@@ -639,7 +639,7 @@ Nfpq7EizdAdFUfYz0yz9LTvN7fKGAPhH0DmLH0x8vVVWLBYrxWLxVJTQjY+mGgAaABoAGgDOsv0NZwFC
      *
      * @var array
      */
-    const NEEDED_OBJECTS_LIST = array(
+    public const array NEEDED_OBJECTS_LIST = array(
         self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
@@ -4016,7 +4016,7 @@ private function _displayContentAbout():void
     }
 
 
-    const DEFAULT_LOGO_WELCOME = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAgAElEQVR42uy9aXAd5nWm+dx93/cL3Atc7AsBcAEpkpJIUaTlSDKtJZZtRXa3o7Jd6XamPYkzVV1T1VXj7h+eZGrmR3umqqumy9PdVfFkku44yUSK5bYsywpp7htIEBsBXAB33/f93vkhf9/YU9U13TOd
+    public const string DEFAULT_LOGO_WELCOME = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAgAElEQVR42uy9aXAd5nWm+dx93/cL3Atc7AsBcAEpkpJIUaTlSDKtJZZtRXa3o7Jd6XamPYkzVV1T1VXj7h+eZGrmR3umqqumy9PdVfFkku44yUSK5bYsywpp7htIEBsBXAB33/f93vkhf9/YU9U13TOd
 jpPg/KF+iARw8X3nO+c97/seOIzDOIzDOIzDOIzDOIzDOIzDOIzDOIzDOIzDOIzDOIzDOIy/naE4/Aj+ZselS5dUOp1uNJ/Ph9xu91Cr1Qpks1nf6dOnPbu7uy6n02nP5XK2TCZjGRoaMiaTSf3s7Kxuc3NTrdPplPF4HLvd3v/yl7/ctVgsrX/5L/9lc29vrx4Ohyt2
 u73kcDiKwWAw90d/9EeZmZmZVLFYTHQ6nVi5XN6fmJjY/bf/9t/2Dn8LhwngMP6K44033vB3u90j3W53LpfLTft8vqlCoTBRqVRGnU4ng8EApVLJ/v4+rVaLoaEhNBoNrVYLm81Gu92mUqmg1+txOp20221sNhsArVaLv//3/z4HBwc8evSIGzduEAwGOXXqFO+//z75
 fJ5er4fNZiMSibCyssJgMKDRaOB2u3dDodCWw+HYqNfr63t7e6vPPvvsw3/2z/5Z8vC39ssf6sOP4JcvlpaW/Gaz+VQ+nz85OTl5fGJi4ujGxkbQ4XDw5MkTeYlzuRyNRoNqtYpCocBut6PT6VhYWGBzcxO32025XKZer2M2m2m1WrRaLUZGRiiXy5w/f55Go0EsFiOf
@@ -4461,8 +4461,8 @@ class Action extends Actions
     /*
 	 * Définition des constantes pour les actions.
 	 */
-    const DEFAULT_COMMAND_ACTION_UPLOAD_FILE_LIFETIME = 'upfilelt';
-    const DEFAULT_COMMAND_ACTION_UPLOAD_FILE_SHOWTIME = 'upfilest';
+    public const string DEFAULT_COMMAND_ACTION_UPLOAD_FILE_LIFETIME = 'upfilelt';
+    public const string DEFAULT_COMMAND_ACTION_UPLOAD_FILE_SHOWTIME = 'upfilest';
 
     private $_actionUploadFileLifeTime = '1m',
         $_actionUploadFileShowTime = 0;
@@ -4719,7 +4719,7 @@ class Action extends Actions
  */
 class Translate extends Translates
 {
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::Welcome' => 'Bienvenue sur <i>klicty</i>.',
             #'::PleaseSelectEntity']='Sélectionner une entité existante<br />ou en créer une nouvelle :',
@@ -5320,10 +5320,10 @@ All recovery entities are displayed here, none are hidden.",
 
 
 class ModuleHelp extends \Nebule\Library\ModelModuleHelp {
-    const MODULE_TYPE = 'Application';
-    const MODULE_VERSION = '020261129';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_VERSION = '020261129';
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => "Module d'aide",
             '::MenuName' => 'Aide',

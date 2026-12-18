@@ -26,7 +26,7 @@ use Nebule\Library\Currency;
  */
 class TokenPool extends Currency implements nodeInterface
 {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_id',
         '_fullName',
         '_cachePropertyLink',

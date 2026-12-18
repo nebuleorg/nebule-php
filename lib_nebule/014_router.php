@@ -15,7 +15,7 @@ use const Nebule\Bootstrap\LIB_RID_INTERFACE_APPLICATIONS_ACTIVE;
  */
 class Router extends Functions
 {
-    const SESSION_SAVED_VARS = array();
+    public const array SESSION_SAVED_VARS = array();
 
     private string $_phpRID;
     private string $_hashType;

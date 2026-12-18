@@ -22,7 +22,7 @@ namespace Nebule\Library;
  */
 class Entities extends Functions
 {
-    const SESSION_SAVED_VARS = array();
+    public const array SESSION_SAVED_VARS = array();
     private string $hashType;
     private string $hashKnownEntity;
     private string $hashEntity;

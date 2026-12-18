@@ -26,35 +26,35 @@ use Nebule\Library\ModuleTranslates;
  */
 class ModuleManage extends Module
 {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'modmanager';
-    const MODULE_DEFAULT_VIEW = 'disp';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = '8dc6a54b72778131a427e2b36df04d4a3fa036b1275868bd060e9dbf8b7493e4.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'modmanager';
+    public const string MODULE_DEFAULT_VIEW = 'disp';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = '8dc6a54b72778131a427e2b36df04d4a3fa036b1275868bd060e9dbf8b7493e4.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array('list', 'disp', 'add', 'cod');
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_VIEWS = array('list', 'disp', 'add', 'cod');
+    public const array MODULE_REGISTERED_ICONS = array(
         '8dc6a54b72778131a427e2b36df04d4a3fa036b1275868bd060e9dbf8b7493e4.sha2.256',    // 0 Module
         '37be5ba2a53e9835dbb0ff67a0ece1cc349c311660e4779680ee2daa4ac45636.sha2.256',    // 1 Ajout d'un module
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('8dc6a54b72778131a427e2b36df04d4a3fa036b1275868bd060e9dbf8b7493e4.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('list');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('8dc6a54b72778131a427e2b36df04d4a3fa036b1275868bd060e9dbf8b7493e4.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('list');
 
     // Constantes spécifiques à la création de liens.
-    const DEFAULT_COMMAND_ACTION_NOM = 'actaddnam';
-    const DEFAULT_COMMAND_ACTION_DESC = 'actadddsc';
-    const DEFAULT_COMMAND_ACTION_RID = 'actaddrid';
-    const DEFAULT_COMMAND_ACTION_RIDC = 'actchrid';
-    const DEFAULT_COMMAND_ACTION_ID = 'actaddid';
+    public const string DEFAULT_COMMAND_ACTION_NOM = 'actaddnam';
+    public const string DEFAULT_COMMAND_ACTION_DESC = 'actadddsc';
+    public const string DEFAULT_COMMAND_ACTION_RID = 'actaddrid';
+    public const string DEFAULT_COMMAND_ACTION_RIDC = 'actchrid';
+    public const string DEFAULT_COMMAND_ACTION_ID = 'actaddid';
 
 
 
@@ -1094,7 +1094,7 @@ class ModuleManage extends Module
     }
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => 'Module des modules',
             '::MenuName' => 'Modules',

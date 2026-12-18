@@ -22,20 +22,20 @@ use Nebule\Library\ModuleTranslates;
  * @link www.nebule.org
  */
 class ModuleGroups extends Module {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'grp';
-    const MODULE_DEFAULT_VIEW = 'groups';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261129';
-    const MODULE_AUTHOR = 'Project nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'grp';
+    public const string MODULE_DEFAULT_VIEW = 'groups';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_AUTHOR = 'Project nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'groups',       // 0
         'group',        // 1
         'new_group',    // 2
@@ -48,7 +48,7 @@ class ModuleGroups extends Module {
         'add_to_group', // 9
         'add_members',  // 10
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         Displays::DEFAULT_ICON_LO,
         Displays::DEFAULT_ICON_LSTOBJ,
         Displays::DEFAULT_ICON_ADDOBJ,
@@ -59,16 +59,16 @@ class ModuleGroups extends Module {
         Displays::DEFAULT_ICON_LX,
         Displays::DEFAULT_ICON_SYNOBJ,
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('groups');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('groups');
 
-    const RESTRICTED_TYPE = 'Node';
-    const RESTRICTED_CONTEXT = '';
-    const COMMAND_SELECT_ITEM = References::COMMAND_SELECT_GROUP;
-    const COMMAND_ACTION_GET_GRP_NID = 'actiongetnid';
-    const COMMAND_ACTION_GET_GRP_URL = 'actiongeturl';
+    public const string RESTRICTED_TYPE = 'Node';
+    public const string RESTRICTED_CONTEXT = '';
+    public const string COMMAND_SELECT_ITEM = References::COMMAND_SELECT_GROUP;
+    public const string COMMAND_ACTION_GET_GRP_NID = 'actiongetnid';
+    public const string COMMAND_ACTION_GET_GRP_URL = 'actiongeturl';
 
     protected string $_hashGroup;
     protected string $_hashGroupClosed;
@@ -642,7 +642,7 @@ class ModuleGroups extends Module {
 
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'en-en' => [
             '::ModuleName' => 'Groups module',
             '::MenuName' => 'Groups',
@@ -678,9 +678,9 @@ class ModuleGroups extends Module {
  * @link www.nebule.org
  */
 class ModuleGroupEntities extends ModuleGroups {
-    const MODULE_COMMAND_NAME = 'grpent';
-    const MODULE_LOGO = '425d033815bd76844fc5100ad0ccb2c3d6cd981315794b95210d6c6ec8da22e8faaf.none.272';
-    const MODULE_REGISTERED_ICONS = array(
+    public const string MODULE_COMMAND_NAME = 'grpent';
+    public const string MODULE_LOGO = '425d033815bd76844fc5100ad0ccb2c3d6cd981315794b95210d6c6ec8da22e8faaf.none.272';
+    public const array MODULE_REGISTERED_ICONS = array(
         Displays::DEFAULT_ICON_LO,
         Displays::DEFAULT_ICON_LSTENT,
         Displays::DEFAULT_ICON_ADDENT,
@@ -689,9 +689,9 @@ class ModuleGroupEntities extends ModuleGroups {
         Displays::DEFAULT_ICON_HELP,
         Displays::DEFAULT_ICON_LL,
     );
-    const MODULE_APP_ICON_LIST = array('425d033815bd76844fc5100ad0ccb2c3d6cd981315794b95210d6c6ec8da22e8faaf.none.272');
-    const RESTRICTED_TYPE = 'Entity';
-    const RESTRICTED_CONTEXT = References::RID_OBJECT_GROUP_ENTITY;
+    public const array MODULE_APP_ICON_LIST = array('425d033815bd76844fc5100ad0ccb2c3d6cd981315794b95210d6c6ec8da22e8faaf.none.272');
+    public const string RESTRICTED_TYPE = 'Entity';
+    public const string RESTRICTED_CONTEXT = References::RID_OBJECT_GROUP_ENTITY;
 
     protected function _filterItemByType(string $gid): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -700,7 +700,7 @@ class ModuleGroupEntities extends ModuleGroups {
 
     protected function _listMembersToAdd(): array { return $this->_entitiesInstance->getListEntitiesID(); }
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'en-en' => [
             '::ModuleName' => 'Entities groups module',
             '::MenuName' => 'Entities groups',

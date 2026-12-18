@@ -13,7 +13,7 @@ use Nebule\Library\linkInterface;
  * @link www.nebule.org
  */
 class LinkRegister extends Functions implements linkInterface {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
             '_rawLink',
             '_parsedLink',
             '_parsedLinkObfuscated',

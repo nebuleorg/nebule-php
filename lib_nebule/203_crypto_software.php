@@ -13,12 +13,12 @@ namespace Nebule\Library;
  */
 class CryptoSoftware extends Functions implements CryptoBackendInterface
 {
-    const SESSION_SAVED_VARS = array();
+    public const array SESSION_SAVED_VARS = array();
 
-    const TYPE = 'Software';
+    public const string TYPE = 'Software';
 
     // Algorithmes de hachage supportes
-    const HASH_ALGORITHM = array(
+    public const array HASH_ALGORITHM = array(
         'sha1.128',
         'sha2.224',
         'sha2.256',
@@ -27,7 +27,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
     );
 
     // Traduction des noms d'algorithmes
-    const TRANSLATE_HASH_ALGORITHM = array(
+    public const array TRANSLATE_HASH_ALGORITHM = array(
         'sha1.128' => 'sha1',
         'sha2.224' => 'sha224',
         'sha2.256' => 'sha256',
@@ -36,7 +36,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
     );
 
     // Valeurs de test pour verification
-    const TEST_HASH_ALGORITHM = array(
+    public const array TEST_HASH_ALGORITHM = array(
         'value' => 'Bienvenue dans le projet nebule.',
         'sha1.128' => 'd689bc73bbf35e6547e6de4b0ea79a5fd3b83ffa',
         'sha2.224' => '8ee809ef3ec56e4e31273e2ee232697683d260db72d543ce6db4ab64',
@@ -46,7 +46,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
     );
 
     // Algorithmes symetriques supportes (simples pour fallback)
-    const SYMMETRIC_ALGORITHM = array(
+    public const array SYMMETRIC_ALGORITHM = array(
         'xor.simple',
     );
 
@@ -56,7 +56,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
     // rsa.512) restent implémentées (RSASoftware, RSA_KEY_SIZES) mais ne
     // sont plus déclarées : implémentations théoriques, trop faibles pour
     // être proposées.
-    const ASYMMETRIC_ALGORITHM = array(
+    public const array ASYMMETRIC_ALGORITHM = array(
         'rsa.1024',
         'rsa.2048',
         'rsa.4096',
@@ -65,7 +65,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
 
     // Taille des clés RSA encore implémentées. Les petites tailles (32 à 512)
     // ne sont plus déclarées ni validées, mais le code les supporte toujours.
-    const RSA_KEY_SIZES = array(
+    public const array RSA_KEY_SIZES = array(
         'rsa.32' => 32,
         'rsa.64' => 64,
         'rsa.128' => 128,
@@ -77,7 +77,7 @@ class CryptoSoftware extends Functions implements CryptoBackendInterface
     );
 
     // Taille de clé ED25519 (256 bits = 32 octets)
-    const ED25519_KEY_SIZE = 256;
+    public const int ED25519_KEY_SIZE = 256;
 
     protected function _initialisation(): void {
         // Nothing to do.
@@ -1564,13 +1564,13 @@ class SHA512 extends SHA512Base
 class RSASoftware
 {
     // Default key size for RSA
-    const DEFAULT_KEY_SIZE = 2048;
+    public const int DEFAULT_KEY_SIZE = 2048;
     
     // Default hash algorithm for signing
-    const DEFAULT_HASH_ALGO = 'sha256';
+    public const string DEFAULT_HASH_ALGO = 'sha256';
     
     // RSA constants
-    const RSA_PUBLIC_EXPONENT = 65537;
+    public const int RSA_PUBLIC_EXPONENT = 65537;
 
     /**
      * Generate RSA key pair
@@ -2769,18 +2769,18 @@ class RSASoftware
 class ED25519Software
 {
     // ED25519 constants
-    const ED25519_P = '7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed';
-    const ED25519_A = '76b8';
-    const ED25519_D = '52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3';
-    const ED25519_ORDER = '1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed';
-    const ED25519_BX = '15112221';
-    const ED25519_BY = '460';
-    const ED25519_L = 'edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f';
+    public const string ED25519_P = '7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed';
+    public const string ED25519_A = '76b8';
+    public const string ED25519_D = '52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3';
+    public const string ED25519_ORDER = '1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed';
+    public const string ED25519_BX = '15112221';
+    public const string ED25519_BY = '460';
+    public const string ED25519_L = 'edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f';
     
     // Key sizes
-    const KEY_SIZE = 32; // 256 bits
-    const SEED_SIZE = 32;
-    const SIGNATURE_SIZE = 64; // 512 bits
+    public const int KEY_SIZE = 32; // 256 bits
+    public const int SEED_SIZE = 32;
+    public const int SIGNATURE_SIZE = 64; // 512 bits
 
     /**
      * Generate ED25519 key pair from a seed.

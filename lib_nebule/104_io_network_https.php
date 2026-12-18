@@ -12,9 +12,9 @@ use Nebule\Library\nebule;
  * @link www.nebule.org
  */
 class ioNetworkHTTPS extends io implements ioInterface {
-    const TYPE = 'HTTPS';
-    const FILTER = '/^https:/i';
-    const LOCALISATION = 'https://localhost';
+    public const string TYPE = 'HTTPS';
+    public const string FILTER = '/^https:/i';
+    public const string LOCALISATION = 'https://localhost';
 
     private int $_maxLink = 0;
     private int $_maxData = 0;

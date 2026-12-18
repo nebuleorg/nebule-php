@@ -14,12 +14,12 @@ namespace Nebule\Library;
  */
 class CryptoSodium extends Functions implements CryptoBackendInterface
 {
-    const SESSION_SAVED_VARS = array();
+    public const array SESSION_SAVED_VARS = array();
 
-    const TYPE = 'Sodium';
+    public const string TYPE = 'Sodium';
 
     // Hash algorithms supported by Sodium
-    const HASH_ALGORITHM = array(
+    public const array HASH_ALGORITHM = array(
         'sha2.256',
         'sha2.512',
         'sha3.256',
@@ -29,14 +29,14 @@ class CryptoSodium extends Functions implements CryptoBackendInterface
     );
 
     // Symmetric algorithms
-    const SYMMETRIC_ALGORITHM = array(
+    public const array SYMMETRIC_ALGORITHM = array(
         'xsalsa20.poly1305',
     );
 
     // Asymmetric algorithms
     // Seule l'orthographe canonique 'algo.taille' est déclarée : le nom nu
     // 'ed25519' est un doublon de 'ed25519.256' dans les listes exposées.
-    const ASYMMETRIC_ALGORITHM = array(
+    public const array ASYMMETRIC_ALGORITHM = array(
         'ed25519.256',
         'x25519.256',
     );
@@ -49,13 +49,13 @@ class CryptoSodium extends Functions implements CryptoBackendInterface
     // clé privée hexadécimale brute, 'wrapped' pour une enveloppe chiffrée
     // par mot de passe. Les clés historiques en hexadécimal nu restent
     // acceptées à la lecture.
-    const KEY_PREFIX = 'sod1.';
-    const KEY_MODE_PUB = 'pub';
-    const KEY_MODE_RAW = 'raw';
-    const KEY_MODE_WRAPPED = 'wrapped';
+    public const string KEY_PREFIX = 'sod1.';
+    public const string KEY_MODE_PUB = 'pub';
+    public const string KEY_MODE_RAW = 'raw';
+    public const string KEY_MODE_WRAPPED = 'wrapped';
 
     // Translation tables
-    const TRANSLATE_HASH_ALGORITHM = array(
+    public const array TRANSLATE_HASH_ALGORITHM = array(
         'sha2.256' => 'sha256',
         'sha2.512' => 'sha512',
         'sha3.256' => 'sha3-256',
@@ -65,7 +65,7 @@ class CryptoSodium extends Functions implements CryptoBackendInterface
     );
 
     // Test values for verification
-    const TEST_HASH_ALGORITHM = array(
+    public const array TEST_HASH_ALGORITHM = array(
         'value' => 'Bienvenue dans le projet nebule.',
         'sha2.256' => '0b8dc4408e7ab1c81716ae978abe1f75d4bd3ea9a7b882b8da6afacdafc0e32b',
         'sha2.512' => 'b9d7b17462c0e2657171975ee0bd37e8dc0cab5d6ebc6496864af2e261f16d35c16642898ba0af5174ad80bada202032c641595be0fc56e4d35599add72f8079',

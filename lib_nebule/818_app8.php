@@ -22,33 +22,33 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class App8 extends App0 {
-    public const APPLICATION_NAME = 'gnav';
-    public const APPLICATION_SURNAME = 'nebule/gnav';
-    public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261218';
-    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NAME = 'gnav';
+    public const string APPLICATION_SURNAME = 'nebule/gnav';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261218';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app8')
-    public const APPLICATION_NODE = '1111110833071175869d07f7446e0cf34a9fe8822261e90f8f613df9d43895af531ae7c5.none.288';
-    public const APPLICATION_CODING = 'application/x-httpd-php';
+    public const string APPLICATION_NODE = '1111110833071175869d07f7446e0cf34a9fe8822261e90f8f613df9d43895af531ae7c5.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
 
     // Paramètres du graphe, repris de l'ancien gnav.php.
-    public const GRAPH_NODE_DIAMETER = 40;
-    public const GRAPH_ACTION_DIAMETER = 12;
-    public const GRAPH_MAX_IMAGE_SIZE = 2008;
-    public const GRAPH_MAX_LINKS = 3000;
+    public const int GRAPH_NODE_DIAMETER = 40;
+    public const int GRAPH_ACTION_DIAMETER = 12;
+    public const int GRAPH_MAX_IMAGE_SIZE = 2008;
+    public const int GRAPH_MAX_LINKS = 3000;
 
     // Pseudo-nœud de l'historique des liens générés : fichier l/h.
-    public const GRAPH_HISTORY = 'h';
+    public const string GRAPH_HISTORY = 'h';
 
     // Couleurs de tracé au format 0xRRGGBBAA.
-    private const GRAPH_COLOR_BLACK = 0x000000FF;
-    private const GRAPH_COLOR_WHITE = 0xFFFFFFFF;
-    private const GRAPH_COLOR_ORBIT = 0x7F7F7F36;
-    private const GRAPH_COLOR_GHOST_ALPHA = 72;
+    public const int GRAPH_COLOR_BLACK = 0x000000FF;
+    public const int GRAPH_COLOR_WHITE = 0xFFFFFFFF;
+    public const int GRAPH_COLOR_ORBIT = 0x7F7F7F36;
+    public const int GRAPH_COLOR_GHOST_ALPHA = 72;
 
     // Police bitmap 5x7 pour les étiquettes : préfixe de NID (hexa) et requête.
-    private const GRAPH_FONT = array(
+    public const array GRAPH_FONT = array(
         '0' => array('.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'),
         '1' => array('..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'),
         '2' => array('.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'),

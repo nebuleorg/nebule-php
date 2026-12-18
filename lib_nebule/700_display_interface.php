@@ -18,14 +18,14 @@ interface DisplayInterface
 
 abstract class DisplayItem extends Functions implements DisplayInterface
 {
-    public const SIZE_SMALL = 'small';
-    public const SIZE_LARGE = 'large';
-    public const SIZE_TINY = 'tiny';
-    public const SIZE_MEDIUM = 'medium';
-    public const SIZE_FULL = 'full';
-    public const RATIO_SQUARE = 'square';
-    public const RATIO_SHORT = 'short';
-    public const RATIO_LONG = 'long';
+    public const string SIZE_SMALL = 'small';
+    public const string SIZE_LARGE = 'large';
+    public const string SIZE_TINY = 'tiny';
+    public const string SIZE_MEDIUM = 'medium';
+    public const string SIZE_FULL = 'full';
+    public const string RATIO_SQUARE = 'square';
+    public const string RATIO_SHORT = 'short';
+    public const string RATIO_LONG = 'long';
 
     protected string $_social = '';
     protected string $_sizeCSS = '';
@@ -235,19 +235,19 @@ abstract class DisplayItemIconable extends DisplayItemCSS
 
 abstract class DisplayItemIconMessage extends DisplayItemIconable
 {
-    public const TYPE_MESSAGE = 'message';
-    public const TYPE_INFORMATION = 'information';
-    public const TYPE_OK = 'ok';
-    public const TYPE_WARN = 'warn';
-    public const TYPE_ERROR = 'error';
-    public const TYPE_PLAY = 'play';
-    public const TYPE_BACK = 'back';
-    public const ICON_INFORMATION_RID = '69636f6e20696e666f726d6174696f6e000000000000000000000000000000000000.none.272';
-    public const ICON_OK_RID = '69636f6e206f6b000000000000000000000000000000000000000000000000000000.none.272';
-    public const ICON_WARN_RID = '69636f6e207761726e696e6700000000000000000000000000000000000000000000.none.272';
-    public const ICON_ERROR_RID = '69636f6e206572726f72000000000000000000000000000000000000000000000000.none.272';
-    public const ICON_PLAY_RID = '73745872cd2b46a40992470eaa6dd1e5ca1face3c38a1da7650d4040d82193b9021d.none.272';
-    public const ICON_BACK_RID = '8ade584d3aa420335a7af82da4438654b891985777cc05bf6cbe86ebe328e31f1cc4.none.272';
+    public const string TYPE_MESSAGE = 'message';
+    public const string TYPE_INFORMATION = 'information';
+    public const string TYPE_OK = 'ok';
+    public const string TYPE_WARN = 'warn';
+    public const string TYPE_ERROR = 'error';
+    public const string TYPE_PLAY = 'play';
+    public const string TYPE_BACK = 'back';
+    public const string ICON_INFORMATION_RID = '69636f6e20696e666f726d6174696f6e000000000000000000000000000000000000.none.272';
+    public const string ICON_OK_RID = '69636f6e206f6b000000000000000000000000000000000000000000000000000000.none.272';
+    public const string ICON_WARN_RID = '69636f6e207761726e696e6700000000000000000000000000000000000000000000.none.272';
+    public const string ICON_ERROR_RID = '69636f6e206572726f72000000000000000000000000000000000000000000000000.none.272';
+    public const string ICON_PLAY_RID = '73745872cd2b46a40992470eaa6dd1e5ca1face3c38a1da7650d4040d82193b9021d.none.272';
+    public const string ICON_BACK_RID = '8ade584d3aa420335a7af82da4438654b891985777cc05bf6cbe86ebe328e31f1cc4.none.272';
 
     protected string $_message = '';
     protected string $_link = '';

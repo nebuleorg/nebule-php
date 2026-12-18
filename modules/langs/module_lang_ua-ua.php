@@ -23,16 +23,16 @@ use Nebule\Library\ModuleTranslates;
  */
 class ModuleTranslateUAUA extends ModuleTranslates
 {
-    const MODULE_LANGUAGE = 'ua-ua';
-    const MODULE_NAME = '::translateModule:ua-ua:ModuleName';
-    const MODULE_MENU_NAME = '::translateModule:ua-ua:MenuName';
-    const MODULE_DESCRIPTION = '::translateModule:ua-ua:ModuleDescription';
-    const MODULE_VERSION = '020261218';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = 'ca405d670fb5a386e43a71169cd4d10288032c081912f7e83e140d3244d3b222.sha2.256';
-    const MODULE_INTERFACE = '3.0';
-    CONST TRANSLATE_TABLE = [
+    public const string MODULE_LANGUAGE = 'ua-ua';
+    public const string MODULE_NAME = '::translateModule:ua-ua:ModuleName';
+    public const string MODULE_MENU_NAME = '::translateModule:ua-ua:MenuName';
+    public const string MODULE_DESCRIPTION = '::translateModule:ua-ua:ModuleDescription';
+    public const string MODULE_VERSION = '020261218';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = 'ca405d670fb5a386e43a71169cd4d10288032c081912f7e83e140d3244d3b222.sha2.256';
+    public const string MODULE_INTERFACE = '3.0';
+    public CONST array TRANSLATE_TABLE = [
         'en-en' => [
             '::translateModule:ua-ua:ModuleName' => 'Ukrainian (Ukraine)',
             '::translateModule:ua-ua:MenuName' => 'Ukrainian (Ukraine)',

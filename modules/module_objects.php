@@ -22,20 +22,20 @@ use Nebule\Library\ModuleTranslates;
  * @link www.nebule.org
  */
 class ModuleObjects extends Module {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'obj';
-    const MODULE_DEFAULT_VIEW = 'disp';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Projet nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'obj';
+    public const string MODULE_DEFAULT_VIEW = 'disp';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'disp',
         'desc',
         'nav',
@@ -43,7 +43,7 @@ class ModuleObjects extends Module {
         'sprot',
         'dscmod',
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256',    // 0 : Objet.
         '2e836dd0ca088d84cbc472093a14445e5c81ee0998293b46a479fedc41adf10d.sha2.256',    // 1 : Loupe.
         '06cac4acb887cff2c7ba6653f865d800276a4e9d493a3be4e1b05d107f5ecbaf.sha2.256',    // 2 : Fork.
@@ -51,17 +51,17 @@ class ModuleObjects extends Module {
         '1c6db1c9b3b52a9b68d19c936d08697b42595bec2f0adf16e8d9223df3a4e7c5.sha2.256',    // 4 : Clé.
         '3cd50162b66b62d582110858a6167794d7afc7f83a918aa4f2339f00b66ac620.sha2.256',    // 5 : téléchargement.
     );
-    const MODULE_APP_TITLE_LIST = array();
-    const MODULE_APP_ICON_LIST = array();
-    const MODULE_APP_DESC_LIST = array();
-    const MODULE_APP_VIEW_LIST = array();
+    public const array MODULE_APP_TITLE_LIST = array();
+    public const array MODULE_APP_ICON_LIST = array();
+    public const array MODULE_APP_DESC_LIST = array();
+    public const array MODULE_APP_VIEW_LIST = array();
 
-    const COMMAND_DISPLAY_GROUPS = 'dspgrp';
-    const COMMAND_DISPLAY_DESCRIPTION = 'dspdsc';
-    const COMMAND_DISPLAY_DESCRIPTION_TEXT = 'dspdsctxt';
-    const COMMAND_DESCRIPTION_GROUP = 'dscgrp';
+    public const string COMMAND_DISPLAY_GROUPS = 'dspgrp';
+    public const string COMMAND_DISPLAY_DESCRIPTION = 'dspdsc';
+    public const string COMMAND_DISPLAY_DESCRIPTION_TEXT = 'dspdsctxt';
+    public const string COMMAND_DESCRIPTION_GROUP = 'dscgrp';
 
-    const DEFAULT_ATTRIBS_DISPLAY_NUMBER = 10;
+    public const int DEFAULT_ATTRIBS_DISPLAY_NUMBER = 10;
 
 
 
@@ -1565,7 +1565,7 @@ class ModuleObjects extends Module {
     }
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => 'Module des objets',
             '::MenuName' => 'Objets',

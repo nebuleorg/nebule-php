@@ -14,33 +14,33 @@ namespace Nebule\Library;
  */
 class ActionsEntities extends Actions implements ActionsInterface {
     // WARNING: contents of constants for actions must be uniq for all actions classes!
-    const SYNCHRONIZE = 'action_entity_synchro';
-    const SYNCHRONIZE_NEW = 'action_entity_synchro_new';
-    const CREATE = 'action_entity_create';
-    const CREATE_PREFIX = 'action_entity_create_prefix';
-    const CREATE_SUFFIX = 'action_entity_create_suffix';
-    const CREATE_FIRSTNAME = 'action_entity_create_firstname';
-    const CREATE_NICKNAME = 'action_entity_create_nickname';
-    const CREATE_NAME = 'action_entity_create_name';
-    const CREATE_PASSWORD1 = 'action_entity_create_pwd1';
-    const CREATE_PASSWORD2 = 'action_entity_create_pwd2';
-    const CREATE_ALGORITHM = 'action_entity_create_algo';
-    const CREATE_TYPE = 'action_entity_create_type';
-    const CREATE_AUTONOMY = 'action_entity_create_autonomy';
-    const CREATE_OBFUSCATE_LINKS  = 'action_entity_create_obf';
-    const CHANGE_NAME  = 'action_entity_change_name';
-    const CHANGE_PREFIX  = 'action_entity_change_prefix';
-    const CHANGE_SUFFIX  = 'action_entity_change_suffix';
-    const CHANGE_FIRSTNAME  = 'action_entity_change_firstname';
-    const CHANGE_NICKNAME  = 'action_entity_change_nickname';
-    const CHANGE_PASSWORD  = 'action_entity_change_pwd';
-    const CHANGE_PASSWORD1  = 'action_entity_change_pwd1';
-    const CHANGE_PASSWORD2  = 'action_entity_change_pwd2';
-    const DELETE_NAME  = 'action_entity_del_name';
-    const DELETE_PREFIX  = 'action_entity_del_prefix';
-    const DELETE_SUFFIX  = 'action_entity_del_suffix';
-    const DELETE_FIRSTNAME  = 'action_entity_del_firstname';
-    const DELETE_NICKNAME  = 'action_entity_del_nickname';
+    public const string SYNCHRONIZE = 'action_entity_synchro';
+    public const string SYNCHRONIZE_NEW = 'action_entity_synchro_new';
+    public const string CREATE = 'action_entity_create';
+    public const string CREATE_PREFIX = 'action_entity_create_prefix';
+    public const string CREATE_SUFFIX = 'action_entity_create_suffix';
+    public const string CREATE_FIRSTNAME = 'action_entity_create_firstname';
+    public const string CREATE_NICKNAME = 'action_entity_create_nickname';
+    public const string CREATE_NAME = 'action_entity_create_name';
+    public const string CREATE_PASSWORD1 = 'action_entity_create_pwd1';
+    public const string CREATE_PASSWORD2 = 'action_entity_create_pwd2';
+    public const string CREATE_ALGORITHM = 'action_entity_create_algo';
+    public const string CREATE_TYPE = 'action_entity_create_type';
+    public const string CREATE_AUTONOMY = 'action_entity_create_autonomy';
+    public const string CREATE_OBFUSCATE_LINKS  = 'action_entity_create_obf';
+    public const string CHANGE_NAME  = 'action_entity_change_name';
+    public const string CHANGE_PREFIX  = 'action_entity_change_prefix';
+    public const string CHANGE_SUFFIX  = 'action_entity_change_suffix';
+    public const string CHANGE_FIRSTNAME  = 'action_entity_change_firstname';
+    public const string CHANGE_NICKNAME  = 'action_entity_change_nickname';
+    public const string CHANGE_PASSWORD  = 'action_entity_change_pwd';
+    public const string CHANGE_PASSWORD1  = 'action_entity_change_pwd1';
+    public const string CHANGE_PASSWORD2  = 'action_entity_change_pwd2';
+    public const string DELETE_NAME  = 'action_entity_del_name';
+    public const string DELETE_PREFIX  = 'action_entity_del_prefix';
+    public const string DELETE_SUFFIX  = 'action_entity_del_suffix';
+    public const string DELETE_FIRSTNAME  = 'action_entity_del_firstname';
+    public const string DELETE_NICKNAME  = 'action_entity_del_nickname';
 
 
 

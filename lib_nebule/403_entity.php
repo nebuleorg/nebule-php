@@ -26,14 +26,14 @@ use Nebule\Library\Node;
  * ------------------------------------------------------------------------------------------
  */
 class Entity extends Node implements nodeInterface {
-    const ENTITY_MAX_SIZE = 16000;
-    const ENTITY_PASSWORD_SALT_SIZE = 128;
-    const ENTITY_TYPE = 'application/x-pem-file';
-    const ENTITY_PUBLIC_HEADER = '-----BEGIN PUBLIC KEY-----';
-    const ENTITY_PRIVATE_HEADER = '-----BEGIN ENCRYPTED PRIVATE KEY-----';
-    const DEFAULT_ICON_RID = '6e6562756c652f6f626a65742f656e74697465000000000000000000000000000000.none.272';
+    public const int ENTITY_MAX_SIZE = 16000;
+    public const int ENTITY_PASSWORD_SALT_SIZE = 128;
+    public const string ENTITY_TYPE = 'application/x-pem-file';
+    public const string ENTITY_PUBLIC_HEADER = '-----BEGIN PUBLIC KEY-----';
+    public const string ENTITY_PRIVATE_HEADER = '-----BEGIN ENCRYPTED PRIVATE KEY-----';
+    public const string DEFAULT_ICON_RID = '6e6562756c652f6f626a65742f656e74697465000000000000000000000000000000.none.272';
 
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
             '_id',
             '_fullName',
             '_cacheProperty',

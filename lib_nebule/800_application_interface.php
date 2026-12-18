@@ -461,19 +461,19 @@ use Nebule\Library\Translates;
 
 class Application extends Applications
 {
-    const APPLICATION_NAME = 'share';
-    const APPLICATION_SURNAME = 'nebule/share';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261218';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = 'a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = true;
-    const USE_MODULES_TRANSLATE = true;
-    const USE_MODULES_EXTERNAL = false;
-    const LIST_MODULES_INTERNAL = array();
-    const LIST_MODULES_EXTERNAL = array();
+    public const string APPLICATION_NAME = 'share';
+    public const string APPLICATION_SURNAME = 'nebule/share';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261218';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NODE = 'a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = true;
+    public const bool USE_MODULES_TRANSLATE = true;
+    public const bool USE_MODULES_EXTERNAL = false;
+    public const array LIST_MODULES_INTERNAL = array();
+    public const array LIST_MODULES_EXTERNAL = array();
 
     // Tout par défaut.
 }

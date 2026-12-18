@@ -60,18 +60,18 @@ use Nebule\Library\ModuleTranslates;
  */
 class Application extends Applications implements ApplicationInterface
 {
-    const APPLICATION_NAME = 'sylabe';
-    const APPLICATION_SURNAME = 'nebule/sylabe';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261212';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2013-2026';
-    const APPLICATION_WEBSITE = 'www.sylabe.org';
-    const APPLICATION_NODE = 'c02030d3b77c52b3e18f36ee9035ed2f3ff68f66425f2960f973ea5cd1cc0240a4d28de1.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = true;
-    const USE_MODULES_TRANSLATE = true;
-    const USE_MODULES_EXTERNAL = true;
-    const LIST_MODULES_INTERNAL = array(
+    public const string APPLICATION_NAME = 'sylabe';
+    public const string APPLICATION_SURNAME = 'nebule/sylabe';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261212';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2013-2026';
+    public const string APPLICATION_WEBSITE = 'www.sylabe.org';
+    public const string APPLICATION_NODE = 'c02030d3b77c52b3e18f36ee9035ed2f3ff68f66425f2960f973ea5cd1cc0240a4d28de1.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = true;
+    public const bool USE_MODULES_TRANSLATE = true;
+    public const bool USE_MODULES_EXTERNAL = true;
+    public const array LIST_MODULES_INTERNAL = array(
         'ModuleHelp',
         'ModuleManage',
         'ModuleAdmin',
@@ -94,19 +94,19 @@ class Application extends Applications implements ApplicationInterface
         'ModuleTranslatePLPL',
         'ModuleTranslateUAUA',
     );
-    const LIST_MODULES_EXTERNAL = array();
+    public const array LIST_MODULES_EXTERNAL = array();
 
-    const APPLICATION_DEFAULT_DISPLAY_ONLINE_HELP = true;
-    const APPLICATION_DEFAULT_DISPLAY_ONLINE_OPTIONS = false;
-    const APPLICATION_DEFAULT_DISPLAY_METROLOGY = false;
-    const APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT = false;
-    const APPLICATION_DEFAULT_DISPLAY_NAME_SIZE = 128;
-    const APPLICATION_DEFAULT_IO_READ_MAX_DATA = 1000000;
-    const APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT = false;
-    const APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS = false;
-    const APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT = false;
-    const APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS = false;
-    const APPLICATION_DEFAULT_LOAD_MODULES = 'd6105350a2680281474df5438ddcb3979e5575afba6fda7f646886e78394a4fb.sha2.256';
+    public const bool APPLICATION_DEFAULT_DISPLAY_ONLINE_HELP = true;
+    public const bool APPLICATION_DEFAULT_DISPLAY_ONLINE_OPTIONS = false;
+    public const bool APPLICATION_DEFAULT_DISPLAY_METROLOGY = false;
+    public const bool APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT = false;
+    public const int APPLICATION_DEFAULT_DISPLAY_NAME_SIZE = 128;
+    public const int APPLICATION_DEFAULT_IO_READ_MAX_DATA = 1000000;
+    public const bool APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT = false;
+    public const bool APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS = false;
+    public const bool APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT = false;
+    public const bool APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS = false;
+    public const string APPLICATION_DEFAULT_LOAD_MODULES = 'd6105350a2680281474df5438ddcb3979e5575afba6fda7f646886e78394a4fb.sha2.256';
 }
 
 
@@ -121,9 +121,9 @@ class Application extends Applications implements ApplicationInterface
  */
 class Display extends Displays
 {
-    const DEFAULT_DISPLAY_MODE = 'hlp';
-    const DEFAULT_DISPLAY_VIEW = '1st';
-    const DEFAULT_APPLICATION_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAGEklEQVR42u2bT0wTWRzH3+
+    public const string DEFAULT_DISPLAY_MODE = 'hlp';
+    public const string DEFAULT_DISPLAY_VIEW = '1st';
+    public const string DEFAULT_APPLICATION_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAGEklEQVR42u2bT0wTWRzH3+
 t0ptM4k/5xmhBDIGKi/Ikm7QFLTSzKhQOzJsQ269YziReNKOx66nKCjSYNHmq8eGrNpuBhUze2UQQu5bIpB7JKNhGpyQaSVqh0up1O6bw9lbCu0ul0Zsou/R1bXnnvM9/3e7/f7/0GA
 gB+BEfYdOCIWxNAE0ATQBPAkTa91v8QwzBIkqSOIAio0+kgAACIoogEQUA8z4vlchn97wC4XC6zw+GwdnR0mNrb2802m42mKMpoMBj0AABQLBZ3OY4rpNPpXCqVyq6trX1KJpNbiUQi
 +58FQNM0Njk5aR8YGOhmGMZEURRFkiQhZSzP8wLHcVwmk8nOzc29vXfv3nIulyurMU+odCRoNBp1oVCon2XZPhzHFQFcKpV2o9Ho0vXr1xcKhYJ4KAG0tLQQ4+PjPTdu3BiU+qRrNZ7
@@ -139,16 +139,16 @@ qOzAcDrs9Ho8bISSpulQqlXaPHz8+JaWnQJICcrlcORqNLjUiUpNzREaj0YTUhgrFyuJqKaDWsLnWsrj
 YKqKYEOVdjNbfI+Hy+1sePH3937NgxIzhEls/nCyMjI+GnT5/+Wcu4mm+HV1ZWdmw2W6G3t/f0YbkeF0URBYPBFw8ePPij1rGy+gPi8fiG1WrNOZ3OM4cBwPT09PPR0dFlOWNld4i8f
 Ply02Qy7TRSCaIoounp6ed3795d1rxFBiEEYrHYhsViyZ09e7aNIAhc6z0fDAZfjI6OLtdTQ6i7Sywej2+kUqlUd3e3hWEYixaLX11dfT82NvaLnD2vOICKY3z27NlbDMO27Xb7SbV6
 BXmeFx4+fPjryMjI/NLSkiJ1imarLFDprbF9zdJdDMOYj0yz9JfsMLfLawLgH07nKL4w8XnJK5/Pl/P5/KEIoZsvTTUBNAE0ATQBHGX7G6N1Cds7Fc/AAAAAAElFTkSuQmC";
-    const DEFAULT_APPLICATION_LOGO_LINK = '?dm=hlp&dv=about';
-    const DEFAULT_LOGO_MENUS = '15eb7dcf0554d76797ffb388e4bb5b866e70a3a33e7d394a120e68899a16c690.sha2.256';
-    const DEFAULT_CSS_BACKGROUND = '906da8f91f664b5bff2b23fb3f8bad69d2641932031594a656de6ce618e3404d.sha2.256';
+    public const string DEFAULT_APPLICATION_LOGO_LINK = '?dm=hlp&dv=about';
+    public const string DEFAULT_LOGO_MENUS = '15eb7dcf0554d76797ffb388e4bb5b866e70a3a33e7d394a120e68899a16c690.sha2.256';
+    public const string DEFAULT_CSS_BACKGROUND = '906da8f91f664b5bff2b23fb3f8bad69d2641932031594a656de6ce618e3404d.sha2.256';
 
     // Icônes de marquage.
-    const DEFAULT_ICON_MARK = '65fb7dbaaa90465da5cb270da6d3f49614f6fcebb3af8c742e4efaa2715606f0.sha2.256';
-    const DEFAULT_ICON_UNMARK = 'ee1d761617468ade89cd7a77ac96d4956d22a9d4cbedbec048b0c0c1bd3d00d2.sha2.256';
-    const DEFAULT_ICON_UNMARKALL = 'fa40e3e73b9c11cb5169f3916b28619853023edbbf069d3bd9be76387f03a859.sha2.256';
+    public const string DEFAULT_ICON_MARK = '65fb7dbaaa90465da5cb270da6d3f49614f6fcebb3af8c742e4efaa2715606f0.sha2.256';
+    public const string DEFAULT_ICON_UNMARK = 'ee1d761617468ade89cd7a77ac96d4956d22a9d4cbedbec048b0c0c1bd3d00d2.sha2.256';
+    public const string DEFAULT_ICON_UNMARKALL = 'fa40e3e73b9c11cb5169f3916b28619853023edbbf069d3bd9be76387f03a859.sha2.256';
 
-    const APPLICATION_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAA
+    public const string APPLICATION_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAA
 sTAQCanBgAAAAHdElNRQfeDAYWDCX7YSGrAAABn0lEQVRIx62VPU8CQRCGn7toYWKCBRY0FNQe9CZ+dPwAt6AxkmgrJYX2JsaOVgtNTKQYfwCdYGKvUFOYGAooxJiYWHgWd5wL3C0Lc
 aqbnZ1nd2923nUwmMqRBgbSTZ7jxCbuUKZIRhvq0eBamhYAVaLGesJyfSpSNwBUihZ5zPbCtgxjAWqDNn78oTTzcfCkMwVQG7SxtwjhRJt/Zz5LyQfAUui2ws1/cs+KIe2HTbKAzyOF
 CKBK0a9b5U1OjXfjjizgkFclqYMLQE2bcaLOjVt3o69a6KrdibpXZyBGtq52At7BVMgWUQ4AxZiQHaIYADKxQRtEBlyVSwxbIFTOJW2IV9Xl1Nj3mJdemgjfyv7EGlccmqs6GPOXJyf
@@ -161,7 +161,7 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
      *
      * @var array
      */
-    const NEEDED_OBJECTS_LIST = array(
+    public const array NEEDED_OBJECTS_LIST = array(
         self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
@@ -768,10 +768,10 @@ class Translate extends Translates {}
 
 
 class ModuleHelp extends ModelModuleHelp {
-    const MODULE_TYPE = 'Application';
-    const MODULE_VERSION = '020261129';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_VERSION = '020261129';
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => "Module d'aide",
             '::MenuName' => 'Aide',

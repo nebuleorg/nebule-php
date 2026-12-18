@@ -66,20 +66,20 @@ use Nebule\Library\ModuleTranslates;
  */
 class ModuleNeblog extends Module
 {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'blog';
-    const MODULE_DEFAULT_VIEW = 'blog';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Project nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2024-2026';
-    const MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'blog';
+    public const string MODULE_DEFAULT_VIEW = 'blog';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Project nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2024-2026';
+    public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'blogs',        // 0
         'blog',         // 1
         'new_blog',     // 2
@@ -99,7 +99,7 @@ class ModuleNeblog extends Module
         'mod_page',     // 16
         'del_page',     // 17
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         Displays::DEFAULT_ICON_LO,
         Displays::DEFAULT_ICON_LSTOBJ,
         Displays::DEFAULT_ICON_ADDOBJ,
@@ -110,31 +110,31 @@ class ModuleNeblog extends Module
         Displays::DEFAULT_ICON_LX,
         Displays::DEFAULT_ICON_SYNOBJ,
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('blog');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('blog');
 
-    const RESTRICTED_TYPE = 'blog';
-    const RESTRICTED_CONTEXT = 'ad34c6d9368499b303927c616197f653e3a08d37e7803f3cd46fe163114d91d437d9.none.272';
-    const POST_CONTEXT = 'f741383d6aeb6c2b669c546ac12c789d456fefa40ba20615261878e27bd9d90a977a.none.272';
-    const PAGE_CONTEXT = '8c3626349ace2fc204d707d551a731d8f01a3068dbaaa1e42c7c4e850da36fa77c0d.none.272';
-    const COMMAND_SELECT_BLOG = 'blog';
-    const COMMAND_SELECT_ITEM = 'blog';
-    const COMMAND_SELECT_POST = 'post';
-    const COMMAND_SELECT_PAGE= 'page';
-    const COMMAND_ACTION_GET_BLOG_NID = 'actiongetblognid';
-    const COMMAND_ACTION_GET_BLOG_URL = 'actiongetblogurl';
-    const COMMAND_ACTION_SYNC_BLOG_NID = 'actionsyncblognid';
-    const COMMAND_ACTION_SYNC_BLOG = 'actionsyncblog';
-    const COMMAND_ACTION_SYNC_POST = 'actionsyncpost';
-    const COMMAND_ACTION_SYNC_PAGE = 'actionsyncpage';
-    const RID_BLOG_NODE = 'cd9fd328c6b2aadd42ace4254bd70f90d636600db6ed9079c0138bd80c4347755d98.none.272';
-    const RID_BLOG_DEFAULT = 'dd7a63bd324437ac05e82f5e278844f9a260082270f7cb18f37066f9ed83a5a06be4.none.272';
-    const RID_BLOG_POST = '29d07ad0f843ab88c024811afb74af1590d7c1877c67075c5f4f42e702142baea0fa.none.272';
-    const RID_BLOG_ANSWER = 'a3fe5534f7c9537145f5f5c7eba4a2c747cb781614f66898a4779a3ffaf6538856c7.none.272';
-    const RID_BLOG_PAGE = '0188e8440a7cb80ade4affb0449ae92b089bed48d380024a625ab54826d4a2c2ca67.none.272';
-    const RID_BLOG_CONTENT = '6178f3de25e2acad0a4dfe5b8bffabec8e5eac50898a8efcb52d2c635697f25d680a.none.272';
+    public const string RESTRICTED_TYPE = 'blog';
+    public const string RESTRICTED_CONTEXT = 'ad34c6d9368499b303927c616197f653e3a08d37e7803f3cd46fe163114d91d437d9.none.272';
+    public const string POST_CONTEXT = 'f741383d6aeb6c2b669c546ac12c789d456fefa40ba20615261878e27bd9d90a977a.none.272';
+    public const string PAGE_CONTEXT = '8c3626349ace2fc204d707d551a731d8f01a3068dbaaa1e42c7c4e850da36fa77c0d.none.272';
+    public const string COMMAND_SELECT_BLOG = 'blog';
+    public const string COMMAND_SELECT_ITEM = 'blog';
+    public const string COMMAND_SELECT_POST = 'post';
+    public const string COMMAND_SELECT_PAGE= 'page';
+    public const string COMMAND_ACTION_GET_BLOG_NID = 'actiongetblognid';
+    public const string COMMAND_ACTION_GET_BLOG_URL = 'actiongetblogurl';
+    public const string COMMAND_ACTION_SYNC_BLOG_NID = 'actionsyncblognid';
+    public const string COMMAND_ACTION_SYNC_BLOG = 'actionsyncblog';
+    public const string COMMAND_ACTION_SYNC_POST = 'actionsyncpost';
+    public const string COMMAND_ACTION_SYNC_PAGE = 'actionsyncpage';
+    public const string RID_BLOG_NODE = 'cd9fd328c6b2aadd42ace4254bd70f90d636600db6ed9079c0138bd80c4347755d98.none.272';
+    public const string RID_BLOG_DEFAULT = 'dd7a63bd324437ac05e82f5e278844f9a260082270f7cb18f37066f9ed83a5a06be4.none.272';
+    public const string RID_BLOG_POST = '29d07ad0f843ab88c024811afb74af1590d7c1877c67075c5f4f42e702142baea0fa.none.272';
+    public const string RID_BLOG_ANSWER = 'a3fe5534f7c9537145f5f5c7eba4a2c747cb781614f66898a4779a3ffaf6538856c7.none.272';
+    public const string RID_BLOG_PAGE = '0188e8440a7cb80ade4affb0449ae92b089bed48d380024a625ab54826d4a2c2ca67.none.272';
+    public const string RID_BLOG_CONTENT = '6178f3de25e2acad0a4dfe5b8bffabec8e5eac50898a8efcb52d2c635697f25d680a.none.272';
 
     protected ?\Nebule\Library\node $_instanceBlogNodeRID = null;
     protected ?\Nebule\Library\Group $_instanceCurrentBlog = null;
@@ -1418,7 +1418,7 @@ class ModuleNeblog extends Module
 
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'en-en' => [
             '::ModuleName' => 'Blogs module',
             '::MenuName' => 'Blogs',

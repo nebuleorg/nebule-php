@@ -11,31 +11,31 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 abstract class Module extends Functions implements ModuleInterface {
-    public const MODULE_TYPE = 'Model'; // Model | Application | Traduction
-    public const MODULE_NAME = 'None';
-    public const MODULE_MENU_NAME = 'None';
-    public const MODULE_COMMAND_NAME = 'none';
-    public const MODULE_DEFAULT_VIEW = 'disp';
-    public const MODULE_DESCRIPTION = 'Description';
-    public const MODULE_VERSION = '020261214';
-    public const MODULE_AUTHOR = 'Projet nebule';
-    public const MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
-    public const MODULE_LOGO = '47e168b254f2dfd0a4414a0b96f853eed3df0315aecb8c9e8e505fa5d0df0e9c.sha2.256';
-    public const MODULE_HELP = 'Help';
-    public const MODULE_INTERFACE = '3.0';
-    public const MODULE_REGISTERED_VIEWS = array('disp');
-    public const MODULE_REGISTERED_ICONS = array();
-    public const MODULE_APP_TITLE_LIST = array();
-    public const MODULE_APP_ICON_LIST = array();
-    public const MODULE_APP_DESC_LIST = array();
-    public const MODULE_APP_VIEW_LIST = array();
+    public const string MODULE_TYPE = 'Model'; // Model | Application | Traduction
+    public const string MODULE_NAME = 'None';
+    public const string MODULE_MENU_NAME = 'None';
+    public const string MODULE_COMMAND_NAME = 'none';
+    public const string MODULE_DEFAULT_VIEW = 'disp';
+    public const string MODULE_DESCRIPTION = 'Description';
+    public const string MODULE_VERSION = '020261214';
+    public const string MODULE_AUTHOR = 'Projet nebule';
+    public const string MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
+    public const string MODULE_LOGO = '47e168b254f2dfd0a4414a0b96f853eed3df0315aecb8c9e8e505fa5d0df0e9c.sha2.256';
+    public const string MODULE_HELP = 'Help';
+    public const string MODULE_INTERFACE = '3.0';
+    public const array MODULE_REGISTERED_VIEWS = array('disp');
+    public const array MODULE_REGISTERED_ICONS = array();
+    public const array MODULE_APP_TITLE_LIST = array();
+    public const array MODULE_APP_ICON_LIST = array();
+    public const array MODULE_APP_DESC_LIST = array();
+    public const array MODULE_APP_VIEW_LIST = array();
 
-    public const DEFAULT_COMMAND_ACTION_DISPLAY_MODULE = 'name';
+    public const string DEFAULT_COMMAND_ACTION_DISPLAY_MODULE = 'name';
 
-    public const RESTRICTED_TYPE = '';
-    public const RESTRICTED_CONTEXT = '';
-    public const COMMAND_SELECT_ITEM = '';
-    public const COMMAND_SYNC_ALL = 'synchro_all';
+    public const string RESTRICTED_TYPE = '';
+    public const string RESTRICTED_CONTEXT = '';
+    public const string COMMAND_SELECT_ITEM = '';
+    public const string COMMAND_SYNC_ALL = 'synchro_all';
 
     protected ?Applications $_applicationInstance = null;
     protected ?Displays $_displayInstance = null;
@@ -1331,7 +1331,7 @@ $this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metro
         return $this->_entitiesInstance->getGhostEntityInstance()->getPropertyID($rid, 'self');
     }
 
-    public const TRANSLATE_TABLE = [
+    public const array TRANSLATE_TABLE = [
             'en-en' => [
                     '::nebule:modules::ModuleName' => 'Module of modules',
                     '::nebule:modules::MenuName' => 'Modules',

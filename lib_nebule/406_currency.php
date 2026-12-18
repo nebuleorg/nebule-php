@@ -25,7 +25,7 @@ use Nebule\Library\Node;
  */
 class Currency extends Node implements nodeInterface
 {
-    const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_id',
         '_fullName',
         '_cachePropertyLink',

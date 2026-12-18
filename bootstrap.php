@@ -68,7 +68,7 @@ const BOOTSTRAP_FUNCTION_VERSION = '020261212';
 
 
 
-const PHP_VERSION_MINIMUM = '8.0.0';
+const PHP_VERSION_MINIMUM = '8.1.0';
 if (version_compare(PHP_VERSION,PHP_VERSION_MINIMUM, '<')) {
     exit('Found PHP version ' . PHP_VERSION . ', need >= ' . PHP_VERSION_MINIMUM);
 }

@@ -15,8 +15,8 @@ namespace Nebule\Library;
  * Sinon retourne un score de 1.
  */
 class SocialNotself extends SocialMySelf implements SocialInterface {
-    const TYPE='notself';
-    const LIMIT = 5;
+    public const string TYPE='notself';
+    public const int LIMIT = 5;
 
     /**
      * Gère le classement social des liens.

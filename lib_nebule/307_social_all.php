@@ -14,7 +14,7 @@ namespace Nebule\Library;
  */
 class SocialAll extends SocialMySelf implements SocialInterface
 {
-    const TYPE='all';
+    public const string TYPE='all';
 
     /**
      * Gère le classement social des liens.

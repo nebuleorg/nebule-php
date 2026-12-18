@@ -11,17 +11,17 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class App0 extends Functions {
-    public const APPLICATION_NAME = 'defolt';
-    public const APPLICATION_SURNAME = 'nebule/defolt';
-    public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261218';
-    public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
-    public const APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NAME = 'defolt';
+    public const string APPLICATION_SURNAME = 'nebule/defolt';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261218';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app0')
-    public const APPLICATION_NODE = '11111100cb0c84ec41b0d44952bfb48f2e1c890a539748b076ffa3936b001bd98bab5482.none.288';
-    public const APPLICATION_CODING = 'application/x-httpd-php';
+    public const string APPLICATION_NODE = '11111100cb0c84ec41b0d44952bfb48f2e1c890a539748b076ffa3936b001bd98bab5482.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
 
-    public const DEFAULT_FIRST_RELOAD_DELAY = 3000;
+    public const int DEFAULT_FIRST_RELOAD_DELAY = 3000;
 
     public function display(): void
     {

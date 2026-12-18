@@ -10,28 +10,28 @@ namespace Nebule\Library;
  */
 class Crypto extends Functions implements CryptoInterface
 {
-    public const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
             '_listClasses',
             '_listTypes',
             '_listInstances',
     );
 
-    public const RANDOM_PSEUDO = 1;
-    public const RANDOM_STRONG = 2;
-    public const TYPE_HASH = 1;
-    public const TYPE_SYMMETRIC = 2;
-    public const TYPE_ASYMMETRIC = 3;
+    public const int RANDOM_PSEUDO = 1;
+    public const int RANDOM_STRONG = 2;
+    public const int TYPE_HASH = 1;
+    public const int TYPE_SYMMETRIC = 2;
+    public const int TYPE_ASYMMETRIC = 3;
     // Usage d'un algorithme asymétrique. Un algo de usage 'crypt' seul ne
     // peut pas être l'algo d'une entité : une entité signe ses liens.
-    public const USAGE_SIGN = 'sign';
-    public const USAGE_CRYPT = 'crypt';
-    public const USAGE_BOTH = 'both';
+    public const string USAGE_SIGN = 'sign';
+    public const string USAGE_CRYPT = 'crypt';
+    public const string USAGE_BOTH = 'both';
 
     // Priorités statiques des libs cryptographiques : plus haute = préférée
     // quand plusieurs libs supportent le même algorithme. Pqc ne porte que
     // des algos de signature que les autres libs n'ont pas : sa priorité
     // basse lui évite surtout d'être l'instance par défaut sans besoin.
-    private const LIBRARY_PRIORITIES = array(
+    public const array LIBRARY_PRIORITIES = array(
         'sodium' => 100,
         'openssl' => 80,
         'pqc' => 50,
@@ -40,12 +40,12 @@ class Crypto extends Functions implements CryptoInterface
 
     // Libs de secours : implémentations théoriques, plus lentes, voire moins
     // sûres. Elles ne sont choisies que si aucune autre lib ne supporte l'algo.
-    private const RESCUE_LIBRARIES = array(
+    public const array RESCUE_LIBRARIES = array(
         'software',
     );
 
     // Nombre de mesures pour le départage de vitesse entre libs de même priorité.
-    private const SPEED_TEST_ITERATIONS = 10;
+    public const int SPEED_TEST_ITERATIONS = 10;
 
     private ?CryptoBackendInterface $_defaultInstance = null;
     private array $_registryAlgorithms = array();

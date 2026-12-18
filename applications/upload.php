@@ -60,17 +60,17 @@ use Nebule\Library\ModuleTranslates;
  */
 class Application extends Applications
 {
-    const APPLICATION_NAME = 'upload';
-    const APPLICATION_SURNAME = 'nebule/upload';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261129';
-    const APPLICATION_LICENCE = 'GNU GPL 2016-2026';
-    const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '6666661d0923f08d50de4d70be7dc3014e73de3325b6c7b16efd1a6f5a12f5957b68336d.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = true;
-    const USE_MODULES_TRANSLATE = true;
-    const USE_MODULES_EXTERNAL = false;
+    public const string APPLICATION_NAME = 'upload';
+    public const string APPLICATION_SURNAME = 'nebule/upload';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261129';
+    public const string APPLICATION_LICENCE = 'GNU GPL 2016-2026';
+    public const string APPLICATION_WEBSITE = 'www.nebule.org';
+    public const string APPLICATION_NODE = '6666661d0923f08d50de4d70be7dc3014e73de3325b6c7b16efd1a6f5a12f5957b68336d.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = true;
+    public const bool USE_MODULES_TRANSLATE = true;
+    public const bool USE_MODULES_EXTERNAL = false;
 }
 
 
@@ -406,7 +406,7 @@ class Action extends Actions
  */
 class Translate extends Translates
 {
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::INFO' => 'Information',
             '::OK' => 'OK',

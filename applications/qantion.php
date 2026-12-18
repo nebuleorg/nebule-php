@@ -59,18 +59,18 @@ use Nebule\Library\ModuleTranslates;
  * @link www.nebule.org
  */
 class Application extends Applications {
-    const APPLICATION_NAME = 'qantion';
-    const APPLICATION_SURNAME = 'nebule/qantion';
-    const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261212';
-    const APPLICATION_LICENCE = 'GNU GPL v3 2019-2026';
-    const APPLICATION_WEBSITE = 'www.qantion.org';
-    const APPLICATION_NODE = '20a04016698cd3c996fa69e90bbf3e804c582b8946a5d60e9880cdb24b36b5d376208939.none.288';
-    const APPLICATION_CODING = 'application/x-httpd-php';
-    const USE_MODULES = true;
-    const USE_MODULES_TRANSLATE = true;
-    const USE_MODULES_EXTERNAL = false;
-    const LIST_MODULES_INTERNAL = array(
+    public const string APPLICATION_NAME = 'qantion';
+    public const string APPLICATION_SURNAME = 'nebule/qantion';
+    public const string APPLICATION_AUTHOR = 'Projet nebule';
+    public const string APPLICATION_VERSION = '020261212';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2019-2026';
+    public const string APPLICATION_WEBSITE = 'www.qantion.org';
+    public const string APPLICATION_NODE = '20a04016698cd3c996fa69e90bbf3e804c582b8946a5d60e9880cdb24b36b5d376208939.none.288';
+    public const string APPLICATION_CODING = 'application/x-httpd-php';
+    public const bool USE_MODULES = true;
+    public const bool USE_MODULES_TRANSLATE = true;
+    public const bool USE_MODULES_EXTERNAL = false;
+    public const array LIST_MODULES_INTERNAL = array(
         'ModuleHelp',
         'ModuleQantion',
         'ModuleLang',
@@ -83,7 +83,7 @@ class Application extends Applications {
         'ModuleTranslatePLPL',
         'ModuleTranslateUAUA',
     );
-    const LIST_MODULES_EXTERNAL = array();
+    public const array LIST_MODULES_EXTERNAL = array();
 }
 
 
@@ -96,9 +96,9 @@ class Application extends Applications {
  * @link www.nebule.org
  */
 class Display extends Displays {
-    const DEFAULT_DISPLAY_MODE = 'hlp';
-    const DEFAULT_DISPLAY_VIEW = '1st';
-    const DEFAULT_APPLICATION_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAW0ElEQVR42u3dbUxb56EH8Ae/4NoGAgaHmK4BwksApbWbmJUkoBKgDKKawHWnhHED0XSrVl2PJpiKyIdpk/ohJBO12pMPQb1ainN1IVoZKd6WCBHCArRZYJE9VUBICIYmGEIwxAG7xgTuhy5ad9elITnH
+    public const string DEFAULT_DISPLAY_MODE = 'hlp';
+    public const string DEFAULT_DISPLAY_VIEW = '1st';
+    public const string DEFAULT_APPLICATION_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAW0ElEQVR42u3dbUxb56EH8Ae/4NoGAgaHmK4BwksApbWbmJUkoBKgDKKawHWnhHED0XSrVl2PJpiKyIdpk/ohJBO12pMPQb1ainN1IVoZKd6WCBHCArRZYJE9VUBICIYmGEIwxAG7xgTuhy5ad9elITnH
 Pi//n5SPSeznef7/85zjc+wwQsivCQCIkgRDAIACAAAUAACgAAAABQAAKAAAQAEAAAoAAFAAAIACAAAUAACgAAAABQAAKAAAQAEAAAoAAFAAAIACAAAUAACEkgxDwH9qtVqak5MTnZWVFZ2UlBSl0+ki4+LiImJiYlQREREqtVr9nFKpVISHh4fL5XK5TCaTSiQSqUQi
 CSOEkLW1tfW1tbWHq6urDwOBQGBlZWXF5/P5l5eXv15aWvIuLCx47927t+RyuR44nU7P8PDw4pUrVxaXl5cfYvRRABAkWq1WXlpausVoNG5OT0/Xbt26NS4+Pj5Wo9FEP8u/K5VKw6RSqUwul8uUSqXiSf+e2+1enJ2dnZ+amro3NjY2NzQ0dPf8+fMzc3NzAcwWP4QR
 fCswZ5WXl28pKir6gV6vfz4lJSVBp9Nt5sPrdrlcd8fHx6cdDsed7u7u2+fOnZvBbKIA4HuYTKb4srKyZKPRmJSenr5VpVIphfC+vF6vb2xsbGpoaMjZ2dk5YbPZZjHbKADRUygUktra2rTi4uI0vV6f8qxbeb5wu92LDodjvKur64bFYrnh9/vXsBpQAKKgVqulDQ0N
@@ -139,15 +139,15 @@ T98qlBuNvF6vb2xsbGpoaMjZ2dk5YbPZZjHbKAD4HuXl5VuKiop+oNfrn09JSUnQ6XSb+fC6XS7X3fHx
 JSVF6XS6yLi4uIiYmBhVRESESq1WP6dUKhXh4eHhcrlcLpPJpBKJRCqRSMIIIWRtbW19bW3t4erq6sNAIBBYWVlZ8fl8/uXl5a+Xlpa8CwsL3nv37i25XK4HTqfTMzw8vHjlypVFXLBDAQAAj+ErwQBQAACAAgAAFAAAoAAAAAUAACgAAEABAAAKAABQAACAAgAAFAAA
 oAAAAAUAACgAAEABAAAKAABQAACAAgCAkPo/0waFavM49GgAAAAASUVORK5CYII=
 	";
-    const DEFAULT_APPLICATION_LOGO_LINK = '?dm=hlp&dv=about';
-    const DEFAULT_LOGO_MENUS = '15eb7dcf0554d76797ffb388e4bb5b866e70a3a33e7d394a120e68899a16c690.sha2.256';
-    const DEFAULT_CSS_BACKGROUND = 'f6bc46330958c60be02d3d43613790427523c49bd4477db8ff9ca3a5f392b499.sha2.256';
+    public const string DEFAULT_APPLICATION_LOGO_LINK = '?dm=hlp&dv=about';
+    public const string DEFAULT_LOGO_MENUS = '15eb7dcf0554d76797ffb388e4bb5b866e70a3a33e7d394a120e68899a16c690.sha2.256';
+    public const string DEFAULT_CSS_BACKGROUND = 'f6bc46330958c60be02d3d43613790427523c49bd4477db8ff9ca3a5f392b499.sha2.256';
 
-    const DEFAULT_ICON_MARK = '65fb7dbaaa90465da5cb270da6d3f49614f6fcebb3af8c742e4efaa2715606f0.sha2.256';
-    const DEFAULT_ICON_UNMARK = 'ee1d761617468ade89cd7a77ac96d4956d22a9d4cbedbec048b0c0c1bd3d00d2.sha2.256';
-    const DEFAULT_ICON_UNMARKALL = 'fa40e3e73b9c11cb5169f3916b28619853023edbbf069d3bd9be76387f03a859.sha2.256';
+    public const string DEFAULT_ICON_MARK = '65fb7dbaaa90465da5cb270da6d3f49614f6fcebb3af8c742e4efaa2715606f0.sha2.256';
+    public const string DEFAULT_ICON_UNMARK = 'ee1d761617468ade89cd7a77ac96d4956d22a9d4cbedbec048b0c0c1bd3d00d2.sha2.256';
+    public const string DEFAULT_ICON_UNMARKALL = 'fa40e3e73b9c11cb5169f3916b28619853023edbbf069d3bd9be76387f03a859.sha2.256';
 
-    const APPLICATION_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAA
+    public const string APPLICATION_LICENCE_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAA
 sTAQCanBgAAAAHdElNRQfeDAYWDCX7YSGrAAABn0lEQVRIx62VPU8CQRCGn7toYWKCBRY0FNQe9CZ+dPwAt6AxkmgrJYX2JsaOVgtNTKQYfwCdYGKvUFOYGAooxJiYWHgWd5wL3C0Lc
 aqbnZ1nd2923nUwmMqRBgbSTZ7jxCbuUKZIRhvq0eBamhYAVaLGesJyfSpSNwBUihZ5zPbCtgxjAWqDNn78oTTzcfCkMwVQG7SxtwjhRJt/Zz5LyQfAUui2ws1/cs+KIe2HTbKAzyOF
 CKBK0a9b5U1OjXfjjizgkFclqYMLQE2bcaLOjVt3o69a6KrdibpXZyBGtq52At7BVMgWUQ4AxZiQHaIYADKxQRtEBlyVSwxbIFTOJW2IV9Xl1Nj3mJdemgjfyv7EGlccmqs6GPOXJyf
@@ -156,7 +156,7 @@ em+rom6wKFdFizkPY2qb/0/37a/uVxnfd5/wWNcHiC0uUMVAAAAABJRU5ErkJggg==';
 
 
 
-    const NEEDED_OBJECTS_LIST = array(
+    public const array NEEDED_OBJECTS_LIST = array(
         self::DEFAULT_CSS_BACKGROUND,
         self::DEFAULT_LOGO_MENUS,
         self::DEFAULT_ICON_ALPHA_COLOR,
@@ -738,10 +738,10 @@ class Translate extends Translates {}
 
 
 class ModuleHelp extends ModelModuleHelp {
-    const MODULE_TYPE = 'Application';
-    const MODULE_VERSION = '020261129';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_VERSION = '020261129';
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => "Module d'aide",
             '::MenuName' => 'Aide',

@@ -14,7 +14,7 @@ namespace Nebule\Library;
  */
 class ActionsApplications extends Actions implements ActionsInterface {
     // WARNING: contents of constants for actions must be uniq for all actions classes!
-    const SYNCHRONIZE = 'actsynapp';
+    public const string SYNCHRONIZE = 'actsynapp';
 
 
 

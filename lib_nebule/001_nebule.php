@@ -11,16 +11,16 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class nebule {
-    public const NEBULE_NAME = 'library';
-    public const NEBULE_SURNAME = 'nebule/library';
-    public const NEBULE_VERSION = '020261218';
-    public const NEBULE_AUTHOR = 'Project nebule';
-    public const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
-    public const NEBULE_WEBSITE = 'www.nebule.org';
-    public const NEBULE_CODING = 'application/x-httpd-php';
-    public const NEBULE_FUNCTION_VERSION = '020261212';
+    public const string NEBULE_NAME = 'library';
+    public const string NEBULE_SURNAME = 'nebule/library';
+    public const string NEBULE_VERSION = '020261218';
+    public const string NEBULE_AUTHOR = 'Project nebule';
+    public const string NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
+    public const string NEBULE_WEBSITE = 'www.nebule.org';
+    public const string NEBULE_CODING = 'application/x-httpd-php';
+    public const string NEBULE_FUNCTION_VERSION = '020261212';
 
-    public const SESSION_SAVED_VARS = array(
+    public const array SESSION_SAVED_VARS = array(
         '_authoritiesInstance',
         '_recoveryInstance',
         '_cacheInstance',

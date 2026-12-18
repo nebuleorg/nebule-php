@@ -25,15 +25,15 @@ namespace Nebule\Library;
  * @link www.nebule.org
  */
 class DisplayQuery extends DisplayInformation implements DisplayInterface {
-    public const QUERY_STRING = 'query';
-    public const QUERY_PASSWORD = 'password';
-    public const QUERY_BOOLEAN = 'boolean';
-    public const QUERY_SELECT = 'select';
-    public const QUERY_TEXT = 'text';
-    public const QUERY_TEXTAREA = 'textarea';
-    public const QUERY_FILE = 'file';
-    public const ICON_QUERY_RID = '16e9a40a7f705f9c3871d13ce78b9f016f6166c2214b293e5a38964502a5ff9a05bb.none.272';
-    public const ICON_PASSWORD_RID = 'ebde500081ce0916fb54efc3a900472be9fadee2dfcf988e3b5b721ebf00d687f655.none.272';
+    public const string QUERY_STRING = 'query';
+    public const string QUERY_PASSWORD = 'password';
+    public const string QUERY_BOOLEAN = 'boolean';
+    public const string QUERY_SELECT = 'select';
+    public const string QUERY_TEXT = 'text';
+    public const string QUERY_TEXTAREA = 'textarea';
+    public const string QUERY_FILE = 'file';
+    public const string ICON_QUERY_RID = '16e9a40a7f705f9c3871d13ce78b9f016f6166c2214b293e5a38964502a5ff9a05bb.none.272';
+    public const string ICON_PASSWORD_RID = 'ebde500081ce0916fb54efc3a900472be9fadee2dfcf988e3b5b721ebf00d687f655.none.272';
 
     protected string $_inputType = '';
     protected string $_inputValue = '';

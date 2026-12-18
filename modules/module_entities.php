@@ -22,20 +22,20 @@ use Nebule\Library\ModuleTranslates;
  * @link www.nebule.org
  */
 class ModuleEntities extends Module {
-    const MODULE_TYPE = 'Application';
-    const MODULE_NAME = '::ModuleName';
-    const MODULE_MENU_NAME = '::MenuName';
-    const MODULE_COMMAND_NAME = 'ent';
-    const MODULE_DEFAULT_VIEW = 'disp';
-    const MODULE_DESCRIPTION = '::ModuleDescription';
-    const MODULE_VERSION = '020261217';
-    const MODULE_AUTHOR = 'Project nebule';
-    const MODULE_LICENCE = 'GNU GLP v3 2013-2026';
-    const MODULE_LOGO = '94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256';
-    const MODULE_HELP = '::ModuleHelp';
-    const MODULE_INTERFACE = '3.0';
+    public const string MODULE_TYPE = 'Application';
+    public const string MODULE_NAME = '::ModuleName';
+    public const string MODULE_MENU_NAME = '::MenuName';
+    public const string MODULE_COMMAND_NAME = 'ent';
+    public const string MODULE_DEFAULT_VIEW = 'disp';
+    public const string MODULE_DESCRIPTION = '::ModuleDescription';
+    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_AUTHOR = 'Project nebule';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LOGO = '94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256';
+    public const string MODULE_HELP = '::ModuleHelp';
+    public const string MODULE_INTERFACE = '3.0';
 
-    const MODULE_REGISTERED_VIEWS = array(
+    public const array MODULE_REGISTERED_VIEWS = array(
         'list',
         'disp',
         'chng',
@@ -51,7 +51,7 @@ class ModuleEntities extends Module {
         'alst',
         'keys',
     );
-    const MODULE_REGISTERED_ICONS = array(
+    public const array MODULE_REGISTERED_ICONS = array(
         '94d672f309fcf437f0fa305337bdc89fbb01e13cff8d6668557e4afdacaea1e0.sha2.256',    // 0 : entité (personnage)
         '6d1d397afbc0d2f6866acd1a30ac88abce6a6c4c2d495179504c2dcb09d707c1.sha2.256',    // 1 : lien de chiffrement/protection
         '7e9726b5aec1b2ab45c70f882f56ea0687c27d0739022e907c50feb87dfaf37d.sha2.256',    // 2 : lien de mise à jour
@@ -65,15 +65,15 @@ class ModuleEntities extends Module {
         '94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256',    // 10 : entité (objet)
         'de62640d07ac4cb2f50169fa361e062ed3595be1e973c55eb3ef623ed5661947.sha2.256',    // 11 : verrouillage entité.
     );
-    const MODULE_APP_TITLE_LIST = array('::AppTitle1');
-    const MODULE_APP_ICON_LIST = array('94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256');
-    const MODULE_APP_DESC_LIST = array('::AppDesc1');
-    const MODULE_APP_VIEW_LIST = array('list');
+    public const array MODULE_APP_TITLE_LIST = array('::AppTitle1');
+    public const array MODULE_APP_ICON_LIST = array('94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256');
+    public const array MODULE_APP_DESC_LIST = array('::AppDesc1');
+    public const array MODULE_APP_VIEW_LIST = array('list');
 
-    const COMMAND_SYNC_KNOWN_ENTITIES = 'synknownent';
-    const COMMAND_SYNC_NEBULE_ENTITIES = 'synnebent';
-    const DEFAULT_ENTITIES_DISPLAY_NUMBER = 12;
-    const DEFAULT_ATTRIBS_DISPLAY_NUMBER = 10;
+    public const string COMMAND_SYNC_KNOWN_ENTITIES = 'synknownent';
+    public const string COMMAND_SYNC_NEBULE_ENTITIES = 'synnebent';
+    public const int DEFAULT_ENTITIES_DISPLAY_NUMBER = 12;
+    public const int DEFAULT_ATTRIBS_DISPLAY_NUMBER = 10;
 
     private string $_displayEntityEID = '';
     private ?\Nebule\Library\Entity $_displayEntityInstance = null;
@@ -2228,7 +2228,7 @@ input {
 
 
 
-    CONST TRANSLATE_TABLE = [
+    public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [
             '::ModuleName' => 'Module des entités',
             '::MenuName' => 'Entités',

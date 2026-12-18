@@ -17,9 +17,9 @@ use Nebule\Library\nebule;
  *   les bonnes classes par rapport aux protocoles utilisés dans les requêtes...
  */
 class io extends Functions implements ioInterface {
-    const DEFAULT_CLASS = 'disk';
-    const FILTER = '';
-    const LOCALISATION = '';
+    public const string DEFAULT_CLASS = 'disk';
+    public const string FILTER = '';
+    public const string LOCALISATION = '';
 
     protected ?ioInterface $_defaultInstance = null;
     private array $_listLocalisations = array();

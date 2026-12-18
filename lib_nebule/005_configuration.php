@@ -13,7 +13,7 @@ namespace Nebule\Library;
  */
 class Configuration extends Functions
 {
-    const OPTIONS_LIST = array(
+    public const array OPTIONS_LIST = array(
         'puppetmaster',
         'hostURL',
         'permitWrite',
@@ -112,7 +112,7 @@ class Configuration extends Functions
         'subordinationEntity',
     );
 
-    const OPTIONS_CATEGORIES = array(
+    public const array OPTIONS_CATEGORIES = array(
         'Global',
         'Objects',
         'Links',
@@ -128,7 +128,7 @@ class Configuration extends Functions
         'Display',
     );
 
-    const OPTIONS_CATEGORY = array(
+    public const array OPTIONS_CATEGORY = array(
         'puppetmaster' => 'Global',
         'hostURL' => 'Global',
         'permitWrite' => 'Global',
@@ -227,7 +227,7 @@ class Configuration extends Functions
         'subordinationEntity' => 'Global',
     );
 
-    const OPTIONS_TYPE = array(
+    public const array OPTIONS_TYPE = array(
         'puppetmaster' => 'string',
         'hostURL' => 'string',
         'permitWrite' => 'boolean',
@@ -326,7 +326,7 @@ class Configuration extends Functions
         'subordinationEntity' => 'string',
     );
 
-    const OPTIONS_WRITABLE = array(
+    public const array OPTIONS_WRITABLE = array(
         'puppetmaster' => false,
         'hostURL' => true,
         'permitWrite' => false,
@@ -425,7 +425,7 @@ class Configuration extends Functions
         'subordinationEntity' => false,
     );
 
-    const OPTIONS_DEFAULT_VALUE = array(
+    public const array OPTIONS_DEFAULT_VALUE = array(
         'puppetmaster' => 'f1091995974eafb5a4668d348eec0b3c34c84754d04aed48e8577fc34f29b0f4.sha2.256',
         'hostURL' => 'localhost',
         'permitWrite' => 'true',
@@ -524,7 +524,7 @@ class Configuration extends Functions
         'subordinationEntity' => '',
     );
 
-    const OPTIONS_CRITICALITY = array(
+    public const array OPTIONS_CRITICALITY = array(
         'puppetmaster' => 'critical',
         'hostURL' => 'useful',
         'permitWrite' => 'useful',
@@ -623,7 +623,7 @@ class Configuration extends Functions
         'subordinationEntity' => 'critical',
     );
 
-    const OPTIONS_DESCRIPTION = array(
+    public const array OPTIONS_DESCRIPTION = array(
         'puppetmaster' => 'The master of all. the authority of all globals authorities.',
         'hostURL' => "The URL, domain name, of this server. This is use by others servers and others entities to find this server and it's local entities.",
         'permitWrite' => 'The big switch to write protect all the instance on this server. This switch is not an object but is on the options file.',
@@ -1333,7 +1333,7 @@ class Configuration extends Functions
         return $this->_configurationInstance->checkBooleanOptions(self::GROUP_ACTIONS_PERMIT[$name]);
     }
 
-    const GROUP_ACTIONS_PERMIT = array(
+    public const array GROUP_ACTIONS_PERMIT = array(
         'GroupCreateObject' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject'],
         'GroupCreateLink' => ['unlocked','permitWrite','permitCreateLink'],
         'GroupDeleteObject' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject'],
