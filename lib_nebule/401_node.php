@@ -3606,17 +3606,41 @@ abstract class HelpNode {
     static public function echoDocumentationCore(): void {
         ?>
 
-        <?php Displays::docDispTitle(1, 'o', 'Objet'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <?php Displays::docDispTitle(1, 'o', 'Objets'); ?>
+        <p>L’objet est le contenant de toutes les informations manipulables sous forme numérique : texte, fichier,
+            image, message, clé publique, code d’application… Tous les contenus, sans distinction de nature ni
+            d’usage, sont des objets, et rien n’est manipulable sous nebule qui ne soit un objet ou un lien entre
+            objets (cf <a href="#f">F</a>).</p>
+        <p>Un objet ne porte en lui-même aucune méta-donnée : ni nom, ni type, ni propriétaire, ni date. Seul son
+            contenu le définit, et son identifiant est l’empreinte cryptographique de ce contenu (cf
+            <a href="#co">CO</a>). Tout ce qui qualifie un objet — son nom, son type, ses propriétés, ses
+            relations — est porté par des liens signés par des entités (cf <a href="#cl">CL</a>). L’objet est
+            ainsi neutre et immuable : la moindre modification de son contenu, même d’un seul bit, en fait un
+            autre objet.</p>
+        <p>De cette matière première dérivent des formes particulières, qui structurent cette partie : les
+            objets virtuels et les objets référencés (OO), les références qui nomment les choses (OR), les
+            groupes qui rassemblent (OG), les entités qui signent et engagent leur clé (OE), les localisations
+            (OL), les conversations (OC) et la monnaie (OM). À chaque fois, c’est la même mécanique d’objets et
+            de liens, mise en forme pour un usage.</p>
 
-        <p>L'objet est le contenant de toutes les informations.</p>
-
-        <?php Displays::docDispTitle(2, 'oo', 'Object'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L’objet est un agglomérat de données numériques.</p>
-        <p>Un objet numérique est identifié par une empreinte ou condensat (hash) numérique de type cryptographique.
-            Cette empreinte est à même d'empêcher la modification du contenu d'un objet, intentionnellement ou non (cf.
-            <a href="#co">CO</a>).</p>
+        <?php Displays::docDispTitle(2, 'oo', 'Objet'); ?>
+        <p>L’objet est un agglomérat de données numériques : une suite d’octets de taille quelconque, sans
+            structure imposée. Le contenu peut être lisible, chiffré, compressé, exécutable — la bibliothèque ne
+            fait aucune hypothèse sur son format, elle ne fait que le stocker, le vérifier et le relier.</p>
+        <p>Un objet numérique est identifié par une empreinte ou condensat (hash) numérique de type
+            cryptographique. Cette empreinte, au format d’un NID <code>empreinte.algorithme.taille</code>, est à
+            même d’empêcher la modification du contenu d’un objet, intentionnellement ou non (cf
+            <a href="#co">CO</a>). L’identification est portée par le contenu : deux instances qui détiennent le
+            même contenu détiennent le même objet, sans doublon possible ni négociation nécessaire ; et un
+            contenu modifié, même d’un bit, devient un autre objet, avec un autre NID. Un objet ne se modifie
+            donc pas, il se remplace.</p>
+        <p>L’objet est le sommet de l’hypergraphe : tous les sens qui lui sont donnés — nom, type, description,
+            appartenance, usage — viennent des liens qui le relient aux autres objets, jamais de lui-même. Il
+            existe néanmoins des objets sans contenu, dits virtuels, utilisés comme ancrages (cf
+            <a href="#ooa">OOA</a>) ; le nommage à l’affichage est décrit en <a href="#oon">OON</a>, la création
+            en <a href="#ooc">OOC</a>, le stockage en <a href="#oos">OOS</a> et la vérification en
+            <a href="#oov">OOV</a>. La confidentialité d’un contenu relève de sa protection par chiffrement,
+            qui en change l’identifiant, et non du nommage (cf <a href="#oop">OOP</a>).</p>
         <?php Displays::docDispTitle(3, 'ooa', 'Objet virtuel'); ?>
         <p>Un objet virtuel est un objet numérique qui ne contient pas de contenu, et donc pour lequel on ne peut pas
             associer de contenu. La forme la plus simple de l'objet virtuel est une empreinte aléatoire avec un
@@ -3659,47 +3683,116 @@ abstract class HelpNode {
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(3, 'ool', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un objet ne porte en lui-même aucun de ses qualificatifs : tout ce qui le décrit est porté par des liens,
+            dans lesquels son ID apparaît à une position ou à une autre. La structure des liens est décrite en
+            <a href="#ls">LS</a> ; cette section décrit les liens qui concernent un objet.</p>
+        <p>La forme générique est le lien de propriété, un lien d’action <code>l</code> portant l’objet en
+            premier champ :</p>
+        <ul>
+            <li>action : <code>l</code> ;</li>
+            <li>nid1 : ID de l’objet décrit ;</li>
+            <li>nid2 : ID de la valeur, qui est elle-même un objet nébulisé (souvent un texte) ;</li>
+            <li>nid3 : ID de l’objet réservé qui nomme la propriété ;</li>
+            <li>nid4 : contexte optionnel, typiquement l’ID d’un groupe.</li>
+        </ul>
+        <p>Les propriétés usuelles d’un objet, avec l’objet réservé qui les nomme :</p>
+        <ul>
+            <li><code>nebule/objet/type</code> : le type de l’objet, généralement son type MIME
+                (cf <a href="#ooc">OOC</a>) ;</li>
+            <li><code>nebule/objet/nom</code>, <code>nebule/objet/prenom</code>,
+                <code>nebule/objet/surnom</code>, <code>nebule/objet/prefix</code>,
+                <code>nebule/objet/suffix</code> : le nommage (cf <a href="#oon">OON</a>) ;</li>
+            <li><code>nebule/objet/description</code> : une description de l’objet ;</li>
+            <li><code>nebule/objet/taille</code> : la taille du contenu ;</li>
+            <li><code>nebule/objet/hash</code> : la fonction de prise d’empreinte (cf <a href="#ooc">OOC</a>) ;</li>
+            <li><code>nebule/objet/date</code> et ses déclinaisons <code>annee</code>, <code>mois</code>,
+                <code>jour</code>, <code>heure</code>, <code>minute</code>, <code>seconde</code>,
+                <code>zone</code> : la datation ;</li>
+            <li><code>nebule/objet/localisation</code> : l’adresse d’une autre instance susceptible de détenir
+                l’objet (cf <a href="#oot">OOT</a>).</li>
+        </ul>
+        <p>Un objet peut aussi apparaître à toute autre position d’un lien : en nid2 comme valeur, en nid3
+            comme objet réservé nommant une propriété, en nid4 comme contexte. Sont donc « liens d’un objet »,
+            au sens large, tous les liens dont l’un des champs porte son ID. Les marques de danger,
+            d’avertissement et les partages de protection sont portés par des liens dédiés (cf
+            <a href="#oop">OOP</a>) ; la dissimulation est, elle, un mécanisme des liens, global à tous les
+            liens (cf <a href="#lsd">LSD</a>).</p>
+        <p>Le signataire du lien est par défaut l’entité fantôme, sauf si une entité déverrouillée signe
+            l’écriture. La même propriété peut être posée plusieurs fois, par des signataires différents : la
+            valeur retenue à la lecture dépend alors du filtre social (cf <a href="#cs">CS</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ooc', 'Création'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L’objet est identifié par un ID égal à la valeur de son empreinte.</p>
-        <p>L’indication de la fonction de prise d’empreinte (hashage) est impératif. Elle est défini par le lien :</p>
+        <p>La création d’un objet commence par sa nébulisation : le contenu reçoit un ID égal à l’empreinte de
+            ce contenu, calculée avec la fonction de prise d’empreinte de l’option <code>cryptoHashAlgorithm</code>
+            (cf <a href="#co">CO</a>). La création locale demande les options <code>permitWrite</code>,
+            <code>permitWriteObject</code> et <code>permitCreateObject</code> ; le contenu est ensuite écrit dans
+            le stockage local (cf <a href="#oos">OOS</a>). Un contenu déjà présent n’est pas réécrit : créer un
+            objet déjà connu ne fait que le retrouver.</p>
+        <p>L’indication de la fonction de prise d’empreinte (hashage) est impérative. Elle est définie par le
+            lien, en plus des champs communs à tout lien (cf <a href="#ls">LS</a>) :</p>
         <ul>
-            <li>Signature du lien</li>
-            <li>Identifiant du signataire</li>
-            <li>Horodatage</li>
-            <li>action : <code>l</code></li>
-            <li>nid1 : ID de l’objet</li>
-            <li>nid2 : hash du nom de l’algorithme de prise d’empreinte</li>
-            <li>nid3 : hash(‘nebule/objet/hash’)</li>
+            <li>action : <code>l</code> ;</li>
+            <li>nid1 : ID de l’objet ;</li>
+            <li>nid2 : hash du nom de l’algorithme de prise d’empreinte ;</li>
+            <li>nid3 : hash(<code>nebule/objet/hash</code>).</li>
         </ul>
-        <p>Le lien de définition du type est optionnel. Le type est généralement le type mime reconnu de l’objet.</p>
+        <p>Le lien de définition du type est optionnel. Le type est généralement le type MIME reconnu de
+            l’objet :</p>
         <ul>
-            <li>Signature du lien</li>
-            <li>Identifiant du signataire</li>
-            <li>Horodatage</li>
-            <li>action : <code>l</code></li>
-            <li>nid1 : ID de l'objet</li>
-            <li>nid2 : hash(type de l'objet)</li>
-            <li>nid3 : hash(‘nebule/objet/type’)</li>
+            <li>action : <code>l</code> ;</li>
+            <li>nid1 : ID de l’objet ;</li>
+            <li>nid2 : hash du type de l’objet ;</li>
+            <li>nid3 : hash(<code>nebule/objet/type</code>).</li>
         </ul>
-        <p>A faire objets virtuels...</p>
+        <p>À la création par téléversement, le nom est aussi posé (cf <a href="#oon">OON</a>) ; les actions
+            <code>action_object_upload_file</code> et <code>action_object_upload_text</code> posent le type et
+            le nom dès la nébulisation (cf <a href="#ooia">OOIA</a>).</p>
+        <p>Les objets virtuels, sans contenu, ne passent pas par la nébulisation : leur ID est généré
+            aléatoirement avec l’algorithme <code>none</code> (cf <a href="#ooa">OOA</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oos', 'Stockage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Tous les contenus des objets sont stockés dans un même emplacement où sont visibles comme étant dans un même
-            emplacement. Cet emplacement ne contient pas les liens (CF <a href="#ls">LS</a>).</p>
-        <p>A faire...</p>
+        <p>Tous les contenus des objets sont stockés dans un même emplacement où sont visibles comme étant dans
+            un même emplacement. Cet emplacement ne contient pas les liens (cf <a href="#ls">LS</a>).</p>
+        <p>Le contenu est stocké tel quel, sans en-tête ni encapsulation : ce qui est lu est exactement ce qui
+            a été écrit, et il n’y a aucune méta-donnée de stockage — le nom de fichier porte à lui seul
+            l’identité de l’objet. L’écriture demande les options <code>permitWrite</code> et
+            <code>permitWriteObject</code>, et un stockage en mode lecture-écriture ; si l’écriture échoue, le
+            stockage passe en lecture seule. Un objet déjà présent n’est pas réécrit : deux contenus identiques
+            ne sont jamais stockés deux fois.</p>
+        <p>La lecture d’un contenu est plafonnée par l’option <code>ioReadMaxData</code> ; un contenu tronqué
+            n’est pas vérifié (cf <a href="#oov">OOV</a>). Un objet protégé a son contenu stocké chiffré
+            (cf <a href="#oop">OOP</a>). Un objet virtuel n’a pas de contenu, donc pas de stockage
+            (cf <a href="#ooa">OOA</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oosa', 'Arborescence'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Sur un système de fichiers, tous les contenus des objets sont stockés dans des fichiers contenus dans le
-            dossier <code>o/</code> (<code>o</code> comme objet).</p>
-        <p>A faire...</p>
+        <p>Sur un système de fichiers, tous les contenus des objets sont stockés dans des fichiers contenus dans
+            le dossier <code>o/</code> (<code>o</code> comme objet). Chaque fichier porte le NID complet de
+            l’objet comme nom, au format <code>empreinte.algorithme.taille</code>, et contient son contenu brut.
+            Il n’y a pas de sous-arborescence : les fichiers sont à plat, le dossier <code>o/</code> ne
+            contient que des fichiers.</p>
+        <p>Le dossier de stockage des objets est paramétrable par l’option <code>ioStorage</code>, avec la
+            valeur <code>o</code> par défaut. Les liens sont stockés à part, dans le dossier <code>l/</code>
+            (cf <a href="#ls">LS</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oot', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le transfert d’un objet d’une instance vers une autre est une synchronisation : l’objet est lu sur
+            une instance distante qui le publie, puis écrit localement. Il n’y a pas d’écriture à distance —
+            une instance ne pousse pas ses objets, elle les expose et les autres viennent les lire.</p>
+        <p>Un objet est localisable par le lien de propriété <code>nebule/objet/localisation</code>, dont la
+            valeur est l’adresse d’une instance détenant l’objet. La synchronisation parcourt les localisations
+            de l’objet, lit le contenu sur chaque adresse, puis l’écrit dans le stockage local. Elle demande
+            l’option <code>permitSynchronizeObject</code> pour la lecture distante, et les options
+            <code>permitWrite</code> et <code>permitWriteObject</code> pour l’écriture locale. Un objet déjà
+            présent localement n’est pas retransféré.</p>
+        <p>Le contenu transféré doit être vérifié à sa réception : l’empreinte en est recalculée et comparée au
+            NID, et un contenu qui ne correspond pas est supprimé (cf <a href="#oov">OOV</a> et
+            <a href="#co">CO</a>). C’est le contrôle du transfert : il n’est pas nécessaire de faire confiance à
+            l’instance source, ni même au canal de transport.</p>
+        <p>A faire : aujourd’hui, la vérification n’est faite qu’à la première lecture du contenu
+            (cf <a href="#oov">OOV</a>), pas à la réception.</p>
+        <p>La synchronisation est déclenchée par l’action <code>action_object_synchro</code> (cf
+            <a href="#ooia">OOIA</a>). La synchronisation des liens suit le même principe, séparément
+            (cf <a href="#ls">LS</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oor', 'Réservation'); ?>
         <p>Les différents objets réservés pour les besoins de la bibliothèque nebule :</p>
@@ -3808,45 +3901,137 @@ abstract class HelpNode {
             indispensable lorsque l'espace viendra à manquer (CF <a href="#cn">CN</a>).</p>
 
         <?php Displays::docDispTitle(2, 'or', 'Référence'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un objet de référence est un objet virtuel (cf <a href="#ooa">OOA</a>) : un identifiant aléatoire de
+            forme <code>{empreinte}.none.272</code> ou <code>{empreinte}.none.288</code>, sans contenu, choisi
+            une fois pour toutes et gravé dans le code. Il sert d’ancrage : des liens lui attachent les objets
+            réels à utiliser, et celui qui cherche l’objet parcourt les liens de la référence pour le
+            trouver.</p>
+        <p>L’intérêt est le découplage : le rôle est stable, l’objet est changeant. Quand l’icône d’un rôle
+            change, quand une autorité est remplacée, quand un objet publie une nouvelle version, il suffit de
+            poser un nouveau lien sur la référence — ni le code, ni les lecteurs ne changent. La résolution se
+            fait par les méthodes <code>getReferencedOrSelfNID()</code> et
+            <code>getReferencedObjectInstance()</code> de la classe <code>Node</code>, avec filtrage social
+            (cf <a href="#cs">CS</a>) ; à défaut d’objet référencé, la référence se résout en elle-même.</p>
+        <p>Trois usages concrets :</p>
+        <ul>
+            <li>les icônes de l’interface : <code>l > {RID de l’icône} > objet icône >
+                nebule/objet/image/reference</code> ;</li>
+            <li>les autorités : <code>l > {RID de l’autorité} > {ID de l’entité} > {RID de
+                l’autorité}</code>, à défaut le puppetmaster (cf <a href="#ca">CA</a>) ;</li>
+            <li>les applications : chaque application possède son <code>APPLICATION_NODE</code>, référence
+                unique de ses objets (cf <a href="#oa">OA</a>).</li>
+        </ul>
+        <p>À ne pas confondre avec les objets réservés : les textes courts canoniques, comme
+            <code>nebule/objet/nom</code>, qui nomment les propriétés dans les liens (cf
+            <a href="#ool">OOL</a>) et sont recensés en <a href="#oor">OOR</a>. Un objet de référence, lui,
+            n’a pas de contenu : son nom est son usage.</p>
 
         <?php Displays::docDispTitle(3, 'orn', 'Nommage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un objet de référence n’a pas de contenu : il ne peut pas être nommé par ce qu’il contient. Son
+            nom, c’est son usage, et ce nom vit dans le code : les références de la bibliothèque sont déclarées
+            comme des constantes, nommées par leur rôle :</p>
+        <ul>
+            <li><code>RID_SECURITY_AUTHORITY</code>, <code>RID_CODE_AUTHORITY</code>,
+                <code>RID_TIME_AUTHORITY</code>, <code>RID_DIRECTORY_AUTHORITY</code> : les autorités ;</li>
+            <li><code>RID_OWNER</code>, <code>RID_WRITER</code>, <code>RID_FOLLOWER</code> : les rôles de
+                groupe ;</li>
+            <li><code>RID_INTERFACE_APPLICATIONS</code>, <code>RID_INTERFACE_APPLICATIONS_DIRECT</code> et
+                <code>RID_INTERFACE_APPLICATIONS_ACTIVE</code> : les interfaces applicatives ;</li>
+            <li><code>APPLICATION_NODE</code> et <code>REF_IMG</code> : les applications et les
+                icônes.</li>
+        </ul>
+        <p>À l’affichage, une référence est montrée par son ID ; si elle est résolue vers un objet réel, c’est
+            cet objet qui est affiché, avec son nom à lui (cf <a href="#oon">OON</a>).</p>
 
         <?php Displays::docDispTitle(3, 'orp', 'Protection'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un objet de référence n’a pas de contenu à protéger : c’est l’objet réel qu’il désigne qui se
+            protège, comme tout objet (cf <a href="#oop">OOP</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ord', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un objet de référence n’a pas de contenu à dissimuler. La dissimulation est un mécanisme porté par
+            les liens, global à tous les liens (cf <a href="#lsd">LSD</a>).</p>
 
         <?php Displays::docDispTitle(3, 'orl', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le lien de référence est un lien de propriété <code>l</code> portant la référence en premier
+            champ :</p>
+        <ul>
+            <li>action : <code>l</code> ;</li>
+            <li>nid1 : ID de la référence ;</li>
+            <li>nid2 : ID de l’objet réel à utiliser ;</li>
+            <li>nid3 : ID de l’objet réservé qui nomme la propriété de référence.</li>
+        </ul>
+        <p>La lecture filtre <code>l > {RID} > * > {propriété}</code> et retient l’objet du nid2, après
+            filtrage social (cf <a href="#cs">CS</a>). La classe <code>Node</code> fournit les méthodes
+            <code>getReferencedLinks()</code>, <code>getReferencedNID()</code>,
+            <code>getReferencedOrSelfNID()</code> et <code>getReferencedObjectInstance()</code>, ainsi que
+            <code>getIsReferencedBy()</code> et <code>getIsReferenceTo()</code> pour tester les deux
+            sens.</p>
+        <p>Deux usages à retenir :</p>
+        <ul>
+            <li>les icônes : la propriété est <code>nebule/objet/image/reference</code> ; le lien est posé au
+                démarrage par <code>References::createLinkReferences()</code> et lu par l’affichage pour
+                dessiner l’interface ;</li>
+            <li>les autorités : la propriété est le RID lui-même, le lien étant alors
+                <code>l > {RID} > {ID entité} > {RID}</code> ; la classe <code>Authorities</code> retient
+                toutes les entités désignées (cf <a href="#ca">CA</a>).</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'orc', 'Création'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Liste des liens à générer lors de la création d'une référence.</p>
-        <p>A faire...</p>
+        <p>Une référence ne se crée pas comme un objet : elle se déclare. Son identifiant est tiré au hasard
+            une fois pour toutes, dans la forme virtuelle (cf <a href="#ooa">OOA</a>), puis gravé dans le code
+            comme constante — c’est le seul endroit où elle existe vraiment. Les identifiants des applications
+            et des icônes suivent un schéma de génération documenté en commentaire au-dessus de chaque
+            constante, comme le marqueur de famille <code>111111</code> des applications de la
+            bibliothèque.</p>
+        <p>Ce qui se crée à l’usage, ce sont les liens de référence :</p>
+        <ul>
+            <li>poser un objet réel sur une référence : <code>l > {RID} > objet > {propriété}</code>, signé
+                par une entité — l’entité fantôme pour les icônes de l’interface, une autorité pour les
+                autorités ;</li>
+            <li>remplacer l’objet réel : poser un nouveau lien sur la même référence ; le filtrage social
+                décide lequel l’emporte (cf <a href="#cs">CS</a>).</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'ors', 'Stockage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
+        <p>Un objet de référence est virtuel : il n’a pas de contenu, donc rien à stocker (cf
+            <a href="#ooa">OOA</a>). Seuls ses liens de référence se stockent, comme tous les liens (cf
+            <a href="#ls">LS</a>) ; les objets réels qu’ils désignent se stockent comme tous les objets (cf
+            <a href="#oos">OOS</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ort', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une référence n’a pas de contenu : il n’y a rien à transférer. Ce qui se synchronise, ce sont les
+            liens de référence, qui suivent le mécanisme des liens (cf <a href="#ls">LS</a> et
+            <a href="#bt">BT</a>), et les objets réels qu’ils désignent, qui suivent celui des objets (cf
+            <a href="#oot">OOT</a>).</p>
 
         <?php Displays::docDispTitle(3, 'orr', 'Réservation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La bibliothèque réserve deux familles d’objets pour ses besoins propres, et les applications ne
+            doivent pas les employer avec un autre sens :</p>
+        <ul>
+            <li>les objets de référence, à identifiant aléatoire, définis dans
+                <code>002_references.php</code> : autorités (<code>RID_SECURITY_AUTHORITY</code>,
+                <code>RID_CODE_AUTHORITY</code>, <code>RID_TIME_AUTHORITY</code>,
+                <code>RID_DIRECTORY_AUTHORITY</code>), rôles de groupe (<code>RID_OWNER</code>,
+                <code>RID_WRITER</code>, <code>RID_FOLLOWER</code>), interfaces et applications
+                (<code>RID_INTERFACE_APPLICATIONS</code>, <code>APPLICATION_NODE</code>), icônes
+                (<code>REF_IMG</code>) ;</li>
+            <li>les objets réservés textuels, dont le contenu nomme une propriété ou un type ; leur liste est
+                maintenue dans <code>References::NODE_REFERENCES</code> et affichée en
+                <a href="#oor">OOR</a>.</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'ori', 'Implémentation'); ?>
         <?php Displays::docDispTitle(4, 'orio', 'Implémentation des Options'); ?>
-        <p>Les références sont des objets comme les autres : aucune option ne leur est spécifique. Les options qui ont
-            une influence sur leur création et sur l’écriture de leurs liens sont celles des objets (cf
-            <a href="#ooio">OOIO</a>).</p>
+        <p>Ni les objets de référence ni les objets réservés n’ont d’option qui leur soit spécifique. Les
+            options qui ont une influence sur la création des objets réservés et sur l’écriture de leurs liens
+            sont celles des objets (cf <a href="#ooio">OOIO</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oria', 'Implémentation des Actions'); ?>
-        <p>Les références sont des objets comme les autres : les actions sur les objets s’y appliquent (cf
-            <a href="#ooia">OOIA</a>). Pour la création et le changement des références des applications, le module de
-            gestion (<code>module_manage.php</code>) utilise les chaînes :</p>
+        <p>Les objets réservés sont des objets comme les autres : les actions sur les objets s’y appliquent
+            (cf <a href="#ooia">OOIA</a>). Pour la création et le changement des objets réservés des
+            applications, le module de gestion (<code>module_manage.php</code>) utilise les chaînes :</p>
         <ul>
             <li><code>actaddnam</code> : porte le nom de la référence à créer ;</li>
             <li><code>actaddrid</code> : porte l’ID de l’objet de référence à créer ;</li>
