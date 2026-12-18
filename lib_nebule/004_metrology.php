@@ -338,7 +338,7 @@ abstract class HelpMetrology {
                                 <li><a href="#mjcb">MJCB / Codes bootstrap</a></li>
                                 <li><a href="#mjcc">MJCC / Codes communs</a></li>
                                 <li><a href="#mjct">MJCT / Codes tokenize</a></li>
-                                <li><a href="#mjcl">MJCL / Codes librairie</a></li>
+                                <li><a href="#mjcl">MJCL / Codes bibliothèque</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -448,7 +448,7 @@ abstract class HelpMetrology {
             <li><code>1111c0de</code> : Function. Code générique de traçage des appels des fonctions.</li>
         </ul>
         <?php Displays::docDispTitle(4, 'mjcb', 'Codes bootstrap'); ?>
-        <p>Codes spécifiques au bootstrap.php (librairie procédurale) :</p>
+        <p>Codes spécifiques au bootstrap.php (bibliothèque procédurale) :</p>
         <ul>
             <li><code>df175c8c</code> : Info. 1: on error.</li>
             <li><code>a844ce2c</code> : Info. 2: bootstrap.</li>
@@ -507,8 +507,8 @@ abstract class HelpMetrology {
             <li><code>d767b2ca</code> : Debug. Option permitActionWithoutToken=true token always valid.</li>
         </ul>
 
-        <?php Displays::docDispTitle(4, 'mjcl', 'Codes librairie'); ?>
-        <p>Liste non exhaustive de codes de journalisation (librairie orientée objet) :</p>
+        <?php Displays::docDispTitle(4, 'mjcl', 'Codes bibliothèque'); ?>
+        <p>Liste non exhaustive de codes de journalisation (bibliothèque orientée objet) :</p>
         <ul>
             <li><code>0074f2c6</code> : .</li>
             <li><code>00c8aa17</code> : .</li>

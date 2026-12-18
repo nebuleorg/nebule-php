@@ -1224,10 +1224,41 @@ abstract class HelpEntity {
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'oet', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une entité se compose de sa clé publique et de ses liens : son transfert est celui des objets et
+            des liens. La clé publique est un objet comme un autre (cf <a href="#oot">OOT</a>), et les liens
+            de l’entité suivent le mécanisme des liens (cf <a href="#ls">LS</a> et <a href="#bt">BT</a>) ;
+            l’empreinte de la clé publique suffit à reconnaître l’entité au bout du transfert.</p>
+        <p>La clé privée, elle, n’est jamais transférée : elle reste portée par son détenteur, qui la
+            présente localement à l’instance pour déverrouiller l’entité. Une instance qui découvre une
+            entité ne reçoit que sa partie publique.</p>
+        <p>A faire : les actions dédiées à la synchronisation d’entité, <code>action_entity_synchro</code>
+            et <code>action_entity_synchro_new</code> (<code>754_actions_entities.php</code>), sont
+            désactivées en attente de refactoring — le transfert passe aujourd’hui par la synchronisation
+            générique des objets et des liens.</p>
 
         <?php Displays::docDispTitle(3, 'oer', 'Réservation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les objets réservés spécifiquement pour les entités :</p>
+        <ul>
+            <li><code>nebule/objet/entite</code> : le type d’entité ;</li>
+            <li><code>nebule/objet/entite/type</code> : la propriété de type (humain ou robot) ;</li>
+            <li><code>nebule/objet/entite/algorithme</code> : la propriété d’algorithme cryptographique
+                de la clé ;</li>
+            <li><code>nebule/objet/entite/localisation</code> : l’adresse d’une instance où joindre
+                l’entité — à fusionner avec <code>nebule/objet/localisation</code> ;</li>
+            <li><code>nebule/objet/entite/suivi</code> et ses déclinaisons (<code>seconde</code>,
+                <code>minute</code>, <code>heure</code>, <code>jour</code>, <code>semaine</code>,
+                <code>mois</code>, <code>annee</code>) : les périodes de suivi ;</li>
+            <li><code>nebule/objet/entite/maitre</code> et ses déclinaisons (<code>securite</code>,
+                <code>code</code>, <code>annuaire</code>, <code>temps</code>) : les entités maîtresses
+                (cf <a href="#oem">OEM</a>) ;</li>
+            <li><code>nebule/objet/entite/autorite/locale</code> : les autorités locales secondaires ;</li>
+            <li><code>nebule/objet/entite/recouvrement</code> : les entités de recouvrement ;</li>
+            <li><code>nebule/objet/entite/prive</code> : la propriété de lien de clé privée ;</li>
+            <li><code>application/x-pem-file</code> : le type MIME de l’objet clé.</li>
+        </ul>
+        <p>Ne sont pas des objets réservés, mais participent à la reconnaissance des entités : l’entête
+            <code>-----BEGIN PUBLIC KEY-----</code> qui débute les clés publiques, et le fichier local
+            <code>e</code> à la racine de l’instance, qui porte l’ID de l’entité locale du serveur.</p>
 
         <?php Displays::docDispTitle(3, 'oei', 'Implémentation'); ?>
 

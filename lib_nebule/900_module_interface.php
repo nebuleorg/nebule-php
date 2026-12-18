@@ -72,7 +72,23 @@ abstract class HelpModules {
             <b>USE_MODULES_TRANSLATE = true</b> en plus de la <b>USE_MODULES = true</b>. Ces modules n'exécutent aucune
             fonctionnalité et exposent uniquement un tableau avec des traductions. Les options <i>permitApplicationModules</i>
             et <i>permitApplicationModulesTranslate</i> doivent être à true.</p>
-        <p>A faire...</p>
+        <p>Chaque module déclare ses constantes :</p>
+        <ul>
+            <li><code>MODULE_TYPE</code> : le type, <code>Model</code>, <code>Application</code> ou
+                <code>Traduction</code> ;</li>
+            <li><code>MODULE_NAME</code>, <code>MODULE_MENU_NAME</code> et <code>MODULE_DESCRIPTION</code> :
+                le nom, le nom au menu et la description ;</li>
+            <li><code>MODULE_COMMAND_NAME</code>, <code>MODULE_DEFAULT_VIEW</code> et
+                <code>MODULE_REGISTERED_VIEWS</code> : la commande qui sélectionne le module, la vue par
+                défaut et les vues enregistrées ;</li>
+            <li><code>MODULE_AUTHOR</code>, <code>MODULE_VERSION</code>, <code>MODULE_LICENCE</code>,
+                <code>MODULE_LOGO</code> et <code>MODULE_HELP</code> : l'auteur, la version, la licence, le
+                logo et l'aide.</li>
+        </ul>
+        <p>Le module courant est sélectionné par le mode d'affichage : quand la commande de mode d'affichage
+            vaut <code>MODULE_COMMAND_NAME</code>, c'est ce module qui est rendu. Le chargement et
+            l'instanciation des modules sont gérés par la classe <i>ApplicationModules</i>, instanciée par
+            chaque application.</p>
 
         <?php Displays::docDispTitle(4, 'oamn', 'Nommage'); ?>
         <p>Un module applicatif est une classe enfant de la classe <i>Module</i> qui implémente l'interface
@@ -83,29 +99,65 @@ abstract class HelpModules {
             <i>ModuleTranslateInterface</i>. Son nom de classe doit commencer par <b>ModuleTranslate</b>.</p>
 
         <?php Displays::docDispTitle(4, 'oamp', 'Protection'); ?>
-        <p>A faire...</p>
+        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un module externe est du code inclus et exécuté : sa protection repose sur le contrôle des liens
+            qui le désignent et sur le type de son objet de code, <code>application/x-httpd-php</code>, le
+            tout signé d'une autorité locale (cf <a href="#oail">OAIL</a>). Les options
+            <i>permitApplicationModules</i>, <i>permitApplicationModulesExternal</i> et
+            <i>permitApplicationModulesTranslate</i> contrôlent globalement l'usage des modules, au-dessus
+            des choix des applications.</p>
+        <p>A faire : le lien d'activation d'un module externe n'est pas vérifié au chargement, et le
+            contenu de l'objet de code n'est pas vérifié avant inclusion.</p>
 
         <?php Displays::docDispTitle(4, 'oamd', 'Dissimulation'); ?>
-        <p>A faire...</p>
+        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un module n'a pas de contenu à dissimuler. La dissimulation est un mécanisme porté par les liens,
+            global à tous les liens (cf <a href="#lsd">LSD</a>). Pour un module externe, elle porte sur les
+            liens de son objet de référence : dissimulés, le module n'est plus trouvé par l'application.</p>
 
         <?php Displays::docDispTitle(4, 'oaml', 'Liens'); ?>
-        <p>A faire...</p>
+        <p>Un module interne n'a pas de liens : il est déclaré dans la constante
+            <code>LIST_MODULES_INTERNAL</code> de l'application et présent dans son code.</p>
+        <p>Un module externe est décrit par des liens, dans la continuité des applications d'interface
+            (cf <a href="#oail">OAIL</a>) :</p>
+        <ul>
+            <li>enregistrement : <code>l > {RID modules} > {RID module} > {RID propriété modules}</code> ;</li>
+            <li>code : <code>l > {RID module} > {OID code} > {RID propriété modules}</code> ;</li>
+            <li>activation : <code>f > {RID module} > {RID modules actifs} > {RID module}</code>, signé
+                d'une autorité locale.</li>
+        </ul>
+        <p>Pour un module de traduction, la propriété d'enregistrement et de code est
+            <i>RID propriété modules de traduction</i>. Les références sont listées en
+            <a href="#oamr">OAMR</a>.</p>
 
         <?php Displays::docDispTitle(4, 'oamc', 'Création'); ?>
         <p>Un module est une classe enfant de la classe <i>Module</i> ou de la classe <i>ModuleTranslates</i>.</p>
         <p>Les modules sont chargés par la classe <i>ApplicationModules</i> instanciée par la classe <i>Applications</i>
             dont héritent toutes les applications. </p>
-        <p>Liste des liens à générer lors de la création d'un module.</p>
-        <p>A faire...</p>
+        <p>Un module interne s'écrit dans l'espace de nom de l'application : sa classe est déclarée dans
+            <code>LIST_MODULES_INTERNAL</code> et son code est présent dans le code de l'application. Pas
+            de lien à générer.</p>
+        <p>Un module externe suit le chemin d'une application d'interface : générer un objet de référence
+            pour le module, nébuliser son code comme objet, puis poser les liens d'enregistrement, de code
+            et d'activation décrits en <a href="#oaml">OAML</a>, signés d'une autorité locale.</p>
 
         <?php Displays::docDispTitle(4, 'oamu', 'Mise à Jour'); ?>
-        <p>A faire...</p>
+        <p>La mise à jour d'un module externe suit le même chemin que celle d'une application d'interface :
+            le nouveau code est nébulisé comme nouvel objet, puis déclaré par un nouveau lien de code sur
+            l'objet de référence du module (cf <a href="#oaml">OAML</a>). Au chargement, l'objet de code
+            retenu par le filtrage social est inclus ; son type doit être
+            <code>application/x-httpd-php</code> et son contenu présent.</p>
+        <p>A faire : le contenu du nouvel objet de code n'est pas vérifié avant inclusion (cf
+            <a href="#oamp">OAMP</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oams', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(4, 'oamt', 'Transfert'); ?>
-        <p>A faire...</p>
+        <p>Un module interne n'a rien à transférer : il est dans le code de l'application. Un module
+            externe se transfère comme une application d'interface : sa référence est virtuelle et n'a rien
+            à transférer, mais son objet de code et les liens d'enregistrement suivent le mécanisme des
+            objets (cf <a href="#oot">OOT</a>) et des liens (cf <a href="#ls">LS</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oamr', 'Réservation et références'); ?>
         <p>Pas d'objet réservé spécifiquement pour les modules d'applications.</p>

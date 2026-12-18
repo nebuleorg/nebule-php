@@ -561,7 +561,34 @@ abstract class HelpCrypto {
             <a href="<?php echo \Nebule\Library\References::TIME_MASTER_URL; ?>"><?php echo \Nebule\Library\References::TIME_MASTER_URL; ?></a>.</p>
 
         <?php Displays::docDispTitle(2, 'cc', 'Configuration'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La configuration est la politique de confiance de l’instance : elle ne change pas ce qui est
+            vrai — les empreintes et les signatures se vérifient toujours — mais ce que l’instance accepte
+            de faire, de retenir et de croire. Les options modifient le comportement du code de la
+            bibliothèque et des applications (cf <a href="#cco">CCO</a>).</p>
+        <p>Cette influence s’exerce sur plusieurs plans :</p>
+        <ul>
+            <li>les permissions : chaque écriture — d’objet, de lien, d’entité — et chaque synchronisation
+                sont gardées par des options <code>permit*</code> ; une instance peut ainsi se faire
+                observatrice silencieuse, ou au contraire accepter les créations publiques ;</li>
+            <li>la rigueur de la vérification : avec <code>permitCheckObjectHash</code> à faux, un objet
+                invalide reste utilisable en mode dégradé (cf <a href="#co">CO</a>) ; avec
+                <code>permitDeleteObjectOnUnknownHash</code> à faux, le contenu d’algorithme inconnu
+                n’est même pas lu ;</li>
+            <li>la désignation des ancrages : le puppetmaster et les autorités sont des options (cf
+                <a href="#ca">CA</a>) — l’instance choisit ses autorités, qui restent concurrençables
+                et remplaçables ;</li>
+            <li>le calcul de la confiance : la fonction de prise d’empreinte par défaut
+                <code>cryptoHashAlgorithm</code> et la bibliothèque sociale <code>socialLibrary</code>
+                sont des options (cf <a href="#ck">CK</a> et <a href="#cs">CS</a>) ;</li>
+            <li>le pilotage à distance : la subordination délègue la configuration d’une entité à une
+                autre entité (cf <a href="#ccos">CCOS</a>).</li>
+        </ul>
+        <p>Les options se posent par le fichier local ou par des liens signés (cf <a href="#ccof">CCOF</a>
+            et <a href="#ccol">CCOL</a>). Les valeurs du fichier sont dites forcées : elles priment sur
+            tout lien, et les options en lecture seule ne changent que par lui. Le fichier est donc le
+            socle de confiance de l’instance — hors du monde des objets et des liens, il ne relève que
+            de l’administrateur de la machine ; le compromettre, c’est compromettre la politique tout
+            entière, jusqu’au pilotage à distance des entités (cf <a href="#ccos">CCOS</a>).</p>
 
         <?php Displays::docDispTitle(3, 'cco', 'Options'); ?>
         <p>Les options permettent de modifier le comportement du code de la bibliothèque et des applications.</p>
@@ -614,10 +641,11 @@ abstract class HelpCrypto {
         </ul>
 
         <?php Displays::docDispTitle(4, 'ccor', 'Réservation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Les objets réservés spécifiquement pour les options :</p>
         <ul>
-            <li>nebule/option</li>
+            <li><code>nebule/option</code> : la famille des options ;</li>
+            <li><code>nebule/option/{nom de l'option}</code> : la propriété de chaque option, telle
+                qu'employée en nid3 du lien d'option (cf <a href="#ccol">CCOL</a>).</li>
         </ul>
 
         <?php Displays::docDispTitle(4, 'ccof', 'Options via Fichier'); ?>
@@ -675,12 +703,11 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         </pre>
 
         <?php Displays::docDispTitle(4, 'ccol', 'Options via Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Dans les deux méthodes pour gérer les options, il y a le lien d'option. Toutes les options, à l'exception de celles dites en lecture seule, peuvent être définies par les liens d'options correspondants.</p>
-        <p>Toutes les options définis par des liens sont attachées à des entités. C'est à dire que le lien d'une option doit contenir l'entité à laquelle s'applique le lien. L'utilisation ou non de l'option se fait par l'entité si le lien lui appartient ou si elle est subordonnée à l'entité signataire du lien (voir <a href="#ccos">CCOS</a>). Les liens de l'entité de subordination sont prioritaires sur les liens propres.</p>
+        <p>Toutes les options définies par des liens sont attachées à des entités. C'est à dire que le lien d'une option doit contenir l'entité à laquelle s'applique le lien. L'utilisation ou non de l'option se fait par l'entité si le lien lui appartient ou si elle est subordonnée à l'entité signataire du lien (voir <a href="#ccos">CCOS</a>). Les liens de l'entité de subordination sont prioritaires sur les liens propres.</p>
         <p>Toutes les options inscrites dans le fichier des options sont dites forcées et ne peuvent être surchargées par un lien d'option.</p>
         <p>La valeur de l'option doit être présente ou écrite dans l'objet correspondant. Si la valeur de l'option ne peut être lu, elle ne sera pas prise en compte. Le nom de l'option n'a pas besoin d'être écrit dans l'objet correspondant, il est déjà défini dans le code.</p>
-        <p>Les options définis par les liens ne sont pas prises en compte par la bibliothèque nebule en PHP procédurale du bootstrap.</p>
+        <p>Les options définies par les liens ne sont pas prises en compte par la bibliothèque nebule en PHP procédurale du bootstrap.</p>
         <p>L'option se définit en créant un lien :</p>
         <ul>
             <li>req : <code>l</code></li>
@@ -701,50 +728,85 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
             ?>
         </ul>
         <?php Displays::docDispTitle(4, 'ccos', 'Subordination'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Une entité peut définir ses propres options mais peut aussi se voir défini ses options par une autre entité. C'est principalement utilisé afin de piloter des instances sur des serveurs distants.</p>
         <p>La mise en place de ce mécanisme permet de maintenir autant que possible le contrôle sur un serveur que l'on ne maîtrise pas physiquement. Elle est mise en place via l'option <code>subordinationEntity</code> en lecture seule écrite dans le fichier des options. Cela veut dire aussi qu'une entité peut être compromise et pilotée à distance si le fichier des options est modifié par une entité tièrce.</p>
         <p>La subordination peut être faite vers une seule entité, défini par son identifiant, ou pour un groupe d'entités. La gestion du groupe n'est pas encore fonctionnel, seule une entité peut être défini.</p>
         <p>La subordination n'est pas prise en compte par la bibliothèque nebule en PHP procédurale du bootstrap.</p>
 
         <?php Displays::docDispTitle(2, 'ce', 'Confiance dans les Échanges'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les échanges propagent la confiance entre les instances : un objet ou un lien qui voyage y arrive
+            avec sa preuve — l’empreinte pour l’objet, la signature pour le lien — et la destination vérifie
+            localement, sans rien devoir croire de l’instance source ni du canal de transport (cf
+            <a href="#co">CO</a> et <a href="#cl">CL</a>).</p>
+        <p>Les échanges sont asymétriques : une instance ne pousse rien à distance, elle publie ses objets et
+            ses liens, et les autres instances viennent les lire. C’est le téléchargement, c’est-à-dire la
+            synchronisation (cf <a href="#oot">OOT</a> et <a href="#bt">BT</a>).</p>
+        <p>La confiance ne dépend donc pas du protocole de transport : que l’échange passe en clair ou
+            chiffré, sur un canal sûr ou écouté, le contenu reçu est vérifié à l’arrivée. Un échange ne
+            remplace jamais la vérification locale.</p>
 
         <?php Displays::docDispTitle(4, 'cems', 'Moyens et Supports'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Il est possible de télécharger des objets et des liens avec différents protocoles. Le plus simple étant le <i>http</i>. Le protocole et le serveur distant doivent être capable de transmettre une requête et de renvoyer en sens inverse une réponse.</p>
-        <p>Côté serveur, c’est à dire la machine qui fait office de relais des objets et liens, tout ne peut pas être demandé. Les requêtes doivent être triviales à traiter, ne pas nécessiter de forte puissance de calcul ni d’empreinte mémoire démesurée. Une avalanche de requêtes diverses ne doit pas mettre à plat le serveur.</p>
-        <p>A faire...</p>
+        <p>Il est possible de télécharger des objets et des liens avec différents protocoles. Le plus simple
+            étant le <i>http</i>, avec sa variante chiffrée <i>https</i>. Le protocole et le serveur distant
+            doivent être capables de transmettre une requête et de renvoyer en sens inverse une réponse.</p>
+        <p>Côté serveur, c’est-à-dire la machine qui fait office de relais des objets et liens, tout ne peut
+            pas être demandé. Les requêtes doivent être triviales à traiter, ne pas nécessiter de forte
+            puissance de calcul ni d’empreinte mémoire démesurée. Une avalanche de requêtes diverses ne doit
+            pas mettre à plat le serveur. C’est pourquoi le stockage par défaut expose directement les
+            dossiers <code>/o</code> et <code>/l</code> au serveur web : la lecture d’un objet ou d’un bloc
+            de liens est une simple récupération de fichier, sans exécution de code côté serveur.</p>
+        <p>A faire : le téléversement montant — envoi d’objets et de liens vers une instance, via une
+            application ou une API — n’est pas encore implémenté ; les échanges sont aujourd’hui limités au
+            téléchargement.</p>
 
         <?php Displays::docDispTitle(5, 'cecto', 'Comportement au Téléchargement d’Objets'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Comportement global (téléchargement sans localisation précisée) :</p>
+        <p>Comportement implémenté :</p>
         <ol>
-            <li>Si l’empreinte de l’objet demandé est 0, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet existe déjà dans le répertoire public des objets, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet existe déjà dans le répertoire privé des objets, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet n’a pas de lien dans le répertoire public des liens, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet n’a pas de lien dans le répertoire privé des liens, on quitte le processus de téléchargement.</li>
-            <li>On se réfère à l’objet <code>0f183d69e06108ac3791eb4fe5bf38beec824db0a2d9966caffcfef5bc563355</code> (<code>nebule/objet/entite/localisation</code>) pour trouver la localisation de toutes les entités connues.</li>
-            <li>On parcourt les différentes localisations une à une (cf <i>comportement local</i>) pour essayer de télécharger l’objet demandé jusqu’à en obtenir une copie valide si c’est possible.</li>
+            <li>Si l’objet est déjà présent localement, on quitte le processus de téléchargement.</li>
+            <li>Si les options <code>permitWrite</code>, <code>permitWriteObject</code> et
+                <code>permitSynchronizeObject</code> ne sont pas toutes actives, on quitte.</li>
+            <li>On lit les liens de localisation de l’objet — <code>l > {objet} > {adresse} >
+                {RID nebule/objet/localisation}</code> (cf <a href="#oll">OLL</a>) — pour trouver les
+                instances qui le détiennent.</li>
+            <li>On parcourt les localisations une à une jusqu’à obtenir une copie de l’objet : lecture à
+                l’adresse <code>{localisation}/o/{ID}</code> (cf <a href="#oosa">OOSA</a>), dans la limite
+                de l’option <code>ioReadMaxData</code>, puis écriture dans le stockage local, un objet déjà
+                présent n’étant pas réécrit.</li>
+            <li>Le contenu doit être vérifié : son empreinte est recalculée et comparée à son ID, et un
+                contenu qui ne correspond pas est supprimé. A faire : aujourd’hui, la vérification n’est
+                faite qu’à la première lecture du contenu (cf <a href="#oov">OOV</a>), pas à la
+                réception.</li>
         </ol>
-        <p>Comportement local (téléchargement sur une localisation précise) :</p>
-        <ol>
-            <li>Si l’empreinte de l’objet demandé est 0, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet existe déjà dans le répertoire public des objets, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet existe déjà dans le répertoire privé des objets, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet n’a pas de lien dans le répertoire public des liens, on quitte le processus de téléchargement.</li>
-            <li>Si l’objet n’a pas de lien dans le répertoire privé des liens, on quitte le processus de téléchargement.</li>
-            <li>On télécharge un objet sur une localisation précise vers le répertoire public des objets.</li>
-            <li>Si il est vide, on supprime l’objet.</li>
-            <li>Si l’empreinte est invalide, on supprime l’objet.</li>
-        </ol>
+        <p>A faire : un objet n’a pas forcément de lien de localisation. Dans ce cas, il faudra aller le
+            chercher ailleurs : soit chez toutes les entités connues — ce qui suppose de bien gérer les
+            timeouts et peut-être de faire un choix dans les localisations —, soit via une application de
+            recherche récursive par rebond, qui reste à développer. Le processus de téléchargement est à
+            repenser en conséquence ; les notions de comportement global et local ne sont plus
+            pertinentes.</p>
 
         <?php Displays::docDispTitle(5, 'cectl', 'Comportement au Téléchargement de Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le téléchargement des liens suit le même schéma que celui des objets :</p>
+        <ol>
+            <li>Si les options <code>permitWrite</code>, <code>permitWriteLink</code> et
+                <code>permitSynchronizeLink</code> ne sont pas toutes actives, on quitte.</li>
+            <li>On lit les liens de localisation du nœud pour trouver les instances qui détiennent ses
+                liens.</li>
+            <li>Le bloc de liens est lu à l’adresse <code>{localisation}/l/{ID}</code>, dans la limite de
+                l’option <code>ioReadMaxLinks</code>.</li>
+            <li>Chaque lien lu est instancié, vérifié comme tout lien — structure et signature (cf
+                <a href="#lv">LV</a>) — puis écrit localement.</li>
+        </ol>
+        <p>Un garde-fou anti-boucle empêche qu’une instance ne resynchronise indéfiniment des liens qu’elle
+            vient d’écrire.</p>
 
         <?php Displays::docDispTitle(5, 'cecte', "Comportement au Téléchargement d'Entités"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une entité se télécharge comme tout objet : sa clé publique est lue à l’adresse
+            <code>{localisation}/o/{EID}</code> et vérifiée par son empreinte, et ses liens suivent le
+            comportement des liens. La clé privée, elle, ne circule jamais (cf <a href="#oet">OET</a>).</p>
+        <p>A faire : les actions dédiées à la synchronisation d’entité sont désactivées en attente de
+            refactoring ; le téléchargement d’une entité passe aujourd’hui par le comportement générique
+            des objets et des liens.</p>
 
         <?php Displays::docDispTitle(2, 'ck', 'Cryptographie'); ?>
         <p>La bibliothèque cryptographique est organisée autour d'une façade, la classe <code>Crypto</code>, et de
@@ -851,9 +913,27 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <p>La bibliothèque propose dans son code deux qualités d'aléa, portées par les constantes <code>RANDOM_PSEUDO</code> et <code>RANDOM_STRONG</code> de la classe <code>Crypto</code>.</p>
 
         <?php Displays::docDispTitle(2, 'cs', 'Sociabilité'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Lors de l'exploitation des liens, plusieurs méthodes permettent une analyse pré-définie de la validité dite sociale des liens afin de les trier ou de les filtrer.</p>
-        <p>A faire...</p>
+        <p>La cryptographie dit si un lien est valide ; elle ne dit pas s’il compte. Parmi tous les liens
+            valides qui décrivent un objet, une entité n’en retient qu’une partie : c’est le rôle de la
+            sociabilité, le filtre social, de faire ce tri. La validité est universelle, la sociabilité est
+            un choix.</p>
+        <p>Lors de l’exploitation des liens, plusieurs classes sociales permettent une analyse prédéfinie de
+            la validité dite sociale des liens, afin de les trier ou de les filtrer. Chaque classe calcule
+            pour chaque lien un score, et seuls les liens de score 1 sont conservés. Le score se calcule à
+            partir des entités signataires — l’entité en cours, les autorités, des listes d’entités — et
+            jamais à partir du contenu des objets. Le filtrage s’applique à chaque lecture de liens, après
+            la vérification cryptographique (cf <a href="#cl">CL</a> et <a href="#lv">LV</a>).</p>
+        <p>Les classes implémentées — <b>myself</b>, <b>notmyself</b>, <b>self</b>, <b>notself</b>,
+            <b>authority</b>, <b>all</b>, <b>none</b>, <b>onlist</b>, <b>offlist</b>, <b>reputation</b>,
+            <b>unreputation</b> — sont décrites avec leur usage en <a href="#s">S</a>. La classe par défaut
+            est <b>authority</b> : les liens signés par les autorités locales et globales sont retenus (cf
+            <a href="#ca">CA</a>). Certaines classes, comme <b>onlist</b> et <b>offlist</b>, se nourrissent
+            d’une liste d’entités injectée avant le filtrage ; d’autres, comme <b>reputation</b> et
+            <b>unreputation</b>, restent à implémenter.</p>
+        <p>C’est par ce filtre que le relationnel entre les entités — donc entre les humains qui les
+            portent — prend sens dans nebule : suivre des entités, faire confiance à certaines plutôt
+            qu’à d’autres, c’est choisir le monde que l’on voit. La sociabilité est le pendant humain de la
+            confiance calculée.</p>
 
         <?php Displays::docDispTitle(2, 'cn', 'Nettoyage, suppression et oubli'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

@@ -149,12 +149,14 @@ abstract class HelpLocalisation {
         ?>
 
         <?php Displays::docDispTitle(2, 'ol', 'Localisation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-
-        <p>Une localisation permet de trouver l’emplacement des objets et liens générés par une entité.</p>
+        <p>Une localisation permet de trouver l’emplacement des objets et liens générés par une entité :
+            c’est l’adresse, sous forme d’URL, d’une instance susceptible de les détenir — le carburant de
+            la synchronisation (cf <a href="#oot">OOT</a>).</p>
         <p>Un emplacement n’a de sens que pour une entité.</p>
         <p>Une entité peut disposer de plusieurs localisations. Il faut considérer que toute entité qui héberge l’objet
             d’une autre entité devient de fait une localisation valide même si cela n’est pas explicitement définit.</p>
+        <p>A faire : la classe <i>Localisation</i> est marquée à revoir complètement — la pondération des
+            localisations et ses statistiques restent à implémenter (cf <a href="#olio">OLIO</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oln', 'Nommage'); ?>
         <p>Une localisation est matérialisée par un objet dont le contenu est l'adresse sous forme de texte. Le
@@ -163,31 +165,57 @@ abstract class HelpLocalisation {
 
         <?php Displays::docDispTitle(3, 'olp', 'Protection'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une localisation est un objet comme un autre : la protection d’une adresse est celle des objets
+            (cf <a href="#oop">OOP</a>).</p>
 
         <?php Displays::docDispTitle(3, 'old', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une localisation n’a pas de contenu à dissimuler. La dissimulation est un mécanisme porté par les
+            liens, global à tous les liens (cf <a href="#lsd">LSD</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oll', 'Liens'); ?>
-        <p>Une localisation est une propriété portée par un lien de type <code>l</code>, avec comme objet méta
-            :</p>
+        <p>La localisation est une propriété portée par un lien de type <code>l</code>, avec comme objet
+            réservé <code>nebule/objet/localisation</code> :</p>
         <ul>
-            <li><code>nebule/objet/localisation</code> pour un objet ;</li>
-            <li><code>nebule/objet/entite/localisation</code> pour une entité.</li>
+            <li>action : <code>l</code> ;</li>
+            <li>nid1 : ID de l’objet ou de l’entité localisé ;</li>
+            <li>nid2 : ID de l’objet adresse, nébulisé ;</li>
+            <li>nid3 : ID de l’objet réservé <code>nebule/objet/localisation</code>.</li>
         </ul>
+        <p>La même propriété vaut pour les objets et les entités ; la référence historique
+            <code>nebule/objet/entite/localisation</code> est en cours de fusion avec elle.</p>
 
         <?php Displays::docDispTitle(3, 'olc', 'Création'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Liste des liens à générer lors de la création d'une localisation.</p>
-        <p>A faire...</p>
+        <p>Créer une localisation, c’est nébuliser l’adresse : le texte de l’URL est passé en minuscules,
+            débarrassé de ses espaces extrêmes, et un objet en est écrit — son ID est l’empreinte de
+            l’adresse (cf <a href="#ooc">OOC</a>). Une adresse sans protocole reconnu, <code>http</code>
+            ou <code>https</code>, est refusée.</p>
+        <p>Le lien à générer pour attacher la localisation :</p>
+        <ul>
+            <li>le lien de localisation : <code>l > {ID de l’objet localisé} > {ID de l’adresse nébulisée} >
+                {RID nebule/objet/localisation}</code> (cf <a href="#oll">OLL</a>).</li>
+        </ul>
+        <p>La bibliothèque expose ce lien par la méthode <code>Node::setLocation()</code> ; il n’existe pas
+            d’action dédiée (cf <a href="#olia">OLIA</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ols', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'olt', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>L’objet adresse se transfère comme tout objet (cf <a href="#oot">OOT</a>), et son lien de
+            localisation comme tout lien (cf <a href="#ls">LS</a> et <a href="#bt">BT</a>).</p>
+        <p>La localisation est d’abord un moyen de transfert : c’est en lisant les adresses d’un objet que
+            la synchronisation sait où aller le chercher (cf <a href="#oot">OOT</a>). A faire : les
+            méthodes de synchronisation dédiées de la classe <i>Localisation</i> sont à implémenter ; le
+            mécanisme passe aujourd’hui par la synchronisation générique des objets et des liens.</p>
 
         <?php Displays::docDispTitle(3, 'olr', 'Réservation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Les objets réservés pour les localisations :</p>
+        <ul>
+            <li><code>nebule/objet/localisation</code> : la propriété de localisation ;</li>
+            <li><code>nebule/objet/entite/localisation</code> : la variante historique pour les entités, en
+                cours de fusion avec la précédente.</li>
+        </ul>
 
         <?php Displays::docDispTitle(4, 'olio', 'Implémentation des Options'); ?>
         <p>L'option <code>permitLocalisationStats</code> permet l'usage de statistiques sur les localisations.

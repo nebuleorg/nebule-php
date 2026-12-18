@@ -57,7 +57,6 @@ abstract class HelpApplications {
                 <li><a href="#oan">OAN / Nommage</a></li>
                 <li><a href="#oap">OAP / Protection</a></li>
                 <li><a href="#oad">OAD / Dissimulation</a></li>
-                <li><a href="#oal">OAL / Liens</a></li>
                 <li><a href="#oac">OAC / Création</a></li>
                 <li><a href="#oas">OAS / Stockage</a></li>
                 <li><a href="#oat">OAT / Transfert</a></li>
@@ -112,7 +111,7 @@ abstract class HelpApplications {
                         <li><a href="#oabn">OABN / Fonctionnement nominal</a></li>
                     </ul>
                 </li>
-                <li><a href="#oal">OAL / Librairie</a>
+                <li><a href="#oal">OAL / Bibliothèque</a>
                     <ul>
                         <li><a href="#oald">OALD / Description</a></li>
                         <li><a href="#oalc">OALC / Configuration</a>
@@ -171,12 +170,12 @@ abstract class HelpApplications {
             plusieurs modules utilisés par l’application. Les niveaux :</p>
         <ul>
             <li>le bootstrap, fichier ;</li>
-            <li>la librairie en PHP orienté objet, objet ;</li>
+            <li>la bibliothèque en PHP orienté objet, objet ;</li>
             <li>une application au choix, objet ou intégré ;</li>
             <li>des modules au choix, facultatifs, objets.</li>
         </ul>
         <p>Les applications sont toutes construites sur le même modèle et dépendent (extend) toutes des mêmes classes de
-            l’application de référence dans la librairie nebule.</p>
+            l’application de référence dans la bibliothèque nebule.</p>
         <p>Chaque application doit mettre en place les constantes personnalisées :</p>
         <ul>
             <li>APPLICATION_NAME</li>
@@ -201,30 +200,64 @@ abstract class HelpApplications {
             <li>Translate</li>
         </ul>
         <p>Elles dépendent respectivement des classes de l’application de référence Applications, Displays, Actions et
-            Translates dans la librairie nebule.</p>
+            Translates dans la bibliothèque nebule.</p>
         <p>Les applications peuvent gérer des modules pour les rendre plus souples dans leur fonctionnement et
             adaptatives. CF <a href="#oam">OAM</a>.</p>
 
         <?php Displays::docDispTitle(3, 'oan', 'Nommage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application porte son nom à deux endroits : dans son code, par des constantes, et dans nebule,
+            par des liens sur son objet de référence.</p>
+        <p>Dans le code, chaque application déclare ses constantes d'identité :</p>
+        <ul>
+            <li><code>APPLICATION_NAME</code> : le nom technique, en minuscules pour les applications de
+                nebule, comme <code>sylabe</code> ;</li>
+            <li><code>APPLICATION_SURNAME</code> : le surnom, de la forme <code>nebule/{nom}</code> ;</li>
+            <li><code>APPLICATION_AUTHOR</code>, <code>APPLICATION_VERSION</code>,
+                <code>APPLICATION_LICENCE</code> et <code>APPLICATION_WEBSITE</code> : l'auteur, la version,
+                la licence et le site.</li>
+        </ul>
+        <p>Dans nebule, les noms long et court sont des objets attachés à l'IID de l'application par les liens
+            de nommage décrits en <a href="#oaice">OAICE</a>. Le nom court, ou préfixe, fait deux caractères ;
+            la couleur du carré de l'application dans l'écran de sélection est donnée par les six premiers
+            caractères de l'IID (cf <a href="#oaicr">OAICR</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oap', 'Protection'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application est du code exécuté localement : sa protection ne repose pas sur le chiffrement de
+            l'objet de code (cf <a href="#oop">OOP</a>) mais sur le contrôle des liens qui le désignent. Le
+            lien de code doit être signé d'une autorité locale, et c'est cette signature qui fait foi au
+            chargement (cf <a href="#oaice">OAICE</a>). Un robot, dont l'entité est déverrouillée par défaut,
+            peut renforcer la protection au déverrouillage.</p>
 
         <?php Displays::docDispTitle(3, 'oad', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
-
-        <?php Displays::docDispTitle(3, 'oal', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application n'a pas de contenu à dissimuler. La dissimulation est un mécanisme porté par les
+            liens, global à tous les liens (cf <a href="#lsd">LSD</a>). Dissimuler une application
+            d'interface, c'est dissimuler les liens de son IID : elle disparaît alors de la liste des
+            applications sans être désactivée.</p>
 
         <?php Displays::docDispTitle(3, 'oac', 'Création'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application se crée en trois temps : écrire le code à partir du modèle d'application, nébuliser
+            ce code comme objet, puis déclarer l'application par les liens d'enregistrement. Le processus est
+            détaillé en <a href="#oaic">OAIC</a>.</p>
+        <p>Une application peut aussi être intégrée à la bibliothèque : le code est alors un fichier de la
+            bibliothèque et l'application est désignée par un identifiant court à un chiffre, autorisé par
+            l'option <code>permitApplication{N}</code>. Pas d'IID, pas d'objet de code, pas de liens
+            d'enregistrement (cf <a href="#oala">OALA</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oas', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'oat', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application n'est pas transférée comme un bloc : ce qui se transfère, ce sont ses objets et ses
+            liens. L'objet de code, les objets de nommage et l'ensemble des objets dont l'application a
+            besoin pour fonctionner se synchronisent comme tous les objets (cf <a href="#oot">OOT</a>) ; les
+            liens d'interface se synchronisent comme tous les liens (cf <a href="#ls">LS</a>).</p>
+        <p>Sur une instance vierge, le préchargeur de la bibliothèque rapatrie les objets manquants depuis
+            l'instance maîtresse du code : les liens, puis les objets de localisation, puis les contenus
+            (cf <a href="#oaiu">OAIU</a> et <a href="#oait">OAIT</a>).</p>
+        <p>A faire : un mécanisme de téléversement montant, par application ou par API, complétera le
+            téléchargement descendant déjà opérationnel.</p>
 
         <?php Displays::docDispTitle(3, 'oar', 'Réservation et références'); ?>
         <p>Pas d'objet réservé spécifiquement pour les applications. Cependant, les applications d'interface en ont, CF <a href="#oair">OAIR</a>.</p>
@@ -235,7 +268,7 @@ abstract class HelpApplications {
             Cela peut être vu comme une extension de l'application.</p>
         <p>Les applications développées dans le cadre de <i>nebule</i> :</p>
         <ul>
-            <li><b>bootstrap</b> : le chargeur initial de la librairie et des applications, <a href="#oaigb">OAIGB</a>,
+            <li><b>bootstrap</b> : le chargeur initial de la bibliothèque et des applications, <a href="#oaigb">OAIGB</a>,
                 <a href="http://blog.nebule.org">blog.nebule.org</a>.
             </li>
             <li><b>autent</b> : l’application d'authentification interactive, <a href="#oaiga">OAIGA</a>,
@@ -322,16 +355,44 @@ abstract class HelpApplications {
         </div>
 
         <?php Displays::docDispTitle(4, 'oain', 'Nommage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application d'interface est nommée par des liens sur son IID :</p>
+        <ul>
+            <li>le nom long, avec la propriété <code>nebule/objet/nom</code> ;</li>
+            <li>le nom court, avec la propriété <code>nebule/objet/surnom</code>.</li>
+        </ul>
+        <p>Le nom court fait deux caractères, transformé en majuscule puis minuscule s'il s'agit de lettres.
+            La couleur affichée de l'application est constituée des six premiers caractères de l'IID, ce qui
+            permet de la choisir volontairement (cf <a href="#oaicr">OAICR</a>). Dans le code, l'identité est
+            portée par les constantes <code>APPLICATION_NAME</code> et <code>APPLICATION_SURNAME</code>
+            (cf <a href="#oan">OAN</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oaip', 'Protection'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Le code d'une application d'interface est un objet standard, protégé comme tout objet (cf
+            <a href="#oop">OOP</a>). Sa disponibilité est contrôlée par le lien d'activation signé d'une
+            autorité locale : sans lien d'activation valide, l'application n'est pas sélectionnable (cf
+            <a href="#oaice">OAICE</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oaid', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La dissimulation est un mécanisme porté par les liens, global à tous les liens (cf
+            <a href="#lsd">LSD</a>). Pour une application d'interface, elle porte sur les liens de l'IID :
+            enregistrement, activation, nommage.</p>
 
         <?php Displays::docDispTitle(4, 'oail', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application d'interface est entièrement décrite par les liens sur son IID :</p>
+        <ul>
+            <li>enregistrement : <code>f > {RID applications} > {IID} > {OID type PHP} >
+                {NID branche code}</code> ;</li>
+            <li>activation : <code>l > {IID} > {RID activation application}</code> ;</li>
+            <li>nommage long : <code>l > {IID} > {OID nom long} > {RID nommage long}</code> ;</li>
+            <li>nommage court : <code>l > {IID} > {OID nom court} > {RID nommage court}</code> ;</li>
+            <li>code : <code>f > {IID} > {OID code} > {NID branche code}</code>.</li>
+        </ul>
+        <p>La liste des liens à générer, et leurs objets méta, sont détaillés en <a href="#oaice">OAICE</a>.
+            Tous doivent être signés d'une autorité locale pour être reconnus par le bootstrap. Le routeur
+            retrouve l'application par le lien d'activation, puis son code par le lien de code sur la
+            branche en cours (cf <a href="#oab">OAB</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oaic', 'Création'); ?>
         <p>La création d'une application se passe en trois parties. Il faut créer un objet de référence de la nouvelle
@@ -570,7 +631,12 @@ class Translate extends Translates
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(4, 'oait', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Une application d'interface se transfère par ses objets et ses liens : l'IID est virtuel et n'a
+            rien à transférer, mais son objet de code, les objets de nommage et les liens d'interface suivent
+            le mécanisme des objets (cf <a href="#oot">OOT</a>) et des liens (cf <a href="#ls">LS</a>).</p>
+        <p>La mise à jour du code suit le même chemin : le nouveau code est nébulisé puis déclaré par un
+            nouveau lien sur la branche de code, et la commande <i><?php echo References::COMMAND_UPDATE; ?></i>
+            force la recherche d'une nouvelle version (cf <a href="#oaiu">OAIU</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oair', 'Réservation et références'); ?>
         <p>Les objets réservés spécifiquement pour les applications :</p>
@@ -601,7 +667,6 @@ class Translate extends Translates
 
         <?php Displays::docDispTitle(5, 'oaigb', 'Nb - bootstrap'); ?>
         <p>voir <a href="#oab">OAB</a></p>
-        <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(5, 'oaiga', 'Au - authen'); ?>
         <p>IID=9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288</p>
@@ -1011,13 +1076,13 @@ tE=0.5937s
         </ul>
         <p>Voir <a href="#oail">OAIL</a>.</p>
 
-        <?php Displays::docDispTitle(3, 'oal', 'Librairie'); ?>
+        <?php Displays::docDispTitle(3, 'oal', 'Bibliothèque'); ?>
         <?php Displays::docDispTitle(4, 'oald', 'Description'); ?>
-        <p>La <strong>librairie orientée objet</strong> (LOO) est le cœur fonctionnel du projet nebule.
+        <p>La <strong>bibliothèque orientée objet</strong> (LOO) est le cœur fonctionnel du projet nebule.
             Elle fournit l'ensemble des classes de base nécessaires au fonctionnement des applications,
             au chargement des données et à la gestion des interactions entre les entités, les objets et les liens.</p>
 
-        <p>Cette librairie est chargée par le <i><a href="#oab">bootstrap</a></i> après la phase d'initialisation
+        <p>Cette bibliothèque est chargée par le <i><a href="#oab">bootstrap</a></i> après la phase d'initialisation
             procédurale (PP).
             Elle étend les capacités du bootstrap en offrant une architecture modulaire, sécurisée et extensible.</p>
 
@@ -1034,7 +1099,7 @@ tE=0.5937s
 
             <li><strong>Architecture modulaire</strong> :
                 <ul>
-                    <li>Séparation claire entre la librairie (OAL), le bootstrap (OAB) et les applications (OA)</li>
+                    <li>Séparation claire entre la bibliothèque (OAL), le bootstrap (OAB) et les applications (OA)</li>
                     <li>Système de modules chargeables dynamiquement</li>
                     <li>Gestion des dépendances entre les composants</li>
                 </ul>
@@ -1052,7 +1117,8 @@ tE=0.5937s
             <li><strong>Services transversaux</strong> :
                 <ul>
                     <li><strong>Métrologie</strong> : Journalisation des événements et mesures de performances</li>
-                    <li><strong>Traduction</strong> : Support multilingue via des fichiers de langues</li>
+                    <li><strong>Traduction</strong> : Support multilingue via des tables de traduction dans le code
+                        et des modules de traduction</li>
                     <li><strong>Affichage</strong> : Génération d'interfaces utilisateur standardisées</li>
                     <li><strong>Actions</strong> : Gestion des actions utilisateur et des workflows</li>
                     <li><strong>I/O</strong> : Abstraction des opérations d'entrée/sortie</li>
@@ -1068,9 +1134,10 @@ tE=0.5937s
             </li>
         </ul>
 
-        <p>La librairie LOO est conçue pour être <strong>indépendante du contexte d'exécution</strong> :
-            elle peut fonctionner dans différents environnements (web, CLI, etc.) et avec différentes configurations
-            (stockage local, distant, ou hybride). Elle respecte les principes de modularité, de réutilisabilité
+        <p>La bibliothèque LOO est conçue pour être <strong>indépendante du contexte d'exécution</strong>.
+            Héritée de la bibliothèque initiale en bash du projet, elle n'est aujourd'hui accessible qu'en web ;
+            un accès en ligne de commande reste à étudier. Elle fonctionne avec différentes configurations
+            (stockage local, distant, ou hybride) et respecte les principes de modularité, de réutilisabilité
             et de séparation des responsabilités (SoC).</p>
 
         <?php Displays::docDispTitle(4, 'oalc', 'Configuration'); ?>
@@ -1125,8 +1192,8 @@ tE=0.5937s
             vers l'application référencée par ce RID.
             Pour les applications internes, le RID est l'objet de référence interne de l'application sur un seul
             chiffre (0 à 9).</p>
-        <p> Toutes les applications internes ne sont pas actives et donc ne sont pas accessibles. Certaines
-            applications internes peuvent être bloquées par des options de configuration.</p>
+        <p>Les applications internes ne sont pas toutes actives : chacune peut être bloquée par une option de
+            configuration, sauf l'application 0.</p>
         <p>Une application intégrée peut être appelée par défaut via l'option de configuration <b>defaultApplication</b>
             par exemple à <i>1</i>.</p>
         <p>Ci-dessous les différentes applications.</p>
@@ -1138,7 +1205,7 @@ tE=0.5937s
         <p>Son accès ne peut pas être bloqué.</p>
 
         <?php Displays::docDispTitle(5, 'oala1', 'Application 1'); ?>
-        <p>C'est l'application de sélection et de navigation et les différentes applications.</p>
+        <p>C'est l'application de sélection et de navigation parmi les différentes applications.</p>
         <p>La présence de la commande <i><?php echo LIB_ARG_SWITCH_APPLICATION; ?>=1</i> sur l'URL déclenche l'affichage
             de cette page dédiée de la <i>bibliothèque</i>.</p>
         <p>Son accès peut être bloqué par l'option <b>permitApplication1</b> à <i>false</i> ou un lien équivalent.</p>
@@ -1209,17 +1276,28 @@ tE=0.5937s
 
         <?php Displays::docDispTitle(4, 'oalm', 'Commandes'); ?>
         <p>Il est possible d'interagir avec la <i>bibliothèque</i> au moyen de commandes dans l'URL.
-            Certaines commandes listées sont sur un digit et ont été historiquement dans le <i>bootstrap</i> mais sont
-            maintenant déportées dans la bibliothèque. Ces commandes sont complémentaires avec les commandes du
-            <i>bootstrap</i>. Voir <a href="#oabm">OABM</a></p>
+            Ces commandes sont complémentaires de celles du <i>bootstrap</i>, voir <a href="#oabm">OABM</a>.</p>
         <p>Liste des commandes :</p>
         <ul>
+            <li><b><?php echo References::COMMAND_SWITCH_APPLICATION; ?></b> :
+                sélection de l'application à utiliser, par IID pour une application d'interface ou par chiffre
+                pour une application intégrée (cf <a href="#oala">OALA</a>) ;</li>
+            <li><b><?php echo References::COMMAND_SELECT_OBJECT; ?></b> :
+                sélection de l'objet courant ; les autres sélections, entité, groupe, conversation, lien...,
+                suivent le même modèle ;</li>
+            <li><b><?php echo References::COMMAND_UPDATE; ?></b> :
+                recherche d'une mise à jour du code de l'application (cf <a href="#oaiu">OAIU</a>) ;</li>
             <li><b><?php echo References::OBJECTS_FOLDER; ?></b> :
-                Permet de télécharger le contenu brut d'un objet. Si l'objet est protégé, le contenu déchiffré est
-                affiché à condition qu'une entité légitime soit préalablement déverrouillée.</li>
+                téléchargement du contenu brut d'un objet ;</li>
             <li><b><?php echo References::LINKS_FOLDER; ?></b> :
-                Permet de télécharger le contenu brut des liens d'un objet.</li>
+                téléchargement du contenu brut des blocs de liens d'un objet.</li>
         </ul>
+        <p>Les dossiers <b>o</b> et <b>l</b> sont d'abord des accès directs par le web, qui servent les contenus
+            tels que stockés : un objet protégé y est servi chiffré. La bibliothèque doit aussi les gérer comme
+            des arguments via le routeur : quand la protection des objets sera implémentée, l'argument
+            <b>o</b> permettra d'accéder au contenu déchiffré d'un objet protégé, à condition qu'une entité
+            légitime soit préalablement déverrouillée. Le maintien de l'argument <b>l</b> reste à définir.</p>
+        <p>A faire : la gestion des arguments <b>o</b> et <b>l</b> par le routeur.</p>
 
         <?php Displays::docDispTitle(4, 'oalz', 'Mode sommeil'); ?>
         <p>La mise en sommeil est gérée par l'application 9, voir <a href="#oala9">OALA9</a>. La présence du

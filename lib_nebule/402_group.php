@@ -740,8 +740,9 @@ abstract class HelpGroup {
             non de les ajouter.</p>
         <p>Dans nebule, l’objet réservé <code><?php echo References::REFERENCE_NEBULE_OBJET_GROUPE_FERME; ?></code>
             est dédié à la gestion des groupes
-            fermés. Un groupe est considéré comme fermé quand on a l’objet réservé en champs nid3, l’entité en cours en
-            champs nid2 et le NID du groupe en champs nid1. Si au lieu d’utiliser l’entité en cours pour le champ
+            fermés. Un groupe est considéré comme fermé quand on a l’objet réservé en champs nid3, l’entité
+            contributrice en champs nid2 — l’entité fantôme par défaut à l’écriture — et le NID du groupe en
+            champs nid1. Si au lieu de l’entité par défaut pour le champ
             nid2, on utilise une autre entité, cela revient à prendre aussi en compte ses liens dans le groupe fermé.
             Dans ce cas, c’est une entité reconnue contributrice.</p>
         <p>Lorsqu’un groupe est marqué comme fermé, l’interface de visualisation du groupe peut permettre de le
@@ -807,6 +808,11 @@ abstract class HelpGroup {
             <em>self</em>.</p>
 
         <?php Displays::docDispTitle(3, 'oga', 'Abonnés'); ?>
+        <p>Les abonnés d’un groupe sont les entités qui le suivent pour être notifiées de ses évolutions — par
+            exemple une conversation qui reçoit de nouveaux messages. L’abonnement est porté par le lien de
+            suivi décrit en <a href="#ogl">OGL</a>. A faire : le writer du lien de suivi n’existe pas encore et
+            les lecteurs ne sont pas alignés (cf <a href="#ogl">OGL</a>).</p>
+
         <?php Displays::docDispTitle(4, 'ogap', 'Protection des abonnés'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
 
@@ -814,248 +820,65 @@ abstract class HelpGroup {
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(3, 'ogl', 'Liens'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Une entité doit être déverrouillée pour la création de liens.</p>
+        <p>Une entité doit être déverrouillée pour la création de liens. Les liens d’un groupe :</p>
         <ul>
-            <li>Le lien de définition du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : hash(‘nebule/objet/groupe’)</li>
-                    <li>nid3 : hash(‘nebule/objet/type’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : hash(‘nebule/objet/groupe’)</li>
-                    <li>nid3 : hash(‘nebule/objet/type’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suivi du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID de l'entité, par défaut l’entité signataire</li>
-                    <li>nid2 : ID du groupe</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/suivi’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression de suivi du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID de l'entité, par défaut l’entité signataire</li>
-                    <li>nid2 : ID du groupe</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/suivi’)</li>
-                </ul>
-            </li>
-            <li>Le lien de dissimulation d’un groupe est le lien de définition caché dans un lien de type
-                <code>c</code>.
-            </li>
-            <li>Le lien de rattachement non typé d’un membre du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>f</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’objet</li>
-                    <li>nid3 : ID du groupe</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression de rattachement non typé d’un membre du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’objet</li>
-                    <li>nid3 : ID du groupe</li>
-                </ul>
-            </li>
-            <li>Le lien de rattachement typé d’un membre du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>f</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’objet</li>
-                    <li>nid3 : ID de typage</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression de rattachement typé d’un membre du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’objet</li>
-                    <li>nid3 : ID de typage</li>
-                </ul>
-            </li>
-            <li>Le lien de fermeture d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/ferme’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression de fermeture d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/ferme’)</li>
-                </ul>
-            </li>
-            <li>Le lien de protection des membres d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/protege’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression de protection des membres d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/protege’)</li>
-                </ul>
-            </li>
-            <li>Le lien de dissimulation des membres d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/dissimule’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suppression de dissimulation des membres d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>x</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/dissimule’)</li>
-                </ul>
-            </li>
+            <li>le lien de définition du groupe : <code>l > {ID groupe} > {RID nebule/objet/groupe} >
+                {RID nebule/objet/type}</code> ; le contexte éventuel se porte en nid4, comme le groupe
+                d’entités (<code>{RID nebule/objet/groupe/entite}</code>) ;</li>
+            <li>le lien de suppression de groupe : <code>x > {ID groupe} > {RID nebule/objet/groupe} >
+                {RID nebule/objet/type}</code> ;</li>
+            <li>le lien de rattachement d’un membre, non typé : <code>f > {ID groupe} > {ID objet} >
+                {ID groupe}</code> ;</li>
+            <li>le lien de rattachement d’un membre, typé : <code>f > {ID groupe} > {ID objet} >
+                {RID du type}</code> ; l’index de positionnement éventuel se porte en nid4 ;</li>
+            <li>le lien de retrait d’un membre : mêmes formes avec l’action <code>x</code> ;</li>
+            <li>le lien de fermeture du groupe : <code>l > {ID groupe} > {ID entité contributrice} >
+                {RID nebule/objet/groupe/ferme}</code>, l’entité fantôme par défaut (cf
+                <a href="#ogf">OGF</a>) ;</li>
+            <li>le lien de protection des membres : <code>l > {ID groupe} > {ID entité} >
+                {RID nebule/objet/groupe/protege}</code> (cf <a href="#ogmp">OGMP</a>) ;</li>
+            <li>le lien de dissimulation des membres : <code>l > {ID groupe} > {ID entité} >
+                {RID nebule/objet/groupe/dissimule}</code> (cf <a href="#ogmd">OGMD</a>) ;</li>
+            <li>les suppressions de ces marques : mêmes formes avec l’action <code>x</code>.</li>
         </ul>
+        <p>Le lien de suivi du groupe, qui abonne une entité au groupe :
+            <code>l > {ID entité} > {ID groupe} > {RID nebule/objet/groupe/suivi}</code>, et sa suppression avec
+            l’action <code>x</code>. A faire : cette forme n’a pas encore de writer dans la bibliothèque ; le
+            lecteur côté entité la recherche, mais le lecteur côté groupe cherche
+            <code>f > * > {ID groupe} > suivi</code>. La forme canonique reste à fixer, puis à aligner les
+            lecteurs et à implémenter le writer.</p>
 
         <?php Displays::docDispTitle(3, 'ogc', 'Création'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Liste des liens à générer lors de la création d'un groupe :</p>
+        <p>La création d’un groupe ne crée pas de contenu : le groupe est instancié comme objet virtuel (cf
+            <a href="#ooa">OOA</a>), à moins qu’un contenu lui soit explicitement donné. L’action
+            <code>action_group_create</code> (<code>755_actions_groups.php</code>) crée le groupe et génère ses
+            liens :</p>
         <ul>
-            <li>Le lien de définition du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : hash(‘nebule/objet/groupe’)</li>
-                    <li>nid3 : hash(‘nebule/objet/type’)</li>
-                </ul>
-            </li>
-            <li>Le lien de nommage du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : hash(nom du groupe)</li>
-                    <li>nid3 : hash(‘nebule/objet/nom’)</li>
-                </ul>
-            </li>
-            <li>Le lien de suivi du groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID de l'entité, par défaut l’entité signataire</li>
-                    <li>nid2 : ID du groupe</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/suivi’)</li>
-                </ul>
-            </li>
+            <li>le lien de définition du groupe : <code>l > {ID groupe} > {RID nebule/objet/groupe} >
+                {RID nebule/objet/type}</code>, avec le contexte éventuel en nid4 (argument
+                <code>action_group_create_context</code>) ;</li>
+            <li>le lien de nommage du groupe : <code>l > {ID groupe} > {ID du nom nébulisé} >
+                {RID nebule/objet/nom}</code>, l’objet du nom étant nébulisé à l’occasion (argument
+                <code>action_group_create_name</code>) ;</li>
+            <li>le lien de fermeture, si demandé (argument <code>action_group_create_close</code>, cf
+                <a href="#ogf">OGF</a>).</li>
         </ul>
-        <p>On peut aussi au besoin ajouter ces liens :</p>
-        <ul>
-            <li>Le lien de fermeture d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/ferme’)</li>
-                </ul>
-            </li>
-            <li>Le lien de protection des membres d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/protege’)</li>
-                </ul>
-            </li>
-            <li>Le lien de dissimulation des membres d’un groupe :
-                <ul>
-                    <li>Signature du lien</li>
-                    <li>Identifiant du signataire</li>
-                    <li>Horodatage</li>
-                    <li>action : <code>l</code></li>
-                    <li>nid1 : ID du groupe</li>
-                    <li>nid2 : ID de l’entité, par défaut l’entité signataire</li>
-                    <li>nid3 : hash(‘nebule/objet/groupe/dissimule’)</li>
-                </ul>
-            </li>
-        </ul>
+        <p>Les liens de définition et de nommage peuvent être dissimulés à la création (argument
+            <code>action_group_create_obf</code>, option <code>permitObfuscatedLink</code>) ; le mécanisme de
+            dissimulation reste à ré-implémenter (cf <a href="#lsd">LSD</a>).</p>
+        <p>Un contenu peut être donné au groupe à la création (argument <code>action_group_with_content</code>) :
+            une fiche technique (bibliothèque, branche, version, horodatage, type, contexte, entité, sel) qui
+            matérialise l’acte de création.</p>
+        <p>A faire : le lien de suivi du groupe, prévu à la création, n’a pas encore de writer (cf
+            <a href="#ogl">OGL</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ogs', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
 
         <?php Displays::docDispTitle(3, 'ogt', 'Transfert'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>Un groupe n’impose pas de transfert particulier : l’objet du groupe suit le mécanisme des objets
+            (cf <a href="#oot">OOT</a>) — ou n’a pas de contenu s’il est virtuel — et les liens de groupe suivent
+            celui des liens (cf <a href="#ls">LS</a> et <a href="#bt">BT</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ogr', 'Réservation'); ?>
         <p>Les objets réservés spécifiquement pour les groupes :</p>
