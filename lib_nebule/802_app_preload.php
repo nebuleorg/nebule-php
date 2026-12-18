@@ -125,7 +125,7 @@ class AppPreload extends App0
         }
 
         $location = References::CODE_MASTER_URL;
-        $localisationNID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION);
+        $localisationNID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_LOCALISATION);
 
         // Rapatrie les liens du nœud depuis l'instance maîtresse du code.
         $distantBlocs = $this->_ioInstance->getBlockLinks($instance->getID(), $location);

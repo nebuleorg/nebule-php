@@ -73,7 +73,7 @@ class ModuleTranslateITIT extends ModuleTranslates
             'nebule/objet/emotion/joie' => 'I like',
             'nebule/objet/emotion/confiance' => 'Agree',
             'nebule/objet/emotion/tristesse' => 'Sadly',
-            'nebule/objet/entite/localisation' => 'Localisation',
+            'nebule/objet/localisation' => 'Localisation',
             'nebule/objet/entite/maitre/securite' => 'Master of security',
             'nebule/objet/entite/maitre/code' => 'Master of code',
             'nebule/objet/entite/maitre/annuaire' => 'Master of directory',

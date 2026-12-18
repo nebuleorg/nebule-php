@@ -62,7 +62,7 @@ $distantBlocs = $io->getBlockLinks($bgOID, $location);
 echo "blocs distants lus : " . count($distantBlocs) . "\n";
 
 // Étape 2 : écriture locale des blocs valides et signés.
-$localisationNID = $nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION);
+$localisationNID = $nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_LOCALISATION);
 echo "nid localisation : $localisationNID\n";
 $urls = array();
 foreach ($distantBlocs as $distantBloc) {

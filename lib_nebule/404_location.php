@@ -182,8 +182,6 @@ abstract class HelpLocalisation {
             <li>nid2 : ID de l’objet adresse, nébulisé ;</li>
             <li>nid3 : ID de l’objet réservé <code>nebule/objet/localisation</code>.</li>
         </ul>
-        <p>La même propriété vaut pour les objets et les entités ; la référence historique
-            <code>nebule/objet/entite/localisation</code> est en cours de fusion avec elle.</p>
 
         <?php Displays::docDispTitle(3, 'olc', 'Création'); ?>
         <p>Créer une localisation, c’est nébuliser l’adresse : le texte de l’URL est passé en minuscules,
@@ -212,9 +210,8 @@ abstract class HelpLocalisation {
         <?php Displays::docDispTitle(3, 'olr', 'Réservation'); ?>
         <p>Les objets réservés pour les localisations :</p>
         <ul>
-            <li><code>nebule/objet/localisation</code> : la propriété de localisation ;</li>
-            <li><code>nebule/objet/entite/localisation</code> : la variante historique pour les entités, en
-                cours de fusion avec la précédente.</li>
+            <li><code>nebule/objet/localisation</code> : la propriété de localisation, commune aux
+            objets et aux entités.</li>
         </ul>
 
         <?php Displays::docDispTitle(4, 'olio', 'Implémentation des Options'); ?>

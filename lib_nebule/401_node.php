@@ -3215,7 +3215,7 @@ class Node extends Functions implements nodeInterface {
         $links = array();
         $filter = array(
                 'bl/rl/req' => 'l',
-                'bl/rl/nid3' => $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION),
+                'bl/rl/nid3' => $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_LOCALISATION),
                 'bl/rl/nid4' => '',
         );
         $this->getLinks($links, $filter, $socialClass, false);
@@ -3278,7 +3278,7 @@ class Node extends Functions implements nodeInterface {
         $links = array();
         $filter = array(
                 'bl/rl/req' => 'l',
-                'bl/rl/nid3' => $this->_nebuleInstance->getFromDataNID('nebule/objet/entite/localisation'),
+                'bl/rl/nid3' => $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_LOCALISATION),
                 'bl/rl/nid4' => '',
         );
         $this->getLinks($links, $filter, $socialClass, false);

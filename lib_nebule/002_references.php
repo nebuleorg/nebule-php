@@ -112,7 +112,6 @@ class References {
     public const REFERENCE_NEBULE_OBJET_ENTITE = 'nebule/objet/entite';
     public const REFERENCE_NEBULE_OBJET_ENTITE_TYPE = 'nebule/objet/entite/type';
     public const REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME = 'nebule/objet/entite/algorithme';
-    public const REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION = 'nebule/objet/entite/localisation';
     public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI = 'nebule/objet/entite/suivi';
     public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SECONDE = 'nebule/objet/entite/suivi/seconde';
     public const REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MINUTE = 'nebule/objet/entite/suivi/minute';
@@ -196,7 +195,6 @@ class References {
         self::REFERENCE_NEBULE_OBJET_DATE_ZONE,
         self::REFERENCE_NEBULE_OBJET_ENTITE,
         self::REFERENCE_NEBULE_OBJET_ENTITE_TYPE,
-        self::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION,
         self::REFERENCE_NEBULE_OBJET_ENTITE_SUIVI,
         self::REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SECONDE,
         self::REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MINUTE,
@@ -273,7 +271,6 @@ class References {
         self::REFERENCE_NEBULE_OBJET_DATE_ZONE,
         self::REFERENCE_NEBULE_OBJET_ENTITE,
         self::REFERENCE_NEBULE_OBJET_ENTITE_TYPE,
-        self::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION,
         self::REFERENCE_NEBULE_OBJET_ENTITE_SUIVI,
         self::REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_SECONDE,
         self::REFERENCE_NEBULE_OBJET_ENTITE_SUIVI_MINUTE,

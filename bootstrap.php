@@ -435,7 +435,6 @@ const LIB_FIRST_RESERVED_OBJECTS = array(
     'nebule/objet/date',
     'nebule/objet/entite',
     'nebule/objet/entite/prive',
-    'nebule/objet/entite/localisation',
     'nebule/objet/entite/maitre',
     'nebule/objet/entite/maitre/securite',
     'nebule/objet/entite/maitre/code',

@@ -73,7 +73,7 @@ class ModuleTranslateESES extends ModuleTranslates
             'nebule/objet/emotion/joie' => 'Me gusta',
             'nebule/objet/emotion/confiance' => 'Apruebo',
             'nebule/objet/emotion/tristesse' => 'Tristemente',
-            'nebule/objet/entite/localisation' => 'Localisation',
+            'nebule/objet/localisation' => 'Localisation',
             'nebule/objet/entite/maitre/securite' => 'Maestro de seguridad',
             'nebule/objet/entite/maitre/code' => 'Maestro de codigo',
             'nebule/objet/entite/maitre/annuaire' => 'Maestro de directorio',

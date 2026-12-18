@@ -686,28 +686,28 @@ class Entity extends Node implements nodeInterface {
         if ($this->_id == '0') {
             return array();
         }
-        return $this->getProperties(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass, $context);
+        return $this->getProperties(References::REFERENCE_NEBULE_OBJET_LOCALISATION, $socialClass, $context);
     }
 
     public function getLocalisationsID(string $socialClass = ''): array {
         if ($this->_id == '0') {
             return array();
         }
-        return $this->getPropertiesID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass);
+        return $this->getPropertiesID(References::REFERENCE_NEBULE_OBJET_LOCALISATION, $socialClass);
     }
 
     public function getLocation(string $socialClass = '', string $context = ''): string {
         if ($this->_id == '0') {
             return '';
         }
-        return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass, $context);
+        return $this->getProperty(References::REFERENCE_NEBULE_OBJET_LOCALISATION, $socialClass, $context);
     }
 
     public function getLocalisationID(string $socialClass = ''): string {
         if ($this->_id == '0') {
             return '';
         }
-        return $this->getPropertyID(References::REFERENCE_NEBULE_OBJET_ENTITE_LOCALISATION, $socialClass);
+        return $this->getPropertyID(References::REFERENCE_NEBULE_OBJET_LOCALISATION, $socialClass);
     }
 
     /**
@@ -1243,8 +1243,9 @@ abstract class HelpEntity {
             <li><code>nebule/objet/entite/type</code> : la propriété de type (humain ou robot) ;</li>
             <li><code>nebule/objet/entite/algorithme</code> : la propriété d’algorithme cryptographique
                 de la clé ;</li>
-            <li><code>nebule/objet/entite/localisation</code> : l’adresse d’une instance où joindre
-                l’entité — à fusionner avec <code>nebule/objet/localisation</code> ;</li>
+            <li><code>nebule/objet/localisation</code> : l’adresse d’une instance où joindre
+                l’entité ; l’ancienne référence <code>nebule/objet/entite/localisation</code> a été
+                fusionnée avec elle ;</li>
             <li><code>nebule/objet/entite/suivi</code> et ses déclinaisons (<code>seconde</code>,
                 <code>minute</code>, <code>heure</code>, <code>jour</code>, <code>semaine</code>,
                 <code>mois</code>, <code>annee</code>) : les périodes de suivi ;</li>

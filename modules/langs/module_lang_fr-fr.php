@@ -73,7 +73,7 @@ class ModuleTranslateFRFR extends ModuleTranslates
             'nebule/objet/emotion/joie' => "J'aime",
             'nebule/objet/emotion/confiance' => "J'approuve",
             'nebule/objet/emotion/tristesse' => 'Tristement',
-            'nebule/objet/entite/localisation' => 'Localisation',
+            'nebule/objet/localisation' => 'Localisation',
             'nebule/objet/entite/maitre/securite' => 'Maître de la sécurité',
             'nebule/objet/entite/maitre/code' => 'Maître du code',
             'nebule/objet/entite/maitre/annuaire' => "Maître de l'annuaire",
