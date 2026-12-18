@@ -1244,8 +1244,7 @@ abstract class HelpEntity {
             <li><code>nebule/objet/entite/algorithme</code> : la propriété d’algorithme cryptographique
                 de la clé ;</li>
             <li><code>nebule/objet/localisation</code> : l’adresse d’une instance où joindre
-                l’entité ; l’ancienne référence <code>nebule/objet/entite/localisation</code> a été
-                fusionnée avec elle ;</li>
+                l’entité ;</li>
             <li><code>nebule/objet/entite/suivi</code> et ses déclinaisons (<code>seconde</code>,
                 <code>minute</code>, <code>heure</code>, <code>jour</code>, <code>semaine</code>,
                 <code>mois</code>, <code>annee</code>) : les périodes de suivi ;</li>
