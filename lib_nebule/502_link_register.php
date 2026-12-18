@@ -817,13 +817,25 @@ abstract class HelpLinkRegister {
         <p style="color: red; font-weight: bold">A revoir...</p>
 
         <?php Displays::docDispTitle(2, 'lv', 'Vérification'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>La signature d’un lien doit être vérifiée lors de la fin de la réception du lien. La signature d’un lien
-            devrait être vérifiée avant chaque utilisation de ce lien. Un lien avec une signature invalide doit être
-            supprimé. Lors de la suppression d’un lien, les autres liens de cet objet ne sont pas supprimés et l'objet
-            n'est pas supprimé. La vérification de la validité des objets est complètement indépendante de celle des
-            liens, et inversement (cf <a href="#cl">CL</a> et <a href="#oov">OOV</a>).</p>
-        <p>Toute modification de l’un des champs du lien entraîne l’invalidation de tout le lien.</p>
+        <p>Les principes de la vérification des liens sont décrits en <a href="#cl">CL</a> ; cette section décrit le
+            comportement implémenté.</p>
+        <p>À la lecture des liens d’un nœud, chaque bloc de liens est analysé et vérifié : structure de l’en-tête, des
+            registres de liens et des registres de signature, puis validité cryptographique des signatures. Un bloc déjà
+            en cache d’instance n’est pas revérifié.</p>
+        <p>Un bloc de liens est structurellement valide si son analyse réussit. Il est valide s’il est structurellement
+            valide et porte au moins une signature vérifiée. Seuls les blocs valides sont utilisés ; les blocs invalides
+            sont exclus des résultats et retirés du cache, mais ils ne sont pas supprimés du stockage.</p>
+        <p>Avec l’option <code>permitListInvalidLinks</code> à vrai, les blocs structurellement valides mais non signés,
+            ou à signature invalide, peuvent être listés ; à faux, ils sont ignorés.</p>
+        <p>Après la vérification, les listes de liens subissent deux filtres complémentaires :</p>
+        <ul>
+            <li>un lien commun masqué par un lien de type <code>x</code> plus récent n’est pas listé ;</li>
+            <li>les liens sont filtrés selon la classe sociale du signataire.</li>
+        </ul>
+        <p>Toute modification de l’un des champs d’un bloc entraîne l’invalidation de ses signatures, donc du bloc. La
+            suppression ou l’oubli d’un lien n’entraîne ni la suppression des autres liens du nœud, ni celle de l’objet
+            (cf <a href="#cn">CN</a>). La vérification de la validité des objets est complètement indépendante de celle
+            des liens, et inversement (cf <a href="#cl">CL</a> et <a href="#oov">OOV</a>).</p>
 
         <?php Displays::docDispTitle(2, 'lo', 'Oubli'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

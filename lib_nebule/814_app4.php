@@ -14,10 +14,11 @@ class App4 extends App0 {
     public const APPLICATION_NAME = 'app4';
     public const APPLICATION_SURNAME = 'nebule/app4';
     public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261202';
+    public const APPLICATION_VERSION = '020261218';
     public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
     public const APPLICATION_WEBSITE = 'www.nebule.org';
-    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app4')
+    public const APPLICATION_NODE = '111111042a6be713be7cc5f7a12b57dda37cb2ff5ff7ce6d6e4a33fa143b79b35c6d0438.none.288';
     public const APPLICATION_CODING = 'application/x-httpd-php';
 
     public const CUT_NID = 16;

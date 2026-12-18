@@ -25,10 +25,11 @@ class App8 extends App0 {
     public const APPLICATION_NAME = 'gnav';
     public const APPLICATION_SURNAME = 'nebule/gnav';
     public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261212';
+    public const APPLICATION_VERSION = '020261218';
     public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
     public const APPLICATION_WEBSITE = 'www.nebule.org';
-    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app8')
+    public const APPLICATION_NODE = '1111110833071175869d07f7446e0cf34a9fe8822261e90f8f613df9d43895af531ae7c5.none.288';
     public const APPLICATION_CODING = 'application/x-httpd-php';
 
     // Paramètres du graphe, repris de l'ancien gnav.php.

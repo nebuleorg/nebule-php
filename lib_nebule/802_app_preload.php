@@ -15,10 +15,11 @@ class AppPreload extends App0
     const APPLICATION_NAME = 'preload';
     const APPLICATION_SURNAME = 'nebule/preload';
     const APPLICATION_AUTHOR = 'Projet nebule';
-    const APPLICATION_VERSION = '020261212';
+    const APPLICATION_VERSION = '020261218';
     const APPLICATION_LICENCE = 'GNU GPL 2024-2026';
     const APPLICATION_WEBSITE = 'www.nebule.org';
-    const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/preload')
+    const APPLICATION_NODE = '1111110e43998f266a41a57e0d358d1b934736cb0b0cc9c4c8ff8f9f287cf5139b75d272.none.288';
     const APPLICATION_CODING = 'application/x-httpd-php';
 
     public function display(): void

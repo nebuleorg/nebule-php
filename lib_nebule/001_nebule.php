@@ -13,7 +13,7 @@ namespace Nebule\Library;
 class nebule {
     public const NEBULE_NAME = 'library';
     public const NEBULE_SURNAME = 'nebule/library';
-    public const NEBULE_VERSION = '020261217';
+    public const NEBULE_VERSION = '020261218';
     public const NEBULE_AUTHOR = 'Project nebule';
     public const NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
     public const NEBULE_WEBSITE = 'www.nebule.org';

@@ -334,14 +334,36 @@ abstract class HelpCrypto {
         ?>
 
         <?php Displays::docDispTitle(1, 'c', 'Confiance'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>La confiance n’est pas quelque chose de palpable, même numériquement. Cela tient plus de la façon de concevoir les choses et le fait de faire en sorte que l’ensemble soit solide. L’ensemble doit être cohérent et résistant. On doit pouvoir compter sur ce que l’on a.</p>
-        <p>La confiance est donc sous-jacente aux objets et aux liens.</p>
-        <p>Les objets et les liens doivent tous être signés. Toute modification devient impossible <span style="font-weight:bold;">si l’on prend le temps de vérifier les signatures</span>.</p>
-        <p>En l’absence de nouvelle découverte mathématique majeure, les algorithmes cryptographiques nous permettent aujourd’hui une offuscation forte et une prise d’empreinte fiable. C’est le chiffrement et la signature.</p>
+        <p>La confiance n’est pas quelque chose de palpable, même numériquement. Elle tient à la façon de concevoir
+            l’ensemble et au soin mis à le rendre solide : cohérent et résistant. On doit pouvoir compter sur ce que
+            l’on a — et être capable de le vérifier soi-même.</p>
+        <p>Sous nebule, la confiance n’est ni déclarée ni déléguée : elle est calculable localement. Elle ne repose pas
+            sur des <i>méta-données</i> honorées par convention, mais sur des fonctions mathématiques : la prise
+            d’empreinte pour l’intégrité, la signature pour l’authenticité, le chiffrement pour la confidentialité.
+            En l’absence de découverte mathématique majeure, ces fonctions offrent aujourd’hui une offuscation forte
+            et une prise d’empreinte fiable. Toute modification devient impossible
+            <span style="font-weight:bold;">si l’on prend le temps de vérifier</span>.</p>
+        <p>Trois piliers portent cette confiance :</p>
+        <ul>
+            <li>l’<b>objet</b>, identifié par l’empreinte de son contenu : sa fiabilité ne dépend d’aucune autorité
+                (cf <a href="#co">CO</a>) ;</li>
+            <li>le <b>lien</b>, signé par une entité : un acte attesté, historique et infalsifiable
+                (cf <a href="#cl">CL</a>) ;</li>
+            <li>l’<b>entité</b>, identité dont l’empreinte est la clé publique : elle engage sa clé privée dans
+                chaque signature (cf <a href="#coe">COE</a>).</li>
+        </ul>
+        <p>La confiance est sous-jacente aux objets et aux liens, et elle est <b>choisie</b> plus qu’imposée : les
+            autorités qui structurent l’ensemble sont des ancrages désignés, concurrençables et remplaçables, y compris
+            le puppetmaster (cf <a href="#ca">CA</a>). Elle est aussi <b>sociale</b> : la forme des liens fait émerger
+            du relationnel entre les humains, et c’est ce relationnel qui apporte du sens aux objets et aux liens qui
+            les relient (cf <a href="#cs">CS</a>).</p>
+        <p>Le reste de cette partie décline cette confiance : la fable des origines en pose la genèse (CFO) ; la
+            confiance dans l’objet, dans le lien et dans l’objet entité en sont les trois piliers (CO, CL, COE) ; les
+            autorités les structurent (CA) ; la configuration en contrôle les réglages (CC) ; les échanges la propagent
+            entre les instances (CE) ; la cryptographie la calcule (CK) ; la sociabilité la relie (CS) ; le nettoyage
+            en gère l’oubli (CN).</p>
 
         <?php Displays::docDispTitle(3, 'cfo', 'Fable des Origines'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p style="text-align:center; margin-bottom:10px;"><span style="font-weight:bold; font-family:monospace;">- 001 -</span><br />Le premier jour, il créa l'<span style="font-weight:bold;">objet</span>, essence de toute chose.<br />Ainsi la matière de l'information naquit du néant de l'éther binaire.</p>
         <p style="text-align:center; margin-bottom:10px;"><span style="font-weight:bold; font-family:monospace;">- 010 -</span><br />Le deuxième jour, il créa le <span style="font-weight:bold;">lien</span>, pour les relier tous.<br />Ainsi apparurent les objets à la lumière, ils pouvaient se voir mutuellement.<br />Ainsi l'univers informationnel naquit des objets et des liens.</p>
         <p style="text-align:center; margin-bottom:10px;"><span style="font-weight:bold; font-family:monospace;">- 011 -</span><br />Le troisième jour, il créa l'<span style="font-weight:bold;">entité</span>.<br />La matière inerte et uniforme devint active et protéiforme.<br />Ainsi la vie naquit de l'univers informationnel.</p>
@@ -352,8 +374,7 @@ abstract class HelpCrypto {
         <p style="text-align:center; margin-bottom:10px;"><span style="font-weight:bold; font-family:monospace;">- 8 -</span><br />Le huitième jour, au nom de lui, l'homme créa la religion.<br />Il s'appropria tous les objets et soumit toutes les entités sous une seule.<br />Ainsi disparut l'univers dans un trou noir super-massif.</p>
 
         <?php Displays::docDispTitle(2, 'co', 'Confiance dans l’Objet'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L’intégrité et la confidentialité des objets est garantie non pas par une <i>méta-donnée,</i> mais par les mathématiques qui animent les algorithmes cryptographiques.</p>
+        <p>L’intégrité d’un objet est garantie par les mathématiques qui animent les fonctions de prise d’empreinte cryptographiques, et non pas par une <i>méta-donnée</i> attachée à l’objet. La confidentialité, elle, relève du chiffrement de l’objet (cf <a href="#cko">CKO</a>) et n’intervient pas dans son identification.</p>
         <p>Un objet numérique est identifié par une empreinte ou condensat (hash) numérique. Cette empreinte doit avoir des caractéristiques propres fortes correspondant à des fonctions de prise d’empreinte cryptographiques. C’est à dire :</p>
         <ol>
             <li>L’espace des valeurs possibles est suffisamment grand ;</li>
@@ -361,61 +382,183 @@ abstract class HelpCrypto {
             <li>La résistance aux collisions est forte ;</li>
             <li>La fonction utilisée est non réversible.</li>
         </ol>
-        <p>Il est donc extrêmement difficile de créer deux contenus différents ayants la même empreinte et extrêmement peu probable de trouver par hasard deux contenus différents ayants la même empreinte. Par 'extrêmement' on entend impossible avec les technologies actuelles ou prévisibles dans un proche avenir. Même à moyen terme, affabli, ces fonctions de prise d'empreinte seront à même d'empêcher une falsification massive des données.</p>
-        <p>La fonction de prise d’empreinte actuellement recommandée est <code>sha2.256</code>. Elle remplie toutes les exigences évoquées ci-dessus. Aucune faille ne permet de remettre en question de façon significative sa résistance et sa non-réversibilité à cours terme.</p>
-        <p>Pour certains petits besoins spécifiques, la fonction de prise d’empreinte peut être minimaliste, donc rapide et non sécurisée. Cependant, celle-ci doit faire au minimum 2 octets. Les valeurs sur un octets sont susceptibles d’être interprétées, comme la valeur <code>0</code> qui ne désigne aucun objet.</p>
-        <p>Avec le temps, les fonctions de prise d'empreinte vont évoluer avec les besoins et la technologie.</p>
-        <p>L’empreinte d’un objet doit être vérifiée lors de la fin de la réception de l’objet. L’empreinte d’un objet devrait être vérifiée avant chaque utilisation de cet objet. Un contenu d'objet avec une empreinte qui ne lui correspond pas doit être supprimé. Lors de la suppression d’un objet, les liens de cet objet sont conservés. La vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf <a href="#oov">OOV</a> et <a href="#lv">LV</a>).</p>
+        <p>Il est donc extrêmement difficile de créer deux contenus différents ayants la même empreinte, et extrêmement peu probable de trouver par hasard deux contenus différents ayants la même empreinte. Par « extrêmement », on entend impossible avec les technologies actuelles ou prévisibles dans un proche avenir. Même à moyen terme, ces fonctions de prise d’empreinte seront à même d’empêcher une falsification massive des données.</p>
+        <p>Un objet est désigné par un NID (Node ID) au format <code>empreinte.algorithme.taille</code> :</p>
+        <ul>
+            <li><code>empreinte</code> : le condensat du contenu, en hexadécimal ;</li>
+            <li><code>algorithme</code> : le nom canonique de la fonction de prise d’empreinte (ex : <code>sha2.256</code>) ;</li>
+            <li><code>taille</code> : la taille de l’empreinte en bits.</li>
+        </ul>
+        <p>Le nom de l’algorithme fait partie de l’identité de l’objet : deux objets de même contenu mais calculés avec des algorithmes différents ont des NID différents. L’empreinte fait au minimum 64 bits avec un algorithme cryptographique, et 8 bits avec un algorithme de type <code>none</code> ou <code>string</code> ; elle est plafonnée à 8192 bits. Le nom de l’algorithme est limité à 12 caractères alphanumériques.</p>
+        <p>La fonction de prise d’empreinte par défaut est <code>sha2.256</code>, définie par l’option <code>cryptoHashAlgorithm</code>. Les autres fonctions disponibles sont <code>sha2.224</code>, <code>sha2.384</code>, <code>sha2.512</code>, <code>sha3.256</code>, <code>sha3.512</code>, <code>blake2b.256</code> et <code>blake2b.512</code> (cf <a href="#ck">CK</a>). Avec le temps, les fonctions de prise d’empreinte vont évoluer avec les besoins et la technologie ; l’ajout de nouvelles fonctions ne remet pas en cause les NID déjà calculés.</p>
+        <p>L’empreinte d’un objet doit être vérifiée à la réception de l’objet, et elle est recalculée à la première lecture de son contenu. Un contenu d’objet avec une empreinte qui ne lui correspond pas est supprimé : l’objet est effacé, mais les liens le référençant sont conservés. La vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf <a href="#oov">OOV</a> et <a href="#lv">LV</a>).</p>
+        <p>L’implémentation de cette vérification repose sur trois options :</p>
+        <ul>
+            <li><code>permitCheckObjectHash</code> : si elle est fausse, un objet dont l’empreinte est invalide est journalisé en avertissement et son contenu reste utilisable, c’est un mode dégradé ;</li>
+            <li><code>permitDeleteObjectOnUnknownHash</code> : si elle est fausse, le contenu n’est ni lu ni vérifié ;</li>
+            <li><code>ioReadMaxData</code> : un contenu tronqué à cette taille limite n’est pas vérifié.</li>
+        </ul>
 
         <?php Displays::docDispTitle(2, 'cl', 'Confiance dans le Lien'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L’intégrité des liens est garantie non pas par une <i>méta-donnée,</i> mais par les fonctions mathématiques utilisées par les algorithmes cryptographiques.</p>
-        <p>La signature du lien est obligatoire. La signature doit être réalisée par le signataire. La signature englobe tout le lien à l’exception d’elle-même. Un lien avec une signature invalide ou non vérifiable doit être ignoré et supprimé.</p>
-        <p>Toute modification de l’un des champs du lien entraîne l’invalidation de tout le lien.</p>
-        <p>L’empreinte du signataire est incluse dans la partie signée, ainsi, il ne peut être modifié sans invalider tout le lien. On ne peut ainsi pas usurper une autre entité.</p>
-        <p>La signature d’un lien doit être vérifiée lors de la fin de la réception du lien. La signature d’un lien devrait être vérifiée avant chaque utilisation de ce lien. Un lien avec une signature invalide doit être supprimé. Lors de la suppression d’un lien, les autres liens de cet objet ne sont pas supprimés et l'objet n'est pas supprimé. La vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf <a href="#lv">LV</a> et <a href="#oov">OOV</a>).</p>
+        <p>L’intégrité des liens est garantie par les fonctions mathématiques utilisées par les algorithmes cryptographiques
+            de signature, et non pas par une <i>méta-donnée</i> attachée au lien.</p>
+        <p>Un bloc de liens est identifié par l’empreinte de son contenu complet <code>BH_BL_BS</code>. Il est signé en
+            quasi-totalité : la signature porte sur l’en-tête <code>BH</code> et sur la partie liens <code>BL</code>, c’est à
+            dire sur tout le bloc à l’exception de la partie signatures <code>BS</code> elle-même. La valeur de la signature
+            est au format <code>valeur.algorithme.taille</code>, comme un NID : l’algorithme de signature est donc porté par
+            la signature elle-même, et non par une option.</p>
+        <p>La signature est obligatoire : un bloc de liens sans signature valide ne peut être ni utilisé, ni écrit. Toute
+            modification de l’un des champs de <code>BH</code> ou de <code>BL</code> entraîne l’invalidation de toutes les
+            signatures du bloc.</p>
+        <p>Chaque registre de signature <code>RS</code> désigne un signataire par son empreinte d’entité <code>EID</code> et
+            porte sa signature. L’<code>EID</code> n’est pas dans la partie signée, mais l’usurpation d’identité est
+            impossible : la signature n’est vérifiable qu’avec la clé publique portée par l’objet entité désigné par
+            l’<code>EID</code>. Remplacer l’<code>EID</code> par celui d’une autre entité invalide la vérification.</p>
+        <p>Un bloc de liens peut porter plusieurs signatures, jusqu’à la limite <code>linkMaxRS</code>. Chacune est vérifiable
+            indépendamment, et le bloc est considéré signé dès qu’au moins une signature est valide.</p>
+        <p>La vérification d’un bloc de liens porte sur :</p>
+        <ul>
+            <li>la structure de la partie signatures <code>BS</code> et de chaque registre <code>RS</code> ;</li>
+            <li>la validité cryptographique : la clé publique de l’entité doit être présente localement, l’empreinte de
+                <code>BH_BL</code> est recalculée avec l’algorithme porté par la signature, puis la signature est vérifiée
+                avec cette clé publique.</li>
+        </ul>
+        <p>Si l’option <code>permitCheckSignOnVerify</code> est à faux, seule la structure est vérifiée et les signatures sont
+            acceptées sans vérification cryptographique : c’est un mode dégradé, à réserver à des usages maîtrisés.</p>
+        <p>Un bloc de liens avec une signature invalide ou non vérifiable est ignoré : il n’est ni utilisé ni réécrit. La
+            vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf
+            <a href="#lv">LV</a> et <a href="#oov">OOV</a>).</p>
 
         <?php Displays::docDispTitle(3, 'coe', "Confiance dans l'Objet Entité"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Une entité est un objet contenant une clé cryptographique publique. Cette clé permet de vérifier les liens signés par cette entité.</p>
-        <p>A faire...</p>
+        <p>Une entité est d’abord un objet : l’intégrité de son contenu est garantie comme celle de tout objet (cf
+            <a href="#co">CO</a>). Ce contenu est la clé cryptographique publique de l’entité, au format PEM de type
+            <code>application/x-pem-file</code>. La nature et les types d’entités sont décrits en <a href="#oe">OE</a>.</p>
+        <p>L’empreinte d’entité <code>EID</code> est le NID de l’objet entité, c’est à dire l’empreinte de la clé publique
+            elle-même. La liaison entre l’identité et la clé est donc intrinsèque : toute modification de la clé change
+            l’empreinte de l’objet, donc l’<code>EID</code>. Il n’y a pas besoin d’un certificat extérieur,
+            l’identifiant tient lieu de certificat.</p>
+        <p>Un objet n’est chargé comme entité que s’il est présent avec ses liens : un objet sans lien ne peut pas être
+            chargé comme entité, même si son contenu est une clé publique valide.</p>
+        <p>La confiance dans les liens repose sur cette liaison : un registre de signature <code>RS</code> désigne un
+            signataire par son <code>EID</code>, et la signature est vérifiée avec la clé publique portée par l’objet entité
+            (cf <a href="#cl">CL</a>). Vérifier un lien, c’est vérifier l’intégrité de l’objet entité du signataire, puis la
+            signature avec sa clé publique.</p>
+        <p>La clé privée n’est pas dans l’objet entité. Elle est un objet distinct, référencé par un lien de type
+            <code>f</code> marqué par la référence <code>nebule/objet/entite/prive</code>, et stockée chiffrée, protégée par
+            un mot de passe et un sel. Une entité ne peut signer que déverrouillée, c’est à dire avec la valeur de sa clé
+            privée et son mot de passe.</p>
+        <p>La perte de la clé privée ne remet pas en cause l’objet entité ni les liens déjà signés, qui restent vérifiables
+            avec la clé publique. En revanche, une clé privée compromise permet de signer de nouveaux liens au nom de
+            l’entité ; il n’y a pas aujourd’hui de mécanisme de révocation (cf <a href="#ca">CA</a>).</p>
+        <p>Seuls les algorithmes asymétriques capables de signer sont acceptés pour une entité. L’algorithme par défaut est
+            défini par l’option <code>cryptoAsymmetricAlgorithm</code>.</p>
+        <p>La confiance accordée aux autorités repose sur le même mécanisme, complété par des liens de désignation (cf
+            <a href="#ca">CA</a>).</p>
 
         <?php Displays::docDispTitle(2, 'ca', 'Autorités'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Les entités autorités, au nombre de 5, permettent de structurer et de gérer la confiance dans le code et l'utilisation du code de la bibliothèque et de toutes les applications.</p>
-        <p>Cette restriction à cinq entités est une facilité pour le développement aujourd'hui. Mais ce n'est pas un modèle viable à moyen terme. L'autorité maîtresse pourra être concurrencée par une entité désignée de l'entité de l'instance locale du serveur. Et les autres entités appartiendront à des groupes spécifique dépendants à la fois de l'autorité maîtresse et de l'entité désignée par l'entité de l'instance locale du serveur.</p>
+        <p>Les autorités sont des entités qui structurent la confiance dans le code et dans son utilisation, au niveau
+            global comme au niveau de chaque instance. Elles sont chargées à l’initialisation de la bibliothèque : le
+            puppetmaster d’abord, par l’option du même nom, puis les autorités globales par leurs liens de désignation
+            (cf <a href="#cam">CAM</a>), puis les autorités locales.</p>
+        <p>La bibliothèque tient trois listes, qui se recoupent partiellement :</p>
+        <ul>
+            <li>les <b>autorités globales</b> : le puppetmaster, les maîtres de la sécurité et les maîtres du code ;</li>
+            <li>les <b>entités spéciales</b> : les cinq familles de maîtres, y compris celles de l’annuaire et du temps,
+                qui n’ont pas encore de rôle implémenté ;</li>
+            <li>les <b>autorités locales</b> : les maîtres du code, l’entité serveur et l’entité par défaut si les
+                options <code>permitServerEntityAsAuthority</code> et <code>permitDefaultEntityAsAuthority</code> le
+                permettent, et les entités désignées par des liens d’autorité locale.</li>
+        </ul>
+        <p>Les liens d’autorité locale sont de la forme
+            <code>f>{EID serveur}>{EID désignée}>nebule/objet/entite/autorite/locale</code>, signés par l’entité serveur
+            ou par l’entité par défaut, et ne sont lus que si l’option <code>permitLocalSecondaryAuthorities</code>
+            est à vrai. Les autorités locales définies par la configuration sont dites forcées ; seules celles
+            désignées par des liens peuvent être révoquées, par un lien de type <code>x</code>.</p>
+        <p>Le rôle concret des autorités passe par la classe sociale <code>authority</code> : tout lien signé par une
+            autorité locale porte cette classe, et c’est au travers de ces liens que sont résolus la branche de code,
+            les interfaces et les applications, et que l’activation des modules est validée. La classe sociale par
+            défaut d’affichage de la bibliothèque est <code>authority</code>, définie par l’option
+            <code>socialLibrary</code>.</p>
+        <p>La restriction à cinq familles de maîtres est une facilité pour le développement aujourd’hui, mais ce n’est
+            pas un modèle viable à moyen terme. L’autorité maîtresse pourra être concurrencée par une entité désignée
+            par l’entité de l’instance locale du serveur, et les autres entités appartiendront à des groupes
+            spécifiques dépendant à la fois de l’autorité maîtresse et de cette entité désignée.</p>
+        <p>Note pour un futur à traiter : il n’existe pas aujourd’hui de mécanisme de révocation d’une entité dont la clé
+            privée serait compromise, car une révocation forte exigerait une autorité de confiance supérieure. Deux pistes
+            sont envisagées, éventuellement combinables :</p>
+        <ul>
+            <li>un mécanisme de remplacement de l’entité par une entité successeuse, via un lien de type <code>f</code>,
+                validé par un défi de confiance des entités amies de l’entité d’origine ;</li>
+            <li>la désignation de maîtres de l’annuaire comme notaires de révocation, chacun sur un périmètre propre, et
+                chacun étant un choix délibéré de l’utilisateur.</li>
+        </ul>
+        <p>Une piste complémentaire de prévention serait une politique de co-signature des actes sensibles par un ensemble
+            d’entités tuteurs choisies par l’entité.</p>
 
         <?php Displays::docDispTitle(3, 'cam', 'Autorité Maîtresse'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Autrement appelée entité maîtresse du tout, cette entité est la seule déclarée en dur dans le code de la bibliothèque. Toutes les autres entités sont définies par des liens de cette entité.</p>
-        <p>Au besoin, elle peut être remplacée par une autre entité via l'option <code>puppetmaster</code> dans le fichier de configuration. Cette option n'est pas utilisable via les liens.</p>
-        <p>L'instance actuelle s'appelle <i><?php echo \Nebule\Library\References::PUPPETMASTER_NAME; ?></i> et est localisée en <a href="<?php echo \Nebule\Library\References::PUPPETMASTER_URL; ?>"><?php echo \Nebule\Library\References::PUPPETMASTER_URL; ?></a>.</p>
-        <p>L'identifiant de cette entité est <code>88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea</code>.</p>
+        <p>Autrement appelée puppetmaster ou entité maîtresse du tout, cette entité est la racine de la structure de
+            confiance. Elle est la seule déclarée en dur dans la bibliothèque, par la valeur par défaut de l’option
+            <code>puppetmaster</code>. Cette option est en lecture seule : elle ne peut être modifiée que dans le fichier
+            de configuration, pas par des liens.</p>
+        <p>À l’initialisation, l’instance des autorités charge le puppetmaster par son empreinte, puis en déduit toutes
+            les autorités globales. Quand aucun lien de désignation n’existe pour un rôle, le puppetmaster endosse
+            lui-même ce rôle : c’est le défaut de secours de chaque autorité.</p>
+        <p>Les autres autorités globales sont désignées par des liens portant le RID du rôle, de la forme :</p>
+        <p><code>l>{RID du rôle}>{EID de l’entité désignée}>{RID du rôle}</code></p>
+        <p>Plusieurs entités peuvent être désignées pour un même rôle, et les signataires de chaque lien de désignation
+            sont mémorisés. En pratique, ces liens sont signés par le puppetmaster ; le code ne force pas aujourd’hui ce
+            filtrage par signataire.</p>
+        <p>L’instance par défaut s’appelle <i><?php echo \Nebule\Library\References::PUPPETMASTER_NAME; ?></i> et est
+            localisée en
+            <a href="<?php echo \Nebule\Library\References::PUPPETMASTER_URL; ?>"><?php echo \Nebule\Library\References::PUPPETMASTER_URL; ?></a>.
+            Son empreinte par défaut est :<br />
+            <code><?php echo \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE['puppetmaster']; ?></code>.</p>
 
         <?php Displays::docDispTitle(4, 'cams', 'Autorité Maîtresse de la Sécurité'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Cette entité est désignée par le puppetmaster par rapport au rôle de maître de la sécurité. Le rôle est défini pas l'objet réservé <code>nebule/objet/entite/maitre/securite</code>. Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
-        <p>A faire...</p>
-        <p>L'instance actuelle s'appelle <i><?php echo \Nebule\Library\References::SECURITY_MASTER_NAME; ?></i> et est localisée en <a href="<?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?></a>.</p>
-        <p>Les enfers n'ayant pas encore ouvert, cette entité n'est pas utilisée.</p>
+        <p>Le rôle de maître de la sécurité est défini par l’objet réservé
+            <code>nebule/objet/entite/maitre/securite</code>, d’identifiant pré-calculé :<br />
+            <code><?php echo \Nebule\Library\References::RID_SECURITY_AUTHORITY; ?></code>. :<br />
+            Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
+        <p>Les entités désignées par des liens portant ce RID sont des autorités globales et des entités spéciales.
+            Elles font partie de la liste des autorités au même titre que le puppetmaster, mais aucun usage spécifique
+            de ce rôle n’est encore implémenté dans la bibliothèque.</p>
+        <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::SECURITY_MASTER_NAME; ?></i> et est
+            localisée en
+            <a href="<?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?></a>.</p>
 
         <?php Displays::docDispTitle(4, 'camc', 'Autorité Maîtresse du code'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Cette entité est désignée par le puppetmaster par rapport au rôle de maître du code. Le rôle est défini pas l'objet réservé <code>nebule/objet/entite/maitre/code</code>. Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
-        <p>A faire...</p>
-        <p>L'instance actuelle s'appelle <i><?php echo \Nebule\Library\References::CODE_MASTER_NAME; ?></i> et est localisée en <a href="<?php echo \Nebule\Library\References::CODE_MASTER_URL; ?>"><?php echo \Nebule\Library\References::CODE_MASTER_URL; ?></a>.</p>
+        <p>Le rôle de maître du code est défini par l’objet réservé <code>nebule/objet/entite/maitre/code</code>,
+            d’identifiant pré-calculé :<br />
+            <code><?php echo \Nebule\Library\References::RID_CODE_AUTHORITY; ?></code>.</p>
+        <p>Les autorités de code sont aussi des autorités locales forcées, mémorisées comme désignées par le
+            puppetmaster. Tout lien signé par une autorité de code porte donc la classe sociale
+            <code>authority</code> : c’est le mécanisme par lequel le code exécutable — branche de code, interfaces,
+            applications — est résolu via des liens de confiance (cf <a href="#lv">LV</a> et <a href="#cc">CC</a>).
+            L’option <code>permitPublicUploadCodeAuthoritiesLink</code> autorise le dépôt de liens signés par une
+            autorité de code.</p>
+        <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::CODE_MASTER_NAME; ?></i> et est
+            localisée en
+            <a href="<?php echo \Nebule\Library\References::CODE_MASTER_URL; ?>"><?php echo \Nebule\Library\References::CODE_MASTER_URL; ?></a>.</p>
 
         <?php Displays::docDispTitle(4, 'cama', "Autorité Maîtresse de l'annuaire"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Cette entité est désignée par le puppetmaster par rapport au rôle de maître de l'annuaire. Le rôle est défini pas l'objet réservé <code>nebule/objet/entite/maitre/annuaire</code>. Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
-        <p>A faire...</p>
-        <p>L'instance actuelle s'appelle <i><?php echo \Nebule\Library\References::DIRECTORY_MASTER_NAME; ?></i> et est localisée en <a href="<?php echo \Nebule\Library\References::DIRECTORY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::DIRECTORY_MASTER_URL; ?></a>.</p>
+        <p>Le rôle de maître de l’annuaire est défini par l’objet réservé
+            <code>nebule/objet/entite/maitre/annuaire</code>, d’identifiant pré-calculé :<br />
+            <code><?php echo \Nebule\Library\References::RID_DIRECTORY_AUTHORITY; ?></code>.</p>
+        <p>Les entités désignées sont aujourd’hui des entités spéciales, sans rôle supplémentaire implémenté dans la
+            bibliothèque. Elles sont des candidates naturelles au notariat de révocation évoqué plus haut.</p>
+        <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::DIRECTORY_MASTER_NAME; ?></i> et est
+            localisée en
+            <a href="<?php echo \Nebule\Library\References::DIRECTORY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::DIRECTORY_MASTER_URL; ?></a>.</p>
 
         <?php Displays::docDispTitle(4, 'camt', 'Autorité Maîtresse du temps'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Cette entité est désignée par le puppetmaster par rapport au rôle de maître du temps. Le rôle est défini pas l'objet réservé <code>nebule/objet/entite/maitre/temps</code>. Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
-        <p>A faire...</p>
-        <p>L'instance actuelle s'appelle <i><?php echo \Nebule\Library\References::TIME_MASTER_NAME; ?></i> et est localisée en <a href="<?php echo \Nebule\Library\References::TIME_MASTER_URL; ?>"><?php echo \Nebule\Library\References::TIME_MASTER_URL; ?></a>.</p>
+        <p>Le rôle de maître du temps est défini par l’objet réservé <code>nebule/objet/entite/maitre/temps</code>,
+            d’identifiant pré-calculé :<br />
+            <code><?php echo \Nebule\Library\References::RID_TIME_AUTHORITY; ?></code>.</p>
+        <p>Les entités désignées sont aujourd’hui des entités spéciales, sans rôle supplémentaire implémenté dans la
+            bibliothèque. À terme, la confiance dans la chronologie des liens pourrait reposer sur elles.</p>
+        <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::TIME_MASTER_NAME; ?></i> et est
+            localisée en
+            <a href="<?php echo \Nebule\Library\References::TIME_MASTER_URL; ?>"><?php echo \Nebule\Library\References::TIME_MASTER_URL; ?></a>.</p>
 
         <?php Displays::docDispTitle(2, 'cc', 'Configuration'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

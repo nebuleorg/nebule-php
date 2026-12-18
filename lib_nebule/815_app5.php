@@ -14,10 +14,11 @@ class App5 extends App0 {
     public const APPLICATION_NAME = 'defolt';
     public const APPLICATION_SURNAME = 'nebule/defolt';
     public const APPLICATION_AUTHOR = 'Projet nebule';
-    public const APPLICATION_VERSION = '020261201';
+    public const APPLICATION_VERSION = '020261218';
     public const APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
     public const APPLICATION_WEBSITE = 'www.nebule.org';
-    public const APPLICATION_NODE = '88848d09edc416e443ce1491753c75d75d7d8790c1253becf9a2191ac369f4ea.sha2.256';
+    // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app5')
+    public const APPLICATION_NODE = '111111054449da32c2a16ea02ffb036f7592272b5d159d5470e8a3e21f31c1f14aeca541.none.288';
     public const APPLICATION_CODING = 'application/x-httpd-php';
 
     public function display(): void

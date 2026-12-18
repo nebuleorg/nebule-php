@@ -3783,13 +3783,24 @@ abstract class HelpNode {
         </ul>
 
         <?php Displays::docDispTitle(3, 'oov', 'Vérification'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>L’empreinte d’un objet doit être vérifiée lors de la fin de la réception de l’objet. L’empreinte d’un objet
-            devrait être vérifiée avant chaque utilisation de cet objet. Un contenu d'objet avec une empreinte qui ne
-            lui correspond pas doit être supprimé. Lors de la suppression d’un objet, les liens de cet objet ne sont pas
-            supprimés. La vérification de la validité des liens est complètement indépendante de celle des objets, et
-            inversement (CF <a href="#co">CO</a> et <a href="#lv">LV</a>).</p>
-        <p>A faire, sauf objet virtuel...</p>
+        <p>Les principes de la vérification des objets sont décrits en <a href="#co">CO</a> ; cette section décrit le
+            comportement implémenté.</p>
+        <p>L’empreinte d’un objet est recalculée à la première lecture de son contenu, avec l’algorithme de l’option
+            <code>cryptoHashAlgorithm</code>, puis comparée à son NID. Tant que le contenu reste en cache dans
+            l’instance de l’objet, il n’est pas revérifié. Un objet dont l’empreinte ne correspond pas à son contenu est
+            supprimé, mais les liens le référençant ne sont pas supprimés. La vérification de la validité des liens est
+            complètement indépendante de celle des objets, et inversement (cf <a href="#co">CO</a> et
+            <a href="#lv">LV</a>).</p>
+        <p>Cas particuliers :</p>
+        <ul>
+            <li>l’objet <code>0</code> et les objets au NID invalide sont supprimés à la lecture ;</li>
+            <li>les nœuds virtuels et les identifiants de référence (RID), de la forme
+                <code>{empreinte}.none.288</code>, ne sont pas soumis à la vérification d’empreinte : ils n’ont pas de
+                contenu propre à vérifier ;</li>
+            <li>un contenu tronqué à la taille limite <code>ioReadMaxData</code> n’est pas vérifié ;</li>
+            <li>avec l’option <code>permitCheckObjectHash</code> à faux, un objet invalide est journalisé en
+                avertissement et son contenu reste utilisable, c’est un mode dégradé.</li>
+        </ul>
 
         <?php Displays::docDispTitle(3, 'ooo', 'Oubli'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
