@@ -90,7 +90,7 @@ class ModuleTranslatePLPL extends ModuleTranslates
             'text/css' => 'Cascading Style Sheet CSS',
             'audio/mpeg' => 'Audio MP3',
             'audio/x-vorbis+ogg' => 'Audio OGG',
-            'application/x-encrypted/rsa' => 'Encrypted',
+            'application/x-encrypted' => 'Encrypted',
             'application/x-encrypted/aes-256-ctr' => 'Encrypted',
             'application/x-folder' => 'Folder',
             '::Welcome' => 'Welcome',

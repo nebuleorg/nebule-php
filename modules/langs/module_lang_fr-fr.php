@@ -90,7 +90,7 @@ class ModuleTranslateFRFR extends ModuleTranslates
             'text/css' => 'Feuille de style CSS',
             'audio/mpeg' => 'Audio MP3',
             'audio/x-vorbis+ogg' => 'Audio OGG',
-            'application/x-encrypted/rsa' => 'Chiffré',
+            'application/x-encrypted' => 'Chiffré',
             'application/x-encrypted/aes-256-ctr' => 'Chiffré',
             'application/x-folder' => 'Dossier',
             '::Welcome' => 'Bienvenue',

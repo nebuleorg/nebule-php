@@ -2509,7 +2509,7 @@ input[type=password], input[type=text], input[type=email] {
                         }
                     }
                     break;
-                case References::REFERENCE_OBJECT_CRYPT_RSA :
+                case References::REFERENCE_OBJECT_PROTECTED :
                     $result .= $this->getDisplayMessageWarning('::display:content:warningObjectProtected');
                     break;
                 default :
@@ -4666,7 +4666,7 @@ input[type=password], input[type=text], input[type=email] {
                         $result .= $this->getDisplayMessageError('::display:content:errorNotDisplayable');
                     }
                     break;
-                case References::REFERENCE_OBJECT_CRYPT_RSA :
+                case References::REFERENCE_OBJECT_PROTECTED :
                     $param['informationType'] = 'warn';
                     $result .= $this->getDisplayInformation_DEPRECATED('::display:content:ObjectProtected', $param);
                     break;

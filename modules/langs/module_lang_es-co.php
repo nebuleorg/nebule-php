@@ -90,7 +90,7 @@ class ModuleTranslateESCO extends ModuleTranslates
             'text/css' => 'Hojas de estilo en cascada CSS',
             'audio/mpeg' => 'Audio MP3',
             'audio/x-vorbis+ogg' => 'Audio OGG',
-            'application/x-encrypted/rsa' => 'Encriptado',
+            'application/x-encrypted' => 'Encriptado',
             'application/x-encrypted/aes-256-ctr' => 'Encriptado',
             'application/x-folder' => 'Archivo',
             '::Welcome' => 'Bienvenido',

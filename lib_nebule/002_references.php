@@ -68,7 +68,7 @@ class References {
     public const REFERENCE_OBJECT_JPEG = 'image/jpeg';
     public const REFERENCE_OBJECT_MP3 = 'audio/mpeg';
     public const REFERENCE_OBJECT_OGG = 'audio/x-vorbis+ogg';
-    public const REFERENCE_OBJECT_CRYPT_RSA = 'application/x-encrypted/rsa';
+    public const REFERENCE_OBJECT_PROTECTED = 'application/x-encrypted';
     public const REFERENCE_OBJECT_ENTITY = 'application/x-pem-file';
     public const REFERENCE_ENTITY_HEADER = '-----BEGIN PUBLIC KEY-----';
     public const REFERENCE_PRIVATE_KEY = 'nebule/objet/entite/prive';
@@ -330,7 +330,7 @@ class References {
         self::REFERENCE_OBJECT_JPEG,
         self::REFERENCE_OBJECT_MP3,
         self::REFERENCE_OBJECT_OGG,
-        self::REFERENCE_OBJECT_CRYPT_RSA,
+        self::REFERENCE_OBJECT_PROTECTED,
         self::REFERENCE_OBJECT_ENTITY,
         self::REFERENCE_PRIVATE_KEY,
         'sha2.224',
