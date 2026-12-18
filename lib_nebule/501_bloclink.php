@@ -1183,7 +1183,9 @@ abstract class HelpBlocLink {
         <p>Le registre de version est le second et dernier registre du <a href="#bcbh">bloc d'entête</a>.</p>
         <p>Il est de la forme <code>VER:SUB</code>. La version courante des liens est <code>2:0</code>, portée par
             la constante <i>BlocLink::LINK_VERSION</i>. Les nouveaux liens utilisent la version de l'option
-            <i>defaultLinksVersion</i>.</p>
+            <i>defaultLinksVersion</i>, dont la valeur par défaut est <code>2:0</code>. Aujourd'hui, la lecture
+            n'accepte que la version <code>2:0</code> : toute autre valeur rend le lien invalide. Une future
+            évolution du format pourra introduire un traitement différencié en fonction de la version.</p>
 
         <?php Displays::docDispTitle(4, 'bcrc', 'Registre de chronologie'); ?>
         <p>Le registre de chronologie est le premier registre du <a href="#bcbl">bloc de liens</a>.</p>
