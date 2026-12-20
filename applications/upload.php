@@ -63,7 +63,7 @@ class Application extends Applications
     public const string APPLICATION_NAME = 'upload';
     public const string APPLICATION_SURNAME = 'nebule/upload';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261129';
+    public const string APPLICATION_VERSION = '020261220';
     public const string APPLICATION_LICENCE = 'GNU GPL 2016-2026';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     public const string APPLICATION_NODE = '6666661d0923f08d50de4d70be7dc3014e73de3325b6c7b16efd1a6f5a12f5957b68336d.none.288';
@@ -71,7 +71,10 @@ class Application extends Applications
     public const bool USE_MODULES = true;
     public const bool USE_MODULES_TRANSLATE = true;
     public const bool USE_MODULES_EXTERNAL = false;
+    public const array LIST_MODULES_INTERNAL = array('ModuleUpload');
+    public const array LIST_MODULES_EXTERNAL = array();
 }
+
 
 
 /**
@@ -84,19 +87,25 @@ class Application extends Applications
  */
 class Display extends Displays
 {
+    public const string DEFAULT_DISPLAY_MODE = 'upload';
+    public const string DEFAULT_DISPLAY_VIEW = 'view';
+
+    protected function _findCurrentDisplayMode(): void
+    {
+        // Do not suppress mode on session for application.
+        $this->_currentDisplayMode = self::DEFAULT_DISPLAY_MODE;
+    }
+
     /**
      * Display full page.
      */
     public function _displayFull(): void
     {
-        $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
-        if (!str_contains(Application::APPLICATION_WEBSITE, '://')) {
-            $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
-        }
         ?>
+
         <!DOCTYPE html>
         <html lang="">
-        <style>
+        <head>
             <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
             <title><?php echo Application::APPLICATION_NAME; ?></title>
             <link rel="icon" type="image/png" href="favicon.png"/>
@@ -104,165 +113,26 @@ class Display extends Displays
             <meta name="description" content="<?php echo Application::APPLICATION_NAME; ?>"/>
             <meta name="author" content="<?php echo Application::APPLICATION_AUTHOR . ' - ' . Application::APPLICATION_WEBSITE; ?>"/>
             <meta name="licence" content="<?php echo Application::APPLICATION_LICENCE; ?>"/>
-            <style>
             <?php
-            $this->_metrologyInstance->addLog('Display css', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '7fcf1976');
+            echo '<style>';
             $this->commonCSS();
             $this->displayCSS();
-            ?>
-
-            </style>
-            <?php
-            $this->_metrologyInstance->addLog('Display vbs', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ecbd188e');
+            echo '</style>';
             $this->_displayScripts();
             ?>
-
         </head>
         <body>
-        <div class="layout-header">
-            <div class="header-left">
-                <a href="/?<?php echo Displays::DEFAULT_BOOTSTRAP_LINK; ?>">
-                    <img title="App switch" alt="[]" src="<?php echo Displays::DEFAULT_APPLICATION_LOGO; ?>"/>
-                </a>
-            </div>
-            <div class="header-right">
-                &nbsp;
-            </div>
-            <div class="header-center">
-                <p>
-                    <?php
-                    $name = $this->_entitiesInstance->getServerEntityInstance()->getFullName();
-                    if ($name != $this->_entitiesInstance->getServerEntityEID()) {
-                        echo $name;
-                    } else {
-                        echo '/';
-                    }
-                    echo '<br />' . $this->_entitiesInstance->getServerEntityEID();
-                    ?>
-                </p>
-            </div>
-        </div>
-        <div class="layout-footer">
-            <div class="footer-center">
-                <p>
-                    <?php echo Application::APPLICATION_NAME; ?><br/>
-                    <?php echo Application::APPLICATION_VERSION . ' ' . $this->_configurationInstance->getOptionAsString('codeBranch'); ?><br/>
-                    (c) <?php echo Application::APPLICATION_LICENCE . ' ' . Application::APPLICATION_AUTHOR; ?> - <a
-                            href="<?php echo $linkApplicationWebsite; ?>" target="_blank"
-                            style="text-decoration:none;"><?php echo Application::APPLICATION_WEBSITE; ?></a>
-                </p>
-            </div>
-        </div>
+        <?php
+        $this->_displayHeader();
+        $this->_displayFooter();
+        ?>
         <div class="layout-main">
             <div class="layout-content">
                 <?php
-                $this->displaySecurityAlert('medium');
-
-                // Vérifie que la création et le chargement de liens soit autorisé.
-                if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')
-                    && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-                    && $this->_configurationInstance->getOptionAsBoolean('permitUploadLink')
-                    && ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
-                        || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
-                        || $this->_unlocked
-                    )
-                ) {
-                    if (!$this->_unlocked) {
-                        $instanceMessage = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-                        $instanceMessage->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
-                        $instanceMessage->setDisplayAlone(true);
-                        $instanceMessage->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
-                        if ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')) {
-                            $instanceMessage->setMessage('::info_OnlySignedLinks');
-                        } else {
-                            $instanceMessage->setMessage('::info_OnlyLinksFromCodeMaster');
-                        }
-                        $instanceMessage->display();
-                    }
-                    ?>
-
-                    <div>
-                        <h1>One link upload</h1>
-                        <div>
-                            <form enctype="multipart/form-data" method="post"
-                                  action="<?php echo '?' . References::COMMAND_TOKEN . '=' . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenValue(); ?>">
-                                <label>
-                                    <input type="text" class="newlink"
-                                           name="<?php echo \Nebule\Library\ActionsLinks::UPLOAD_SIGNED; ?>"
-                                           value=""/>
-                                </label><br/>
-                                <input type="submit"
-                                       value="Upload"/>
-                            </form>
-                        </div>
-                    </div>
-                    <div>
-                        <h1>Link's file upload</h1>
-                        <div>
-                            <form enctype="multipart/form-data" method="post"
-                                  action="<?php echo '?' . References::COMMAND_TOKEN . '=' . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenValue(); ?>">
-                                <input type="hidden"
-                                       name="MAX_FILE_SIZE"
-                                       value="<?php echo $this->_configurationInstance->getOptionUntyped('ioReadMaxData'); ?>"/>
-                                <input type="file"
-                                       name="<?php echo \Nebule\Library\ActionsLinks::UPLOAD_FILE_LINKS; ?>"/><br/>
-                                <input type="submit"
-                                       value="Upload"/>
-                            </form>
-                        </div>
-                    </div>
-                    <div>
-                        <h1>Upload result</h1>
-                        <div class="result">
-                            <?php
-                            //$this->_actionInstance->genericActions();
-                            //$this->_actionInstance->specialActions();
-
-                            ?>
-
-                        </div>
-                    </div>
-                    <?php
-                } else {
-                    $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-
-                    foreach (array('permitWrite', 'permitWriteLink', 'permitUploadLink', 'permitPublicUploadLink', 'permitPublicUploadCodeAuthoritiesLink') as $option) {
-                        $variable = "instanceMessage$option";
-                        $$variable = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-                        if ($this->_configurationInstance->getOptionAsBoolean($option)) {
-                            $$variable->setMessage("$option<br />true");
-                            $$variable->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
-                        } else {
-                            $$variable->setMessage("$option<br />false");
-                            $$variable->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
-                            if ($option == 'permitPublicUploadLink' || $option == 'permitPublicUploadCodeAuthoritiesLink') {
-                                $$variable->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
-                            }
-                        }
-                        $$variable->setIconText('Option');
-                        $instanceList->addItem($$variable);
-                    }
-
-                    $instanceMessageUnlock = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-                        if ($this->_unlocked) {
-                            $instanceMessageUnlock->setMessage('Entity unlocked');
-                            $instanceMessageUnlock->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
-                        } else {
-                            $instanceMessageUnlock->setMessage('Entity locked');
-                            $instanceMessageUnlock->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
-                        }
-                    $instanceList->addItem($instanceMessageUnlock);
-
-                    $instanceMessageError = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-                    $instanceMessageError->setMessage('::err_NotPermit');
-                    $instanceMessageError->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
-                    $instanceMessageError->setIconText('Final result of conditions');
-                    $instanceList->addItem($instanceMessageError);
-
-                    $instanceList->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
-                    $instanceList->display();
-                }
+                $this->_metrologyInstance->addLog('Display content', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '6c1e94f0');
+                $this->_displayModuleContent();
                 ?>
+
             </div>
         </div>
         </body>
@@ -313,87 +183,102 @@ h1 {
     color: #ababab;
 }
 
-.newlink {
-    width: 100%;
-}
-
 .result img {
     height: 16px;
     width: 16px;
 }
 
         <?php
-    }
 
-    protected function _displayScripts(): void {}
-}
-
-
-/**
- * Classe Action
- *
- * @author Projet nebule
- * @license GNU GPLv3
- * @copyright Projet nebule
- * @link www.nebule.org
- */
-/**
- * Actions spécifiques à l'application.
- * Le code d'action local historique est désactivé (commenté) ; le traitement
- * des actions est assuré par la classe Actions et ses sous-classes de la
- * librairie (fichiers 75x).
- */
-class Action extends Actions
-{
-    // TODO move actions if needed.
-    //const ACTION_APPLY_DELAY = 5;
-
-    /*public function genericActions(): void
-    {
-        $this->_metrologyInstance->addLog('Generic actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-
-        // Rien.
-
-        $this->_metrologyInstance->addLog('Generic actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-    }*/
-
-    /*public function specialActions(): void
-    {
-        $this->_metrologyInstance->addLog('Special actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-
-        // Vérifie que l'action de chargement de lien soit permise.
-        if ($this->_configurationInstance->getOptionAsBoolean('permitWrite')
-            && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-            && $this->_configurationInstance->getOptionAsBoolean('permitUploadLink')
-            && ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
-                || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
-                || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
-            )
-        ) {
-            // Extrait les actions.
-            $this->_extractActionUploadLink();
-            $this->_extractActionUploadFileLinks();
-
-            $this->_metrologyInstance->addLog('Router Special actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-
-            // Liens pré-signés.
-            if ($this->_actionUploadLinkInstance != ''
-                && is_a($this->_actionUploadLinkInstance, 'Link')
-            ) {
-                sleep(self::ACTION_APPLY_DELAY);
-                $this->_actionUploadLink_DISABLED($this->_actionUploadLinkInstance);
-            }
-
-            // Fichier de liens pré-signés.
-            if ($this->_actionUploadFileLinks) {
-                sleep(self::ACTION_APPLY_DELAY);
-                $this->_actionUploadFileLinks();
+        foreach ($this->_applicationInstance->getModulesListInstances() as $module) {
+            if ($module::MODULE_COMMAND_NAME == $this->_currentDisplayMode) {
+                $module->getCSS();
             }
         }
+    }
 
-        $this->_metrologyInstance->addLog('Special actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-    }*/
+    protected function _displayHeader(): void
+    {
+        ?>
+
+        <div class="layout-header">
+            <div class="header-left">
+                <a href="/?<?php echo Displays::DEFAULT_BOOTSTRAP_LINK; ?>">
+                    <img title="App switch" alt="[]" src="<?php echo Displays::DEFAULT_APPLICATION_LOGO; ?>"/>
+                </a>
+            </div>
+            <div class="header-right">
+                &nbsp;
+            </div>
+            <div class="header-center">
+                <p>
+                    <?php
+                    $name = $this->_entitiesInstance->getServerEntityInstance()->getFullName();
+                    if ($name != $this->_entitiesInstance->getServerEntityEID()) {
+                        echo $name;
+                    } else {
+                        echo '/';
+                    }
+                    echo '<br />' . $this->_entitiesInstance->getServerEntityEID();
+                    ?>
+                </p>
+            </div>
+        </div>
+        <?php
+    }
+
+    protected function _displayMenuApplications(): void {}
+
+    protected function _displayInternalMenuApplications(): void {}
+
+    protected function _displayModuleContent(): void
+    {
+        $module = $this->_applicationInstance->getModule('ModuleUpload');
+
+        if ($module != null) {
+            $module->displayModule();
+            $this->_displayInlineContentID();
+        } else {
+            $this->_metrologyInstance->addLog('Error loading ModuleUpload', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c951b4a3');
+            $this->_displayInstance->displayMessageError('::ERROR');
+        }
+    }
+
+    // Affiche la fin de page.
+    protected function _displayFooter(): void
+    {
+        $linkApplicationWebsite = Application::APPLICATION_WEBSITE;
+        if (strpos(Application::APPLICATION_WEBSITE, '://') === false) {
+            $linkApplicationWebsite = 'http' . '://' . Application::APPLICATION_WEBSITE;
+        }
+
+        ?>
+
+        <div class="layout-footer">
+            <div class="footer-center">
+                <p>
+                    <?php echo Application::APPLICATION_NAME; ?><br/>
+                    <?php echo Application::APPLICATION_VERSION . ' ' . $this->_configurationInstance->getOptionAsString('codeBranch'); ?><br/>
+                    (c) <?php echo Application::APPLICATION_LICENCE . ' ' . Application::APPLICATION_AUTHOR; ?> - <a
+                            href="<?php echo $linkApplicationWebsite; ?>" target="_blank"
+                            style="text-decoration:none;"><?php echo Application::APPLICATION_WEBSITE; ?></a>
+                </p>
+            </div>
+        </div>
+        <?php
+    }
 }
+
+
+
+/**
+ * Actions spécifiques à l'application.
+ * Aucune action locale : le traitement des actions de téléversement de liens
+ * et d'objets est hérité de la classe Actions et de ses sous-classes de la
+ * librairie (fichiers 75x).
+ */
+class Action extends Actions {}
+
 
 
 /**
@@ -404,83 +289,4 @@ class Action extends Actions
  * @copyright Projet nebule
  * @link www.nebule.org
  */
-class Translate extends Translates
-{
-    public CONST array TRANSLATE_TABLE = [
-        'fr-fr' => [
-            '::INFO' => 'Information',
-            '::OK' => 'OK',
-            '::INFORMATION' => 'Message',
-            '::WARN' => 'ATTENTION !',
-            '::ERROR' => 'ERREUR !',
-            '::RESCUE' => 'Mode de sauvetage !',
-            '::warn_ServNotPermitWrite' => "Ce serveur n'autorise pas les modifications !",
-            '::warn_flushSessionAndCache' => "Toutes les données de connexion ont été effacées !",
-            '::info_OnlySignedLinks' => 'Uniquement des liens signés !',
-            '::info_OnlyLinksFromCodeMaster' => 'Uniquement les liens signés du maître du code !',
-            '::err_NotPermit' => 'Non autorisé !',
-            '::act_chk_errCryptHash' => "La fonction de prise d'empreinte cryptographique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptHashkey' => "La taille de l'empreinte cryptographique est trop petite !",
-            '::act_chk_errCryptHashkey' => "La taille de l'empreinte cryptographique est invalide !",
-            '::act_chk_errCryptSym' => "La fonction de chiffrement cryptographique symétrique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptSymkey' => "La taille de clé de chiffrement cryptographique symétrique est trop petite !",
-            '::act_chk_errCryptSymkey' => "La taille de clé de chiffrement cryptographique symétrique est invalide !",
-            '::act_chk_errCryptAsym' => "La fonction de chiffrement cryptographique asymétrique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptAsymkey' => "La taille de clé de chiffrement cryptographique asymétrique est trop petite !",
-            '::act_chk_errCryptAsymkey' => "La taille de clé de chiffrement cryptographique asymétrique est invalide !",
-            '::act_chk_errBootstrap' => "L'empreinte cryptographique du bootstrap est invalide !",
-            '::act_chk_warnSigns' => 'La vérification des signatures de liens est désactivée !',
-            '::act_chk_errSigns' => 'La vérification des signatures de liens ne fonctionne pas !',
-        ],
-        'en-en' => [
-            '::INFO' => 'Information',
-            '::OK' => 'OK',
-            '::INFORMATION' => 'Message',
-            '::WARN' => 'WARNING!',
-            '::ERROR' => 'ERROR!',
-            '::RESCUE' => 'Rescue mode!',
-            '::warn_ServNotPermitWrite' => 'This server do not permit modifications!',
-            '::warn_flushSessionAndCache' => 'All datas of this connexion have been flushed!',
-            '::info_OnlySignedLinks' => 'Only signed links!',
-            '::info_OnlyLinksFromCodeMaster' => 'Only links signed by the code master!',
-            '::err_NotPermit' => 'Not authorized!',
-            '::act_chk_errCryptHash' => "La fonction de prise d'empreinte cryptographique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptHashkey' => "La taille de l'empreinte cryptographique est trop petite !",
-            '::act_chk_errCryptHashkey' => "La taille de l'empreinte cryptographique est invalide !",
-            '::act_chk_errCryptSym' => "La fonction de chiffrement cryptographique symétrique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptSymkey' => "La taille de clé de chiffrement cryptographique symétrique est trop petite !",
-            '::act_chk_errCryptSymkey' => "La taille de clé de chiffrement cryptographique symétrique est invalide !",
-            '::act_chk_errCryptAsym' => "La fonction de chiffrement cryptographique asymétrique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptAsymkey' => "La taille de clé de chiffrement cryptographique asymétrique est trop petite !",
-            '::act_chk_errCryptAsymkey' => "La taille de clé de chiffrement cryptographique asymétrique est invalide !",
-            '::act_chk_errBootstrap' => "L'empreinte cryptographique du bootstrap est invalide !",
-            '::act_chk_warnSigns' => 'La vérification des signatures de liens est désactivée !',
-            '::act_chk_errSigns' => 'La vérification des signatures de liens ne fonctionne pas !',
-        ],
-        'es-co' => [
-            '::INFO' => 'Information',
-            '::OK' => 'OK',
-            '::INFORMATION' => 'Mensaje',
-            '::WARN' => '¡ADVERTENCIA!',
-            '::ERROR' => '¡ERROR!',
-            '::RESCUE' => '¡Modo de rescate!',
-            '::warn_ServNotPermitWrite' => 'This server do not permit modifications!',
-            '::warn_flushSessionAndCache' => 'All datas of this connexion have been flushed!',
-            '::info_OnlySignedLinks' => 'Only signed links!',
-            '::info_OnlyLinksFromCodeMaster' => 'Only links signed by the code master!',
-            '::err_NotPermit' => 'Not authorized!',
-            '::act_chk_errCryptHash' => "La fonction de prise d'empreinte cryptographique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptHashkey' => "La taille de l'empreinte cryptographique est trop petite !",
-            '::act_chk_errCryptHashkey' => "La taille de l'empreinte cryptographique est invalide !",
-            '::act_chk_errCryptSym' => "La fonction de chiffrement cryptographique symétrique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptSymkey' => "La taille de clé de chiffrement cryptographique symétrique est trop petite !",
-            '::act_chk_errCryptSymkey' => "La taille de clé de chiffrement cryptographique symétrique est invalide !",
-            '::act_chk_errCryptAsym' => "La fonction de chiffrement cryptographique asymétrique ne fonctionne pas correctement !",
-            '::act_chk_warnCryptAsymkey' => "La taille de clé de chiffrement cryptographique asymétrique est trop petite !",
-            '::act_chk_errCryptAsymkey' => "La taille de clé de chiffrement cryptographique asymétrique est invalide !",
-            '::act_chk_errBootstrap' => "L'empreinte cryptographique du bootstrap est invalide !",
-            '::act_chk_warnSigns' => 'La vérification des signatures de liens est désactivée !',
-            '::act_chk_errSigns' => 'La vérification des signatures de liens ne fonctionne pas !',
-        ],
-    ];
-}
+class Translate extends Translates {}

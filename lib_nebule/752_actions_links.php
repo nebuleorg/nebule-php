@@ -21,6 +21,10 @@ class ActionsLinks extends Actions implements ActionsInterface {
     public const string SIGN2_OBFUSCATE = 'actsiglnk2o';
     public const string SIGN3 = 'actsiglnk3';
     public const string SIGN3_OBFUSCATE = 'actsiglnk3o';
+    public const string SIGN_RL = 'actsigrlnk';
+    public const string SIGN_RL_REQ = 'actsigrlnkr';
+    public const string SIGN_RL_NID = 'actsigrlnk';
+    public const string SIGN_RL_OBFUSCATE = 'actsigrlnko';
     public const string UPLOAD_SIGNED = 'actupsl';
     public const string UPLOAD_FILE_LINKS = 'actupfl';
     public const string SYNCHRONIZE = 'actsynlnk';
@@ -71,6 +75,11 @@ class ActionsLinks extends Actions implements ActionsInterface {
             }
             if ($this->getHaveInput(self::SIGN3)) {
                 $this->_actionSignLinkNew(self::SIGN3, self::SIGN3_OBFUSCATE);
+            }
+
+            // Lien à signer, morceau par morceau.
+            if ($this->getHaveInput(self::SIGN_RL)) {
+                $this->_actionSignLinkParts();
             }
 
             // Lien pré-signé.
@@ -188,13 +197,26 @@ class ActionsLinks extends Actions implements ActionsInterface {
                 $blockLinkInstance->write();
         }
     }*/
+    protected bool $_actionSignLinkDone = false;
+    protected bool $_actionSignLinkError = false;
+    public function getSignLinkDone(): bool
+    {
+        return $this->_actionSignLinkDone;
+    }
+    public function getSignLinkError(): bool
+    {
+        return $this->_actionSignLinkError;
+    }
     /**
      * Signe un lien à partir de sa forme texte.
-     * Si l'entité est déverrouillée, le lien est recréé et signé par l'entité
-     * fantôme, avec obfuscation possible via l'argument $sign_obfuscate ;
-     * sinon le lien n'est écrit que s'il est déjà signé et que les droits
-     * permitPublicUploadLink ou permitPublicUploadCodeAuthoritiesLink le
-     * permettent.
+     * Si l'entité est déverrouillée, les droits publics ne sont pas pris en
+     * compte : un lien signé et vérifiable est écrit tel quel, quel que soit
+     * son signataire ; un lien non signé ou non vérifiable est recréé et
+     * signé par l'entité fantôme, avec obfuscation possible via l'argument
+     * $sign_obfuscate. Sinon le lien n'est écrit que s'il est déjà signé et
+     * que les droits permitPublicUploadLink ou
+     * permitPublicUploadCodeAuthoritiesLink le permettent. Le résultat de
+     * l'action est exposé par getSignLinkDone() et getSignLinkError().
      *
      * @param string $sign          Nom de l'argument portant le lien à signer.
      * @param string $sign_obfuscate Nom de l'argument de demande d'obfuscation.
@@ -202,25 +224,125 @@ class ActionsLinks extends Actions implements ActionsInterface {
     protected function _actionSignLinkNew(string $sign, string $sign_obfuscate): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $link = $this->getFilterInput($sign);
+        $this->_actionSignLinkDone = true;
         if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
-            $blockLinkInstance = new BlocLink($this->_nebuleInstance, 'new');
-            $obfuscate = false;
-            if ($this->_configurationInstance->getOptionUntyped('defaultObfuscateLinks')) {
-                $obfuscate = $this->_nebuleInstance->getHaveInput($sign_obfuscate);
+            $blockLinkInstance = new BlocLink($this->_nebuleInstance, $link);
+            if ($blockLinkInstance->getValid() && $blockLinkInstance->getSigned()) {
+                // Lien signé et vérifiable : écrit tel quel, le signataire importe peu.
+                $this->_metrologyInstance->addLog('sign link as-is RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'e8f45a21');
+                $this->_actionSignLinkError = !$blockLinkInstance->write();
+            } else {
+                // Lien non signé ou non vérifiable : recréé et signé par l'entité en cours.
+                $parsed = $blockLinkInstance->getParsed();
+                $rls = array();
+                $i = 1;
+                while (isset($parsed['bl/rl' . $i])) {
+                    $rls[] = $parsed['bl/rl' . $i];
+                    $i++;
+                }
+                if (sizeof($rls) == 0) {
+                    $rls[] = $link;
+                }
+                $obfuscate = false;
+                if ($this->_configurationInstance->getOptionUntyped('defaultObfuscateLinks')) {
+                    $obfuscate = $this->_nebuleInstance->getHaveInput($sign_obfuscate);
+                }
+                $blockLinkNew = new BlocLink($this->_nebuleInstance, 'new');
+                $valid = false;
+                foreach ($rls as $rl) {
+                    $instanceRL = new LinkRegister($this->_nebuleInstance, $rl, $blockLinkNew);
+                    if ($instanceRL->getValidStructure()) {
+                        $blockLinkNew->addLink($rl, $obfuscate);
+                        $valid = true;
+                    }
+                }
+                if ($valid) {
+                    $this->_metrologyInstance->addLog('sign arg=' . $sign . ' RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'be97740a');
+                    $this->_actionSignLinkError = !$blockLinkNew->signWrite();
+                } else {
+                    $this->_actionSignLinkError = true;
+                }
             }
-            $blockLinkInstance->addLink($link, $obfuscate);
-            $this->_metrologyInstance->addLog('sign arg=' . $sign . ' RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'be97740a');
-            $blockLinkInstance->signWrite();
         } elseif ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')) {
             $blockLinkInstance = new BlocLink($this->_nebuleInstance, $link);
             if ($blockLinkInstance->getSigned()) {
-                $blockLinkInstance->write();
+                $this->_actionSignLinkError = !$blockLinkInstance->write();
+            } else {
+                $this->_actionSignLinkError = true;
             }
         } elseif ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')) {
             $blockLinkInstance = new BlocLink($this->_nebuleInstance, $link);
-            //if ($blockLinkInstance->getSigned()) // FIXME check the signer
-            //    $blockLinkInstance->write();
+            if ($blockLinkInstance->getValid()
+                && $blockLinkInstance->getSigned()
+                && $this->_authoritiesInstance->getIsCodeMasterEIDs($blockLinkInstance->getSignersEID())
+            ) {
+                $this->_metrologyInstance->addLog('sign link by code authorities RL=' . $link, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'a1c4e802');
+                $this->_actionSignLinkError = !$blockLinkInstance->write();
+            } else {
+                $this->_metrologyInstance->addLog('sign link not signed by code authorities RL=' . $link, Metrology::LOG_LEVEL_ERROR, __METHOD__, '5f8b2d31');
+                $this->_actionSignLinkError = true;
+            }
         }
+    }
+
+    /**
+     * Signe un lien à partir de ses morceaux.
+     * Assemble la requête et les NID lus dans les arguments SIGN_RL_REQ et
+     * SIGN_RL_NID suivi du rang (actsigrlnk1, actsigrlnk2, ...), en un
+     * registre de lien, puis le signe avec l'entité en cours. Le nombre de
+     * NID suit la limite de l'option linkMaxUIDbyRL. NID1 est obligatoire,
+     * les suivants sont optionnels et remplacés par '0' si absents.
+     * L'obfuscation est possible via l'argument SIGN_RL_OBFUSCATE si l'option
+     * defaultObfuscateLinks est active.
+     * Nécessite l'option groupée GroupSignLink, donc une entité déverrouillée.
+     * Le résultat de l'action est exposé par getSignLinkDone() et
+     * getSignLinkError().
+     */
+    protected function _actionSignLinkParts(): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink')) {
+            return;
+        }
+
+        $this->_actionSignLinkDone = true;
+        $req = $this->getFilterInput(self::SIGN_RL_REQ, FILTER_FLAG_ENCODE_LOW);
+        $maxNID = $this->_configurationInstance->getOptionAsInteger('linkMaxUIDbyRL');
+        if ($maxNID < 1) {
+            $maxNID = 1;
+        }
+        $nids = array();
+        for ($i = 1; $i <= $maxNID; $i++) {
+            $nids[$i] = $this->getFilterInput(self::SIGN_RL_NID . $i, FILTER_FLAG_ENCODE_LOW);
+            if ($i > 1 && $nids[$i] === '') {
+                $nids[$i] = '0';
+            }
+        }
+        if ($req === '' || $nids[1] === '') {
+            $this->_actionSignLinkError = true;
+            return;
+        }
+        if (!in_array($req, array('l', 'f', 'u', 'd', 'e', 'c', 'k', 's', 'x'))) {
+            $this->_metrologyInstance->addLog('sign link parts invalid REQ=' . $req, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7c3e91ab');
+            $this->_actionSignLinkError = true;
+            return;
+        }
+        foreach ($nids as $i => $nid) {
+            if (!Node::checkNID($nid, $i > 1, $i > 1)) {
+                $this->_metrologyInstance->addLog('sign link parts invalid NID' . $i, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd84b60f3');
+                $this->_actionSignLinkError = true;
+                return;
+            }
+        }
+
+        $link = $req . '>' . implode('>', $nids);
+        $blockLinkInstance = new BlocLink($this->_nebuleInstance, 'new');
+        $obfuscate = false;
+        if ($this->_configurationInstance->getOptionUntyped('defaultObfuscateLinks')) {
+            $obfuscate = $this->_nebuleInstance->getHaveInput(self::SIGN_RL_OBFUSCATE);
+        }
+        $blockLinkInstance->addLink($link, $obfuscate);
+        $this->_metrologyInstance->addLog('sign link parts RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '91b2f7e4');
+        $this->_actionSignLinkError = !$blockLinkInstance->signWrite();
     }
 
     //protected string $_actionSignLinkInstance2 = '';
@@ -293,7 +415,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
         $instance = $this->_cacheInstance->newBlockLink($arg);
         if ($instance->getValid()
             && $instance->getSigned()
-            && ($instance->getSignersEID() == $this->_authoritiesInstance->getCodeAuthoritiesEID()
+            && ($this->_authoritiesInstance->getIsCodeMasterEIDs($instance->getSignersEID())
                 || $permitNotCodeMaster
             )
         ) {
@@ -338,9 +460,27 @@ class ActionsLinks extends Actions implements ActionsInterface {
     protected string $_actionUploadFileLinksPath = '';
     protected bool $_actionUploadFileLinksError = false;
     protected string $_actionUploadFileLinksErrorMessage = 'Initialisation du transfert.';
+    protected int $_actionUploadFileLinksRead = 0;
+    protected int $_actionUploadFileLinksWritten = 0;
     public function getUploadFileSignedLinks(): bool
     {
         return $this->_actionUploadFileLinks;
+    }
+    public function getUploadFileLinksError(): bool
+    {
+        return $this->_actionUploadFileLinksError;
+    }
+    public function getUploadFileLinksErrorMessage(): string
+    {
+        return $this->_actionUploadFileLinksErrorMessage;
+    }
+    public function getUploadFileLinksRead(): int
+    {
+        return $this->_actionUploadFileLinksRead;
+    }
+    public function getUploadFileLinksWritten(): int
+    {
+        return $this->_actionUploadFileLinksWritten;
     }
     /**
      * Télécharge un fichier de liens pré-signés.
@@ -369,7 +509,12 @@ class ActionsLinks extends Actions implements ActionsInterface {
         ) {
             return;
         }
-        $upname = mb_convert_encoding(strtok(trim((string)htmlspecialchars($_FILES[self::UPLOAD_FILE_LINKS]['name'])), "\n"), 'UTF-8');
+        $upname = strtok(trim((string)htmlspecialchars($_FILES[self::UPLOAD_FILE_LINKS]['name'])), "\n");
+        if (extension_loaded('mbstring')) {
+            $upname = mb_convert_encoding($upname, 'UTF-8');
+        } else {
+            $this->_metrologyInstance->addLog('mbstring extension not installed or activated!', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'd9b40c76');
+        }
         $upsize = $_FILES[self::UPLOAD_FILE_LINKS]['size'];
         $uppath = $_FILES[self::UPLOAD_FILE_LINKS]['tmp_name'];
 
@@ -391,7 +536,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
         // Ecriture des variables.
         $this->_actionUploadFileLinks = true;
         $this->_actionUploadFileLinksName = $upname;
-        $this->_actionUploadFileLinksSize = $upsize;
+        $this->_actionUploadFileLinksSize = (string)$upsize;
         $this->_actionUploadFileLinksPath = $uppath;
 
         $this->_writeUploadFileLinks();
@@ -411,7 +556,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
      * L'activation de la fonction est ensuite conditionnée par une combination d'autres droits ou facteurs.
      *
      * Si le droit permitPublicUploadCodeAuthoritiesLink est activé :
-     *   les liens signés du maître du code sont acceptés ;
+     *   les liens signés d'au moins un des maîtres du code sont acceptés ;
      *   les liens des autres entités sont ignorés avec seulement ce droit.
      *
      * Si le droit permitPublicUploadLink est activé :
@@ -425,6 +570,8 @@ class ActionsLinks extends Actions implements ActionsInterface {
      * Si un lien est structurellement valide, mais non signé, il est régénéré et signé par l'entité en cours.
      *
      * Les liens ne sont écrit que si leurs signatures sont valides.
+     * Le nombre de liens lus et le nombre de liens réellement écrits sont
+     * exposés par getUploadFileLinksRead() et getUploadFileLinksWritten().
      *
      * @return void
      */
@@ -432,35 +579,39 @@ class ActionsLinks extends Actions implements ActionsInterface {
     {
         // Ecrit les liens correctement signés.
         $updata = file($this->_actionUploadFileLinksPath);
-        $nbLinks = 0; // FIXME unused
-        $nbLines = 0; // FIXME unused
+        if ($updata === false) {
+            $this->_metrologyInstance->addLog('action upload file links - file read error', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c4b8a2f1');
+            return;
+        }
+        $this->_actionUploadFileLinksRead = 0;
+        $this->_actionUploadFileLinksWritten = 0;
         foreach ($updata as $line) {
             if (substr($line, 0, 21) != 'nebule/liens/version/') {
-                $nbLines++;
+                $this->_actionUploadFileLinksRead++;
                 $instance = $this->_cacheInstance->newBlockLink($line);
                 if ($instance->getValid()) {
                     if ($instance->getSigned()
-                        && (($instance->getSignersEID() == $this->_authoritiesInstance->getCodeAuthoritiesEID()
+                        && (($this->_authoritiesInstance->getIsCodeMasterEIDs($instance->getSignersEID())
                                 && $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
                             )
                             || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
                             || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
                         )
                     ) {
-                        $instance->write();
-                        $nbLinks++;
+                        $this->_actionUploadFileLinksWritten += (int)$instance->write();
                         $this->_metrologyInstance->addLog('action upload file links - signed link ' . $instance->getRaw(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
                     } elseif ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
-                        /*$instance = $this->_cacheInstance->newBlockLink('new'); FIXME
-                        $instance->addLink(
-                            $instance->getParsed()['bl/rl/req'] . '>'
-                            . $instance->getParsed()['bl/rl/nid1'] . '>'
-                            . $instance->getParsed()['bl/rl/nid2'] . '>'
-                            . $instance->getParsed()['bl/rl/nid3']
-                        );
-                        $instance->signWrite();*/
-                        $nbLinks++;
-                        $this->_metrologyInstance->addLog('action upload file links - unsigned link ' . $instance->getRaw(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
+                        // Lien structurellement valide mais non signé : recréé et signé par l'entité en cours.
+                        $lineTrim = trim($line);
+                        $instanceNew = new BlocLink($this->_nebuleInstance, 'new');
+                        $instanceRL = new LinkRegister($this->_nebuleInstance, $lineTrim, $instanceNew);
+                        if ($instanceRL->getValidStructure()) {
+                            $instanceNew->addLink($lineTrim);
+                            $this->_actionUploadFileLinksWritten += (int)$instanceNew->signWrite();
+                            $this->_metrologyInstance->addLog('action upload file links - signed new link ' . $lineTrim, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '4a5d2c8e');
+                        } else {
+                            $this->_metrologyInstance->addLog('action upload file links - invalid unsigned link ' . $lineTrim, Metrology::LOG_LEVEL_ERROR, __METHOD__, '3f6c85e1');
+                        }
                     }
                 }
             }

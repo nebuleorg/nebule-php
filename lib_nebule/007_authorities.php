@@ -387,6 +387,22 @@ class Authorities extends Functions
 
     public function getIsCodeMaster(Entity $entity): bool { return $this->getIsCodeMasterEID($entity->getID()); }
     public function getIsCodeMasterEID(string $eid): bool { return in_array($eid, $this->_codeAuthoritiesID); }
+    /**
+     * Retourne si au moins un des signataires fait partie des maîtres du code.
+     * Les maîtres du code pouvant être détenus et utilisés de façon
+     * désynchronisée, chaque lien n'est généralement signé que d'un seul.
+     *
+     * @param array:string $eids Liste des EID des signataires.
+     * @return boolean
+     */
+    public function getIsCodeMasterEIDs(array $eids): bool {
+        foreach ($eids as $eid) {
+            if (in_array($eid, $this->_codeAuthoritiesID)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public function getIsDirectoryMaster(Entity $entity): bool { return $this->getIsDirectoryMasterEID($entity->getID()); }
     public function getIsDirectoryMasterEID(string $eid): bool { return in_array($eid, $this->_directoryAuthoritiesID); }

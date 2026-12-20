@@ -49,9 +49,6 @@ class ActionsObjects extends Actions implements ActionsInterface {
      * la validité des valeurs.
      */
     public function genericActions(): void {
-        if ($this->getHaveInput(self::UPLOAD_FILE)) {
-            $this->_uploadFile();
-        }
         if ($this->getHaveInput(self::DELETE)) {
             $this->_deleteObject();
         }
@@ -85,10 +82,18 @@ class ActionsObjects extends Actions implements ActionsInterface {
     }
     /**
      * Traite les actions spéciales sur les objets.
-     * Aucune action spéciale : les actions sur les objets nécessitent une
-     * entité déverrouillée et sont donc toutes génériques.
+     * Seul le téléversement d'un objet peut être une action spéciale : avec
+     * une entité déverrouillée, l'objet est créé avec ses liens ; sans entité
+     * déverrouillée, l'objet n'est accepté que si des liens le référencent
+     * déjà et que l'option permitUploadObjectOnLinks le permet. Les droits
+     * sont vérifiés dans _uploadFile(). Les autres actions sur les objets
+     * nécessitent une entité déverrouillée et sont donc toutes génériques.
      */
-    public function specialActions(): void {}
+    public function specialActions(): void {
+        if (isset($_FILES[self::UPLOAD_FILE])) {
+            $this->_uploadFile();
+        }
+    }
 
 
 
@@ -377,7 +382,12 @@ class ActionsObjects extends Actions implements ActionsInterface {
      */
     protected function _uploadFile(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadFile')) {
+        $onUnlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked()
+            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadFile');
+        $onLinks = !$this->_entitiesInstance->getConnectedEntityIsUnlocked()
+            && $this->_tokenizeInstance->checkActionToken()
+            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadFileOnLinks');
+        if (!$onUnlocked && !$onLinks) {
             $this->_metrologyInstance->addLog('unauthorised to upload file', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c063ad79');
             return;
         }
@@ -416,7 +426,28 @@ class ActionsObjects extends Actions implements ActionsInterface {
                             $this->_uploadFileGroup = $this->getFilterInput(self::UPLOAD_FILE_GROUP, FILTER_FLAG_NO_ENCODE_QUOTES);
                             $this->_uploadFileGroupTyped = $this->getFilterInput(self::UPLOAD_FILE_GROUP_TYPED, FILTER_FLAG_NO_ENCODE_QUOTES);
 
+                            // Sans entité déverrouillée, aucun lien ne peut être signé :
+                            // seul le contenu de l'objet est écrit.
+                            if ($onLinks) {
+                                $this->_uploadFileObfuscate = false;
+                                $this->_uploadFileProtect = false;
+                                $this->_uploadFileUpdate = false;
+                                $this->_uploadFileGroup = '';
+                                $this->_uploadFileGroupTyped = '';
+                            }
+
                             $data = file_get_contents($_FILES[self::UPLOAD_FILE]['tmp_name']);
+                            if ($onLinks) {
+                                // L'objet n'est accepté que si des liens le référencent déjà.
+                                $nid = $this->getNidFromData($data);
+                                if (!$this->_nebuleInstance->getIoInstance()->checkLinkPresent($nid)) {
+                                    $this->_metrologyInstance->addLog('upload file refused, no links present on object ' . $nid, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'b7a4d9c2');
+                                    $this->_uploadFileError = true;
+                                    $this->_uploadFileErrorMessage = 'No links present on object';
+                                    unset($data);
+                                    return;
+                                }
+                            }
                             $instance = new Node($this->_nebuleInstance, '0');
                             $instance->setWriteContent($data, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
                             unset($data);
@@ -429,9 +460,11 @@ class ActionsObjects extends Actions implements ActionsInterface {
                             }
                             $this->_uploadFileID = $instance->getID();
                             $this->_metrologyInstance->addLog('upload file oid=' . $this->_uploadFileID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '0ac7ff91');
-                            $instance->setType($this->_uploadFileType, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
-                            $instance->setName($this->_uploadFileName, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
-                            $instance->setSuffixName($this->_uploadFileExtension, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
+                            if (!$onLinks) {
+                                $instance->setType($this->_uploadFileType, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
+                                $instance->setName($this->_uploadFileName, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
+                                $instance->setSuffixName($this->_uploadFileExtension, $this->_uploadFileProtect, $this->_uploadFileObfuscate);
+                            }
                             if ($this->_uploadFileUpdate) {
                                 $instanceBL = new \Nebule\Library\BlocLink($this->_nebuleInstance, 'new');
                                 $instanceBL->addLink('u>' . $this->_applicationInstance->getCurrentObjectID() . '>' . $instance->getID());

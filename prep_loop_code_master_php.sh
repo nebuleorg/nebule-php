@@ -5,7 +5,7 @@
 # License GNU GPLv3
 # Copyright Projet nebule
 # www.nebule.org
-# Version 020261031
+# Version 020261219
 
 echo ' > start'
 
@@ -678,13 +678,17 @@ EOF
   cp ~/Images/bg1.jpg "${CODE_MASTER_SPACE}/o/906da8f91f664b5bff2b23fb3f8bad69d2641932031594a656de6ce618e3404d.sha2.256"
   cp ~/Images/bg1.jpg "${CODE_MASTER_EXPORT}/o/906da8f91f664b5bff2b23fb3f8bad69d2641932031594a656de6ce618e3404d.sha2.256"
 
-  upload_hash=$(sha256sum "${WORKSPACE}/applications/upload.php" | cut -d' ' -f1)'.sha2.256'
+  cat "${WORKSPACE}/applications/upload.php" > "/tmp/upload.php"
+  { tail +4 "${WORKSPACE}/modules/module_upload.php" | grep -v '^use Nebule\\Library' | grep -v '^use Nebule\\Application' | grep -v '/** @noinspection ';
+    tail +4 "${WORKSPACE}/lib_nebule/999_license.php" | grep -v '^use Nebule\\Library' | grep -v '^use Nebule\\Application' | grep -v '/** @noinspection ';
+  } >> "/tmp/upload.php"
+  upload_hash=$(sha256sum "/tmp/upload.php" | cut -d' ' -f1)'.sha2.256'
   echo " > new upload : ${upload_hash}"
-  cp "${WORKSPACE}/applications/upload.php" "${CODE_MASTER_SPACE}/o/${upload_hash}"
-  cp "${WORKSPACE}/applications/upload.php" "${CODE_MASTER_EXPORT}/o/${upload_hash}"
+  cp "/tmp/upload.php" "${CODE_MASTER_SPACE}/o/${upload_hash}"
+  cp "/tmp/upload.php" "${CODE_MASTER_EXPORT}/o/${upload_hash}"
 
   for module in module_admin module_autent module_entities module_groups module_manage module_conversations \
-    module_neblog module_objects module_qantion module_folders module_galleries
+    module_neblog module_objects module_qantion module_folders module_galleries module_upload
   do
     module_hash=$(sha256sum "${WORKSPACE}/modules/${module}.php" | cut -d' ' -f1)'.sha2.256'
     varName=$(echo "${module}" | tr '-' '_')
@@ -833,6 +837,7 @@ EOF
     "nebule:link/2:0_0>${current_date}/l>${module_qantion_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_folders_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_galleries_hash}>${phpOID}>${typeRID}"
+    "nebule:link/2:0_0>${current_date}/l>${module_upload_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_de_de_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_en_en_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_es_co_hash}>${phpOID}>${typeRID}"
@@ -866,6 +871,7 @@ EOF
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_qantion_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_folders_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_galleries_hash}>${phpOID}>${NID_CODE_BRANCH}"
+    "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_upload_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES_TRANSLATE}>${module_lang_de_de_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES_TRANSLATE}>${module_lang_en_en_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES_TRANSLATE}>${module_lang_es_co_hash}>${phpOID}>${NID_CODE_BRANCH}"
@@ -885,6 +891,7 @@ EOF
     "nebule:link/2:0_0>${current_date}/l>${module_qantion_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_folders_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_galleries_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
+    "nebule:link/2:0_0>${current_date}/l>${module_upload_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_de_de_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_en_en_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_es_co_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"

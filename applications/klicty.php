@@ -4509,7 +4509,12 @@ class Action extends Actions
         }
 
         // Extraction des méta données du fichier.
-        $upfname = mb_convert_encoding(strtok(trim((string)htmlspecialchars($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['name'])), "\n"), 'UTF-8');
+        $upfname = strtok(trim((string)htmlspecialchars($_FILES[\Nebule\Library\ActionsObjects::UPLOAD_FILE]['name'])), "\n");
+        if (extension_loaded('mbstring')) {
+            $upfname = mb_convert_encoding($upfname, 'UTF-8');
+        } else {
+            $this->_metrologyInstance->addLog('mbstring extension not installed or activated!', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '6a5e1b0c');
+        }
         $upinfo = pathinfo($upfname);
         $upext = $upinfo['extension'];
         $upname = basename($upfname, '.' . $upext);

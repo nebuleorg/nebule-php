@@ -1223,9 +1223,15 @@ abstract class HelpBlocLink {
         <p>Le bloc de liens est une chaîne de caractères figée et signée, il se transfère tel quel. Lors d'un
             transfert par fichier de liens, chaque ligne contient un bloc de liens complet BH_BL_BS ; les lignes
             d'entête débutant par <code>nebule/liens/version/</code> sont ignorées.</p>
-        <p>Seuls les blocs correctement signés sont acceptés en écriture, selon les droits <i>permitUploadLink</i>,
-            <i>permitPublicUploadLink</i>, <i>permitPublicUploadCodeAuthoritiesLink</i> ou le déverrouillage de
-            l'entité connectée.</p>
+        <p>Aucun téléversement de lien n'est permis sans le droit <i>permitUploadLink</i>. Sans entité connectée
+            déverrouillée, sans le droit <i>permitPublicUploadLink</i> ni le droit
+            <i>permitPublicUploadCodeAuthoritiesLink</i>, aucun téléversement de lien n'est permis. Avec seulement
+            le droit <i>permitPublicUploadCodeAuthoritiesLink</i>, seuls les liens signés d'une des entités maîtres
+            du code sont acceptés. Avec le droit <i>permitPublicUploadLink</i>, tous les liens signés et vérifiables
+            sont acceptés.</p>
+        <p>Quand l'entité connectée est déverrouillée, les droits publics ne sont plus pris en compte : les liens
+            signés et vérifiables sont écrits tels quels, quel que soit leur signataire ; les liens non signés ou
+            dont la signature n'est pas vérifiable sont recréés et signés par l'entité déverrouillée.</p>
 
         <?php Displays::docDispTitle(2, 'bv', 'Vérification'); ?>
         <p>La vérification d'un bloc de liens est faite à son instanciation. La structure des blocs BH, BL et BS est

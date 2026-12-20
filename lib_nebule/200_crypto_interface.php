@@ -419,7 +419,8 @@ abstract class HelpCrypto {
         <p>La vérification d’un bloc de liens porte sur :</p>
         <ul>
             <li>la structure de la partie signatures <code>BS</code> et de chaque registre <code>RS</code> ;</li>
-            <li>la validité cryptographique : la clé publique de l’entité doit être présente localement, l’empreinte de
+            <li>la validité cryptographique : la clé publique de l’entité doit être présente localement, elle n’est
+                pas recherchée ailleurs que dans les stockages prévus par la configuration des IO ; l’empreinte de
                 <code>BH_BL</code> est recalculée avec l’algorithme porté par la signature, puis la signature est vérifiée
                 avec cette clé publique.</li>
         </ul>

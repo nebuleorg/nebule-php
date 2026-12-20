@@ -700,8 +700,13 @@ class Currency extends Node implements nodeInterface
             return '';
         }
 
-        // Contenu retourné.
-        $result = mb_convert_encoding(trim(strtok(htmlspecialchars(trim($value), FILTER_FLAG_ENCODE_LOW | FILTER_FLAG_NO_ENCODE_QUOTES), "\n")), 'UTF-8'); // @todo faire la restriction de caractères plus fine...
+        // Contenu retourné. // @todo faire la restriction de caractères plus fine...
+        $result = trim(strtok(htmlspecialchars(trim($value), FILTER_FLAG_ENCODE_LOW | FILTER_FLAG_NO_ENCODE_QUOTES), "\n"));
+        if (extension_loaded('mbstring')) {
+            $result = mb_convert_encoding($result, 'UTF-8');
+        } else {
+            $this->_metrologyInstance->addLog('mbstring extension not installed or activated!', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'f37a2c5e');
+        }
 
         if ($result === false) {
             $result = '';

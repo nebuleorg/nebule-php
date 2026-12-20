@@ -530,23 +530,72 @@ class ModuleObjects extends Module {
     /**
      * Affiche la description de l'objet.
      * La description est un objet texte lié à l'objet. L'objet texte de description
-     * est donné explicitement par l'argument URL dspdsctxt. La description est affichée
-     * comme un objet en ligne, avec une entête réduite.
+     * est donné explicitement par l'argument URL dspdsctxt. Si cet argument est absent,
+     * l'objet texte est recherché dans les liens de description de l'objet, cf
+     * Module::_findObjectDescription(). Le groupe de contexte est donné par
+     * l'argument URL dscgrp, ou pris dans les liens de description si absent.
+     * La description est affichée comme un objet en ligne, avec un entête réduit.
      */
     private function _displayObjectTextDescription(): void {
         // Affiche la description si l'objet texte est donné et présent.
         $haveDescription = false;
         $descriptionNID = $this->getFilterInput(self::COMMAND_DISPLAY_DESCRIPTION_TEXT);
+        $groupNID = $this->getFilterInput(self::COMMAND_DESCRIPTION_GROUP);
+
         if (\Nebule\Library\Node::checkNID($descriptionNID)) {
             $textInstance = $this->_cacheInstance->newNode($descriptionNID);
             if ($textInstance->checkPresent()) {
-                $this->_displayObjectInline($textInstance);
+                echo $this->_displayInstance->getDisplayAsObjectContent($textInstance);
+                //$this->_displayObjectInline($textInstance);
                 $haveDescription = true;
+            }
+        } else {
+            // Recherche l'objet texte de description.
+            // Prépare au préalable le contexte social à partir du groupe, car
+            // Module::_findObjectDescription() ne retient que les liens signés
+            // par une des entités rédactrices du groupe.
+            $objectNID = $this->_nebuleInstance->getCurrentObjectOID();
+            if (\Nebule\Library\Node::checkNID($groupNID)) {
+                $this->_loadGroupSocialContext($groupNID);
+                $description = $this->_findObjectDescription($objectNID, array($groupNID));
+            } else {
+                // Sans groupe de contexte, recherche les groupes candidats dans
+                // les liens de description, puis cherche dans chacun de ces groupes.
+                $description = array('nid' => '', 'group' => '', 'date' => '');
+                $descRID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_DESC);
+                $node = $this->_cacheInstance->newNode($objectNID);
+                $groupsList = array();
+                foreach ($node->getLinksOnFields('', '', 'l', $objectNID, '', $descRID, '', 'all') as $link) {
+                    $group = $link->getParsed()['bl/rl/nid4'];
+                    if (\Nebule\Library\Node::checkNID($group)) {
+                        $groupsList[$group] = $group;
+                    }
+                }
+                foreach ($groupsList as $group) {
+                    $this->_loadGroupSocialContext($group);
+                    $candidate = $this->_findObjectDescription($objectNID, array($group));
+                    if ($candidate['nid'] !== ''
+                        && ($description['nid'] === '' || $candidate['date'] > $description['date'])
+                    ) {
+                        $description = $candidate;
+                    }
+                }
+            }
+            $descriptionNID = $description['nid'];
+            if ($description['group'] !== '') {
+                $groupNID = $description['group'];
+            }
+            if (\Nebule\Library\Node::checkNID($descriptionNID)) {
+                $textInstance = $this->_cacheInstance->newNode($descriptionNID);
+                if ($textInstance->checkPresent()) {
+                    echo $this->_displayInstance->getDisplayAsObjectContent($textInstance);
+                    //$this->_displayObjectInline($textInstance);
+                    $haveDescription = true;
+                }
             }
         }
 
         // Bouton de modification ou de création de la description si l'entité connectée a les droits.
-        $groupNID = $this->getFilterInput(self::COMMAND_DESCRIPTION_GROUP);
         if ($this->_getHaveDescriptionModifyRights($groupNID)) {
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
             $instanceButton = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
@@ -585,10 +634,24 @@ class ModuleObjects extends Module {
         if (!\Nebule\Library\Node::checkNID($groupNID)) {
             return false;
         }
+        $this->_loadGroupSocialContext($groupNID);
+        return isset($this->_currentItemWritersList[$this->_entitiesInstance->getConnectedEntityEID()]);
+    }
+
+
+    /**
+     * Prépare le contexte social de l'élément courant à partir du groupe donné.
+     * Le filtre social de Module::_findObjectDescription() ne retient que les
+     * liens signés par une des entités rédactrices du groupe,
+     * cf Module::_display_InlineRightsItem().
+     *
+     * @param string $groupNID
+     * @return void
+     */
+    private function _loadGroupSocialContext(string $groupNID): void {
         $groupInstance = $this->_cacheInstance->newGroup($groupNID);
         $this->_getCurrentItemFounders($groupInstance);
         $this->_getCurrentItemSocialList($groupInstance);
-        return isset($this->_currentItemWritersList[$this->_entitiesInstance->getConnectedEntityEID()]);
     }
 
 
@@ -625,7 +688,7 @@ class ModuleObjects extends Module {
         }
 
         // Affiche l'objet.
-        $this->_displayObjectInline($this->_nebuleInstance->getCurrentObjectInstance());
+        //$this->_displayObjectInline($this->_nebuleInstance->getCurrentObjectInstance());
 
         // Affiche le résultat de l'action d'écriture de la description.
         $actionsObjects = $this->_applicationInstance->getActionInstance()->getInstanceActionsObjects();
@@ -674,12 +737,16 @@ class ModuleObjects extends Module {
                 $text = (string)$oldTextInstance->getContent();
             }
         }
-        $commonLink = '?' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
-            . '&' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
-            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[5]
+        $commonLink = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[0]
             . '&' . \Nebule\Library\References::COMMAND_SELECT_OBJECT . '=' . $objectNID
             . '&' . \Nebule\Library\ActionsObjects::WRITE_DESCRIPTION . '=' . $objectNID
             . '&' . \Nebule\Library\ActionsObjects::WRITE_DESCRIPTION_GROUP . '=' . $groupNID
+            . '&' . ModuleObjects::COMMAND_DISPLAY_GROUPS . '=1'
+            . '&' . self::COMMAND_DESCRIPTION_GROUP . '=' . $groupNID
+            . '&' . ModuleObjects::COMMAND_DISPLAY_DESCRIPTION . '=1'
+            //. '&' . ModuleObjects::COMMAND_DISPLAY_DESCRIPTION_TEXT . '=' . $description['nid']
+            . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
             . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
         $instanceQuery = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
         $instanceQuery->setType(\Nebule\Library\DisplayQuery::QUERY_TEXTAREA);

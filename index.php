@@ -27,3 +27,4 @@ include ('modules/module_manage.php');
 include ('modules/module_neblog.php');
 include ('modules/module_objects.php');
 include ('modules/module_qantion.php');
+include ('modules/module_upload.php');
