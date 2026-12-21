@@ -144,60 +144,124 @@ class Display extends Displays
     {
         ?>
 
-/*
-* CSS from <?= basename(str_replace('\\', '/', __CLASS__)) ?>::<?= __FUNCTION__ ?>() on application.
-*
-* (c) <?= Application::APPLICATION_LICENCE ?> <?= Application::APPLICATION_AUTHOR ?> - <?php echo Application::APPLICATION_WEBSITE . "\n"; ?>
-*
-* This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
-*   License as published by the Free Software Foundation, either version 3 of the License or (at your option) any
-*   later version.
-*
-* This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
-*   warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
-*   details.
-*
-* You should have received a copy of the GNU General Public License along with this program.
-*   See at the end of the code file. If not, see https://www.gnu.org/licenses/.
-*/
-.layout-content {
-    max-width: 86%;
-}
+        /*
+        * CSS from <?= basename(str_replace('\\', '/', __CLASS__)) ?>::<?= __FUNCTION__ ?>() on application.
+        *
+        * (c) <?= Application::APPLICATION_LICENCE ?> <?= Application::APPLICATION_AUTHOR ?> - <?php echo Application::APPLICATION_WEBSITE . "\n"; ?>
+        *
+        * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+        *   License as published by the Free Software Foundation, either version 3 of the License or (at your option) any
+        *   later version.
+        *
+        * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+        *   warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+        *   details.
+        *
+        * You should have received a copy of the GNU General Public License along with this program.
+        *   See at the end of the code file. If not, see https://www.gnu.org/licenses/.
+        */
+        .layout-content {
+            max-width: 86%;
+        }
 
-.layout-content > div {
-    min-width: 400px;
-    margin-bottom: 20px;
-    text-align: left;
-    color: #ababab;
-    white-space: normal;
-}
+        .layout-content > div {
+            min-width: 400px;
+            margin-bottom: 20px;
+            text-align: left;
+            color: #ababab;
+            white-space: normal;
+        }
 
-.header-left img {
-    margin: 2px;
-}
+        .header-left img {
+            margin: 2px;
+        }
 
-h1 {
-    font-family: monospace;
-    font-size: 1.4em;
-    font-weight: normal;
-    color: #ababab;
-}
+        h1 {
+            font-family: monospace;
+            font-size: 1.4em;
+            font-weight: normal;
+            color: #ababab;
+        }
 
-h2 {
-    font-family: monospace;
-    font-size: 1.4em;
-    color: #ababab;
-    font-weight: normal;
-    clear: both;
-    margin-top: 24px;
-    margin-bottom: 8px;
-    margin-left: 32px;
-}
+        h2 {
+            font-family: monospace;
+            font-size: 1.4em;
+            color: #ababab;
+            font-weight: normal;
+            clear: both;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            margin-left: 32px;
+        }
 
-.result img {
-    height: 16px;
-    width: 16px;
-}
+        .result img {
+            height: 16px;
+            width: 16px;
+        }
+
+        /* Le bloc d'entête */
+        .layout-header {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        text-align: center;
+        }
+
+        .layout-header {
+        height: 68px;
+        background: #ababab;
+        border-bottom-style: solid;
+        border-bottom-color: #c8c8c8;
+        border-bottom-width: 1px;
+        }
+
+        .header-left {
+        height: 64px;
+        width: 64px;
+        margin: 2px;
+        float: left;
+        }
+
+        .header-left img {
+        height: 64px;
+        width: 64px;
+        }
+
+        /* Le bloc de bas de page */
+        .layout-footer {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        text-align: center;
+        }
+
+        .layout-footer {
+        height: 68px;
+        background: #ababab;
+        border-top-style: solid;
+        border-top-color: #c8c8c8;
+        border-top-width: 1px;
+        }
+
+        .footer-center p {
+        margin: 3px;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #454545;
+        text-align: center;
+        }
+
+        .footer-center a:link, .footer-center a:visited {
+        font-weight: normal;
+        text-decoration: none;
+        color: #454545;
+        }
+
+        .footer-center a:hover, .footer-center a:active {
+        font-weight: normal;
+        text-decoration: underline;
+        color: #ffffff;
+        }
 
         <?php
 
