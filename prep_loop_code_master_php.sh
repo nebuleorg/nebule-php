@@ -5,7 +5,7 @@
 # License GNU GPLv3
 # Copyright Projet nebule
 # www.nebule.org
-# Version 020261219
+# Version 020261221
 
 echo ' > start'
 
@@ -606,10 +606,14 @@ EOF
   cp ~/Images/bg2.jpg "${CODE_MASTER_SPACE}/o/8c40708bd7d89ba9e0bdb74a5300632100d4b660a99a11608930cb0ff56e132a.sha2.256"
   cp ~/Images/bg2.jpg "${CODE_MASTER_EXPORT}/o/8c40708bd7d89ba9e0bdb74a5300632100d4b660a99a11608930cb0ff56e132a.sha2.256"
 
-  option_hash=$(sha256sum "${WORKSPACE}/applications/option.php" | cut -d' ' -f1)'.sha2.256'
+  cat "${WORKSPACE}/applications/option.php" > "/tmp/option.php"
+  { tail +4 "${WORKSPACE}/modules/module_option.php" | grep -v '^use Nebule\\Library' | grep -v '^use Nebule\\Application' | grep -v '/** @noinspection ';
+    tail +4 "${WORKSPACE}/lib_nebule/999_license.php" | grep -v '^use Nebule\\Library' | grep -v '^use Nebule\\Application' | grep -v '/** @noinspection ';
+  } >> "/tmp/option.php"
+  option_hash=$(sha256sum "/tmp/option.php" | cut -d' ' -f1)'.sha2.256'
   echo " > new option : ${option_hash}"
-  cp "${WORKSPACE}/applications/option.php" "${CODE_MASTER_SPACE}/o/${option_hash}"
-  cp "${WORKSPACE}/applications/option.php" "${CODE_MASTER_EXPORT}/o/${option_hash}"
+  cp "/tmp/option.php" "${CODE_MASTER_SPACE}/o/${option_hash}"
+  cp "/tmp/option.php" "${CODE_MASTER_EXPORT}/o/${option_hash}"
 
   cat "${WORKSPACE}/applications/portfolio.php" > "/tmp/portfolio.php"
   { tail +4 "${WORKSPACE}/modules/module_folders.php" | grep -v '^use Nebule\\Library' | grep -v '^use Nebule\\Application' | grep -v '/** @noinspection ';
@@ -688,7 +692,7 @@ EOF
   cp "/tmp/upload.php" "${CODE_MASTER_EXPORT}/o/${upload_hash}"
 
   for module in module_admin module_autent module_entities module_groups module_manage module_conversations \
-    module_neblog module_objects module_qantion module_folders module_galleries module_upload
+    module_neblog module_objects module_qantion module_folders module_galleries module_upload module_option
   do
     module_hash=$(sha256sum "${WORKSPACE}/modules/${module}.php" | cut -d' ' -f1)'.sha2.256'
     varName=$(echo "${module}" | tr '-' '_')
@@ -838,6 +842,7 @@ EOF
     "nebule:link/2:0_0>${current_date}/l>${module_folders_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_galleries_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_upload_hash}>${phpOID}>${typeRID}"
+    "nebule:link/2:0_0>${current_date}/l>${module_option_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_de_de_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_en_en_hash}>${phpOID}>${typeRID}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_es_co_hash}>${phpOID}>${typeRID}"
@@ -872,6 +877,7 @@ EOF
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_folders_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_galleries_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_upload_hash}>${phpOID}>${NID_CODE_BRANCH}"
+    "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES}>${module_option_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES_TRANSLATE}>${module_lang_de_de_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES_TRANSLATE}>${module_lang_en_en_hash}>${phpOID}>${NID_CODE_BRANCH}"
     "nebule:link/2:0_0>${current_date}/f>${LIB_RID_INTERFACE_MODULES_TRANSLATE}>${module_lang_es_co_hash}>${phpOID}>${NID_CODE_BRANCH}"
@@ -892,6 +898,7 @@ EOF
     "nebule:link/2:0_0>${current_date}/l>${module_folders_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_galleries_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_upload_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
+    "nebule:link/2:0_0>${current_date}/l>${module_option_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_de_de_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_en_en_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"
     "nebule:link/2:0_0>${current_date}/l>${module_lang_es_co_hash}>${LIB_RID_INTERFACE_MODULES_ACTIVE}"

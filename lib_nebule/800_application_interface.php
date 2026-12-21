@@ -652,9 +652,9 @@ class Translate extends Translates
         <ul>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP; ?> : Référence pour retrouver le bootstrap.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE; ?> : Référence pour retrouver la bibliothèque (libPOO).</li>
-            <li>REFERENCE_NEBULE_OBJET_INTERFACE_APPLICATIONS=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APPLICATIONS; ?> : Référence pour retrouver les applications.</li>
-            <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_DIRECT=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_DIRECT; ?> : Référence pour désigner les applications sans pré-chargement.</li>
-            <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_ACTIVE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_ACTIVE; ?> : Référence pour désigner les applications activées.</li>
+            <li>RID_INTERFACE_APPLICATIONS=<?php echo References::RID_INTERFACE_APPLICATIONS; ?> : Référence pour retrouver les applications déclarées. Portée par les liens <i>f &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>).</li>
+            <li>RID_INTERFACE_APPLICATIONS_DIRECT=<?php echo References::RID_INTERFACE_APPLICATIONS_DIRECT; ?> : Référence pour désigner les applications sans pré-chargement. Portée par les liens <i>l &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>).</li>
+            <li>RID_INTERFACE_APPLICATIONS_ACTIVE=<?php echo References::RID_INTERFACE_APPLICATIONS_ACTIVE; ?> : Référence pour désigner les applications activées. Portée par les liens <i>l &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>).</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES; ?> : Référence pour désigner les modules d'applications.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE; ?> : Référence pour désigner les modules de traduction d'applications.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE; ?> : Référence pour désigner les modules d'applications activés.</li>
@@ -716,13 +716,15 @@ class Translate extends Translates
 
         <?php Displays::docDispTitle(5, 'oaigo', 'No - option'); ?>
         <p>IID=555555712c23ff20740c50e6f15e275f695fe95728142c3f8ba2afa3b5a89b3cd0879211.none.288</p>
-        <p>L'application <b>option</b> est l'application de gestion des options de configuration.
-            Elle n'utilise pas de modules. Site de référence : www.nebule.org.</p>
+        <p>L'application <b>option</b> est l'application d'affichage et de gestion de la configuration de
+            l'instance : options, applications, autorités et entités de recouvrement.
+            Elle utilise le module dédié ModuleOption. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(5, 'oaigu', 'Nu - upload'); ?>
         <p>IID=6666661d0923f08d50de4d70be7dc3014e73de3325b6c7b16efd1a6f5a12f5957b68336d.none.288</p>
         <p>L'application <b>upload</b> est l'application de chargement de mises à jour, c'est-à-dire de dépôt
-            de nouveaux objets et liens sur l'instance. Site de référence : www.nebule.org.</p>
+            de nouveaux objets et liens sur l'instance.
+            Elle utilise le module dédié ModuleUpload. Site de référence : www.nebule.org.</p>
 
         <?php Displays::docDispTitle(4, 'oaim', 'Commandes'); ?>
         <p>Il est possible d'interagir avec l'application au moyen de commandes dans l'URL.

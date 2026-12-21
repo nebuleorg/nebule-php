@@ -108,7 +108,7 @@ abstract class Translates extends Functions
             '::allApplications' => 'Bootstrap and applications',
             '::previousPage' => 'Previous page',
             '::nextPage' => 'Next page',
-            '::page %s/%s' => 'Page %s/%s',
+            '::page%s%s%s%s%s' => 'Page %s/%s (%s-%s on %s)',
         ],
     ];
 

@@ -116,7 +116,7 @@ class DisplayList extends DisplayItem implements DisplayInterface {
             if ($this->_currentPage > 1) {
                 $instance = new DisplayInformation($this->_applicationInstance);
                 $instance->setType(DisplayItemIconMessage::TYPE_BACK);
-                $instance->setMessage('::previousPage', (string)$this->_currentPage, (string)$this->_lastPage);
+                $instance->setMessage('::previousPage');
                 $instance->setRatio(DisplayItem::RATIO_SHORT);
                 $instance->setSize(DisplayItem::SIZE_SMALL);
                 $instance->setIconText('');
@@ -140,7 +140,7 @@ class DisplayList extends DisplayItem implements DisplayInterface {
             if ($this->_currentPage < $this->_lastPage) {
                 $instance = new DisplayInformation($this->_applicationInstance);
                 $instance->setType(DisplayItemIconMessage::TYPE_PLAY);
-                $instance->setMessage('::nextPage', (string)$this->_currentPage, (string)$this->_lastPage);
+                $instance->setMessage('::nextPage');
                 $instance->setRatio(DisplayItem::RATIO_SHORT);
                 $instance->setSize(DisplayItem::SIZE_SMALL);
                 $instance->setIconText('');
