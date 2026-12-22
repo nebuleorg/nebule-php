@@ -72,7 +72,7 @@ class ModuleNeblog extends Module
     public const string MODULE_COMMAND_NAME = 'blog';
     public const string MODULE_DEFAULT_VIEW = 'blog';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_VERSION = '020261222';
     public const string MODULE_AUTHOR = 'Project nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2024-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
@@ -695,9 +695,11 @@ class ModuleNeblog extends Module
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[0]:
+                $this->_displayListOrder('invert');
                 $this->_display_InlineMyItems('Blogs');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
+                $this->_displayListOrder('invert');
                 if ($this->_instanceCurrentBlog !== null && $this->_instanceCurrentBlog->getID() != '0') {
                     $this->_display_InlineBlog();
                 } else {
@@ -759,6 +761,9 @@ class ModuleNeblog extends Module
             $this->_socialClass = 'all';
         }
         $memberLinks = $this->_instanceCurrentBlog->getListTypedMembersLinks($this::RID_BLOG_POST, $this->_socialClass, $this->_currentItemWritersList);
+        if ($this->_listOrder === 'invert') {
+            $memberLinks = array_reverse($memberLinks);
+        }
 
         $list = array();
         $this->_listSigners = array();

@@ -42,6 +42,8 @@ abstract class Module extends Functions implements ModuleInterface {
     protected ?Translates $_translateInstance = null;
     protected bool $_unlocked = false;
     protected string $_socialClass = '';
+    protected string $_listOrder = 'normal';
+    protected bool $_listFoldersFirst = false;
     protected ?\Nebule\Library\Group $_instanceCurrentItem = null;
 
     public function __toString(): string { return $this::MODULE_NAME; }
@@ -553,16 +555,73 @@ abstract class Module extends Functions implements ModuleInterface {
         $this->_applicationInstance->getDisplayInstance()->registerInlineContentID('list');
     }
 
+    /**
+     * Définit l'ordre d'affichage de la liste des éléments.
+     * L'ordre par défaut est l'ordre chronologique des liens ('normal').
+     * Doit être appelé avant _display_InlineMyItems() dans displayModuleInline().
+     *
+     * @param string $order 'normal' pour l'ordre chronologique, 'invert' pour l'ordre inverse
+     * @return void
+     */
+    protected function _displayListOrder(string $order): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_listOrder = ($order === 'invert') ? 'invert' : 'normal';
+    }
+
+    /**
+     * Active ou désactive l'affichage des sous-dossiers en premier dans la liste des éléments.
+     * Doit être appelé avant la fonction d'affichage inline concernée dans displayModuleInline().
+     *
+     * @param boolean $enable true pour afficher les sous-dossiers en premier
+     * @return void
+     */
+    protected function _displayListFoldersFirst(bool $enable = true): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_listFoldersFirst = $enable;
+    }
+
+    /**
+     * Réordonne une liste d'éléments pour afficher les sous-dossiers avant les autres éléments.
+     * Ne fait rien si _displayListFoldersFirst() n'a pas activé l'option.
+     * L'ordre relatif à l'intérieur de chaque groupe (dossiers, autres éléments) est conservé.
+     *
+     * @param array $list liste des NID des éléments, ordre d'affichage courant
+     * @param array $types types des éléments, clés NID, valeurs 'folder' ou 'object'
+     * @return array la liste réordonnée
+     */
+    protected function _sortListFoldersFirst(array $list, array $types): array {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!$this->_listFoldersFirst) {
+            return $list;
+        }
+        $folders = array();
+        $others = array();
+        foreach ($list as $nid) {
+            if (isset($types[$nid]) && $types[$nid] === 'folder') {
+                $folders[$nid] = $nid;
+            } else {
+                $others[$nid] = $nid;
+            }
+        }
+        return $folders + $others;
+    }
+
     protected function _display_InlineMyItems(string $name): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 $this->_metrologyInstance->addLog('DEBUGGING socialClass=' . $this->_socialClass, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
         switch ($this->_socialClass) {
             case 'all':
                 $links = $this->_nebuleInstance->getListLinksByType(References::REFERENCE_NEBULE_OBJET_GROUPE, $this::RESTRICTED_CONTEXT, 'all');
+                if ($this->_listOrder === 'invert') {
+                    $links = array_reverse($links);
+                }
                 $this->_displayListOfItems($links, 'all', 'all' . $name);
                 break;
             case 'notmyself':
                 $links = $this->_nebuleInstance->getListLinksByType(References::REFERENCE_NEBULE_OBJET_GROUPE, $this::RESTRICTED_CONTEXT, 'notmyself');
+                if ($this->_listOrder === 'invert') {
+                    $links = array_reverse($links);
+                }
                 $this->_displayListOfItems($links, 'notmyself', 'other' . $name);
                 break;
             default:
@@ -574,6 +633,9 @@ $this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metro
 $this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_FOLLOWER);
 $this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
+                if ($this->_listOrder === 'invert') {
+                    $links = array_reverse($links);
+                }
                 $this->_displayListOfItems($links, 'myself', 'my' . $name);
         }
     }

@@ -20,7 +20,7 @@ class ModuleGalleries extends Module {
     public const string MODULE_COMMAND_NAME = 'glr';
     public const string MODULE_DEFAULT_VIEW = 'galleries';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261214';
+    public const string MODULE_VERSION = '0202612122';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2025-2026';
     public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
@@ -558,9 +558,11 @@ class ModuleGalleries extends Module {
     public function displayModuleInline(): void {
         switch ($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()) {
             case $this::MODULE_REGISTERED_VIEWS[0]:
+                $this->_displayListOrder('invert');
                 $this->_display_InlineMyItems('Galleries');
                 break;
             case $this::MODULE_REGISTERED_VIEWS[1]:
+                $this->_displayListOrder('invert');
                 if ($this->_instanceCurrentFolder !== null && $this->_instanceCurrentFolder->getID() !== '0') {
                     $this->_display_InlineGallery();
                 } else {
@@ -628,6 +630,9 @@ class ModuleGalleries extends Module {
             $this->_socialClass = 'all';
         }
         $memberLinks = $this->_instanceCurrentItem->getListMembersLinks($this->_socialClass, $this->_currentItemWritersList);
+        if ($this->_listOrder === 'invert') {
+            $memberLinks = array_reverse($memberLinks);
+        }
 
         $list = array();
         $this->_listSigners = array();
@@ -644,6 +649,7 @@ class ModuleGalleries extends Module {
                 $this->_listTypes[$nid] = 'object';
             }
         }
+        $list = $this->_sortListFoldersFirst($list, $this->_listTypes);
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $instanceList->setListHookName('displayFolderMembers'); // See self::getHookFunction
