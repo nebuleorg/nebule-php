@@ -27,7 +27,10 @@ namespace Nebule\Library;
  *   - SLH-DSA (FIPS 205) : slhdsa.sha2.128s ... slhdsa.shake.256f.
  *
  * Formats des clés :
- *   - clé publique : PEM, comme les clés RSA/EC du backend openssl ;
+ *   - clé publique : 'pqc1.<algo>.pub.<matériau>' où le matériau est le
+ *     base64 d'un PEM (driver cli) ou l'hexadécimal de la clé brute
+ *     (driver func). Un PEM nu reste accepté à la lecture, comme une
+ *     clé publique hexadécimale brute ;
  *   - clé privée : chaîne auto-descriptive
  *     'pqc1.<algo>.<mode>.<material>' où mode vaut :
  *       'pem'     (driver cli) : base64 d'un PEM en clair ;
@@ -103,6 +106,11 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
     // Modes de clé privée, driver func : hexa brut ou enveloppe chiffrée.
     public const string KEY_MODE_RAW = 'raw';
     public const string KEY_MODE_WRAPPED = 'wrapped';
+
+    // Mode de clé publique : base64 d'un PEM (driver cli) ou hexa de la clé
+    // brute (driver func). Le mode distingue publique et privée dans le
+    // marqueur 'pqc1.', comme le mode 'pub' le fait pour 'sod1.'.
+    public const string KEY_MODE_PUB = 'pub';
 
     // Driver cli : binaire, version minimale et paramètres.
     public const string CLI_BINARY = 'openssl';
@@ -559,6 +567,51 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
         );
     }
 
+    /**
+     * Décode une clé publique PQC 'pqc1.<algo>.pub.<matériau>'.
+     * L'algo et le mode se prennent depuis la fin : l'algo porte lui-même
+     * des points ('mldsa.65', 'slhdsa.sha2.192s'). Le matériau est le
+     * base64 d'un PEM (driver cli) ou l'hexadécimal de la clé brute
+     * (driver func) : les deux s'écrivent sans ambiguïté, le base64 d'un
+     * entête PEM commence par 'LS0tLS' qui n'est pas hexa.
+     *
+     * @return array|false algo et matériau décodé (PEM ou clé brute), ou false
+     */
+    private function _parsePublicKey(string $publicKey): array|false {
+        if (!str_starts_with($publicKey, self::KEY_PREFIX)) {
+            return false;
+        }
+        $parts = explode('.', $publicKey);
+        if (count($parts) < 4) {
+            return false;
+        }
+        $material = (string)array_pop($parts);
+        $mode = (string)array_pop($parts);
+        array_shift($parts);
+        $algo = implode('.', $parts);
+        if ($algo === ''
+            || $mode !== self::KEY_MODE_PUB
+            || !isset($this->_probeAlgorithms[$algo])) {
+            return false;
+        }
+
+        if (ctype_xdigit($material)) {
+            $material = \hex2bin($material);
+        } else {
+            $material = \base64_decode($material, true);
+            if ($material !== false && !str_starts_with($material, '-----BEGIN')) {
+                $material = false;
+            }
+        }
+        if ($material === false || $material === '') {
+            return false;
+        }
+        return array(
+            'algo' => $algo,
+            'material' => $material,
+        );
+    }
+
     // --------------------------------------------------------------------------------
     // Asymmetric functions
 
@@ -690,6 +743,36 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
                 return false;
             }
 
+            // Clé publique encapsulée 'pqc1.<algo>.pub.<matériau>' : l'algo
+            // est porté par la clé, le matériau est un PEM ou une clé brute.
+            if (str_starts_with($publicKey, self::KEY_PREFIX)) {
+                $parsed = $this->_parsePublicKey($publicKey);
+                if ($parsed === false) {
+                    $this->_metrologyInstance->addLog(
+                        'Invalid PQC public key format',
+                        Metrology::LOG_LEVEL_ERROR,
+                        __METHOD__,
+                        '5f1e0d04'
+                    );
+                    return false;
+                }
+                if (str_starts_with($parsed['material'], '-----BEGIN')) {
+                    return $this->_cliVerify($parsed['material'], $data, $signatureBin);
+                }
+                // Clé brute (driver func) : parcours borné sur les algos
+                // déclarés func, comme pour une clé publique hexa nue.
+                foreach ($this->_probeAlgorithms as $entry) {
+                    if ($entry['driver'] !== 'func') {
+                        continue;
+                    }
+                    $verifyFunction = $entry['functions']['verify'];
+                    if ($verifyFunction($signatureBin, $data, $parsed['material'])) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
             // Clé publique PEM (driver cli) : l'algo est dans la clé.
             if (str_starts_with($publicKey, '-----BEGIN')) {
                 return $this->_cliVerify($publicKey, $data, $signatureBin);
@@ -728,9 +811,9 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
      *
      * $algo doit être un nom canonique PQC, la taille est portée par le nom.
      * Driver cli : 'private' => 'pqc1.<algo>.<pem|pemenc>.<base64 PEM>',
-     *              'public'  => PEM (compatible détection d'entité).
+     *              'public'  => 'pqc1.<algo>.pub.<base64 PEM>'.
      * Driver func : 'private' => 'pqc1.<algo>.<raw|wrapped>.<hexa>',
-     *              'public'  => hexadécimal.
+     *              'public'  => 'pqc1.<algo>.pub.<hexa>'.
      */
     public function newAsymmetricKeys(string $password = '', string $algo = '', int $size = 0): array {
         if ($algo === '') {
@@ -774,7 +857,7 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
 
             return array(
                 'private' => $privateKey,
-                'public' => \sodium_bin2hex($publicKeyBin),
+                'public' => self::KEY_PREFIX . $algo . '.' . self::KEY_MODE_PUB . '.' . \sodium_bin2hex($publicKeyBin),
             );
         } catch (\Throwable $e) {
             $this->_metrologyInstance->addLog(
@@ -1200,7 +1283,7 @@ class CryptoPqc extends Functions implements CryptoBackendInterface
         $mode = $password !== '' ? self::KEY_MODE_PEMENC : self::KEY_MODE_PEM;
         return array(
             'private' => self::KEY_PREFIX . $algo . '.' . $mode . '.' . \base64_encode($pem),
-            'public' => $pubPem,
+            'public' => self::KEY_PREFIX . $algo . '.' . self::KEY_MODE_PUB . '.' . \base64_encode($pubPem),
         );
     }
 

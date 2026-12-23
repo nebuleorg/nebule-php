@@ -19,7 +19,8 @@ declare(strict_types=1);
  * par réflexion : c'est lui qui porte l'algo asymétrique, indispensable au
  * routage des clés PQC par la façade. Les modes pem/pemenc (driver cli)
  * portent un PEM en base64, les modes raw/wrapped (driver func) de
- * l'hexadécimal.
+ * l'hexadécimal. Les clés publiques sont encapsulées en mode 'pub' :
+ * base64 d'un PEM (driver cli) ou hexa de la clé brute (driver func).
  *
  * Exécution : php tests/201_crypto/test_pqc.php
  */
@@ -190,6 +191,34 @@ nt_check('T5 - clé avec PEM non base64 rejetée',
     $parse->invoke($instance, 'pqc1.mldsa.65.pem.!!not-base64!!') === false);
 nt_check('T5 - clé tronquée rejetée', $parse->invoke($instance, 'pqc1.mldsa.65') === false);
 
+// Clés publiques 'pqc1.<algo>.pub.<matériau>' : base64 d'un PEM (driver cli)
+// ou hexa de la clé brute (driver func). Le mode 'pub' distingue publique
+// et privée dans le marqueur 'pqc1.'.
+$parsePub = new ReflectionMethod(CryptoPqc::class, '_parsePublicKey');
+$parsePub->setAccessible(true);
+
+$pubPem = "-----BEGIN PUBLIC KEY-----\nMIIB\n-----END PUBLIC KEY-----\n";
+$parsed = $parsePub->invoke($instance, 'pqc1.mldsa.65.pub.' . base64_encode($pubPem));
+nt_check('T5 - clé publique pqc1.mldsa.65.pub analysée', $parsed !== false);
+nt_check('T5 - l\'algo est porté par la clé publique', $parsed['algo'] === 'mldsa.65');
+nt_check('T5 - le PEM public est décodé', $parsed['material'] === $pubPem);
+
+$parsed = $parsePub->invoke($instance, 'pqc1.slhdsa.sha2.128s.pub.' . str_repeat('ab', 48));
+nt_check('T5 - clé publique pqc1.slhdsa.sha2.128s.pub en hexa analysée',
+    $parsed !== false
+    && $parsed['algo'] === 'slhdsa.sha2.128s'
+    && $parsed['material'] === hex2bin(str_repeat('ab', 48)));
+
+nt_check('T5 - clé publique sans préfixe rejetée', $parsePub->invoke($instance, $pubPem) === false);
+nt_check('T5 - clé publique avec mode privé rejetée',
+    $parsePub->invoke($instance, 'pqc1.mldsa.65.raw.' . str_repeat('ab', 64)) === false);
+nt_check('T5 - clé publique avec algo inconnu rejetée',
+    $parsePub->invoke($instance, 'pqc1.mldsa.87.pub.' . base64_encode($pubPem)) === false);
+nt_check('T5 - clé publique avec matériau non décodable rejetée',
+    $parsePub->invoke($instance, 'pqc1.mldsa.65.pub.!!not-base64!!') === false);
+nt_check('T5 - clé publique avec base64 sans PEM rejetée',
+    $parsePub->invoke($instance, 'pqc1.mldsa.65.pub.' . base64_encode('pas un pem')) === false);
+
 // T6 - Bout en bout via la façade, seulement si l'hôte peut servir l'algo.
 if (isset($expected['mldsa.65'])) {
     $keys = $crypto->newAsymmetricKeys('motdepasse-test-0001', 'mldsa.65');
@@ -198,8 +227,10 @@ if (isset($expected['mldsa.65'])) {
     if (isset($keys['private'])) {
         nt_check('T6 - clé privée au format pqc1.mldsa.65.<mode>.<matériau>',
             str_starts_with($keys['private'], 'pqc1.mldsa.65.'));
-        nt_check('T6 - clé publique au format PEM',
-            str_starts_with($keys['public'], '-----BEGIN PUBLIC KEY-----'));
+        nt_check('T6 - clé publique au format pqc1.mldsa.65.pub.<base64 PEM>',
+            str_starts_with($keys['public'], 'pqc1.mldsa.65.pub.')
+            && str_starts_with(base64_decode(substr($keys['public'], strlen('pqc1.mldsa.65.pub.')), true),
+                '-----BEGIN PUBLIC KEY-----'));
 
         $sign = $crypto->sign('donnee a signer', $keys['private'], 'motdepasse-test-0001', 'sha2.256');
         nt_check('T6 - signature mldsa.65 produite', $sign !== '' && $sign !== '0' && ctype_xdigit($sign));
@@ -244,12 +275,38 @@ if (isset($expected['slhdsa.sha2.128s'])) {
     if (isset($keys['private']) && $keys['private'] !== '') {
         nt_check('T7 - clé privée au format pqc1.slhdsa.sha2.128s.<mode>.<matériau>',
             str_starts_with($keys['private'], 'pqc1.slhdsa.sha2.128s.'));
+        nt_check('T7 - clé publique au format pqc1.slhdsa.sha2.128s.pub.<base64 PEM>',
+            str_starts_with($keys['public'], 'pqc1.slhdsa.sha2.128s.pub.'));
         $sign = $crypto->sign('donnee a signer', $keys['private'], 'motdepasse-slh-0001', 'sha2.256');
         nt_check('T7 - signature slhdsa.sha2.128s vérifiée',
             $crypto->verify('donnee a signer', $sign, $keys['public'], 'sha2.256'));
     }
 } else {
     nt_check('T7 - slhdsa.sha2.128s absent de cet hôte : tests E2E sautés', true);
+}
+
+// T8 - Bout en bout SLH-DSA-SHA2-192s, l'algo cible de vérification
+// puppetmaster : signature de 16224 octets (32448 hexa), sous les plafonds
+// des liens.
+if (isset($expected['slhdsa.sha2.192s'])) {
+    $keys = $crypto->newAsymmetricKeys('motdepasse-slh-192s', 'slhdsa.sha2.192s');
+    nt_check('T8 - génération slhdsa.sha2.192s retourne une paire de clés',
+        isset($keys['private']) && $keys['private'] !== '' && $keys['public'] !== '');
+    if (isset($keys['private']) && $keys['private'] !== '') {
+        nt_check('T8 - clé publique au format pqc1.slhdsa.sha2.192s.pub.<base64 PEM>',
+            str_starts_with($keys['public'], 'pqc1.slhdsa.sha2.192s.pub.'));
+        $sign = $crypto->sign('donnee a signer', $keys['private'], 'motdepasse-slh-192s', 'sha2.256');
+        nt_check('T8 - signature slhdsa.sha2.192s en 32448 hexa',
+            strlen($sign) === 32448 && ctype_xdigit($sign));
+        nt_check('T8 - signature sous le plafond des liens',
+            strlen($sign) <= \Nebule\Library\blocLink::LINK_MAX_RS_SIZE);
+        nt_check('T8 - signature slhdsa.sha2.192s vérifiée',
+            $crypto->verify('donnee a signer', $sign, $keys['public'], 'sha2.256'));
+        nt_check('T8 - signature rejetée sur donnée modifiée',
+            $crypto->verify('donnee modifiee', $sign, $keys['public'], 'sha2.256') === false);
+    }
+} else {
+    nt_check('T8 - slhdsa.sha2.192s absent de cet hôte : tests E2E sautés', true);
 }
 
 nt_finish();

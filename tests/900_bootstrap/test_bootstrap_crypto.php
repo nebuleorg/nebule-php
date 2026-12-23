@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Tests des fonctions crypto sodium du bootstrap.php.
+ * Tests des fonctions crypto du bootstrap.php.
  *
  * Le bootstrap ne peut pas être inclus tel quel dans un test : il exécute
  * main() et suppose un environnement serveur complet. Les fonctions crypto
@@ -14,6 +14,12 @@ declare(strict_types=1);
  * doit savoir les dérouiller et signer/vérifier (format sod1 et enveloppe
  * wrapped identiques), et inversement pour les signatures.
  *
+ * Les fonctions crypto PQC (vérification seule, puppetmaster) sont extraites
+ * par le même bornage : format 'pqc1.<algo>.<mode>.<matériau>' partagé avec
+ * CryptoPqc, sondage du chemin de vérification (natif PHP ou CLI openssl)
+ * par vecteur de test embarqué, puis contre-validation avec une clé et une
+ * signature produites par la bibliothèque.
+ *
  * Couverture :
  *   T1 - crypto_detectLibrary rend une bibliothèque présente ;
  *   T2 - génération ed25519 par la bibliothèque (le bootstrap ne génère
@@ -22,7 +28,12 @@ declare(strict_types=1);
  *   T4 - la bibliothèque valide le mot de passe de sa propre enveloppe ;
  *   T5 - la bibliothèque signe avec la clé du bootstrap, le bootstrap vérifie ;
  *   T6 - le bootstrap signe, la bibliothèque vérifie ;
- *   T7 - les constantes de plafonds PQC sont alignées sur la bibliothèque.
+ *   T7 - les constantes de plafonds PQC sont alignées sur la bibliothèque ;
+ *   T8 - crypto_pqc_parseKey décode 'pqc1.<algo>.<mode>.<matériau>' ;
+ *   T9 - crypto_pqc_detectVerifyPath sonde un chemin parmi
+ *        'native', 'cli' ou '' ;
+ *   T10 - le bootstrap vérifie une signature SLH-DSA-SHA2-192s produite par
+ *        la bibliothèque avec la clé encapsulée 'pqc1.<algo>.pub.<...>'.
  *
  * Exécution : php tests/900_bootstrap/test_bootstrap_crypto.php
  */
@@ -32,6 +43,7 @@ require_once __DIR__ . '/../harness.php';
 nt_init();
 
 use Nebule\Library\blocLink;
+use Nebule\Library\CryptoPqc;
 use Nebule\Library\CryptoSodium;
 
 // ---------------------------------------------------------------------------
@@ -54,6 +66,11 @@ if ($fnStart === false || $fnEnd === false || $fnEnd <= $fnStart) {
 }
 if (!function_exists('log_add')) {
     function log_add(string $message, string $level = '', string $function = '', string $id = ''): void
+    {
+    }
+}
+if (!function_exists('lib_incrementMetrology')) {
+    function lib_incrementMetrology(string $counter): void
     {
     }
 }
@@ -111,8 +128,14 @@ nt_check('T3 - vérification correcte',
     crypto_sodium_verify($signature, $data, $publicKey) === true);
 nt_check('T3 - rejet d une donnée altérée',
     crypto_sodium_verify($signature, $data . 'x', $publicKey) === false);
+// Altère la signature en garantissant un changement : le premier
+// caractère hexa est remplacé par un autre (le test historique mettait
+// '0' et échouait une fois sur 16 quand la signature commençait déjà
+// par '0').
+$tampered = $signature;
+$tampered[0] = ($tampered[0] === '0') ? '1' : '0';
 nt_check('T3 - rejet d une signature altérée',
-    crypto_sodium_verify('0' . substr($signature, 1), $data, $publicKey) === false);
+    crypto_sodium_verify($tampered, $data, $publicKey) === false);
 nt_check('T3 - rejet d un mot de passe de débrouillage faux',
     crypto_sodium_sign($data, $privateKey, 'mauvais mot de passe') === '');
 nt_check('T3 - rejet d une clé publique non sodium',
@@ -165,5 +188,79 @@ nt_check('T7 - LIB_LINK_MAX_RS_SIZE aligné sur blocLink',
 nt_check('T7 - LIB_LINK_MAX_BL_SIZE aligné sur blocLink',
     defined('LIB_LINK_MAX_BL_SIZE')
     && LIB_LINK_MAX_BL_SIZE === blocLink::LINK_MAX_BL_SIZE);
+
+// ---------------------------------------------------------------------------
+// T8 - Parsing des clés PQC 'pqc1.<algo>.<mode>.<matériau>'
+// ---------------------------------------------------------------------------
+
+nt_check('T8 - préfixe et modes alignés sur la bibliothèque',
+    LIB_CRYPTO_PQC_KEY_PREFIX === CryptoPqc::KEY_PREFIX
+    && LIB_CRYPTO_PQC_KEY_MODE_PUB === CryptoPqc::KEY_MODE_PUB);
+$parsedKey = crypto_pqc_parseKey('pqc1.slhdsa.sha2.192s.pub.' . base64_encode('un pem'));
+nt_check('T8 - clé pqc1.slhdsa.sha2.192s.pub analysée',
+    $parsedKey !== false
+    && $parsedKey['algo'] === 'slhdsa.sha2.192s'
+    && $parsedKey['mode'] === LIB_CRYPTO_PQC_KEY_MODE_PUB
+    && $parsedKey['material'] === base64_encode('un pem'));
+nt_check('T8 - clé sans préfixe rejetée',
+    crypto_pqc_parseKey('sod1.ed25519.256.pub.abcd') === false);
+nt_check('T8 - clé tronquée rejetée', crypto_pqc_parseKey('pqc1.mldsa.65') === false);
+nt_check('T8 - clé au matériau vide rejetée',
+    crypto_pqc_parseKey('pqc1.mldsa.65.pub.') === false);
+nt_check('T8 - clé à 4 segments décalés rejetée au niveau du mode',
+    crypto_pqc_parseKey('pqc1.mldsa.65.pub') !== false
+    && crypto_pqc_parseKey('pqc1.mldsa.65.pub')['mode'] !== LIB_CRYPTO_PQC_KEY_MODE_PUB);
+
+// ---------------------------------------------------------------------------
+// T9 - Sondage du chemin de vérification PQC
+// ---------------------------------------------------------------------------
+
+nt_check('T9 - le vecteur de sonde est une clé publique SLH-DSA-SHA2-192s',
+    str_starts_with(LIB_CRYPTO_PQC_PROBE_PUBLIC_KEY, '-----BEGIN PUBLIC KEY-----')
+    && ctype_xdigit(LIB_CRYPTO_PQC_PROBE_SIGNATURE)
+    && strlen(LIB_CRYPTO_PQC_PROBE_SIGNATURE) === 32448);
+$path = crypto_pqc_detectVerifyPath();
+nt_check('T9 - chemin de vérification PQC parmi native/cli/rien',
+    in_array($path, array('native', 'cli', ''), true));
+echo "      chemin PQC détecté : $path\n";
+
+// ---------------------------------------------------------------------------
+// T10 - Le bootstrap vérifie une signature SLH-DSA-SHA2-192s de la
+// bibliothèque, avec la clé publique encapsulée pqc1.<algo>.pub.<...>.
+// ---------------------------------------------------------------------------
+
+/** @var \Nebule\Library\Crypto $cryptoLib */
+$cryptoLib = $nebuleInstance->getCryptoInstance();
+$registry = $cryptoLib->getAlgorithmRegistry();
+if (isset($registry['slhdsa.sha2.192s']) && $registry['slhdsa.sha2.192s']['impl'] === 'pqc') {
+    $keys = $cryptoLib->newAsymmetricKeys('motdepasse-pqc-192s', 'slhdsa.sha2.192s');
+    nt_check('T10 - la bibliothèque génère une paire PQC encapsulée',
+        isset($keys['private']) && isset($keys['public'])
+        && str_starts_with($keys['public'], 'pqc1.slhdsa.sha2.192s.pub.'));
+    if (isset($keys['private'])) {
+        $dataPqc = 'donnees du lien a signer';
+        $signPqc = $cryptoLib->sign($dataPqc, $keys['private'], 'motdepasse-pqc-192s', 'sha2.256');
+        nt_check('T10 - signature SLH-DSA-SHA2-192s produite',
+            ctype_xdigit($signPqc) && strlen($signPqc) === 32448);
+        nt_check('T10 - le bootstrap vérifie la signature PQC de la bibliothèque',
+            crypto_pqc_verify($signPqc, $dataPqc, $keys['public']) === true);
+        nt_check('T10 - rejet d une donnée altérée',
+            crypto_pqc_verify($signPqc, $dataPqc . 'x', $keys['public']) === false);
+        nt_check('T10 - rejet d une clé publique en mode privé',
+            crypto_pqc_verify($signPqc, $dataPqc, $keys['private']) === false);
+        nt_check('T10 - rejet d un matériau public sans PEM',
+            crypto_pqc_verify($signPqc, $dataPqc,
+                'pqc1.slhdsa.sha2.192s.pub.' . base64_encode('pas un pem')) === false);
+        if ($path !== '') {
+            nt_check('T10 - rejet d une signature altérée',
+                crypto_pqc_verify('0' . substr($signPqc, 1), $dataPqc, $keys['public']) === false);
+        } else {
+            nt_check('T10 - sans chemin PQC, la signature est refusée',
+                crypto_pqc_verify($signPqc, $dataPqc, $keys['public']) === false);
+        }
+    }
+} else {
+    nt_check('T10 - slhdsa.sha2.192s absent de cet hôte : tests E2E sautés', true);
+}
 
 nt_finish();

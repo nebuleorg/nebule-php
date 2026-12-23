@@ -388,7 +388,8 @@ class Crypto extends Functions implements CryptoInterface
             return '';
         }
 
-        // Clé privée PQC : le marqueur 'pqc1.' porte l'algo asymétrique.
+        // Clé PQC (publique en mode 'pub' ou privée) : le marqueur 'pqc1.'
+        // porte l'algo asymétrique.
         if (str_starts_with($key, CryptoPqc::KEY_PREFIX)) {
             $parts = explode('.', $key);
             if (count($parts) >= 4) {

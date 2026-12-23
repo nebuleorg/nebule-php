@@ -223,7 +223,17 @@ class Entity extends Node implements nodeInterface {
             return true;
         }
         if (str_starts_with($content, CryptoPqc::KEY_PREFIX)) {
-            return true;
+            // Le mode distingue publique et privée : 'pub' est une clé
+            // publique, tout autre mode est une clé privée.
+            $parts = explode('.', $content);
+            $mode = $parts[count($parts) - 2] ?? '';
+            return count($parts) >= 4
+                && in_array($mode, array(
+                    CryptoPqc::KEY_MODE_PEM,
+                    CryptoPqc::KEY_MODE_PEMENC,
+                    CryptoPqc::KEY_MODE_RAW,
+                    CryptoPqc::KEY_MODE_WRAPPED,
+                ), true);
         }
         if (str_starts_with($content, CryptoSodium::KEY_PREFIX)) {
             $parts = explode('.', $content);
@@ -236,7 +246,8 @@ class Entity extends Node implements nodeInterface {
 
     /**
      * Reconnaît le contenu d'un objet clé publique : entête PEM, ou
-     * encapsulation sodium en mode 'pub'.
+     * encapsulation sodium en mode 'pub', ou encapsulation PQC en mode
+     * 'pub'.
      *
      * @param string $content
      * @return bool
@@ -244,6 +255,11 @@ class Entity extends Node implements nodeInterface {
     public static function contentIsPublicKey(string $content): bool {
         if (str_contains($content, self::ENTITY_PUBLIC_HEADER)) {
             return true;
+        }
+        if (str_starts_with($content, CryptoPqc::KEY_PREFIX)) {
+            $parts = explode('.', $content);
+            return count($parts) >= 4
+                && $parts[count($parts) - 2] === CryptoPqc::KEY_MODE_PUB;
         }
         if (str_starts_with($content, CryptoSodium::KEY_PREFIX)) {
             $parts = explode('.', $content);
