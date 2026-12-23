@@ -15,14 +15,22 @@ use Nebule\Library\ModuleTranslates;
 
 /**
  * This module can manage blogs with posts (articles), pages, and messages in posts (but not in pages).
+ *
+ * This module is an application module out of the nebule library. This documentation is specific to this
+ * module and is not integrated into the central library documentation (cf lib_nebule/013_documentation.php
+ * and Help* classes). It is the technical reference of the module implementation, notably for the links.
+ * Any evolution of this module must be reflected here as its reference source.
+ * The terms 'must', 'should' and 'can' are used as normative terms.
+ *
  *  - Definition of new blog with 'BlogNID' NID as a group with specific context:
  *    - l>BlogNID>References::REFERENCE_NEBULE_OBJET_GROUPE>References::REFERENCE_NEBULE_OBJET_TYPE>RESTRICTED_CONTEXT
  * BlogNID should have content with one eid value or more. If not, should have a virtual NID.
  * BlogNID should have name.
  * BlogNID must not have update.
  * RESTRICTED_CONTEXT is specific to blogs.
- *  - Definition of the default blog for an entity : FIXME
- *    - l>Entity_EID>BlogNID>RID_BLOG_DEFAULT
+ *  - Definition of the default blog for display : a property of the ghost entity:
+ *    - l>GhostEntity_EID>BlogNID>RID_BLOG_DEFAULT
+ * The default blog is read by Module::_getDefaultItem(self::RID_BLOG_DEFAULT) when no blog is selected.
  *  - On a blog 'BlogNID', definition of a new post with 'PostNID' NID and link to content 'ContentOID' OID:
  *    - f>BlogNID>PostNID>RID_BLOG_POST
  *    - l>PostNID>References::REFERENCE_NEBULE_OBJET_GROUPE>References::REFERENCE_NEBULE_OBJET_TYPE>POST_CONTEXT
@@ -52,12 +60,14 @@ use Nebule\Library\ModuleTranslates;
  * PageOID should not have name.
  * PageOID can have update.
  *  - A blog can be linked to entities (EID) or groups (GroupNID) to add rights:
- *    - f>BlogNID>EID>RID_owner
- *    - f>BlogNID>EID>RID_writer
- *    - f>BlogNID>EID>RID_follower
- *    - f>BlogNID>GroupNID>RID_owner TODO
- *    - f>BlogNID>GroupNID>RID_writer TODO
- *    - f>BlogNID>GroupNID>RID_follower TODO
+ *    - f>BlogNID>EID>References::RID_OWNER
+ *    - f>BlogNID>EID>References::RID_WRITER
+ *    - f>BlogNID>EID>References::RID_FOLLOWER
+ *    - f>BlogNID>GroupNID>References::RID_OWNER TODO
+ *    - f>BlogNID>GroupNID>References::RID_WRITER TODO
+ *    - f>BlogNID>GroupNID>References::RID_FOLLOWER TODO
+ *  - Name of a blog, post or page is set as property:
+ *    - l>ItemNID>NameOID>References::REFERENCE_NEBULE_OBJET_NOM>Signer_EID
  *
  * @author Projet nebule
  * @license GNU GPLv3
@@ -72,7 +82,7 @@ class ModuleNeblog extends Module
     public const string MODULE_COMMAND_NAME = 'blog';
     public const string MODULE_DEFAULT_VIEW = 'blog';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261222';
+    public const string MODULE_VERSION = '020261223';
     public const string MODULE_AUTHOR = 'Project nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2024-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';

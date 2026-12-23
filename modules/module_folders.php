@@ -17,6 +17,65 @@ use Nebule\Library\ModuleTranslates;
 /**
  * This module can manage objects. Objects can be attached to groups (or objects) in a related folder.
  *
+ * This module is an application module out of the nebule library. This documentation is specific to this
+ * module and is not integrated into the central library documentation (cf lib_nebule/013_documentation.php
+ * and Help* classes). It is the technical reference of the module implementation, notably for the links.
+ * Any evolution of this module must be reflected here as its reference source.
+ * The terms 'must', 'should' and 'can' are used as normative terms.
+ *
+ * A folder tree has one root folder ('RootFolder') and folders ('Folder') with attached objects:
+ *  - Definition of new root folder with 'RootNID' NID as a group with specific context:
+ *    - l>RootNID>References::REFERENCE_NEBULE_OBJET_GROUPE>References::REFERENCE_NEBULE_OBJET_TYPE>RESTRICTED_CONTEXT
+ * RootNID should have content with one eid value or more. If not, should have a virtual NID.
+ * RootNID should have name.
+ * RootNID can have update.
+ * RootNID can be marked closed:
+ *    - l>RootNID>GhostEntity_EID>References::REFERENCE_NEBULE_OBJET_GROUPE_FERME
+ * RESTRICTED_CONTEXT is specific to folders.
+ *  - On a root folder 'RootNID' or a folder 'FolderNID', definition of a new folder with 'SubFolderNID' NID:
+ *    - f>FolderNID>SubFolderNID>FolderNID
+ *    - l>SubFolderNID>References::REFERENCE_NEBULE_OBJET_GROUPE>References::REFERENCE_NEBULE_OBJET_TYPE>FOLDER_CONTEXT
+ * FolderNID should not have content.
+ * FolderNID should have name.
+ * FolderNID can have update.
+ * FolderNID can be marked closed and obfuscated.
+ * FOLDER_CONTEXT is the same as ModuleGalleries::FOLDER_CONTEXT and is shared with the galleries module.
+ *  - On a folder 'FolderNID', attachment of a member with 'MemberNID' NID (any object, group or not):
+ *    - f>FolderNID>MemberNID>FolderNID
+ * A member is displayed as a folder if it is a group with a FOLDER_CONTEXT link, else as a file.
+ * Removing a member removes only the member link, not the member node.
+ *  - A root folder can be linked to entities (EID) or groups (GroupNID) to add rights:
+ *    - f>RootNID>EID>References::RID_OWNER
+ *    - f>RootNID>EID>References::RID_WRITER
+ *    - f>RootNID>EID>References::RID_FOLLOWER
+ *    - f>RootNID>GroupNID>References::RID_OWNER TODO
+ *    - f>RootNID>GroupNID>References::RID_WRITER TODO
+ *    - f>RootNID>GroupNID>References::RID_FOLLOWER TODO
+ *  - Name of a root folder or folder is set as property:
+ *    - l>ItemNID>NameOID>References::REFERENCE_NEBULE_OBJET_NOM>Signer_EID
+ *
+ * Module commands (URL arguments):
+ *  - Displays::COMMAND_DISPLAY_MODE='fld' with views of MODULE_REGISTERED_VIEWS,
+ *    self::COMMAND_SELECT_ROOT='root' with the RootNID to select the current root folder,
+ *    and self::COMMAND_SELECT_FOLDER='folder' with the FolderNID to select the current folder.
+ *  - The navigation path of folders is cached in session store key 'module:folders:path'.
+ *
+ * Actions (URL arguments) used to write links, cf \Nebule\Library\ActionsGroups and \Nebule\Library\ActionsObjects:
+ *  - Create a root folder: \Nebule\Library\ActionsGroups::CREATE with CREATE_CONTEXT=self::RESTRICTED_CONTEXT,
+ *    CREATE_NAME, optional CREATE_WITH_CONTENT, CREATE_CLOSED, CREATE_OBFUSCATED. Cf Module::_displayItemCreateForm().
+ *  - Create a folder: \Nebule\Library\ActionsGroups::CREATE_MEMBER with CREATE_MEMBER_IS_GROUP,
+ *    CREATE_MEMBER_NAME, CREATE_MEMBER_CONTEXT=self::FOLDER_CONTEXT and References::COMMAND_SELECT_GROUP=parent folder NID.
+ *    Cf ModuleFolders::_displayAddFolder().
+ *  - Attach an existing object: \Nebule\Library\ActionsGroups::ADD_MEMBER with the object NID and
+ *    References::COMMAND_SELECT_GROUP=folder NID, optional ADD_MEMBER_OBFUSCATED. Cf ModuleFolders::_displayAddNode().
+ *  - Upload a file: \Nebule\Library\ActionsObjects::UPLOAD_FILE with UPLOAD_FILE_GROUP=folder NID,
+ *    optional UPLOAD_FILE_PROTECT, UPLOAD_FILE_OBFUSCATED. Cf ModuleFolders::_displayUploadFile().
+ *  - Remove a member: \Nebule\Library\ActionsGroups::REMOVE_MEMBER with the member NID. Cf getHookList() hooks
+ *    'typeFolder' and 'typeFile'.
+ * Links are written by Group::setAsGroup() for typed links 'l>', Group::setAsMemberNID() and
+ * Group::setAsTypedMemberNID() for member links 'f>', Node::setName() for names and Group::setMarkClosed()
+ * for closed marks.
+ *
  * @author Projet nebule
  * @license GNU GPLv3
  * @copyright Projet nebule
@@ -29,7 +88,7 @@ class ModuleFolders extends Module {
     public const string MODULE_COMMAND_NAME = 'fld';
     public const string MODULE_DEFAULT_VIEW = 'roots';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261222';
+    public const string MODULE_VERSION = '020261223';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2025-2026';
     public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';

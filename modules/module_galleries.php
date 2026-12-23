@@ -8,6 +8,69 @@ use Nebule\Library\Module;
 /**
  * This module can manage media supports. There can be attached to groups (or objects) in a related gallery.
  *
+ * This module is an application module out of the nebule library. This documentation is specific to this
+ * module and is not integrated into the central library documentation (cf lib_nebule/013_documentation.php
+ * and Help* classes). It is the technical reference of the module implementation, notably for the links.
+ * Any evolution of this module must be reflected here as its reference source.
+ * The terms 'must', 'should' and 'can' are used as normative terms.
+ *
+ * A gallery tree has one gallery ('Gallery') and folders ('Folder') with attached media objects:
+ *  - Definition of new gallery with 'GalleryNID' NID as a group with specific context:
+ *    - l>GalleryNID>References::REFERENCE_NEBULE_OBJET_GROUPE>References::REFERENCE_NEBULE_OBJET_TYPE>RESTRICTED_CONTEXT
+ * GalleryNID should have content with one eid value or more. If not, should have a virtual NID.
+ * GalleryNID should have name.
+ * GalleryNID can have update.
+ * GalleryNID can be marked closed:
+ *    - l>GalleryNID>GhostEntity_EID>References::REFERENCE_NEBULE_OBJET_GROUPE_FERME
+ * RESTRICTED_CONTEXT is specific to galleries.
+ *  - On a gallery 'GalleryNID' or a folder 'FolderNID', definition of a new folder with 'SubFolderNID' NID:
+ *    - f>FolderNID>SubFolderNID>FolderNID
+ *    - l>SubFolderNID>References::REFERENCE_NEBULE_OBJET_GROUPE>References::REFERENCE_NEBULE_OBJET_TYPE>FOLDER_CONTEXT
+ * FolderNID should not have content.
+ * FolderNID should have name.
+ * FolderNID can have update.
+ * FolderNID can be marked closed and obfuscated.
+ * FOLDER_CONTEXT is the same as ModuleFolders::FOLDER_CONTEXT and is shared with the folders module.
+ *  - On a gallery 'GalleryNID' or a folder 'FolderNID', attachment of a member with 'MemberNID' NID
+ *    (any media object, group or not):
+ *    - f>FolderNID>MemberNID>FolderNID
+ * A member is displayed as a folder if it is a group with a FOLDER_CONTEXT link, else as a media.
+ * Media members are displayed with content and obfuscation flag, cf \Nebule\Library\DisplayObjectSquare.
+ * Removing a member removes only the member link, not the member node.
+ *  - A gallery can be linked to entities (EID) or groups (GroupNID) to add rights:
+ *    - f>GalleryNID>EID>References::RID_OWNER
+ *    - f>GalleryNID>EID>References::RID_WRITER
+ *    - f>GalleryNID>EID>References::RID_FOLLOWER
+ *    - f>GalleryNID>GroupNID>References::RID_OWNER TODO
+ *    - f>GalleryNID>GroupNID>References::RID_WRITER TODO
+ *    - f>GalleryNID>GroupNID>References::RID_FOLLOWER TODO
+ *  - Name of a gallery or folder is set as property:
+ *    - l>ItemNID>NameOID>References::REFERENCE_NEBULE_OBJET_NOM>Signer_EID
+ *
+ * Module commands (URL arguments):
+ *  - Displays::COMMAND_DISPLAY_MODE='glr' with views of MODULE_REGISTERED_VIEWS,
+ *    self::COMMAND_SELECT_GALLERY='glr' with the GalleryNID to select the current gallery,
+ *    and self::COMMAND_SELECT_FOLDER='folder' with the FolderNID to select the current folder.
+ *  - The navigation path of folders is cached in session store key 'module:galleries:path'.
+ *  - Lists of galleries and members are displayed in inverted order by default,
+ *    cf ModuleGalleries::displayModuleInline() and Module::_displayListOrder().
+ *
+ * Actions (URL arguments) used to write links, cf \Nebule\Library\ActionsGroups and \Nebule\Library\ActionsObjects:
+ *  - Create a gallery: \Nebule\Library\ActionsGroups::CREATE with CREATE_CONTEXT=self::RESTRICTED_CONTEXT,
+ *    CREATE_NAME, optional CREATE_WITH_CONTENT, CREATE_CLOSED, CREATE_OBFUSCATED. Cf Module::_displayItemCreateForm().
+ *  - Create a folder: \Nebule\Library\ActionsGroups::CREATE_MEMBER with CREATE_MEMBER_IS_GROUP,
+ *    CREATE_MEMBER_NAME, CREATE_MEMBER_CONTEXT=self::FOLDER_CONTEXT and References::COMMAND_SELECT_GROUP=parent folder NID.
+ *    Cf ModuleGalleries::_displayAddFolder().
+ *  - Attach an existing object: \Nebule\Library\ActionsGroups::ADD_MEMBER with the object NID and
+ *    References::COMMAND_SELECT_GROUP=folder NID, optional ADD_MEMBER_OBFUSCATED. Cf ModuleGalleries::_displayAddNode().
+ *  - Upload a media: \Nebule\Library\ActionsObjects::UPLOAD_FILE with UPLOAD_FILE_GROUP=folder NID,
+ *    optional UPLOAD_FILE_PROTECT, UPLOAD_FILE_OBFUSCATED. Cf ModuleGalleries::_displayUploadFile().
+ *  - Remove a member: \Nebule\Library\ActionsGroups::REMOVE_MEMBER with the member NID. Cf getHookList() hooks
+ *    'typeFolder' and 'typeFile'.
+ * Links are written by Group::setAsGroup() for typed links 'l>', Group::setAsMemberNID() and
+ * Group::setAsTypedMemberNID() for member links 'f>', Node::setName() for names and Group::setMarkClosed()
+ * for closed marks.
+ *
  * @author Projet nebule
  * @license GNU GPLv3
  * @copyright Projet nebule
@@ -20,7 +83,7 @@ class ModuleGalleries extends Module {
     public const string MODULE_COMMAND_NAME = 'glr';
     public const string MODULE_DEFAULT_VIEW = 'galleries';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '0202612122';
+    public const string MODULE_VERSION = '0202612123';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2025-2026';
     public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';
