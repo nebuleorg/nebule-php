@@ -370,7 +370,8 @@ abstract class HelpApplications {
         <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Le code d'une application d'interface est un objet standard, protégé comme tout objet (cf
             <a href="#oop">OOP</a>). Sa disponibilité est contrôlée par le lien d'activation signé d'une
-            autorité locale : sans lien d'activation valide, l'application n'est pas sélectionnable (cf
+            autorité locale : sans lien d'activation valide, ou si un lien de désactivation plus récent
+            l'a supprimé, l'application n'est pas sélectionnable (cf
             <a href="#oaice">OAICE</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oaid', 'Dissimulation'); ?>
@@ -385,6 +386,7 @@ abstract class HelpApplications {
             <li>enregistrement : <code>f > {RID applications} > {IID} > {OID type PHP} >
                 {NID branche code}</code> ;</li>
             <li>activation : <code>l > {IID} > {RID activation application}</code> ;</li>
+            <li>désactivation : <code>x > {IID} > {RID activation application}</code> ;</li>
             <li>nommage long : <code>l > {IID} > {OID nom long} > {RID nommage long}</code> ;</li>
             <li>nommage court : <code>l > {IID} > {OID nom court} > {RID nommage court}</code> ;</li>
             <li>code : <code>f > {IID} > {OID code} > {NID branche code}</code>.</li>
@@ -393,6 +395,14 @@ abstract class HelpApplications {
             Tous doivent être signés d'une autorité locale pour être reconnus par le bootstrap. Le routeur
             retrouve l'application par le lien d'activation, puis son code par le lien de code sur la
             branche en cours (cf <a href="#oab">OAB</a>).</p>
+        <p>Les liens d'activation et de désactivation peuvent être signés par n'importe quelle autorité
+            locale : les autorités de code, l'entité serveur si l'option <b>permitServerEntityAsAuthority</b>
+            est active, l'entité par défaut si l'option <b>permitDefaultEntityAsAuthority</b> est active, et
+            les autorités locales secondaires désignées par des liens si l'option
+            <b>permitLocalSecondaryAuthorities</b> est active. La désactivation est portée par un lien
+            <code>x</code> plus récent que le lien d'activation, qui supprime l'activation. L'application
+            <b>option</b> (cf <a href="#oaigo">OAIGO</a>) permet à une entité autorité locale connectée et
+            déverrouillée d'activer ou de désactiver une application déclarée.</p>
 
         <?php Displays::docDispTitle(4, 'oaic', 'Création'); ?>
         <p>La création d'une application se passe en trois parties. Il faut créer un objet de référence de la nouvelle
@@ -584,6 +594,10 @@ class Translate extends Translates
                 </ul>
             </li>
         </ul>
+        <p>L'activation peut être signée par n'importe quelle autorité locale (cf <a href="#oail">OAIL</a>).
+            Elle est révocable : un lien de désactivation <code>x > {IID} > {RID activation application}</code>,
+            plus récent que le lien d'activation et signé d'une autorité locale, supprime l'activation. Une
+            application non activée est refusée par le routeur, qui charge l'application par défaut.</p>
         <p>Déclaration initiale ou mise à jour du code d'une application :</p>
         <ul>
             <li>Lien entre la référence de l'application et l'objet contenant le code (OID) :
@@ -654,7 +668,7 @@ class Translate extends Translates
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE; ?> : Référence pour retrouver la bibliothèque (libPOO).</li>
             <li>RID_INTERFACE_APPLICATIONS=<?php echo References::RID_INTERFACE_APPLICATIONS; ?> : Référence pour retrouver les applications déclarées. Portée par les liens <i>f &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>).</li>
             <li>RID_INTERFACE_APPLICATIONS_DIRECT=<?php echo References::RID_INTERFACE_APPLICATIONS_DIRECT; ?> : Référence pour désigner les applications sans pré-chargement. Portée par les liens <i>l &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>).</li>
-            <li>RID_INTERFACE_APPLICATIONS_ACTIVE=<?php echo References::RID_INTERFACE_APPLICATIONS_ACTIVE; ?> : Référence pour désigner les applications activées. Portée par les liens <i>l &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>).</li>
+            <li>RID_INTERFACE_APPLICATIONS_ACTIVE=<?php echo References::RID_INTERFACE_APPLICATIONS_ACTIVE; ?> : Référence pour désigner les applications activées. Portée par les liens <i>l &gt; IID application &gt; RID</i> signés d'une autorité locale (cf <a href="#oaice">OAICE</a>). L'activation est révocable par un lien <i>x</i> équivalent, plus récent, signé d'une autorité locale.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES; ?> : Référence pour désigner les modules d'applications.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE; ?> : Référence pour désigner les modules de traduction d'applications.</li>
             <li>REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE=<?php echo References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE; ?> : Référence pour désigner les modules d'applications activés.</li>
@@ -862,7 +876,8 @@ class Translate extends Translates
         <p>Liste des commandes :</p>
         <ul>
             <li><b><?php echo LIB_ARG_SWITCH_APPLICATION; ?></b> :
-                Sélection d'une application.</li>
+                Sélection d'une application. Une application non activée est refusée : l'application
+                par défaut est chargée à la place.</li>
             <li><b><?php echo LIB_ARG_BOOTSTRAP_BREAK; ?></b> :
                 Interruption du <i>bootstrap</i>.
                 Voir <a href="#oabb">OABB</a>.</li>
@@ -1207,7 +1222,14 @@ tE=0.5937s
         <p>Son accès ne peut pas être bloqué.</p>
 
         <?php Displays::docDispTitle(5, 'oala1', 'Application 1'); ?>
-        <p>C'est l'application de sélection et de navigation parmi les différentes applications.</p>
+        <p>C'est l'application de sélection et de navigation parmi les différentes applications. Elle affiche
+            les pages natives (interruption, purge, application par défaut, documentation technique,
+            applications natives 4 à 9 selon leurs options) et les applications externes déclarées par les
+            autorités.</p>
+        <p>Seules les applications activées, c'est-à-dire disposant d'un lien d'activation valide signé d'une
+            autorité locale (cf <a href="#oaice">OAICE</a>), sont proposées au lancement : une application
+            déclarée mais non activée n'apparaît pas. L'état d'activation d'une application se voit et se
+            change dans l'application <b>option</b> (cf <a href="#oaigo">OAIGO</a>).</p>
         <p>La présence de la commande <i><?php echo LIB_ARG_SWITCH_APPLICATION; ?>=1</i> sur l'URL déclenche l'affichage
             de cette page dédiée de la <i>bibliothèque</i>.</p>
         <p>Son accès peut être bloqué par l'option <b>permitApplication1</b> à <i>false</i> ou un lien équivalent.</p>

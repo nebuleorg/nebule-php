@@ -29,7 +29,7 @@ class ModuleAdmin extends Module
     public const string MODULE_COMMAND_NAME = 'adm';
     public const string MODULE_DEFAULT_VIEW = 'options';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_VERSION = '020261224';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     public const string MODULE_LOGO = '1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256';
@@ -194,21 +194,6 @@ class ModuleAdmin extends Module
         //'sylabeLogUnlockEntity'			=> 'boolean',
         //'sylabeLogLockEntity'				=> 'boolean',
         'sylabeLoadModules' => 'string');
-    private $_listOptionsDefault = array(
-        'sylabeDisplayOnlineHelp' => Application::APPLICATION_DEFAULT_DISPLAY_ONLINE_HELP,
-        'sylabeDisplayOnlineOptions' => Application::APPLICATION_DEFAULT_DISPLAY_ONLINE_OPTIONS,
-        'sylabeDisplayMetrology' => Application::APPLICATION_DEFAULT_DISPLAY_METROLOGY,
-        //'sylabeDisplayUnsecureURL'			=> Application::APPLICATION_DEFAULT_DISPLAY_UNSECURE_URL,
-        'sylabeDisplayUnverifyLargeContent' => Application::APPLICATION_DEFAULT_DISPLAY_UNVERIFY_LARGE_CONTENT,
-        'sylabeDisplayNameSize' => Application::APPLICATION_DEFAULT_DISPLAY_NAME_SIZE,
-        'sylabeIOReadMaxDataPHP' => Application::APPLICATION_DEFAULT_IO_READ_MAX_DATA,
-        'sylabePermitUploadObject' => Application::APPLICATION_DEFAULT_PERMIT_UPLOAD_OBJECT,
-        'sylabePermitUploadLinks' => Application::APPLICATION_DEFAULT_PERMIT_UPLOAD_LINKS,
-        'sylabePermitPublicUploadObject' => Application::APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_OBJECT,
-        'sylabePermitPublicUploadLinks' => Application::APPLICATION_DEFAULT_PERMIT_PUBLIC_UPLOAD_LINKS,
-        //'sylabeLogUnlockEntity'				=> Application::APPLICATION_DEFAULT_LOG_UNLOCK_ENTITY,
-        //'sylabeLogLockEntity'				=> Application::APPLICATION_DEFAULT_LOG_LOCK_ENTITY,
-        'sylabeLoadModules' => Application::APPLICATION_DEFAULT_LOAD_MODULES);
     private $_listOptionsHelp = array(
         'sylabeDisplayOnlineHelp' => '::option:help:sylabeDisplayOnlineHelp',
         'sylabeDisplayOnlineOptions' => '::option:help:sylabeDisplayOnlineOptions',
@@ -242,7 +227,6 @@ class ModuleAdmin extends Module
         if ($this->_unlocked) {
             $listOptions = $this->_listOptions;
             $listOptionsType = $this->_listOptionsType;
-            $listOptionsDefaultValue = $this->_listOptionsDefault;
             $listOptionsDescription = $this->_listOptionsHelp;
 
             // Prépare le rendu des options.
@@ -263,8 +247,6 @@ class ModuleAdmin extends Module
                 $optionID = $this->getNidFromData($optionName);
                 $optionValueDisplay = (string)$optionValue;
                 $optionType = $listOptionsType[$optionName];
-                $optionDefaultValue = $listOptionsDefaultValue[$optionName];
-                $optionDefaultDisplay = (string)$optionDefaultValue;
                 $optionDescription = $this->_translateInstance->getTranslate($listOptionsDescription[$optionName]);
 
                 $list[$i]['information'] = $optionName . ' = ' . $optionValueDisplay;//.'<br />'.$optionDescription;

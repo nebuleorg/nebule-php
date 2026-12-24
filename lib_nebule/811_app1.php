@@ -14,7 +14,7 @@ class App1 extends App0 {
     public const string APPLICATION_NAME = 'applis';
     public const string APPLICATION_SURNAME = 'nebule/applis';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261218';
+    public const string APPLICATION_VERSION = '020261224';
     public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app1')
@@ -164,6 +164,22 @@ class App1 extends App0 {
         foreach ($appList as $application) {
             $nebuleInstance->getMetrologyInstance()->addLog('show application nid=' . $application, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'b4f17c9d');
             $instance = new Node($nebuleInstance, $application);
+
+            // Ne lister que les applications activées : un lien l > application > RID
+            // d'activation signé d'une autorité est requis, comme pour le routeur.
+            $linksActive = array();
+            $filterActive = array(
+                'bl/rl/req' => 'l',
+                'bl/rl/nid1' => $application,
+                'bl/rl/nid2' => References::RID_INTERFACE_APPLICATIONS_ACTIVE,
+                'bl/rl/nid3' => '',
+                'bl/rl/nid4' => '',
+            );
+            $instance->getLinks($linksActive, $filterActive, 'authority');
+            if (sizeof($linksActive) == 0) {
+                $nebuleInstance->getMetrologyInstance()->addLog('application not activated nid=' . $application, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '3d9f47a1');
+                continue;
+            }
             $color = '#' . substr($application . '000000', 0, 6);
             $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'authority');
             if ($title === '') {

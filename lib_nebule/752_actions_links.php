@@ -291,7 +291,9 @@ class ActionsLinks extends Actions implements ActionsInterface {
      * SIGN_RL_NID suivi du rang (actsigrlnk1, actsigrlnk2, ...), en un
      * registre de lien, puis le signe avec l'entité en cours. Le nombre de
      * NID suit la limite de l'option linkMaxUIDbyRL. NID1 est obligatoire,
-     * les suivants sont optionnels et remplacés par '0' si absents.
+     * les suivants sont optionnels ; le premier NID absent (ou '0') termine
+     * le registre : la forme canonique ne contient pas de NID '0', jugé
+     * invalide par LinkRegister::_checkRL().
      * L'obfuscation est possible via l'argument SIGN_RL_OBFUSCATE si l'option
      * defaultObfuscateLinks est active.
      * Nécessite l'option groupée GroupSignLink, donc une entité déverrouillée.
@@ -312,10 +314,13 @@ class ActionsLinks extends Actions implements ActionsInterface {
         }
         $nids = array();
         for ($i = 1; $i <= $maxNID; $i++) {
-            $nids[$i] = $this->getFilterInput(self::SIGN_RL_NID . $i, FILTER_FLAG_ENCODE_LOW);
-            if ($i > 1 && $nids[$i] === '') {
-                $nids[$i] = '0';
+            $nid = $this->getFilterInput(self::SIGN_RL_NID . $i, FILTER_FLAG_ENCODE_LOW);
+            // Un NID absent au-delà du premier termine le registre : les NID
+            // suivants ne sont pas lus.
+            if ($i > 1 && ($nid === '' || $nid === '0')) {
+                break;
             }
+            $nids[$i] = $nid;
         }
         if ($req === '' || $nids[1] === '') {
             $this->_actionSignLinkError = true;

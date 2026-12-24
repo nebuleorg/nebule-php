@@ -31,7 +31,7 @@ class ModuleOption extends Module {
     public const string MODULE_COMMAND_NAME = 'option';
     public const string MODULE_DEFAULT_VIEW = 'menu';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261221';
+    public const string MODULE_VERSION = '020261224';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GPL v3 2016-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
@@ -680,15 +680,6 @@ class ModuleOption extends Module {
                 }
                 $appListed[$hashTarget] = true;
                 $this->_displayAddApplication($instanceList, $hashTarget, $eid);
-
-                $instanceOpen = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-                $instanceOpen->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY);
-                $instanceOpen->setLink('?' . References::COMMAND_SWITCH_APPLICATION . '=' . $hashTarget);
-                $instanceOpen->setMessage('::Open');
-                $instanceList->addItem($instanceOpen);
-
-                //$instanceLB = new \Nebule\Library\DisplayBlankLine($this->_applicationInstance);
-                //$instanceList->addItem($instanceLB);
             }
         }
 
@@ -755,8 +746,8 @@ class ModuleOption extends Module {
         unset($linksList);
 
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
-        $instanceList->setPageColumns(5);
-        $instanceList->setListSize(50);
+        $instanceList->setPageColumns(6);
+        $instanceList->setListSize(48);
         $instanceList->display();
 
         /* TODO synchro all apps updates
@@ -992,7 +983,69 @@ class ModuleOption extends Module {
             \Nebule\Library\DisplayItem::RATIO_SHORT,
             'Signer EID'));
         $instanceList->addItem($this->_getInfoAppNoPreload($hashTarget));
-        $instanceList->addItem($this->_getInfoAppActivated($hashTarget));
+        $activated = $this->_getIsApplicationActivated($hashTarget);
+
+        // Avec une autorité locale comme entité connectée et déverrouillée, l'état
+        // d'activation peut être changé directement ; sinon il est seulement affiché.
+        // Les autorités locales incluent les autorités de code, l'entité serveur,
+        // l'entité par défaut et les autorités locales secondaires déclarées par liens.
+        if ($this->_authoritiesInstance->getIsLocalAuthorityEID($this->_entitiesInstance->getConnectedEntityEID())
+            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink')
+        ) {
+            $instanceActivation = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            if ($activated) {
+                // Désactivation : un lien x > application > RID d'activation, plus récent,
+                // supprime les liens d'activation existants.
+                $instanceActivation->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_BACK);
+                $instanceActivation->setMessage('::Deactivate');
+                $request = 'x';
+            } else {
+                // Activation : un lien l > application > RID d'activation signé de l'entité.
+                $instanceActivation->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY);
+                $instanceActivation->setMessage('::Activate');
+                $request = 'l';
+            }
+            $instanceActivation->setLink('?'
+                . \Nebule\Library\ActionsLinks::SIGN_RL . '=y'
+                . '&' . \Nebule\Library\ActionsLinks::SIGN_RL_REQ . '=' . $request
+                . '&' . \Nebule\Library\ActionsLinks::SIGN_RL_NID . '1=' . $hashTarget
+                . '&' . \Nebule\Library\ActionsLinks::SIGN_RL_NID . '2=' . References::RID_INTERFACE_APPLICATIONS_ACTIVE
+                . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()
+                . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+            $instanceList->addItem($instanceActivation);
+        } else {
+            $instanceList->addItem($this->_getInfoAppActivated($hashTarget, $activated));
+        }
+
+        // Une application non activée est refusée par le routeur.
+        $instanceOpen = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+        $instanceOpen->setType($activated
+            ? \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY
+            : \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
+        $instanceOpen->setLink('?' . References::COMMAND_SWITCH_APPLICATION . '=' . $hashTarget);
+        $instanceOpen->setLinkEnable($activated);
+        $instanceOpen->setMessage('::Open');
+        $instanceList->addItem($instanceOpen);
+
+        // La synchronisation n'est permise que si les options le permettent :
+        // permitSynchronizeApplication (via le groupe GroupSynchronizeApplication)
+        // et permitPublicSynchronizeApplication ou une entité déverrouillée.
+        $permitSynchronize = $this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeApplication')
+            && ($this->_configurationInstance->getOptionAsBoolean('permitPublicSynchronizeApplication')
+                || $this->_unlocked
+            );
+        $instanceSync = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+        $instanceSync->setType($permitSynchronize
+            ? \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY
+            : \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
+        $instanceSync->setLink('?' . \Nebule\Library\ActionsApplications::SYNCHRONIZE . '=' . $hashTarget
+            . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()
+            . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+        $instanceSync->setLinkEnable($permitSynchronize);
+        $instanceSync->setMessage('::Synchronize');
+        $instanceList->addItem($instanceSync);
     }
 
 
@@ -1135,15 +1188,29 @@ class ModuleOption extends Module {
     }
 
     /**
-     * Retourne l'état d'activation d'une application.
+     * Retourne l'item d'affichage de l'état d'activation d'une application.
+     *
+     * @param string $application Empreinte de l'application.
+     * @param bool $activated Etat d'activation, calculé par _getIsApplicationActivated().
+     * @return \Nebule\Library\DisplayInformation
+     */
+    private function _getInfoAppActivated(string $application, bool $activated): \Nebule\Library\DisplayInformation {
+        if ($activated) {
+            return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_OK, '::Activated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
+        }
+        return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR, '::NotActivated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
+    }
+
+    /**
+     * Retourne si l'application est activée par un lien signé d'une autorité.
      * Suit la sémantique du routeur (014_router.php::_getApplicationRelatedLink) :
      * un lien l > IID > RID_INTERFACE_APPLICATIONS_ACTIVE signé d'une autorité
      * locale active l'application ; sans lien, l'application n'est pas activée.
      *
      * @param string $application Empreinte de l'application.
-     * @return \Nebule\Library\DisplayInformation
+     * @return boolean
      */
-    private function _getInfoAppActivated(string $application): \Nebule\Library\DisplayInformation {
+    private function _getIsApplicationActivated(string $application): bool {
         $instance = new \Nebule\Library\Node($this->_nebuleInstance, $application);
         $linksList = array();
         $filter = array(
@@ -1154,10 +1221,7 @@ class ModuleOption extends Module {
             'bl/rl/nid4' => '',
         );
         $instance->getLinks($linksList, $filter, 'authority');
-        if (sizeof($linksList) > 0) {
-            return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_OK, '::Activated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
-        }
-        return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR, '::NotActivated', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Activation');
+        return sizeof($linksList) > 0;
     }
 
 
@@ -1307,7 +1371,10 @@ class ModuleOption extends Module {
             '::OkPreload' => 'Préchargé',
             '::Activated' => 'Activé',
             '::NotActivated' => 'Désactivé',
+            '::Activate' => 'Activer',
+            '::Deactivate' => 'Désactiver',
             '::Open' => "Lancer l'application",
+            '::Synchronize' => "Synchroniser l'application",
             '::EntityUnlocked' => 'Entité déverrouillée',
             '::EntityLocked' => 'Entité verrouillée',
         ],
@@ -1320,7 +1387,10 @@ class ModuleOption extends Module {
             '::OkPreload' => 'Preloaded',
             '::Activated' => 'Activated',
             '::NotActivated' => 'Not activated',
+            '::Activate' => 'Activate',
+            '::Deactivate' => 'Deactivate',
             '::Open' => 'Open application',
+            '::Synchronize' => 'Synchronize application',
             '::EntityUnlocked' => 'Entity unlocked',
             '::EntityLocked' => 'Entity locked',
         ],
@@ -1333,7 +1403,10 @@ class ModuleOption extends Module {
             '::OkPreload' => 'Preloaded',
             '::Activated' => 'Activated',
             '::NotActivated' => 'Not activated',
+            '::Activate' => 'Activate',
+            '::Deactivate' => 'Deactivate',
             '::Open' => 'Open application',
+            '::Synchronize' => 'Synchronize application',
             '::EntityUnlocked' => 'Entity unlocked',
             '::EntityLocked' => 'Entity locked',
         ],
