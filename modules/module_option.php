@@ -1439,7 +1439,7 @@ class ModuleOption extends Module {
                 $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]));
 
             // Bouton de synchronisation vers les localisations de l'entité pilotée.
-            $locations = $targetInstance->getLocations('all');
+            $locations = $targetInstance->getLocations('self');
             if (count($locations) > 0) {
                 $this->_displayAddButton($instanceList, 'Synchronize options links to locations',
                     \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
@@ -1465,7 +1465,7 @@ class ModuleOption extends Module {
                 $instanceEntity->setFlagProtection(true);
                 $instanceList->addItem($instanceEntity);
 
-                $locations = $subInstance->getLocations('all');
+                $locations = $subInstance->getLocations('self');
                 if (count($locations) > 0) {
                     $this->_displayAddButton($instanceList, 'Synchronize options links from locations',
                         \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
