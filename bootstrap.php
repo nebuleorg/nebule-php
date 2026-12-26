@@ -602,6 +602,7 @@ const LIB_CONFIGURATIONS_TYPE = array(
     'permitOnlineRescue' => 'boolean',
     'permitLogsOnDebugFile' => 'boolean',
     'permitCheckSignOnVerify' => 'boolean',
+    'permitCheckSignOnlyOnWrite' => 'boolean',
     'permitBufferIO' => 'boolean',
     'modeRescue' => 'boolean',
     'codeBranch' => 'string',
@@ -635,6 +636,7 @@ const LIB_CONFIGURATIONS_DEFAULT = array(
     'permitOnlineRescue' => 'false',
     'permitLogsOnDebugFile' => 'false',
     'permitCheckSignOnVerify' => 'true',
+    'permitCheckSignOnlyOnWrite' => 'false',
     'permitBufferIO' => 'true',
     'modeRescue' => 'false',
     'codeBranch' => 'develop',
@@ -3005,9 +3007,11 @@ function lnk_checkREQ(string &$req): bool {
  * @param string $bh
  * @param string $bl
  * @param string $bs
+ * @param bool   $forceSignCheck Vérification cryptographique forcée, hors
+ *                               option permitCheckSignOnlyOnWrite.
  * @return bool
  */
-function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
+function blk_checkBS(string &$bh, string &$bl, string &$bs, bool $forceSignCheck = false): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (strlen($bs) > LIB_LINK_MAX_BS_SIZE) {
         return false;
@@ -3024,7 +3028,7 @@ function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
     }
 
     // Check content RS 1 NID 1 : hash.algo.size
-    if (!blk_checkRS($rs, $bh, $bl)) {
+    if (!blk_checkRS($rs, $bh, $bl, $forceSignCheck)) {
         log_add('check link BS/RS failed '.$bs, 'error', __FUNCTION__, '0690f5ac');
         return false;
     }
@@ -3038,9 +3042,11 @@ function blk_checkBS(string &$bh, string &$bl, string &$bs): bool {
  * @param string $rs
  * @param string $bh
  * @param string $bl
+ * @param bool   $forceSignCheck Vérification cryptographique forcée, hors
+ *                               option permitCheckSignOnlyOnWrite.
  * @return bool
  */
-function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
+function blk_checkRS(string &$rs, string &$bh, string &$bl, bool $forceSignCheck = false): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (strlen($rs) > LIB_LINK_MAX_RS_SIZE) {
         return false;
@@ -3067,7 +3073,7 @@ function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
         log_add('check link bs/rs1/eid failed '.$rs, 'error', __FUNCTION__, '6e1150f9');
         return false;
     }
-    if (!blk_checkSIG($bh, $bl, $sig, $nid)) {
+    if (!blk_checkSIG($bh, $bl, $sig, $nid, $forceSignCheck)) {
         log_add('check link BS/RS1/SIG failed '.$rs, 'error', __FUNCTION__, 'e99ec81f');
         return false;
     }
@@ -3082,9 +3088,11 @@ function blk_checkRS(string &$rs, string &$bh, string &$bl): bool {
  * @param string $bl
  * @param string $sig
  * @param string $nid
+ * @param bool   $forceSignCheck Vérification cryptographique forcée, hors
+ *                               option permitCheckSignOnlyOnWrite.
  * @return boolean
  */
-function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): bool {
+function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid, bool $forceSignCheck = false): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (strlen($sig) > LIB_LINK_MAX_RS_SIZE) {
         return false;
@@ -3148,6 +3156,14 @@ function blk_checkSIG(string &$bh, string &$bl, string &$sig, string &$nid): boo
     if (!lib_getOptionAsBool('permitCheckSignOnVerify')) {
         return true;
     }
+    // Mode vérification à l'écriture seule : à la lecture, seule la
+    // structure est vérifiée, pas la signature. L'écriture force la
+    // vérification complète (blk_write()).
+    if (!$forceSignCheck
+        && lib_getOptionAsBool('permitCheckSignOnlyOnWrite')
+    ) {
+        return true;
+    }
     if (obj_checkContent($nid)) {
         $data = $bh . '_' . $bl;
         $algoFull = $algo . '.' . $size;
@@ -3196,9 +3212,11 @@ function blk_verify(string $block): bool {
  * MOD : '0'
  *
  * @param string $block
+ * @param bool   $forceSignCheck Vérification cryptographique forcée, hors
+ *                               option permitCheckSignOnlyOnWrite.
  * @return boolean
  */
-function blk_verifyOne(string $block): bool {
+function blk_verifyOne(string $block, bool $forceSignCheck = false): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (strlen($block) > LIB_LINK_MAX_SIZE) {
         return false; // TODO à revoir.
@@ -3235,7 +3253,7 @@ function blk_verifyOne(string $block): bool {
         log_add('check link BL failed '.$bl, 'error', __FUNCTION__, 'c5d22fda');
         return false;
     }
-    if (!blk_checkBS($bh, $bl, $bs)) {
+    if (!blk_checkBS($bh, $bl, $bs, $forceSignCheck)) {
         log_add('check link BS failed '.$bs, 'error', __FUNCTION__, '2828e6ae');
         return false;
     }
@@ -3344,7 +3362,11 @@ function blk_write($block): bool {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     if (!lib_getOptionAsBool('permitWrite')
         || !lib_getOptionAsBool('permitWriteLink')
-        || !blk_verify($block)
+        // Mode permitCheckSignOnlyOnWrite : les signatures ne sont pas
+        // vérifiées à la lecture, elles le sont entièrement ici, avant toute
+        // écriture. Appel non mis en cache : le cache de blk_verify() peut
+        // contenir un résultat calculé sans vérification cryptographique.
+        || !blk_verifyOne($block, true)
     ) {
         return false;
     }

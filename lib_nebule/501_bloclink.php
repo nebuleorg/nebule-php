@@ -686,9 +686,11 @@ class BlocLink extends Functions implements blocLinkInterface
      * @param string $rs
      * @param string $bh_bl
      * @param string $i
+     * @param bool   $forceSignCheck Vérification cryptographique forcée, hors
+     *                               option permitCheckSignOnlyOnWrite.
      * @return bool
      */
-    protected function _checkRS(string &$rs, string &$bh_bl, string $i): bool
+    protected function _checkRS(string &$rs, string &$bh_bl, string $i, bool $forceSignCheck = false): bool
     {
 //        //$this->_metrologyInstance->addLog(substr($rs, 0, 512) . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (strlen($rs) > self::LINK_MAX_RS_SIZE) {
@@ -718,7 +720,7 @@ class BlocLink extends Functions implements blocLinkInterface
         }
         $this->_parsed["bs/rs$i/eid"] = $nid;
 
-        if (!$this->_checkSIG($bh_bl, $sig, $nid, $i)) {
+        if (!$this->_checkSIG($bh_bl, $sig, $nid, $i, $forceSignCheck)) {
             $this->_metrologyInstance->addLog('check link BS/RS1/SIG failed ' . $rs, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e99ec81f');
             return false;
         }
@@ -735,9 +737,11 @@ class BlocLink extends Functions implements blocLinkInterface
      * @param string $sig
      * @param string $nid
      * @param string $i
+     * @param bool   $forceSignCheck Vérification cryptographique forcée, hors
+     *                               option permitCheckSignOnlyOnWrite.
      * @return boolean
      */
-    protected function _checkSIG(string &$bh_bl, string &$sig, string &$nid, string $i): bool
+    protected function _checkSIG(string &$bh_bl, string &$sig, string &$nid, string $i, bool $forceSignCheck = false): bool
     {
 //        //$this->_metrologyInstance->addLog($sig . ' / ' . $nid . ' / ' . $i, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (strlen($sig) > self::LINK_MAX_RS_SIZE) {
@@ -796,6 +800,14 @@ class BlocLink extends Functions implements blocLinkInterface
         }
 
         if (!$this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnVerify')) {
+            return true;
+        }
+        // Mode vérification à l'écriture seule : à la lecture, seule la
+        // structure est vérifiée, pas la signature. L'écriture force la
+        // vérification complète (write()).
+        if (!$forceSignCheck
+            && $this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnlyOnWrite')
+        ) {
             return true;
         }
         if ($this->_checkObjectContent($nid)) {
@@ -949,6 +961,34 @@ class BlocLink extends Functions implements blocLinkInterface
     }
 
     /**
+     * Vérifie complètement les registres de signature d'un bloc de liens.
+     * Utilisé en mode permitCheckSignOnlyOnWrite : l'analyse d'un bloc ne
+     * vérifie pas les signatures, l'écriture les vérifie toutes avant de
+     * persister le bloc dans les fichiers de liens. Une signature valide
+     * suffit, comme à l'analyse.
+     *
+     * @param string $bh_bl
+     * @param string $bs
+     * @return boolean
+     */
+    private function _checkSignOnWrite(string $bh_bl, string $bs): bool
+    {
+        $rs = strtok($bs, '/');
+        $i = 0;
+        while (!is_bool($rs)) {
+            $i++;
+            if ($i > $this->_maxRS) {
+                return false;
+            }
+            if ($this->_checkRS($rs, $bh_bl, (string)$i, true)) {
+                return true;
+            }
+            $rs = strtok('/');
+        }
+        return false;
+    }
+
+    /**
      * {@inheritDoc}
      * @return boolean
      * @see blocLinkInterface::write()
@@ -961,6 +1001,18 @@ class BlocLink extends Functions implements blocLinkInterface
                 || !$this->_valid
                 || !$this->_signed
         ) {
+            return false;
+        }
+
+        // Mode permitCheckSignOnlyOnWrite : les signatures ne sont pas
+        // vérifiées à l'analyse du bloc, elles le sont entièrement ici, avant
+        // toute écriture. Un bloc mal signé n'entre jamais dans le stockage
+        // local, quelle que soit son origine (création, upload, sync).
+        if ($this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnVerify')
+                && $this->_configurationInstance->getOptionAsBoolean('permitCheckSignOnlyOnWrite')
+                && !$this->_checkSignOnWrite($this->_parsed['bh'] . '_' . $this->_parsed['bl'], $this->_parsed['bs'])
+        ) {
+            $this->_metrologyInstance->addLog('can not write link, sign check failed ' . $this->_lid, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a3f8c5d2');
             return false;
         }
 

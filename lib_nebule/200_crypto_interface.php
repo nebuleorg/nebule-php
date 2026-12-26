@@ -424,8 +424,21 @@ abstract class HelpCrypto {
                 <code>BH_BL</code> est recalculée avec l’algorithme porté par la signature, puis la signature est vérifiée
                 avec cette clé publique.</li>
         </ul>
-        <p>Si l’option <code>permitCheckSignOnVerify</code> est à faux, seule la structure est vérifiée et les signatures sont
-            acceptées sans vérification cryptographique : c’est un mode dégradé, à réserver à des usages maîtrisés.</p>
+        <p>Deux options pilotent la vérification des signatures, l’une restant maître :</p>
+        <ul>
+            <li><code>permitCheckSignOnVerify</code> (défaut vrai) est le maître : à faux, aucune vérification cryptographique
+                n’a lieu, ni à la lecture ni à l’écriture, et seule la structure est vérifiée. C’est un mode dégradé, à
+                réserver à des usages maîtrisés : toute instance l’utilisant est à considérer compromise. L’option n’est
+                pas inscriptible par liens ;</li>
+            <li><code>permitCheckSignOnlyOnWrite</code> (défaut faux, sans effet si le maître est faux) : à vrai, la
+                lecture des liens locaux ne vérifie que la structure — le stockage local est réputé sain, car tout lien
+                qui y entre l’a été après vérification complète à l’écriture — et l’écriture force la vérification
+                cryptographique complète, quelle que soit l’origine du lien (création locale, téléversement,
+                synchronisation). Un bloc mal signé n’entre jamais dans les fichiers de liens. Ce mode accélère le
+                traitement des liens des instances isolées, qui n’ont plus à revérifier à chaque lecture des signatures
+                déjà vérifiées à l’écriture. En contrepartie, la falsification des fichiers de liens après écriture
+                (accès en écriture au stockage local) n’est plus détectée à la lecture.</li>
+        </ul>
         <p>Un bloc de liens avec une signature invalide ou non vérifiable est ignoré : il n’est ni utilisé ni réécrit. La
             vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf
             <a href="#lv">LV</a> et <a href="#oov">OOV</a>).</p>
