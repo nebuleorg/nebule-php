@@ -507,8 +507,10 @@ abstract class HelpCrypto {
         <p>Les autres autorités globales sont désignées par des liens portant le RID du rôle, de la forme :</p>
         <p><code>l>{RID du rôle}>{EID de l’entité désignée}>{RID du rôle}</code></p>
         <p>Plusieurs entités peuvent être désignées pour un même rôle, et les signataires de chaque lien de désignation
-            sont mémorisés. En pratique, ces liens sont signés par le puppetmaster ; le code ne force pas aujourd’hui ce
-            filtrage par signataire.</p>
+            sont mémorisés. En pratique, ces liens sont signés par le puppetmaster : seuls les liens de désignation
+            signés du puppetmaster sont pris en compte à la découverte, et l’entité désignée doit être une entité à clé
+            publique valide ; tout autre lien est ignoré. La révocation d’une désignation suit la même règle : seul un
+            lien de suppression signé du puppetmaster peut la révoquer.</p>
         <p>L’instance par défaut s’appelle <i><?php echo \Nebule\Library\References::PUPPETMASTER_NAME; ?></i> et est
             localisée en
             <a href="<?php echo \Nebule\Library\References::PUPPETMASTER_URL; ?>"><?php echo \Nebule\Library\References::PUPPETMASTER_URL; ?></a>.
