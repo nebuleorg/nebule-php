@@ -2778,12 +2778,14 @@ class Node extends Functions implements nodeInterface {
                 $this->_cacheInstance->unsetOnCache($line, Cache::TYPE_BLOCLINK);
             }
         }
-        $this->_socialInstance->arraySocialFilter($links, $socialClass);
         $this->_filterLinksByX($links, $withLinkX);
+        $this->_socialInstance->arraySocialFilter($links, $socialClass);
     }
 
     /**
      * Filter links when a newer same link in X exists.
+     * The X link is only taken into account if its signer is allowed to suppress the target link,
+     * see _checkSignerEligibleToSuppress().
      * @param array $links
      * @param bool  $withLinkX
      * @return void
@@ -2808,6 +2810,9 @@ class Node extends Functions implements nodeInterface {
                 if ($compare >= 0) {
                     continue;
                 }
+                if (!$this->_checkSignerEligibleToSuppress($linkToCheck, $linkToCompare)) {
+                    continue;
+                }
                 unset($links[$i]);
             }
         }
@@ -2819,6 +2824,50 @@ class Node extends Functions implements nodeInterface {
                 }
             }
         }
+    }
+
+    /**
+     * Check if the signer(s) of a suppression link X is allowed to suppress the target link.
+     * Allowed cases:
+     * - the signers of the target link have all signed the X link too: a signer of the original
+     *   link can suppress its own link, and on a multi-signed original link the suppression
+     *   requires that all its signers have also signed the X link;
+     * - a local authority has signed the X link;
+     * - the current ghost entity has signed the X link.
+     * The multi-signature of the X link has an OR semantic: one eligible signature is enough.
+     * @param LinkRegister $linkTarget
+     * @param LinkRegister $linkX
+     * @return boolean
+     */
+    protected function _checkSignerEligibleToSuppress(LinkRegister $linkTarget, LinkRegister $linkX): bool {
+        $xSigners = $linkX->getSignersEID();
+        if (count($xSigners) === 0) {
+            return false;
+        }
+
+        // Case of the signers of the original link.
+        $targetSigners = $linkTarget->getSignersEID();
+        if (count($targetSigners) !== 0
+            && count(array_diff($targetSigners, $xSigners)) === 0
+        ) {
+            return true;
+        }
+
+        // Case of a local authority.
+        $localAuthorities = $this->_authoritiesInstance->getLocalAuthoritiesID();
+        foreach ($xSigners as $signer) {
+            if (in_array($signer, $localAuthorities, true)) {
+                return true;
+            }
+        }
+
+        // Case of the current ghost entity.
+        $ghostEID = $this->_entitiesInstance->getGhostEntityEID();
+        if ($ghostEID !== '' && in_array($ghostEID, $xSigners, true)) {
+            return true;
+        }
+
+        return false;
     }
 
     /**

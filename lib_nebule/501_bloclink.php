@@ -243,7 +243,9 @@ class BlocLink extends Functions implements blocLinkInterface
 //        $this->_metrologyInstance->addLog('LID=' . $this->_lid, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $result = array();
         for ($i = 1; $i <= $this->_parsed['bs/count']; $i++) {
-            $result[] = $this->_parsed["bs/rs$i/eid"];
+            if (isset($this->_parsed["bs/rs$i/eid"])) {
+                $result[] = $this->_parsed["bs/rs$i/eid"];
+            }
         }
 
         return $result;
@@ -656,27 +658,26 @@ class BlocLink extends Functions implements blocLinkInterface
             return false;
         }
 
-        $rs = strtok($bs, '/');
-        if (is_bool($rs)) {
+        // Les registres de signature sont itérés par explode et non strtok :
+        // _checkRS et _checkSIG réinitialisent l'état global du tokenizer et
+        // briseraient la boucle après le premier registre.
+        if ($bs === '') {
+            return false;
+        }
+        $listRS = explode('/', $bs);
+        if (count($listRS) > $this->_maxRS) {
+            $this->_metrologyInstance->addLog('BS overflow ' . substr($bs, 0, 1000) . '+', Metrology::LOG_LEVEL_ERROR, __METHOD__, '9f2e670f');
             return false;
         }
 
-        $i = 0;
-        while (!is_bool($rs)) {
-            $i++;
-            if ($i > $this->_maxRS) {
-                $this->_metrologyInstance->addLog('BS overflow ' . substr($bs, 0, 1000) . '+', Metrology::LOG_LEVEL_ERROR, __METHOD__, '9f2e670f');
-                return false;
-            }
+        foreach ($listRS as $i => $rs) {
             //if (!$this->_checkRS($rs, $bh, $bl)) $this->_metrology->addLog('check link BS/RS failed '.$bs, Metrology::LOG_LEVEL_ERROR, __METHOD__, '0690f5ac');
             //if (!$this->_checkRS($rs, $bh_bl, (string)$i)) return false;
-            $this->_checkRS($rs, $bh_bl, (string)$i); // Do not quit on invalid sign, just need one of them ok.
-
-            $rs = strtok('/');
+            $this->_checkRS($rs, $bh_bl, (string)($i + 1)); // Do not quit on invalid sign, just need one of them ok.
         }
 
         $this->_parsed['bs'] = $bs;
-        $this->_parsed['bs/count'] = $i;
+        $this->_parsed['bs/count'] = count($listRS);
         return true;
     }
 

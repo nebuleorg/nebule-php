@@ -2625,6 +2625,7 @@ function blk_checkExist(string $link): bool {
  * @return bool
  */
 function lnk_checkNotSuppressed(array &$link, array &$lines): bool {
+    global $nebuleLocalAuthorities;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
     foreach ($lines as $line) {
         if (!str_contains($line, '/x>')) {
@@ -2636,7 +2637,18 @@ function lnk_checkNotSuppressed(array &$link, array &$lines): bool {
                 && substr($linkCompare['bl/rl'], 1) === substr($link['bl/rl'], 1)
                 && lnk_dateCompare($link['bl/rc/mod'], $link['bl/rc/chr'], $linkCompare['bl/rc/mod'], $linkCompare['bl/rc/chr']) < 0
             ) {
-                return false;
+                // Le signataire du lien X doit être habilité à supprimer le lien :
+                // le signataire du lien d'origine ou une autorité locale. La
+                // multi-signature n'est pas lue ici (BS limité à un RS en
+                // procédural) et l'entité ghost n'est volontairement pas prise
+                // en compte dans les lectures procédurales.
+                $suppressor = $linkCompare['bs/rs1/eid'];
+                if ($suppressor !== ''
+                    && ($suppressor === $link['bs/rs1/eid']
+                        || in_array($suppressor, $nebuleLocalAuthorities, true))
+                ) {
+                    return false;
+                }
             }
         }
     }

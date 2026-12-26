@@ -622,6 +622,28 @@ abstract class HelpLinkRegister {
             strictement pris en compte.</p>
         <p>La chronologie portée par le bloc de liens conteneur permet de déterminer l’antériorité du lien et donc de
             déterminer sa suppression ou pas.</p>
+        <p>La suppression n’est effective que si le signataire du lien <code>x</code> est habilité à supprimer le lien
+            antérieur. Trois cas d’habilitation :</p>
+        <ul>
+            <li>un signataire du lien d’origine : il peut supprimer son propre lien ; si le lien d’origine porte
+                plusieurs signatures, la suppression n’est valide que si tous les signataires du lien d’origine ont
+                aussi signé le lien <code>x</code> ;</li>
+            <li>une autorité locale de l’instance ;</li>
+            <li>l’entité en cours, dite entité fantôme, pour les lectures de la bibliothèque en PHP objet.</li>
+        </ul>
+        <p>La multi-signature du lien <code>x</code> suit la sémantique générale du bloc de signature : une seule
+            signature habilitée parmi les registres de signature suffit à activer la suppression. La lecture de
+            liens multi-signés en PHP objet requiert l’option <code>linkMaxRS</code> supérieure à un ; au-delà du
+            maximum, le lien est ignoré.</p>
+        <p>Ce filtre du signataire est appliqué avant le filtre social du lecteur : la suppression est un fait
+            sémantique du contenu, indépendant de la classe sociale de lecture. Le cas de l’entité fantôme rend
+            toutefois la suppression dépendante de l’entité connectée : il n’existe qu’une seule entité fantôme à la
+            fois par session, et chaque utilisateur voit déjà, par les filtres sociaux, des contenus différents dans
+            sa session propre. La bibliothèque nebule en PHP procédurale du bootstrap, qui sert la logique d’intégrité
+            de l’instance (amorçage, synchronisation, sécurité), ne prend volontairement pas en compte l’entité
+            fantôme : seuls les deux premiers cas d’habilitation y sont appliqués. Cette bibliothèque est par ailleurs
+            limitée à un registre de signature par lien, ce qui rend la condition du premier cas toujours
+            vérifiée.</p>
         <p>C’est la seule action sur les liens et non sur les objets.</p>
 
 
