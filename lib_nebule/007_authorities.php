@@ -126,12 +126,12 @@ class Authorities extends Functions
             'bl/rl/req' => 'l',
             'bl/rl/nid1' => $rid,
             'bl/rl/nid3' => $rid,
-            //'bl/rl/nid4' => '',
-            //'bs/rs1/eid' => $this->_puppetmaster,
+            'bl/rl/nid4' => '',
+            'bs/rs1/eid' => $this->_puppetmasterID,
         );
         $instance->getLinks($links, $filter, 'all', false);
 
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             $listEID[$this->_puppetmasterID] = $this->_puppetmasterID;
             $listInstances[$this->_puppetmasterID] = $this->_puppetmasterInstance;
             $signersInstances[$this->_puppetmasterID] = $this->_puppetmasterInstance;
