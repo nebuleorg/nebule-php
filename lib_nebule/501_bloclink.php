@@ -1284,6 +1284,12 @@ abstract class HelpBlocLink {
         <p>Quand l'entité connectée est déverrouillée, les droits publics ne sont plus pris en compte : les liens
             signés et vérifiables sont écrits tels quels, quel que soit leur signataire ; les liens non signés ou
             dont la signature n'est pas vérifiable sont recréés et signés par l'entité déverrouillée.</p>
+        <p>Le droit <i>permitPublicUploadCodeAuthoritiesLink</i>, activé par défaut, est assumé pour le dépannage
+            et les mises à jour : l'outillage des maîtres du code peut déposer les liens de la branche de code
+            sans qu'aucune entité locale ne soit déverrouillée. Le risque est documenté en
+            <a href="#camc">CAMC</a> : c'est une voie d'écriture publique sans authentification, restreinte aux
+            liens signés d'une autorité de code, dont la sécurité repose au final sur les clés privées de ces
+            autorités.</p>
 
         <?php Displays::docDispTitle(2, 'bv', 'Vérification'); ?>
         <p>La vérification d'un bloc de liens est faite à son instanciation. La structure des blocs BH, BL et BS est

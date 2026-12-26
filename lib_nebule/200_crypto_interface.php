@@ -582,6 +582,26 @@ abstract class HelpCrypto {
             applications — est résolu via des liens de confiance (cf <a href="#lv">LV</a> et <a href="#cc">CC</a>).
             L’option <code>permitPublicUploadCodeAuthoritiesLink</code> autorise le dépôt de liens signés par une
             autorité de code.</p>
+        <p>Cette option est activée par défaut et assumée comme telle : elle sert au dépannage et à
+            l’accompagnement des mises à jour. Elle permet à l’outillage du maître du code de déposer sur
+            l’instance, sans qu’aucune entité locale ne soit connectée ni déverrouillée, les liens qui font
+            vivre la branche de code — ancrages de code, interfaces, applications, activation de modules — par
+            les chemins de téléversement de liens (cf <a href="#bt">BT</a> et <a href="#cems">CEMS</a>). Elle est
+            aussi le chemin de réception du pilotage des options d’une instance subordonnée à une autorité de
+            code (cf <a href="#ccos">CCOS</a>).</p>
+        <p>Le risque est assumé et doit être pesé à l’installation : c’est une voie d’écriture publique, sans
+            authentification. N’importe quel visiteur peut soumettre des liens, mais seuls ceux signés d’une
+            autorité de code sont écrits, la validité cryptographique des signatures restant vérifiée — la
+            protection repose donc entièrement sur les clés privées des autorités de code. La compromission
+            d’une de ces clés ouvre à distance, sur toute instance gardant l’option, l’écriture de liens de
+            classe sociale <code>authority</code> : bascule de la branche de code, activation ou désactivation
+            d’applications et de modules, pilotage des options des instances subordonnées à l’entité
+            signataire, suppression de liens antérieurs des mêmes nœuds. Les liens déjà publiés par une
+            autorité de code peuvent par ailleurs être rejoués vers l’instance par n’importe qui, mais un
+            lien valide reste valide : ce rejeu ne fait qu’anticiper une synchronisation qui les aurait écrits
+            de la même façon (cf <a href="#oot">OOT</a>). Une instance qui juge le risque inacceptable peut
+            désactiver l’option dans son fichier de configuration, au prix d’un accompagnement des mises à
+            jour par une entité locale déverrouillée ou par synchronisation.</p>
         <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::CODE_MASTER_NAME; ?></i> et est
             localisée en
             <a href="<?php echo \Nebule\Library\References::CODE_MASTER_URL; ?>"><?php echo \Nebule\Library\References::CODE_MASTER_URL; ?></a>.</p>
