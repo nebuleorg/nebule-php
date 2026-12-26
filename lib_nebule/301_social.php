@@ -30,7 +30,13 @@ class Social extends Functions implements SocialInterface
                 $this->_initSubInstance($class);
             }
         }
-        $this->_defaultInstance = $this->_getDefaultSubInstance('socialLibrary');
+        if (isset($this->_listClasses[self::DEFAULT_CLASS])) {
+            $this->_defaultInstance = $this->_listInstances[self::DEFAULT_CLASS];
+            $this->_ready = true;
+        } else {
+            $this->_defaultInstance = $this;
+            $this->_metrologyInstance->addLog('no default ' . get_class($this) . ' class found', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a3f7d2c8');
+        }
     }
 
     /**

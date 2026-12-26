@@ -478,8 +478,8 @@ abstract class HelpCrypto {
         <p>Le rôle concret des autorités passe par la classe sociale <code>authority</code> : tout lien signé par une
             autorité locale porte cette classe, et c’est au travers de ces liens que sont résolus la branche de code,
             les interfaces et les applications, et que l’activation des modules est validée. La classe sociale par
-            défaut d’affichage de la bibliothèque est <code>authority</code>, définie par l’option
-            <code>socialLibrary</code>.</p>
+            défaut d’affichage de la bibliothèque est <code>authority</code>, fixée par la constante
+            <code>Social::DEFAULT_CLASS</code> (cf <a href="#cs">CS</a>).</p>
         <p>La restriction à cinq familles de maîtres est une facilité pour le développement aujourd’hui, mais ce n’est
             pas un modèle viable à moyen terme. L’autorité maîtresse pourra être concurrencée par une entité désignée
             par l’entité de l’instance locale du serveur, et les autres entités appartiendront à des groupes
@@ -611,8 +611,8 @@ abstract class HelpCrypto {
                 <a href="#ca">CA</a>) — l’instance choisit ses autorités, qui restent concurrençables
                 et remplaçables ;</li>
             <li>le calcul de la confiance : la fonction de prise d’empreinte par défaut
-                <code>cryptoHashAlgorithm</code> et la bibliothèque sociale <code>socialLibrary</code>
-                sont des options (cf <a href="#ck">CK</a> et <a href="#cs">CS</a>) ;</li>
+                <code>cryptoHashAlgorithm</code> est une option (cf <a href="#ck">CK</a>), la classe sociale
+                par défaut est fixée par la bibliothèque (cf <a href="#cs">CS</a>) ;</li>
             <li>le pilotage à distance : la subordination délègue la configuration d’une entité à une
                 autre entité (cf <a href="#ccos">CCOS</a>).</li>
         </ul>

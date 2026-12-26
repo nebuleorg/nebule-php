@@ -252,8 +252,11 @@ if (isset($registry['slhdsa.sha2.192s']) && $registry['slhdsa.sha2.192s']['impl'
             crypto_pqc_verify($signPqc, $dataPqc,
                 'pqc1.slhdsa.sha2.192s.pub.' . base64_encode('pas un pem')) === false);
         if ($path !== '') {
+            // Alteration garantie différente de l'original : le caractère de
+            // tête remplacé n'est jamais identique (cf correctif T3).
+            $signPqcAltered = ($signPqc[0] === '0' ? '1' : '0') . substr($signPqc, 1);
             nt_check('T10 - rejet d une signature altérée',
-                crypto_pqc_verify('0' . substr($signPqc, 1), $dataPqc, $keys['public']) === false);
+                crypto_pqc_verify($signPqcAltered, $dataPqc, $keys['public']) === false);
         } else {
             nt_check('T10 - sans chemin PQC, la signature est refusée',
                 crypto_pqc_verify($signPqc, $dataPqc, $keys['public']) === false);

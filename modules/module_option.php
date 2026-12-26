@@ -42,7 +42,7 @@ class ModuleOption extends Module {
 
     public const array MODULE_REGISTERED_VIEWS = array('menu', 'opts', 'gauth', 'lauth', 'apps', 'recv', 'subs',
         'optglobal', 'optobjects', 'optlinks', 'optentities', 'optgroups', 'optconversations',
-        'optcurrencies', 'optapplications', 'optlogs', 'optcryptography', 'optio', 'optsocial',
+        'optcurrencies', 'optapplications', 'optlogs', 'optcryptography', 'optio',
         'optdisplay');
 
     // Vues des options par catégorie : nom de vue => catégorie de Configuration::OPTIONS_CATEGORIES.
@@ -58,7 +58,6 @@ class ModuleOption extends Module {
         'optlogs' => 'Logs',
         'optcryptography' => 'Cryptography',
         'optio' => 'I/O',
-        'optsocial' => 'Social',
         'optdisplay' => 'Display',
     );
 

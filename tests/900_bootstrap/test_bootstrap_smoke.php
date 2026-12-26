@@ -114,8 +114,11 @@ nt_check_same('T3 - mode lecture-écriture sur l\'instance jetable',
     'RW', $nebuleInstance->getIoInstance()->getMode());
 nt_check('T3 - instance de configuration présente',
     $nebuleInstance->getConfigurationInstance() !== null);
-nt_check_same('T3 - la configuration est lue (classe sociale par défaut)',
-    'authority', $nebuleInstance->getConfigurationInstance()->getOptionAsString('socialLibrary'));
+$socialDefaultProperty = new ReflectionProperty(\Nebule\Library\Social::class, '_defaultInstance');
+$socialDefaultProperty->setAccessible(true);
+nt_check_same('T3 - la classe sociale par défaut est authority',
+    \Nebule\Library\SocialAuthority::class,
+    get_class($socialDefaultProperty->getValue($nebuleInstance->getSocialInstance())));
 nt_check('T3 - instance d\'autorités présente',
     $nebuleInstance->getAuthoritiesInstance() !== null);
 

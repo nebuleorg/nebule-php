@@ -12,7 +12,7 @@ use Nebule\Library\References;
 const BOOTSTRAP_NAME = 'bootstrap';
 const BOOTSTRAP_SURNAME = 'nebule/bootstrap';
 const BOOTSTRAP_AUTHOR = 'Project nebule';
-const BOOTSTRAP_VERSION = '020261223';
+const BOOTSTRAP_VERSION = '020261226';
 const BOOTSTRAP_LICENCE = 'GNU GPL v3 2010-2026';
 const BOOTSTRAP_WEBSITE = 'www.nebule.org';
 const BOOTSTRAP_CODING = 'application/x-httpd-php';
@@ -5870,14 +5870,8 @@ function bootstrap_breakDisplay43LibraryIO(): void {
 function bootstrap_breakDisplay44LibrarySocial(): void {
     global $nebuleInstance;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-
     $socialInstance = $nebuleInstance->getSocialInstance();
-
-    bootstrap_echoLineTitle('social class');
     if (is_object($socialInstance)) {
-        echo get_class($socialInstance);
-        echo "<br />\n";
-
         foreach ($socialInstance->getSocialInstances() as $moduleInstance) {
             bootstrap_echoLineTitle('social');
             if ($moduleInstance instanceof \Nebule\Library\Social) {
