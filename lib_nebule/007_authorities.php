@@ -141,6 +141,15 @@ class Authorities extends Functions
         foreach ($links as $link) {
             $eid = $link->getParsed()['bl/rl/nid2'];
             $instance = $this->_cacheInstance->newNodeByType($eid, \Nebule\Library\Cache::TYPE_ENTITY);
+            // Une autorité désignée doit être une entité à clé publique valide.
+            // Les liens non signés du puppetmaster sont déjà écartés par le
+            // filtre structurel ; ceci écarte une désignation invalide.
+            if (!$instance instanceof \Nebule\Library\Entity
+                || !$instance->getIsPublicKey()
+            ) {
+                $this->_metrologyInstance->addLog('Find ' . $name . ' authority ' . $eid . ', not a valid public key entity', Metrology::LOG_LEVEL_ERROR, __METHOD__, '3f7c5a90');
+                continue;
+            }
             $listEID[$eid] = $eid;
             $listInstances[$eid] = $instance;
             $signersInstances[$eid] = $link->getSignersEID();
