@@ -5,7 +5,7 @@
 # License GNU GPLv3
 # Copyright Projet nebule
 # www.nebule.org
-# Version 020261224
+# Version 020261226
 
 echo ' > start'
 
