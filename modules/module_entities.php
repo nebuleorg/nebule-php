@@ -50,6 +50,7 @@ class ModuleEntities extends Module {
         'kblst',
         'alst',
         'keys',
+        'loca',
     );
     public const array MODULE_REGISTERED_ICONS = array(
         '94d672f309fcf437f0fa305337bdc89fbb01e13cff8d6668557e4afdacaea1e0.sha2.256',    // 0 : entité (personnage)
@@ -263,6 +264,16 @@ class ModuleEntities extends Module {
                         'link' => '?' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                             . '&' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
                             . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[2]
+                            . '&' . References::COMMAND_SWITCH_GHOST . '=' . $nid
+                            . '&' . References::COMMAND_SELECT_ENTITY . '=' . $nid,
+                        );
+                    $hookArray[] = array(
+                        'name' => 'Locations',
+                        'icon' => $this::MODULE_REGISTERED_ICONS[2],
+                        'desc' => '',
+                        'link' => '?' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                            . '&' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                            . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[14]
                             . '&' . References::COMMAND_SWITCH_GHOST . '=' . $nid
                             . '&' . References::COMMAND_SELECT_ENTITY . '=' . $nid,
                         );
@@ -562,6 +573,9 @@ class ModuleEntities extends Module {
                 break;
             case $this::MODULE_REGISTERED_VIEWS[13]:
                 $this->_displayEntityKeys();
+                break;
+            case $this::MODULE_REGISTERED_VIEWS[14]:
+                $this->_displayEntityLocations();
                 break;
             default:
                 $this->_displayEntityDisplay();
@@ -1177,6 +1191,148 @@ input {
         echo '</div>' . "\n";
     }
 
+
+
+    /**
+     * Affiche les localisations de l'entité en cours : la liste des
+     * localisations avec leur suppression, et le formulaire d'ajout d'une
+     * nouvelle localisation. Sur le modèle de la vue de modification.
+     */
+    private function _displayEntityLocations(): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_displaySimpleTitle('Locations', $this::MODULE_REGISTERED_ICONS[2]);
+        echo '<div class="layout-list">' . "\n";
+        echo '<div class="textListObjects">' . "\n";
+
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+
+        $entity = $this->_displayEntityInstance;
+        $instanceIcon = $this->_cacheInstance->newNodeByType(Displays::DEFAULT_ICON_USER);
+        $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+        $instance->setSocial('all');
+        $instance->setNID($entity);
+        $instance->setEnableColor(true);
+        $instance->setEnableIcon(true);
+        $instance->setEnableName(true);
+        $instance->setEnableRefs(false);
+        $instance->setEnableFlags(true);
+        $instance->setEnableFlagUnlocked(true);
+        $instance->setEnableFlagProtection(false);
+        $instance->setEnableFlagObfuscate(false);
+        $instance->setEnableFlagState(true);
+        $instance->setEnableFlagEmotions(false);
+        $instance->setEnableStatus(false);
+        $instance->setEnableContent(false);
+        $instance->setEnableJS(false);
+        $instance->setEnableLink(true);
+        $instance->setFlagUnlocked($entity->getHavePrivateKeyPassword());
+        $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+        $instance->setIcon($instanceIcon);
+        $instanceList->addItem($instance);
+
+        if ($this->_actionInstance->getInstanceActionsEntities()->getAddLocationTry()
+                || $this->_actionInstance->getInstanceActionsEntities()->getDeleteLocationTry()
+        ) {
+            $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            if (($this->_actionInstance->getInstanceActionsEntities()->getAddLocationTry() && $this->_actionInstance->getInstanceActionsEntities()->getAddLocationOk())
+                    || ($this->_actionInstance->getInstanceActionsEntities()->getDeleteLocationTry() && $this->_actionInstance->getInstanceActionsEntities()->getDeleteLocationOk())
+            ) {
+                $instance->setMessage('::EntityModified');
+                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
+            } else {
+                $instance->setMessage('::EntityNotModified');
+                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
+            }
+            $instance->setSocial('all');
+            $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+            $instanceList->addItem($instance);
+        }
+
+        $instanceList->setPageColumns(2);
+        $instanceList->display();
+
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+
+        $commonLink = '?'
+                . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                . '&' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
+                . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[14]
+                . '&' . References::COMMAND_SELECT_ENTITY . '=' . $this->_entitiesInstance->getGhostEntityEID()
+                . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
+
+        // Liste des localisations, avec un bouton de suppression par localisation.
+        $locationsLinks = $entity->getPropertiesLinks(References::REFERENCE_NEBULE_OBJET_LOCALISATION, 'all');
+        foreach ($locationsLinks as $locationLink) {
+            $locationID = $locationLink->getParsed()['bl/rl/nid2'];
+            $location = trim($this->_cacheInstance->newNode($locationID)->readOneLineAsText());
+
+            $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            $instance->setSocial('all');
+            $instance->setMessage($location);
+            $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+            $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+            $instance->setIconText(References::REFERENCE_NEBULE_OBJET_LOCALISATION);
+            $instanceList->addItem($instance);
+
+            if ( $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateObject') ) {
+                $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+                $instance->setSocial('all');
+                $instance->setMessage('Delete location');
+                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY);
+                $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+                $instance->setLink($commonLink . '&' . \Nebule\Library\ActionsEntities::DELETE_LOCATION . '=' . $locationID);
+                $instanceList->addItem($instance);
+            }
+        }
+        unset($locationsLinks, $locationLink, $locationID, $location);
+
+        $instanceList->setPageColumns(2);
+        $instanceList->setListSize(16);
+        $instanceList->display();
+
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+
+        if ( $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateObject') ) {
+            // Formulaire d'ajout d'une localisation.
+            $instance = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
+            $instance->setType(\Nebule\Library\DisplayQuery::QUERY_STRING);
+            $instance->setInputValue('');
+            $instance->setInputName(\Nebule\Library\ActionsEntities::ADD_LOCATION);
+            $instance->setLink($commonLink . '&' . \Nebule\Library\ActionsEntities::ADD_LOCATION . '=y');
+            $instance->setWithFormOpen(true);
+            $instance->setWithFormClose(false);
+            $instance->setWithSubmit(false);
+            $instance->setIconText(References::REFERENCE_NEBULE_OBJET_LOCALISATION);
+            $instanceList->addItem($instance);
+
+            $instance = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
+            $instance->setType(\Nebule\Library\DisplayQuery::QUERY_TEXT);
+            $instance->setMessage('Add the location');
+            $instance->setInputValue('');
+            $instance->setInputName('Add the location');
+            $instance->setWithFormOpen(false);
+            $instance->setWithFormClose(true);
+            $instance->setWithSubmit(true);
+            $instance->setIconRID(\Nebule\Library\DisplayItemIconMessage::ICON_PLAY_RID);
+            $instanceList->addItem($instance);
+        } else {
+            $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            $instance->setMessage('::err_NotPermit');
+            $instance->setSocial('all');
+            $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
+            $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+            $instanceList->addItem($instance);
+        }
+
+        $instanceList->setPageColumns(2);
+        $instanceList->display();
+
+        echo '</div>' . "\n";
+        echo '</div>' . "\n";
+    }
 
 
     private function _displayEntityLogs(): void {
@@ -1859,6 +2015,16 @@ input {
             $instance->setInputValue('');
             $instance->setInputName(\Nebule\Library\ActionsEntities::CREATE_SUFFIX);
             $instance->setIconText(References::REFERENCE_NEBULE_OBJET_SUFFIX);
+            $instance->setWithFormOpen(false);
+            $instance->setWithFormClose(false);
+            $instance->setWithSubmit(false);
+            $instanceList->addItem($instance);
+
+            $instance = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
+            $instance->setType(\Nebule\Library\DisplayQuery::QUERY_STRING);
+            $instance->setInputValue('');
+            $instance->setInputName(\Nebule\Library\ActionsEntities::CREATE_LOCATION);
+            $instance->setIconText(References::REFERENCE_NEBULE_OBJET_LOCALISATION);
             $instance->setWithFormOpen(false);
             $instance->setWithFormClose(false);
             $instance->setWithSubmit(false);

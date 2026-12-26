@@ -685,7 +685,7 @@ class Configuration extends Functions
         'permitFollowUpdates' => 'Todo description...',
         'permitOnlineRescue' => 'Todo description...',
         'permitLogs' => 'Activate more logs (syslog) on internal process.',
-        'permitLogsOnDebugFile' => 'Activate debug logs to logfile o/log.',
+        'permitLogsOnDebugFile' => 'Activate debug logs to logfile ' . References::OBJECTS_FOLDER . '/' . Metrology::DEFAULT_DEBUG_FILE . '.',
         'permitJavaScript' => 'Activate by default JavaScript (JS) on web pages.',
         'permitApplicationModules' => 'Permit any application to use internal modules and/or external modules (with permitApplicationModulesTranslate).',
         'permitApplicationModulesExternal' => 'Permit any application to use external modules (need permitApplicationModules).',
@@ -719,7 +719,7 @@ class Configuration extends Functions
         'permitSessionBuffer' => 'Todo description...',
         'permitBufferIO' => 'Todo description...',
         'sessionBufferSize' => 'Todo description...',
-        'cacheMemoryLimit' => 'Plafond memoire (Mo) du cache de la bibliotheque ; 0 = desactive.',
+        'cacheMemoryLimit' => 'Plafond memoire (Mo) du cache de la bibliothèque ; 0 = désactivé.',
         'defaultEntity' => 'Todo description...',
         'defaultApplication' => 'Todo description...',
         'permitApplication1' => 'The switch to permit the use of application 1 to select application.',
@@ -1102,6 +1102,14 @@ class Configuration extends Functions
     /**
      * Extrait les options depuis les liens.
      *
+     * Le lien d'option s'applique à l'entité locale de l'instance, portée par
+     * nid1. Deux entités peuvent le signer :
+     *  - l'entité locale de l'instance, pour elle-même ;
+     *  - l'entité de subordination désignée par l'option « subordinationEntity »,
+     *    pour l'instance, sans que le lien soit pour elle-même.
+     * Le lien de l'entité de subordination est prioritaire sur le lien propre.
+     * Le signataire est porté par la signature du bloc de liens.
+     *
      * @param string $name
      * @return string
      */
@@ -1118,19 +1126,33 @@ class Configuration extends Functions
         // Anti loop.
         $this->_optionsByLinksIsInUse = true;
 
-        // Si une entité de subordination est défini, lit l'option forcée par cette entité.
+        // L'entité locale de l'instance, à laquelle s'applique le lien d'option.
+        $localEID = $this->_entitiesInstance->getServerEntityEID();
+        $localInstance = $this->_entitiesInstance->getServerEntityInstance();
+        $rid = $this->getNidFromData(References::REFERENCE_NEBULE_OPTION . '/' . $name);
         $value = '';
-        $rid = \Nebule\Library\References::REFERENCE_NEBULE_OPTION . '/' . $name;
-        if ($this->_nebuleInstance->getSubordinationEntity() != '') {
-            $instance = $this->_nebuleInstance->getSubordinationEntity();
-            $value = trim($instance->getProperty($rid));
+
+        // Si une entité de subordination est définie, lit l'option qu'elle
+        // définit pour l'entité locale de cette instance.
+        $subInstance = $this->_nebuleInstance->getSubordinationEntity();
+        if (is_a($subInstance, 'Nebule\Library\Entity')
+            && $subInstance->getID() != '0'
+            && $subInstance->getID() != $localEID
+            && is_a($localInstance, 'Nebule\Library\Entity')
+        ) {
+            $linksList = $localInstance->getLinksOnFields($subInstance->getID(), '', 'l',
+                $localEID, '', $rid, '', 'all');
+            $value = $this->_getNewestLinkContent($linksList);
         }
 
-        // Si aucune valeur trouvée de l'entité de subordination, lit l'option pour l'entité en cours.
+        // Si aucune valeur trouvée de l'entité de subordination, lit l'option
+        // définie par l'entité locale pour elle-même.
         if ($value == ''
-            && is_a($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance(), 'Nebule\Library\Entity')
+            && is_a($localInstance, 'Nebule\Library\Entity')
         ) {
-            $value = trim($this->_nebuleInstance->getEntitiesInstance()->getGhostEntityInstance()->getProperty($rid));
+            $linksList = $localInstance->getLinksOnFields($localEID, '', 'l',
+                $localEID, '', $rid, '', 'all');
+            $value = $this->_getNewestLinkContent($linksList);
         }
 
         $this->_optionsByLinksIsInUse = false;
@@ -1140,6 +1162,38 @@ class Configuration extends Functions
         }
 
         return $value;
+    }
+
+    /**
+     * Retourne le contenu de l'objet valeur du lien le plus récent d'une liste
+     * de liens d'option. Retourne une chaine vide si la liste est vide ou si le
+     * contenu ne peut pas être lu.
+     *
+     * @param array $linksList Liste de liens d'option.
+     * @return string
+     */
+    private function _getNewestLinkContent(array $linksList): string
+    {
+        $newest = null;
+        $newestMod = '';
+        $newestChr = '';
+        foreach ($linksList as $link) {
+            $parsedBloc = $link->getBlocLink()->getParsed();
+            $mod = $parsedBloc['bl/rc/mod'] ?? '0';
+            $chr = $parsedBloc['bl/rc/chr'] ?? '';
+            if ($newest === null
+                || $this->dateCompare($mod, $chr, $newestMod, $newestChr) > 0
+            ) {
+                $newest = $link;
+                $newestMod = $mod;
+                $newestChr = $chr;
+            }
+        }
+        if ($newest === null) {
+            return '';
+        }
+        $valueInstance = new Node($this->_nebuleInstance, $newest->getParsed()['bl/rl/nid2']);
+        return trim($valueInstance->readOneLineAsText());
     }
 
     /**
@@ -1172,13 +1226,18 @@ class Configuration extends Functions
 
     /**
      * Write an option as link for an entity if this option is not protected.
+     * The option link applies to an entity, carried by nid1 : by default the
+     * local entity of the instance, or a designated subordinated entity when
+     * piloting a distant instance. The signing entity is carried by the links
+     * block signature.
      *
      * @param string      $name
      * @param string      $value
      * @param Entity|null $eidInstance
+     * @param string      $targetEID Entité à laquelle s'applique l'option, vide pour l'entité locale.
      * @return boolean
      */
-    public function setOptionEnvironment(string $name, string $value, ?Entity $eidInstance = null): bool
+    public function setOptionEnvironment(string $name, string $value, ?Entity $eidInstance = null, string $targetEID = ''): bool
     {
         if ($name === ''
             || $value === ''
@@ -1192,6 +1251,9 @@ class Configuration extends Functions
         if (! is_a($eidInstance, 'Nebule\Library\Entity') || $eidInstance->getID() == '0') {
             $eidInstance = $this->_entitiesInstance->getConnectedEntityInstance();
         }
+        if ($targetEID === '') {
+            $targetEID = $this->_entitiesInstance->getServerEntityEID();
+        }
 
         $instance = new Node($this->_nebuleInstance, '0');
         if (!$instance->setWriteContent($value) || $instance->getID() == '0') {
@@ -1200,7 +1262,11 @@ class Configuration extends Functions
         }
         $instance->setType(References::REFERENCE_OBJECT_TEXT);
 
-        $link = 'l>' . $eidInstance->getID() . '>' . $instance->getID() . '>' . $this->getNidFromData(References::REFERENCE_NEBULE_OPTION . '/' . $name);
+        // Le lien d'option s'applique à l'entité cible, portée par nid1 :
+        // l'entité locale de l'instance pour ses propres options, ou l'entité
+        // locale d'une instance subordonnée lors d'un pilotage. L'entité
+        // signataire est portée par la signature du bloc de liens.
+        $link = 'l>' . $targetEID . '>' . $instance->getID() . '>' . $this->getNidFromData(References::REFERENCE_NEBULE_OPTION . '/' . $name);
         $newBlockLink = new BlocLink($this->_nebuleInstance, 'new', Cache::TYPE_LINK);
 
         if ($newBlockLink->addLink($link)
@@ -1349,7 +1415,7 @@ class Configuration extends Functions
 
     public const array GROUP_ACTIONS_PERMIT = array(
         'GroupCreateObject' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject'],
-        'GroupCreateLink' => ['unlocked','permitWrite','permitCreateLink'],
+        'GroupCreateLink' => ['unlocked','permitWrite','permitWriteLink','permitCreateLink'],
         'GroupDeleteObject' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject'],
         'GroupProtectObject' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject'],
         'GroupUnprotectObject' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject'],
@@ -1371,7 +1437,6 @@ class Configuration extends Functions
         'GroupCreateEntity' => ['permitWrite','permitWriteLink','permitWriteObject','permitWriteEntity'],
         'GroupCreateGroupAction' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject','permitWriteGroup','token'],
         'GroupCreateGroup' => ['unlocked','permitWrite','permitWriteLink','permitWriteObject','permitWriteGroup'],
-        'GroupSignLink' => ['unlocked','permitWrite','permitWriteLink','permitCreateLink'],
         'GroupUploadLink' => ['permitWrite','permitWriteLink','permitUploadLink'],
         'GroupObfuscateLink' => ['unlocked','permitWrite','permitWriteLink','permitObfuscatedLink'],
         'GroupDeleteGroup' => ['unlocked','permitWrite','permitWriteLink','permitWriteGroup'],

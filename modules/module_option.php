@@ -38,7 +38,7 @@ class ModuleOption extends Module {
     public const string MODULE_HELP = '::ModuleHelp';
     public const string MODULE_INTERFACE = '3.0';
 
-    public const array MODULE_REGISTERED_VIEWS = array('menu', 'opts', 'gauth', 'lauth', 'apps', 'recv',
+    public const array MODULE_REGISTERED_VIEWS = array('menu', 'opts', 'gauth', 'lauth', 'apps', 'recv', 'subs',
         'optglobal', 'optobjects', 'optlinks', 'optentities', 'optgroups', 'optconversations',
         'optcurrencies', 'optapplications', 'optlogs', 'optcryptography', 'optio', 'optsocial',
         'optdisplay');
@@ -90,6 +90,18 @@ class ModuleOption extends Module {
     public const string COMMAND_OPTION_NAME = 'name';
     public const string COMMAND_OPTION_VALUE = 'value';
 
+    // Arguments d'entrée du pilotage des options d'une entité subordonnée :
+    // sélection de l'entité cible, synchronisation de ses liens d'options
+    // vers ses localisations, et synchronisation des liens d'options de
+    // l'entité locale depuis les localisations de l'entité de subordination.
+    public const string COMMAND_OPTION_TARGET = 'subtarget';
+    public const string COMMAND_SYNC_PUSH = 'subsyncpush';
+    public const string COMMAND_SYNC_PULL = 'subsyncpull';
+
+    // Argument d'entrée de la désignation d'une entité subordonnée par son
+    // empreinte, pour les entités absentes de la liste des entités connues.
+    public const string COMMAND_OPTION_SUBORDINATE = 'subadd';
+
     // Application de référence pour l'authentification.
     public const string REFERENCE_AUTHENTICATION_APPLICATION = '2';
 
@@ -131,6 +143,9 @@ class ModuleOption extends Module {
             case $this::MODULE_REGISTERED_VIEWS[5]:
                 $this->_displayRecoveryEntities();
                 break;
+            case $this::MODULE_REGISTERED_VIEWS[6]:
+                $this->_displaySubordinations();
+                break;
             default:
                 $view = $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView();
                 if (isset($this::MODULE_OPTIONS_CATEGORY_VIEWS[$view])) {
@@ -151,14 +166,28 @@ class ModuleOption extends Module {
      * Traite l'action de changement de la valeur d'une option locale.
      * Le dispatch de la bibliothèque a déjà validé le token d'action. Le
      * changement d'option nécessite de plus une entité connectée déverrouillée
-     * qui est l'entité locale de serveur, et les droits d'écriture.
+     * qui est dans la liste des entités autorisées : l'entité locale de serveur
+     * ou l'entité de subordination désignée par l'option 'subordinationEntity'
+     * pour les options de l'entité locale, ou une entité qui a désigné une
+     * entité subordonnée à piloter ; et les droits d'écriture.
+     * Traite aussi la synchronisation des liens d'options : le tirage depuis
+     * les localisations de l'entité de subordination, et la poussée vers les
+     * localisations d'une entité subordonnée.
      */
     public function actions(): void {
         $this->_metrologyInstance->addLog('generic actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1f5dd135');
 
-        if ($this->_entitiesInstance->getGhostEntityEID() != $this->_entitiesInstance->getServerEntityEID()
-            || !$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))
-        ) {
+        // Synchronisations des liens d'options.
+        $this->_extractActionSyncOptions();
+        $this->_actionSyncOptionsPull();
+        $this->_actionSyncOptionsPush();
+
+        // Désignation d'une entité subordonnée par son empreinte.
+        $this->_extractActionSubordinate();
+        if ($this->_actionSubordinateTarget != '')
+            $this->_actionSubordinate();
+
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))) {
             return;
         }
 
@@ -172,6 +201,7 @@ class ModuleOption extends Module {
 
     protected string $_actionOptionName = '';
     protected string $_actionOptionValue = '';
+    protected string $_actionOptionTarget = '';
 
     protected function _extractActionChangeOption(): void {
         if ($this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))
@@ -181,6 +211,7 @@ class ModuleOption extends Module {
 
             $argName = $this->getFilterInput(self::COMMAND_OPTION_NAME);
             $argValue = $this->getFilterInput(self::COMMAND_OPTION_VALUE);
+            $argTarget = $this->getFilterInput(self::COMMAND_OPTION_TARGET, FILTER_FLAG_ENCODE_LOW);
 
             $okOption = false;
             foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $option) {
@@ -193,9 +224,11 @@ class ModuleOption extends Module {
             if ($argName != ''
                 && $argValue != ''
                 && $okOption
+                && \Nebule\Library\Node::checkNID($argTarget, false, false)
             ) {
                 $this->_actionOptionName = $argName;
                 $this->_actionOptionValue = $argValue;
+                $this->_actionOptionTarget = $argTarget;
             }
         }
     }
@@ -205,6 +238,7 @@ class ModuleOption extends Module {
         if ($this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))
             && $this->_actionOptionName != ''
             && $this->_entitiesInstance->getConnectedEntityIsUnlocked()
+            && $this->_getConnectedEntityPermitChangeOptionOnTarget($this->_actionOptionTarget)
         ) {
 
             $listOptionsType = \Nebule\Library\Configuration::getListOptionsType();
@@ -226,9 +260,266 @@ class ModuleOption extends Module {
                 $this->_metrologyInstance->addLog('action unknown option type', Metrology::LOG_LEVEL_ERROR, __METHOD__, '0db1fc8f');
 
             if ($okOption && $okValue != '') {
-                $this->_metrologyInstance->addLog('action change option ' . $this->_actionOptionName . ' = ' . $this->_actionOptionValue, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'ae2be3f7');
-                $this->_configurationInstance->setOptionEnvironment($this->_actionOptionName, $okValue);
+                $this->_metrologyInstance->addLog('action change option ' . $this->_actionOptionName . ' = ' . $this->_actionOptionValue . ' on ' . ($this->_actionOptionTarget != '' ? $this->_actionOptionTarget : 'local entity'), Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'ae2be3f7');
+                $this->_configurationInstance->setOptionEnvironment($this->_actionOptionName, $okValue, null, $this->_actionOptionTarget);
             }
+        }
+    }
+
+
+    protected bool $_actionSyncOptionsPull = false;
+    protected bool $_actionSyncOptionsPush = false;
+    protected string $_actionSyncOptionsTarget = '';
+    protected string $_actionSyncOptionsMessage = '';
+
+    /**
+     * Extrait les arguments des synchronisations des liens d'options : le
+     * tirage depuis l'entité de subordination, et la poussée vers une entité
+     * subordonnée sélectionnée.
+     */
+    protected function _extractActionSyncOptions(): void {
+        if ($this->getFilterInput(self::COMMAND_SYNC_PULL, FILTER_FLAG_ENCODE_LOW) == 'y') {
+            $this->_actionSyncOptionsPull = true;
+        }
+        if ($this->getFilterInput(self::COMMAND_SYNC_PUSH, FILTER_FLAG_ENCODE_LOW) == 'y') {
+            $this->_actionSyncOptionsPush = true;
+            $this->_actionSyncOptionsTarget = $this->getFilterInput(self::COMMAND_OPTION_TARGET, FILTER_FLAG_ENCODE_LOW);
+        }
+    }
+
+    /**
+     * Synchronise par tirage les liens d'options de l'entité locale depuis les
+     * localisations de l'entité de subordination désignée par l'option
+     * 'subordinationEntity'. Les objets valeurs manquants référencés par les
+     * liens d'options sont aussi récupérés.
+     * Nécessite les options du groupe GroupSynchronizeObjectLinks.
+     */
+    protected function _actionSyncOptionsPull(): void {
+        if (!$this->_actionSyncOptionsPull
+            || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObjectLinks')
+        ) {
+            return;
+        }
+        $this->_metrologyInstance->addLog('action sync options pull', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb451a76');
+
+        $subInstance = $this->_nebuleInstance->getSubordinationEntity();
+        if (!is_a($subInstance, 'Nebule\Library\Entity')
+            || $subInstance->getID() == '0'
+        ) {
+            $this->_actionSyncOptionsMessage = 'No subordination entity designated on the environment file.';
+            return;
+        }
+
+        $locations = $subInstance->getLocations('all');
+        if (sizeof($locations) == 0) {
+            $this->_actionSyncOptionsMessage = 'The subordination entity has no location.';
+            return;
+        }
+
+        $localInstance = $this->_entitiesInstance->getServerEntityInstance();
+        if (!is_a($localInstance, 'Nebule\Library\Entity')) {
+            return;
+        }
+
+        // Tire les liens de l'entité locale depuis les localisations.
+        $ok = $localInstance->syncLinksFromLocations($locations);
+
+        // Récupère les objets valeurs des liens d'options manquants.
+        $linksList = array();
+        $filter = array(
+            'bl/rl/req' => 'l',
+            'bl/rl/nid1' => $localInstance->getID(),
+            'bl/rl/nid3' => $this->_getListOptionsRID(),
+        );
+        $localInstance->getLinks($linksList, $filter, 'all', false);
+        $listMissingValueID = array();
+        foreach ($linksList as $link) {
+            $nid2 = $link->getParsed()['bl/rl/nid2'];
+            if ($nid2 != '' && $nid2 != '0'
+                && !isset($listMissingValueID[$nid2])
+                && !$this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2)
+            ) {
+                $listMissingValueID[$nid2] = $nid2;
+            }
+        }
+        foreach ($listMissingValueID as $nid2) {
+            $valueInstance = $this->_cacheInstance->newNode($nid2);
+            $valueInstance->syncObjectFromLocations($locations);
+        }
+
+        if ($ok) {
+            $this->_actionSyncOptionsMessage = 'Options links synchronized from the subordination locations. Need a second page reload to update options.';
+        } else {
+            $this->_actionSyncOptionsMessage = 'No options links found on the subordination locations.';
+        }
+    }
+
+    /**
+     * Synchronise par poussée les liens d'options d'une entité subordonnée,
+     * signés de l'entité connectée, vers les localisations de cette entité.
+     * Chaque bloc de liens est envoyé avec son objet valeur vers le point
+     * d'entrée de téléversement de liens pré-signés de chaque localisation.
+     * Nécessite une entité connectée déverrouillée, et les droits de
+     * synchronisation de liens.
+     */
+    protected function _actionSyncOptionsPush(): void {
+        if (!$this->_actionSyncOptionsPush
+            || !$this->_entitiesInstance->getConnectedEntityIsUnlocked()
+            || !$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitSynchronizeLink'))
+        ) {
+            return;
+        }
+        $this->_metrologyInstance->addLog('action sync options push', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb451a76');
+
+        $target = $this->_actionSyncOptionsTarget;
+        if (!\Nebule\Library\Node::checkNID($target, false, false)
+            || !$this->_getEntityIsSubordinatedByConnected($target)
+        ) {
+            $this->_actionSyncOptionsMessage = 'The selected entity is not designated as subordinated by the connected entity.';
+            return;
+        }
+
+        $targetInstance = $this->_cacheInstance->newEntity($target);
+        $locations = $targetInstance->getLocations('all');
+        if (sizeof($locations) == 0) {
+            $this->_actionSyncOptionsMessage = 'The subordinated entity has no location.';
+            return;
+        }
+
+        // Liste les blocs de liens d'options pour l'entité cible, signés de
+        // l'entité connectée, avec leur objet valeur.
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        $linksList = array();
+        $filter = array(
+            'bl/rl/req' => 'l',
+            'bl/rl/nid1' => $target,
+            'bl/rl/nid3' => $this->_getListOptionsRID(),
+            'bs/rs1/eid' => $connectedEID,
+        );
+        $targetInstance->getLinks($linksList, $filter, 'all', false);
+        if (sizeof($linksList) == 0) {
+            $this->_actionSyncOptionsMessage = 'No options links to synchronize for this subordinated entity.';
+            return;
+        }
+
+        $listBlocs = array();
+        foreach ($linksList as $link) {
+            $listBlocs[$link->getBlocLink()->getRaw()] = $link->getParsed()['bl/rl/nid2'];
+        }
+
+        $count = 0;
+        foreach ($listBlocs as $bloc => $nid2) {
+            $value = '';
+            if ($nid2 != '' && $nid2 != '0'
+                && $this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2)
+            ) {
+                $valueInstance = new \Nebule\Library\Node($this->_nebuleInstance, $nid2);
+                $value = (string)$valueInstance->getContent(0);
+            }
+            foreach ($locations as $location) {
+                if ($this->_pushOptionLinkToLocation($bloc, $value, $location)) {
+                    $count++;
+                }
+            }
+        }
+
+        if ($count != 0) {
+            $this->_actionSyncOptionsMessage = 'Options links synchronized to the subordinated locations.';
+        } else {
+            $this->_actionSyncOptionsMessage = 'Unable to synchronize options links to the subordinated locations.';
+        }
+    }
+
+    /**
+     * Pousse un bloc de liens d'option et son objet valeur vers le point
+     * d'entrée de téléversement de liens pré-signés d'une localisation.
+     * Le bloc est envoyé en POST avec son contenu de valeur : la localisation
+     * ne l'accepte que si ses options le permettent, typiquement
+     * permitPublicUploadLink. Retourne si l'envoi a abouti.
+     *
+     * @param string $bloc     Bloc de liens pré-signé.
+     * @param string $value    Contenu de l'objet valeur du lien, vide pour aucun.
+     * @param string $location Localisation destination.
+     * @return boolean
+     */
+    private function _pushOptionLinkToLocation(string $bloc, string $value, string $location): bool {
+        $this->_metrologyInstance->addLog('push option link to ' . $location, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb451a76');
+
+        $url = rtrim($location, '/') . '/';
+        $postData = http_build_query(array(
+            \Nebule\Library\ActionsLinks::UPLOAD_SIGNED => $bloc,
+            \Nebule\Library\ActionsLinks::UPLOAD_SIGNED_VALUE => $value,
+        ));
+        $context = stream_context_create(array(
+            'http' => array(
+                'method' => 'POST',
+                'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+                'content' => $postData,
+                'timeout' => (float)$this->_configurationInstance->getOptionAsString('ioTimeout'),
+            ),
+        ));
+        $result = @file_get_contents($url, false, $context);
+        if ($result === false) {
+            $this->_metrologyInstance->addLog('push option link to ' . $location . ' failed', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'cb451a76');
+            return false;
+        }
+        $this->_metrologyInstance->addLog('push option link to ' . $location . ' done', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb451a76');
+        return true;
+    }
+
+
+    protected string $_actionSubordinateTarget = '';
+    protected string $_actionSubordinateMessage = '';
+
+    /**
+     * Extrait l'empreinte de l'entité à désigner comme subordonnée depuis
+     * l'argument COMMAND_OPTION_SUBORDINATE. L'empreinte doit être valide
+     * et différente de l'entité connectée.
+     */
+    protected function _extractActionSubordinate(): void {
+        $arg = $this->getFilterInput(self::COMMAND_OPTION_SUBORDINATE, FILTER_FLAG_ENCODE_LOW);
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        if ($arg != ''
+            && \Nebule\Library\Node::checkNID($arg, false, false)
+            && $arg != $connectedEID
+        ) {
+            $this->_actionSubordinateTarget = $arg;
+        }
+    }
+
+    /**
+     * Désigne une entité comme subordonnée de l'entité connectée par un lien
+     * f signé, désigné par son empreinte. Sert pour les entités absentes de
+     * la liste des entités connues localement. Nécessite une entité connectée
+     * déverrouillée et l'option groupée GroupCreateLink.
+     */
+    protected function _actionSubordinate(): void {
+        if (!$this->_entitiesInstance->getConnectedEntityIsUnlocked()
+            || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
+        ) {
+            $this->_actionSubordinateMessage = 'The connected entity is not unlocked or the option group GroupCreateLink is not permitted.';
+            return;
+        }
+        $this->_metrologyInstance->addLog('action subordinate entity', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f7b9e4d2');
+
+        $target = $this->_actionSubordinateTarget;
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        if ($this->_getEntityIsSubordinatedByConnected($target)) {
+            $this->_actionSubordinateMessage = 'This entity is already designated as subordinated by the connected entity.';
+            return;
+        }
+
+        $refSub = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION);
+        $blocLink = new \Nebule\Library\BlocLink($this->_nebuleInstance, 'new');
+        $blocLink->addLink('f>' . $connectedEID . '>' . $target . '>' . $refSub);
+        $ok = $blocLink->signWrite();
+        unset($this->_subordinatedListCache[$connectedEID]);
+
+        if ($ok) {
+            $this->_metrologyInstance->addLog('subordinate entity ' . $target, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'f7b9e4d2');
+            $this->_actionSubordinateMessage = 'Entity designated as subordinated. Need a second page reload to update the list.';
+        } else {
+            $this->_actionSubordinateMessage = 'Unable to designate the entity as subordinated.';
         }
     }
 
@@ -258,6 +549,8 @@ class ModuleOption extends Module {
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[4]));
         $this->_displayAddButton($instanceList, 'Local recovery', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[5]));
+        $this->_displayAddButton($instanceList, 'Subordinations', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[6]));
 
         $message = "The 'option' application display current configurations such as options, applications and entities with special capabilities.";
         $message .= " Local authorities can modify some of those configurations.";
@@ -276,13 +569,17 @@ class ModuleOption extends Module {
         $this->_metrologyInstance->addLog('display options', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '3f8a1c5d');
         $this->_displaySimpleTitle('Options');
 
+        // Contexte de subordination : entité locale pilotée, entités
+        // subordonnées sélectionnables, et synchronisations des liens d'options.
+        $this->_displaySubordinationsContext();
+
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         foreach ($this::MODULE_OPTIONS_CATEGORY_VIEWS as $viewName => $optionCategory) {
             $this->_displayAddButton($instanceList, $optionCategory, \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
-                $this->_getViewURL($viewName));
+                $this->_getViewURL($viewName) . $this->_getTargetCommand());
         }
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
-        $instanceList->setPageColumns(4);
+        $instanceList->setPageColumns(3);
         $instanceList->display();
         unset($instanceList);
 
@@ -333,6 +630,10 @@ class ModuleOption extends Module {
         $this->_metrologyInstance->addLog('display options category ' . $optionCategory, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'c4a9e2f7');
         $this->_displaySimpleTitle($optionCategory);
 
+        // Contexte de subordination : entité locale pilotée, entité
+        // subordonnée pilotée, et synchronisations des liens d'options.
+        $this->_displaySubordinationsContext();
+
         foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $optionName) {
             if (\Nebule\Library\Configuration::OPTIONS_CATEGORY[$optionName] != $optionCategory) {
                 continue;
@@ -343,7 +644,7 @@ class ModuleOption extends Module {
         // Bouton de retour à l'index des options.
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $this->_displayAddButton($instanceList, 'Options list', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
-            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]));
+            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]) . $this->_getTargetCommand());
         $instanceList->setOnePerLine();
         $instanceList->display();
 
@@ -362,6 +663,17 @@ class ModuleOption extends Module {
     private function _displayOneOption(string $optionName, string $optionCategory): void {
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
 
+        // Valeur courante de l'option : pour l'entité locale, la valeur
+        // effectivement utilisée par l'instance ; pour une entité subordonnée
+        // pilotée, la valeur du dernier lien d'option connu localement et
+        // signé de l'entité connectée.
+        $target = $this->_getSelectedOptionTarget();
+        if ($target == '') {
+            $currentValue = $this->_configurationInstance->getOptionAsString($optionName);
+        } else {
+            $currentValue = $this->_getOptionValueFromTarget($target, $optionName);
+        }
+
         $instanceID = $this->_cacheInstance->newNodeByType('0');
         $instanceID->setContent($optionName);
         $instanceOption = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -377,7 +689,7 @@ class ModuleOption extends Module {
         $instanceList->addItem($instanceOption);
 
         $instanceState = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-        if ($this->_configurationInstance->getOptionAsString($optionName) == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
+        if ($currentValue == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
             $instanceState->setMessage(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] . ', by default');
         } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] == 'critical') {
@@ -410,22 +722,25 @@ class ModuleOption extends Module {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
             $instanceQuery->setMessage('Not writeable');
-        } elseif (\Nebule\Library\Configuration::getOptionFromEnvironmentAsStringStatic($optionName) != '') { // FIXME ne fonctionne pas
+        } elseif ($target == ''
+            && \Nebule\Library\Configuration::getOptionFromEnvironmentAsStringStatic($optionName) !== '' // FIXME ne fonctionne pas
+        ) {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
             $instanceQuery->setMessage('Forced on config file');
         } elseif ($this->_unlocked
-            && $this->_entitiesInstance->getGhostEntityEID() == $this->_entitiesInstance->getServerEntityEID() // FIXME doit être dans la liste des entités autorisées
+            && $this->_getConnectedEntityPermitChangeOptionOnTarget($target)
         ) {
             $instanceQuery = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayQuery::QUERY_STRING);
             $instanceQuery->setLink('?'
                 . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                 . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()
+                . $this->_getTargetCommand()
                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
             $instanceQuery->setHiddenInput1(self::COMMAND_OPTION_NAME, $optionName);
             $instanceQuery->setInputName(self::COMMAND_OPTION_VALUE);
-            $instanceQuery->setInputValue($this->_configurationInstance->getOptionAsString($optionName));
+            $instanceQuery->setInputValue($currentValue);
             $instanceQuery->setMessage('Change value');
         } else {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
@@ -439,7 +754,7 @@ class ModuleOption extends Module {
         $instanceQuery->setIconText('Change value');
         $instanceList->addItem($instanceQuery);
 
-        if ($this->_configurationInstance->getOptionAsString($optionName) == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
+        if ($currentValue === \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
             $instanceList->addItem($this->_addInfoShort(
                 \Nebule\Library\DisplayItemIconMessage::TYPE_OK,
                 'Is default value',
@@ -448,7 +763,7 @@ class ModuleOption extends Module {
         } else {
             $instanceList->addItem($this->_addInfoShort(
                 \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION,
-                '"' . $this->_configurationInstance->getOptionAsString($optionName) . '"',
+                '"' . $currentValue . '"',
                 \Nebule\Library\DisplayItem::RATIO_LONG,
                 'Curent value'));
         }
@@ -917,6 +1232,255 @@ class ModuleOption extends Module {
 
 
     /**
+     * Affiche la vue des subordinations : les entités subordonnées désignées
+     * par l'entité connectée, les entités à désigner, et l'état de
+     * subordination de cette instance.
+     */
+    private function _displaySubordinations(): void {
+        $this->_metrologyInstance->addLog('display subordinations', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f7b9e4d2');
+        $this->_displaySimpleTitle('Subordinations');
+
+        // Message de résultat d'une désignation.
+        if ($this->_actionSubordinateMessage != '') {
+            $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+            $this->_addInfo($instanceList, $this->_actionSubordinateMessage, \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
+            $instanceList->setOnePerLine();
+            $instanceList->display();
+        }
+
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        $refSub = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION);
+
+        // Les entités déjà désignées comme subordonnées par l'entité connectée.
+        $listSubordinated = $this->_getSubordinatedEntitiesID($connectedEID);
+
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        foreach ($listSubordinated as $subEID) {
+            $instance = $this->_cacheInstance->newEntity($subEID);
+            // Une entité subordonnée désignée par son empreinte n'est pas
+            // forcément connue localement : elle est affichée même sans clé
+            // publique présente, avec son empreinte comme nom.
+            $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+            $this->_setCommonEntityFlags($instanceEntity, $instance);
+            $instanceEntity->setFlagProtection(true);
+            $instanceEntity->setEnableRefs(true);
+            $instanceEntity->setRefs(array($connectedEID));
+
+            if ($this->_unlocked
+                && $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
+            ) {
+                $list = array();
+                $list[0]['name'] = 'Remove';
+                $list[0]['desc'] = 'Remove the subordination of this entity by the connected entity.';
+                $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
+                $list[0]['link'] = '/?'
+                    . \Nebule\Library\ActionsLinks::SIGN1 . '=x>' . $connectedEID . '>' . $subEID . '>' . $refSub
+                    . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                    . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[6]
+                    . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
+                $list[1]['name'] = 'Options';
+                $list[1]['desc'] = 'Edit the options of this subordinated entity.';
+                $list[1]['icon'] = Displays::DEFAULT_ICON_IPLAY;
+                $list[1]['link'] = $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1])
+                    . '&' . self::COMMAND_OPTION_TARGET . '=' . $subEID;
+                $instanceEntity->setSelfHookList($list);
+            }
+            $instanceList->addItem($instanceEntity);
+        }
+        unset($instance, $subEID);
+
+        // Affiche les entités à désigner comme subordonnées.
+        if ($this->_unlocked
+            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
+        ) {
+            $this->_displaySimpleTitle('Add entities as subordinated', Displays::DEFAULT_ICON_ADD);
+
+            $listEntities = $this->_entitiesInstance->getListEntitiesInstances();
+            $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+            foreach ($listEntities as $instance) {
+                $id = $instance->getID();
+                if (isset($listSubordinated[$id])
+                    || $id == $connectedEID
+                    || !$instance->getIsPublicKey()
+                ) {
+                    continue;
+                }
+                $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+                $this->_setAddEntityFlags($instanceEntity, $instance, false);
+
+                $list = array();
+                $list[0]['name'] = 'Add';
+                $list[0]['desc'] = 'Designate this entity as subordinated by the connected entity.';
+                $list[0]['icon'] = Displays::DEFAULT_ICON_LL;
+                $list[0]['link'] = '/?'
+                    . \Nebule\Library\ActionsLinks::SIGN1 . '=f>' . $connectedEID . '>' . $id . '>' . $refSub
+                    . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                    . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[6]
+                    . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
+                $instanceEntity->setSelfHookList($list);
+
+                $listSubordinated[$id] = $id;
+                $instanceList->addItem($instanceEntity);
+            }
+            unset($instance, $id, $listEntities);
+
+            // Désignation d'une entité par son empreinte, pour les entités
+            // absentes de la liste des entités connues localement.
+            $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+            $instanceForm = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
+            $instanceForm->setType(\Nebule\Library\DisplayQuery::QUERY_STRING);
+            $instanceForm->setInputValue('');
+            $instanceForm->setInputName(self::COMMAND_OPTION_SUBORDINATE);
+            $instanceForm->setLink('/?'
+                . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
+                . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[6]
+                . '&' . self::COMMAND_OPTION_SUBORDINATE . '=y'
+                . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+            $instanceForm->setWithFormOpen(true);
+            $instanceForm->setWithFormClose(false);
+            $instanceForm->setWithSubmit(false);
+            $instanceForm->setIconText('Entity ID');
+            $instanceList->addItem($instanceForm);
+
+            $instanceForm = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
+            $instanceForm->setType(\Nebule\Library\DisplayQuery::QUERY_TEXT);
+            $instanceForm->setMessage('Designate as subordinated');
+            $instanceForm->setInputValue('');
+            $instanceForm->setInputName('Designate as subordinated');
+            $instanceForm->setWithFormOpen(false);
+            $instanceForm->setWithFormClose(true);
+            $instanceForm->setWithSubmit(true);
+            $instanceList->addItem($instanceForm);
+
+            $this->_addInfo($instanceList, "If the entity to subordinate is not in the list of the locally known entities,"
+                . ' designate it by its entity ID (EID). The entity does not need to be known locally.',
+                \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+            $instanceList->setOnePerLine();
+            $instanceList->display();
+        }
+
+        // Etat de subordination de cette instance.
+        $subInstance = $this->_nebuleInstance->getSubordinationEntity();
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        if (is_a($subInstance, 'Nebule\Library\Entity')
+            && $subInstance->getID() != '0'
+        ) {
+            $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+            $this->_setCommonEntityFlags($instanceEntity, $subInstance);
+            $instanceEntity->setFlagProtection(true);
+            $instanceList->addItem($instanceEntity);
+            $this->_addInfo($instanceList, 'This instance is subordinated to this entity, designated by the option'
+                . " 'subordinationEntity' on the environment file. Its options links have priority over the local entity's ones.",
+                \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        } else {
+            $this->_addInfo($instanceList, "This instance is not subordinated. To be piloted, an entity has to be designated"
+                . " by the option 'subordinationEntity' on the environment file.",
+                \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        }
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+        $instanceList->display();
+
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $this->_addInfo($instanceList, "Any entity can designate subordinated entities with links. The options links it"
+            . ' writes for a subordinated entity are only applied by an instance if this instance designates it by the'
+            . " option 'subordinationEntity' on its environment file.",
+            \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
+        $instanceList->display();
+
+        $this->_displayReturnButton();
+    }
+
+
+    /**
+     * Affiche le contexte de subordination en tête des vues d'options :
+     * l'entité concernée par les changements d'options, la sélection d'une
+     * entité subordonnée à piloter, et les boutons de synchronisation des
+     * liens d'options dans les deux sens.
+     */
+    private function _displaySubordinationsContext(): void {
+        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+        $instanceList->setPageColumns(2);
+
+        // Message de résultat d'une synchronisation.
+        if ($this->_actionSyncOptionsMessage != '') {
+            $this->_addInfo($instanceList, $this->_actionSyncOptionsMessage, \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
+        }
+
+        $target = $this->_getSelectedOptionTarget();
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+
+        if ($target != '') {
+            // Pilotage d'une entité subordonnée.
+            $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+            $targetInstance = $this->_cacheInstance->newEntity($target);
+            $this->_setCommonEntityFlags($instanceEntity, $targetInstance);
+            $instanceEntity->setFlagProtection(true);
+            $instanceList->addItem($instanceEntity);
+
+            $this->_addInfo($instanceList, 'The options are edited for this subordinated entity, not for the local entity.'
+                . ' The links are applied by the instance of this entity if it designates the connected entity by its option'
+                . " 'subordinationEntity'.",
+                \Nebule\Library\DisplayItemIconMessage::TYPE_WARN, 'Piloted entity');
+
+            // Bouton de retour aux options de l'entité locale.
+            $this->_displayAddButton($instanceList, 'Local options', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
+                $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]));
+
+            // Bouton de synchronisation vers les localisations de l'entité pilotée.
+            $locations = $targetInstance->getLocations('all');
+            if (sizeof($locations) > 0) {
+                $this->_displayAddButton($instanceList, 'Synchronize options links to locations',
+                    \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+                    $this->_getViewURL($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView())
+                    . $this->_getTargetCommand()
+                    . '&' . self::COMMAND_SYNC_PUSH . '=y'
+                    . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+            }
+        } else {
+            // Options de l'entité locale.
+            $this->_addInfo($instanceList, 'The options are edited for the local entity of this instance.',
+                \Nebule\Library\DisplayItemIconMessage::TYPE_OK, 'Edited entity');
+
+            // Bouton de synchronisation depuis les localisations de l'entité de subordination.
+            $subInstance = $this->_nebuleInstance->getSubordinationEntity();
+            if (is_a($subInstance, 'Nebule\Library\Entity')
+                && $subInstance->getID() != '0'
+            ) {
+                $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
+                $this->_setCommonEntityFlags($instanceEntity, $subInstance);
+                $instanceEntity->setFlagProtection(true);
+                $instanceList->addItem($instanceEntity);
+
+                $this->_addInfo($instanceList, 'This instance is subordinated to this entity. Its options links have priority'
+                    . " over the local entity's ones.",
+                    \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE, 'Subordination');
+
+                $locations = $subInstance->getLocations('all');
+                if (sizeof($locations) > 0) {
+                    $this->_displayAddButton($instanceList, 'Synchronize options links from locations',
+                        \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+                        $this->_getViewURL($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView())
+                        . '&' . self::COMMAND_SYNC_PULL . '=y'
+                        . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+                }
+            }
+
+            // Sélection des entités subordonnées désignées par l'entité connectée.
+            $listSubordinated = $this->_getSubordinatedEntitiesID($connectedEID);
+            foreach ($listSubordinated as $subEID) {
+                $subInstance = $this->_cacheInstance->newEntity($subEID);
+                $this->_displayAddButton($instanceList, 'Pilot options of ' . $subInstance->getName(),
+                    \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+                    $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]) . '&' . self::COMMAND_OPTION_TARGET . '=' . $subEID);
+            }
+        }
+
+        $instanceList->display();
+    }
+
+
+    /**
      * Affiche les résultats des tests de sécurité en cas de problème.
      * Remplace toute autre vue tant qu'un test n'est pas OK.
      */
@@ -990,7 +1554,7 @@ class ModuleOption extends Module {
         // Les autorités locales incluent les autorités de code, l'entité serveur,
         // l'entité par défaut et les autorités locales secondaires déclarées par liens.
         if ($this->_authoritiesInstance->getIsLocalAuthorityEID($this->_entitiesInstance->getConnectedEntityEID())
-            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink')
+            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
         ) {
             $instanceActivation = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             if ($activated) {
@@ -1046,6 +1610,189 @@ class ModuleOption extends Module {
         $instanceSync->setLinkEnable($permitSynchronize);
         $instanceSync->setMessage('::Synchronize');
         $instanceList->addItem($instanceSync);
+    }
+
+
+    /**
+     * Retourne si l'entité connectée est dans la liste des entités autorisées
+     * à changer les options : l'entité locale de serveur, ou l'entité de
+     * subordination désignée par l'option 'subordinationEntity'.
+     *
+     * @return boolean
+     */
+    private function _getConnectedEntityPermitChangeOption(): bool {
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        if ($connectedEID === $this->_entitiesInstance->getServerEntityEID()) {
+            return true;
+        }
+        $subInstance = $this->_nebuleInstance->getSubordinationEntity();
+        return is_a($subInstance, 'Nebule\Library\Entity')
+            && $subInstance->getID() != '0'
+            && $connectedEID === $subInstance->getID();
+    }
+
+
+    /**
+     * Retourne si l'entité connectée est autorisée à changer les options de
+     * l'entité cible : pour l'entité locale (cible vide), la liste des entités
+     * autorisées, c'est-à-dire l'entité locale de serveur ou l'entité de
+     * subordination ; pour une autre cible, une entité subordonnée désignée
+     * par l'entité connectée.
+     *
+     * @param string $targetEID Entité cible, vide pour l'entité locale.
+     * @return boolean
+     */
+    private function _getConnectedEntityPermitChangeOptionOnTarget(string $targetEID): bool {
+        if ($targetEID === '') {
+            return $this->_getConnectedEntityPermitChangeOption();
+        }
+        return $this->_getEntityIsSubordinatedByConnected($targetEID);
+    }
+
+    /**
+     * Retourne la liste des entités désignées comme subordonnées par une
+     * entité. La désignation est un lien f > pilote > subordonnée > référence
+     * de subordination, signé de l'entité pilote ; un lien x plus récent la
+     * révoque. Le résultat est mis en cache pour la durée de la requête.
+     *
+     * @param string $pilotEID Entité qui pilote.
+     * @return array
+     */
+    private array $_subordinatedListCache = array();
+    private function _getSubordinatedEntitiesID(string $pilotEID): array {
+        if ($pilotEID === '' || $pilotEID == '0') {
+            return array();
+        }
+        if (isset($this->_subordinatedListCache[$pilotEID])) {
+            return $this->_subordinatedListCache[$pilotEID];
+        }
+
+        $list = array();
+        $pilotInstance = $this->_cacheInstance->newEntity($pilotEID);
+        if (is_a($pilotInstance, 'Nebule\Library\Entity')) {
+            $refSub = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION);
+            $linksList = $pilotInstance->getLinksOnFields($pilotEID, '', 'f',
+                $pilotEID, '', $refSub, '', 'all');
+            foreach ($linksList as $link) {
+                $nid2 = $link->getParsed()['bl/rl/nid2'];
+                if ($nid2 != '' && $nid2 != '0') {
+                    $list[$nid2] = $nid2;
+                }
+            }
+        }
+        $this->_subordinatedListCache[$pilotEID] = $list;
+        return $list;
+    }
+
+    /**
+     * Retourne si une entité est désignée comme subordonnée par l'entité
+     * connectée.
+     *
+     * @param string $targetEID Entité cible.
+     * @return boolean
+     */
+    private function _getEntityIsSubordinatedByConnected(string $targetEID): bool {
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        if ($connectedEID == '0') {
+            return false;
+        }
+        $list = $this->_getSubordinatedEntitiesID($connectedEID);
+        return isset($list[$targetEID]);
+    }
+
+    /**
+     * Retourne l'entité subordonnée sélectionnée pour le pilotage des
+     * options, parmi celles désignées par l'entité connectée. Retourne une
+     * chaine vide pour les options de l'entité locale. Le résultat est mis en
+     * cache pour la durée de la requête.
+     *
+     * @return string
+     */
+    private string $_selectedOptionTarget = '';
+    private bool $_selectedOptionTargetLoaded = false;
+    private function _getSelectedOptionTarget(): string {
+        if ($this->_selectedOptionTargetLoaded) {
+            return $this->_selectedOptionTarget;
+        }
+        $this->_selectedOptionTargetLoaded = true;
+
+        $arg = $this->getFilterInput(self::COMMAND_OPTION_TARGET, FILTER_FLAG_ENCODE_LOW);
+        if ($arg != ''
+            && \Nebule\Library\Node::checkNID($arg, false, false)
+            && $this->_getEntityIsSubordinatedByConnected($arg)
+        ) {
+            $this->_selectedOptionTarget = $arg;
+        }
+        return $this->_selectedOptionTarget;
+    }
+
+    /**
+     * Retourne l'argument URL de sélection de l'entité subordonnée, avec le
+     * préfixe de séparation, ou une chaine vide pour l'entité locale.
+     *
+     * @return string
+     */
+    private function _getTargetCommand(): string {
+        $target = $this->_getSelectedOptionTarget();
+        if ($target == '') {
+            return '';
+        }
+        return '&' . self::COMMAND_OPTION_TARGET . '=' . $target;
+    }
+
+    /**
+     * Retourne la valeur d'une option pour une entité pilotée : le contenu de
+     * l'objet valeur du lien d'option le plus récent, signé de l'entité
+     * connectée, trouvé localement pour cette entité. Retourne une chaine
+     * vide si aucun lien n'est connu.
+     *
+     * @param string $targetEID  Entité pilotée.
+     * @param string $optionName Nom de l'option.
+     * @return string
+     */
+    private function _getOptionValueFromTarget(string $targetEID, string $optionName): string {
+        $targetInstance = $this->_cacheInstance->newEntity($targetEID);
+        if (!is_a($targetInstance, 'Nebule\Library\Entity')) {
+            return '';
+        }
+        $rid = $this->getNidFromData(References::REFERENCE_NEBULE_OPTION . '/' . $optionName);
+        $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
+        $linksList = $targetInstance->getLinksOnFields($connectedEID, '', 'l',
+            $targetEID, '', $rid, '', 'all');
+
+        $newest = null;
+        $newestDate = '';
+        foreach ($linksList as $link) {
+            $date = $link->getDate();
+            if ($newest === null || strcmp($date, $newestDate) > 0) {
+                $newest = $link;
+                $newestDate = $date;
+            }
+        }
+        if ($newest === null) {
+            return '';
+        }
+        $valueInstance = new \Nebule\Library\Node($this->_nebuleInstance, $newest->getParsed()['bl/rl/nid2']);
+        return trim($valueInstance->readOneLineAsText());
+    }
+
+    /**
+     * Retourne la liste des références d'options, une par option déclarée.
+     * Le résultat est mis en cache pour la durée de la requête.
+     *
+     * @return array
+     */
+    private ?array $_listOptionsRIDCache = null;
+    private function _getListOptionsRID(): array {
+        if ($this->_listOptionsRIDCache !== null) {
+            return $this->_listOptionsRIDCache;
+        }
+        $list = array();
+        foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $optionName) {
+            $list[] = $this->getNidFromData(References::REFERENCE_NEBULE_OPTION . '/' . $optionName);
+        }
+        $this->_listOptionsRIDCache = $list;
+        return $list;
     }
 
 

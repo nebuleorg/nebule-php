@@ -28,6 +28,7 @@ class ActionsEntities extends Actions implements ActionsInterface {
     public const string CREATE_TYPE = 'action_entity_create_type';
     public const string CREATE_AUTONOMY = 'action_entity_create_autonomy';
     public const string CREATE_OBFUSCATE_LINKS  = 'action_entity_create_obf';
+    public const string CREATE_LOCATION = 'action_entity_create_location';
     public const string CHANGE_NAME  = 'action_entity_change_name';
     public const string CHANGE_PREFIX  = 'action_entity_change_prefix';
     public const string CHANGE_SUFFIX  = 'action_entity_change_suffix';
@@ -41,6 +42,8 @@ class ActionsEntities extends Actions implements ActionsInterface {
     public const string DELETE_SUFFIX  = 'action_entity_del_suffix';
     public const string DELETE_FIRSTNAME  = 'action_entity_del_firstname';
     public const string DELETE_NICKNAME  = 'action_entity_del_nickname';
+    public const string ADD_LOCATION = 'action_entity_add_location';
+    public const string DELETE_LOCATION = 'action_entity_del_location';
 
 
 
@@ -82,6 +85,12 @@ class ActionsEntities extends Actions implements ActionsInterface {
             || $this->getHaveInput(self::DELETE_NICKNAME)
         ) {
             $this->_deleteProperties();
+        }
+        if ($this->getHaveInput(self::ADD_LOCATION)) {
+            $this->_addLocation();
+        }
+        if ($this->getHaveInput(self::DELETE_LOCATION)) {
+            $this->_deleteLocation();
         }
 
         $this->_extractActionSynchronizeNewEntity();
@@ -449,6 +458,88 @@ class ActionsEntities extends Actions implements ActionsInterface {
 
 
 
+    private bool $_addLocationTry = false;
+    private bool $_addLocationOk = false;
+    public function getAddLocationTry(): bool { return $this->_addLocationTry; }
+    public function getAddLocationOk(): bool { return $this->_addLocationOk; }
+    /**
+     * Ajoute une localisation à l'entité en cours.
+     * Lit l'URL dans l'argument ADD_LOCATION. Les localisations sont
+     * multiples : un nouveau lien de propriété est signé de l'entité
+     * connectée et ajouté sans retirer les localisations existantes, sauf
+     * doublon exact. Nécessite l'option groupée GroupCreateObject.
+     */
+    private function _addLocation(): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_addLocationTry = true;
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateObject')) {
+            return;
+        }
+        $location = trim($this->getFilterInput(self::ADD_LOCATION, FILTER_FLAG_NO_ENCODE_QUOTES));
+        if ($location === '') {
+            return;
+        }
+        $instance = $this->_nebuleInstance->getCurrentEntityInstance();
+        if (!is_a($instance, '\Nebule\Library\Entity') || $instance->getID() == '0') {
+            return;
+        }
+        if (in_array($location, $instance->getLocations('all'))) {
+            $this->_addLocationOk = true;
+            return;
+        }
+        $this->_metrologyInstance->addLog('add entity location ' . $location, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'e3f5a1c8');
+        $this->_addLocationOk = $instance->setProperty(References::REFERENCE_NEBULE_OBJET_LOCALISATION, $location);
+    }
+
+
+
+    private bool $_deleteLocationTry = false;
+    private bool $_deleteLocationOk = false;
+    public function getDeleteLocationTry(): bool { return $this->_deleteLocationTry; }
+    public function getDeleteLocationOk(): bool { return $this->_deleteLocationOk; }
+    /**
+     * Supprime une localisation de l'entité en cours.
+     * Lit l'empreinte de l'objet localisation dans l'argument
+     * DELETE_LOCATION, cherche le lien de propriété correspondant et écrit
+     * un lien de révocation (x) signé de l'entité connectée. Nécessite
+     * l'option groupée GroupDeleteObject.
+     */
+    private function _deleteLocation(): void {
+//        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_deleteLocationTry = true;
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupDeleteObject')) {
+            return;
+        }
+        $locationID = $this->getFilterInput(self::DELETE_LOCATION, FILTER_FLAG_NO_ENCODE_QUOTES);
+        $instance = $this->_nebuleInstance->getCurrentEntityInstance();
+        if (!is_a($instance, '\Nebule\Library\Entity')
+            || $instance->getID() == '0'
+            || !Node::checkNID($locationID, false, false)
+        ) {
+            return;
+        }
+        $inputLinks = $instance->getPropertiesLinks(References::REFERENCE_NEBULE_OBJET_LOCALISATION, 'all');
+        foreach ($inputLinks as $inputLink) {
+            if ($inputLink->getParsed()['bl/rl/nid2'] != $locationID) {
+                continue;
+            }
+            $blocLink = new BlocLink($this->_nebuleInstance, 'new');
+            $nid1 = $instance->getID();
+            $nid3 = $inputLink->getParsed()['bl/rl/nid3'];
+            $nid4 = $inputLink->getParsed()['bl/rl/nid4'];
+            $link = 'x>' . $nid1 . '>' . $locationID . '>' . $nid3;
+            if ($nid4 != '' && $nid4 != '0') {
+                $link .= '>' . $nid4;
+            }
+            $blocLink->addLink($link);
+            $blocLink->signWrite();
+            $this->_metrologyInstance->addLog('delete entity location ' . $locationID, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'c7d9b2e4');
+            $this->_deleteLocationOk = true;
+        }
+    }
+
+
+
     private bool $_changePasswordTry = false;
     private bool $_changePasswordOk = false;
     public function getChangePasswordOk(): bool { return $this->_changePasswordOk; }
@@ -500,10 +591,11 @@ class ActionsEntities extends Actions implements ActionsInterface {
     public function getCreateErrorMessage(): string { return $this->_createErrorMessage; }
     /**
      * Crée une nouvelle entité.
-     * Lit l'identité (nom, prénom, surnom, préfixe, suffixe), le type, l'algorithme
-     * de signature, les mots de passe (CREATE_*) et l'option d'obfuscation des
-     * liens. Crée l'entité et sa clé privée protégée par le mot de passe, définit
-     * l'entité comme connectée, puis écrit ses propriétés.
+     * Lit l'identité (nom, prénom, surnom, préfixe, suffixe), la localisation,
+     * le type, l'algorithme de signature, les mots de passe (CREATE_*) et
+     * l'option d'obfuscation des liens. Crée l'entité et sa clé privée protégée
+     * par le mot de passe, définit l'entité comme connectée, puis écrit ses
+     * propriétés.
      * Nécessite un token valide, l'option groupée GroupCreateEntityAction et,
      * si l'entité n'est pas déverrouillée, le droit permitPublicCreateEntity.
      */
@@ -527,6 +619,7 @@ class ActionsEntities extends Actions implements ActionsInterface {
             $argPasswd2 = $this->getFilterInput(self::CREATE_PASSWORD2, FILTER_FLAG_NO_ENCODE_QUOTES, false, true);
             $createType = $this->getFilterInput(self::CREATE_TYPE, FILTER_FLAG_NO_ENCODE_QUOTES);
             $createAlgo = $this->getFilterInput(self::CREATE_ALGORITHM, FILTER_FLAG_NO_ENCODE_QUOTES); // FIXME
+            $createLocation = trim($this->getFilterInput(self::CREATE_LOCATION, FILTER_FLAG_NO_ENCODE_QUOTES));
 
             if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
                 $this->_createObfuscated = filter_has_var(INPUT_POST, self::CREATE_OBFUSCATE_LINKS);
@@ -607,6 +700,7 @@ class ActionsEntities extends Actions implements ActionsInterface {
                 $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_PREFIX, $createPrefix);
                 $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_SUFFIX, $createSuffix);
                 $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_ENTITE_TYPE, $createType);
+                $this->_writeEntitySelfProperty($instance, References::REFERENCE_NEBULE_OBJET_LOCALISATION, $createLocation);
 
                 $this->_nebuleInstance->getCacheInstance()->unsetEntityOnCache($this->_createEID);
                 $this->_createInstance = $this->_cacheInstance->newNodeByType($this->_createEID, \Nebule\Library\Cache::TYPE_ENTITY);

@@ -193,8 +193,9 @@ abstract class HelpLocalisation {
             <li>le lien de localisation : <code>l > {ID de l’objet localisé} > {ID de l’adresse nébulisée} >
                 {RID nebule/objet/localisation}</code> (cf <a href="#oll">OLL</a>).</li>
         </ul>
-        <p>La bibliothèque expose ce lien par la méthode <code>Node::setLocation()</code> ; il n’existe pas
-            d’action dédiée (cf <a href="#olia">OLIA</a>).</p>
+        <p>La bibliothèque expose ce lien par la méthode <code>Node::setLocation()</code>. Sur les entités,
+            des actions dédiées existent : à la création de l’entité, en ajout et en suppression
+            (cf <a href="#olia">OLIA</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ols', 'Stockage'); ?>
         <p>Voir <a href="#oos">OOS</a>, pas de particularité de stockage.</p>
@@ -220,8 +221,19 @@ abstract class HelpLocalisation {
             localisations, encore à implémenter. Activée par défaut.</p>
 
         <?php Displays::docDispTitle(4, 'olia', 'Implémentation des Actions'); ?>
-        <p>Aucune action sur les localisations n'est implémentée : la classe <i>ActionsLocations</i>
-            (756_actions_locations.php) ne définit aucune chaîne d'action.</p>
+        <p>La classe <i>ActionsLocations</i> (756_actions_locations.php) ne définit aucune chaîne d’action.
+            Les actions sur les localisations des entités sont portées par la classe <i>ActionsEntities</i>
+            (754_actions_entities.php) :</p>
+        <ul>
+            <li><code>action_entity_create_location</code> : porte l’adresse de l’entité à créer, signée
+                par elle-même (vue <i>crea</i> du module <i>entities</i>) ;</li>
+            <li><code>action_entity_add_location</code> : ajoute une localisation à l’entité en cours,
+                signée de l’entité connectée. Les localisations sont multiples. Nécessite l’option
+                groupée <code>GroupCreateObject</code> (vue <i>loca</i> du module <i>entities</i>) ;</li>
+            <li><code>action_entity_del_location</code> : supprime une localisation de l’entité en cours,
+                portée par l’empreinte de l’objet adresse, par un lien de révocation <code>x</code>.
+                Nécessite l’option groupée <code>GroupDeleteObject</code>.</li>
+        </ul>
 
         <?php
     }

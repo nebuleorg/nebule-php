@@ -126,6 +126,7 @@ class References {
     public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_ANNUAIRE = 'nebule/objet/entite/maitre/annuaire';
     public const string REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_TEMPS = 'nebule/objet/entite/maitre/temps';
     public const string REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE = 'nebule/objet/entite/autorite/locale';
+    public const string REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION = 'nebule/objet/entite/subordination';
     public const string REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT = 'nebule/objet/entite/recouvrement';
     public const string REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP = 'nebule/objet/interface/web/php/bootstrap';
     public const string REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE = 'nebule/objet/interface/web/php/bibliotheque';
@@ -208,6 +209,7 @@ class References {
         self::REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_ANNUAIRE,
         self::REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_TEMPS,
         self::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE,
+        self::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION,
         self::REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT,
         self::REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP,
         self::REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE,
@@ -284,6 +286,7 @@ class References {
         self::REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_ANNUAIRE,
         self::REFERENCE_NEBULE_OBJET_ENTITE_MAITRE_TEMPS,
         self::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE,
+        self::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION,
         self::REFERENCE_NEBULE_OBJET_ENTITE_RECOUVREMENT,
         self::REFERENCE_NEBULE_OBJET_INTERFACE_BOOTSTRAP,
         self::REFERENCE_NEBULE_OBJET_INTERFACE_BIBLIOTHEQUE,

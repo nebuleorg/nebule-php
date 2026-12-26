@@ -3317,6 +3317,76 @@ class Node extends Functions implements nodeInterface {
     }
 
     /**
+     * Synchronise les liens de l'objet depuis des localisations explicites.
+     * Contrairement à syncLinks(), les localisations ne sont pas lues dans les
+     * propriétés de l'objet, mais sont données directement : c'est le cas des
+     * liens d'options à lire depuis les localisations de l'entité de
+     * subordination qui définit ces options pour l'entité locale.
+     * Nécessite les options du groupe GroupSynchronizeObjectLinks.
+     *
+     * @param array $locations Liste de localisations.
+     * @return boolean
+     */
+    public function syncLinksFromLocations(array $locations): bool {
+        if ($this->_id == '0'
+            || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObjectLinks')
+        ) {
+            return false;
+        }
+
+        $ok = false;
+        foreach ($locations as $location) {
+            if ($location === '' || !filter_var($location, FILTER_VALIDATE_URL)) {
+                continue;
+            }
+            $links = $this->_ioInstance->getBlockLinks($this->_id, $location);
+            $this->_metrologyInstance->addLog('Object links count read ' . $this->_id . ' ' . sizeof($links) . ' on ' . $location, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '88e0a52f');
+
+            foreach ($links as $link) {
+                $linkInstance = $this->_cacheInstance->newBlockLink($link);
+                if ($linkInstance->write()) {
+                    $ok = true;
+                }
+            }
+        }
+        return $ok;
+    }
+
+    /**
+     * Synchronise l'objet depuis des localisations explicites.
+     * Contrairement à syncObject(), les localisations ne sont pas lues dans
+     * les propriétés de l'objet, mais sont données directement. Le contenu lu
+     * est vérifié par son empreinte à l'écriture.
+     * Nécessite les options du groupe GroupSynchronizeObject.
+     *
+     * @param array $locations Liste de localisations.
+     * @return boolean
+     */
+    public function syncObjectFromLocations(array $locations): bool {
+        if ($this->_id == '0'
+            || $this->_ioInstance->checkObjectPresent($this->_id)
+            || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObject')
+        ) {
+            return false;
+        }
+
+        foreach ($locations as $location) {
+            if ($location === '' || !filter_var($location, FILTER_VALIDATE_URL)) {
+                continue;
+            }
+            $data = $this->_ioInstance->getObject($this->_id, 0, $location);
+            if ($data === false || $data === '' || $data === null) {
+                continue;
+            }
+            if ($this->_ioInstance->setObject($this->_id, $data)) {
+                $this->_metrologyInstance->addLog('Object sync from location ' . $this->_id . ' on ' . $location, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb451a76');
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Supprime l'objet si plus aucune entité ne l'utilise.
      * Le lien de suppression est créé même si l'objet n'est pas supprimé.
      *

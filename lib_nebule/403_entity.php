@@ -1229,7 +1229,7 @@ abstract class HelpEntity {
             </li>
         </ul>
         <p>C’est le minimum vital pour une entité. Ensuite, d’autres propriétés peuvent être ajoutées à l’entité (id clé
-            publique) comme son nom, son type, etc…</p>
+            publique) comme son nom, son type, ses localisations, etc…</p>
         <p>Si le mot de passe de la clé privée est défini par l’utilisateur demandeur de la nouvelle entité, il faut
             supprimer ce mot de passe avec un effacement sécurisé.</p>
         <p>Si le mot de passe de la clé privée a été généré, donc que la nouvelle entité est esclave d’une entité
@@ -1261,6 +1261,8 @@ abstract class HelpEntity {
                 de la clé ;</li>
             <li><code>nebule/objet/localisation</code> : l’adresse d’une instance où joindre
                 l’entité ;</li>
+            <li><code>nebule/objet/entite/subordination</code> : la désignation d’une entité
+                subordonnée à une entité pilote (cf <a href="#ccos">CCOS</a>) ;</li>
             <li><code>nebule/objet/entite/suivi</code> et ses déclinaisons (<code>seconde</code>,
                 <code>minute</code>, <code>heure</code>, <code>jour</code>, <code>semaine</code>,
                 <code>mois</code>, <code>annee</code>) : les périodes de suivi ;</li>
@@ -1334,6 +1336,8 @@ abstract class HelpEntity {
                 Affichée par le module <i>entities</i>, non encore traitée par la bibliothèque ;</li>
             <li><code>action_entity_create_obf</code> : demande la dissimulation des liens de l'entité à créer,
                 si l'option <code>permitObfuscatedLink</code> est active ;</li>
+            <li><code>action_entity_create_location</code> : porte la localisation de l'entité à créer,
+                signée par elle-même à sa création (cf <a href="#oll">OLL</a>) ;</li>
             <li><code>action_entity_change_name</code>, <code>action_entity_change_prefix</code>,
                 <code>action_entity_change_suffix</code>, <code>action_entity_change_firstname</code>,
                 <code>action_entity_change_nickname</code> : changent les propriétés de nommage de l'entité en
@@ -1345,6 +1349,11 @@ abstract class HelpEntity {
                 <code>action_entity_del_suffix</code>, <code>action_entity_del_firstname</code>,
                 <code>action_entity_del_nickname</code> : suppriment les propriétés de nommage de l'entité en
                 cours. Nécessitent l'option groupée <code>GroupCreateLink</code> ;</li>
+            <li><code>action_entity_add_location</code> : ajoute une localisation à l'entité en cours
+                (cf <a href="#oll">OLL</a>). Nécessite l'option groupée <code>GroupCreateObject</code> ;</li>
+            <li><code>action_entity_del_location</code> : supprime une localisation de l'entité en cours,
+                portée par l'empreinte de l'objet adresse, par un lien de révocation <code>x</code>.
+                Nécessite l'option groupée <code>GroupDeleteObject</code> ;</li>
             <li><code>action_entity_synchro</code> : synchronise une entité. Fonction désactivée en attente de
                 refactoring ;</li>
             <li><code>action_entity_synchro_new</code> : synchronise une nouvelle entité depuis une URL.

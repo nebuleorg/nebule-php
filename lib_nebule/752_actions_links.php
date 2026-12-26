@@ -26,6 +26,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
     public const string SIGN_RL_NID = 'actsigrlnk';
     public const string SIGN_RL_OBFUSCATE = 'actsigrlnko';
     public const string UPLOAD_SIGNED = 'actupsl';
+    public const string UPLOAD_SIGNED_VALUE = 'actupslv';
     public const string UPLOAD_FILE_LINKS = 'actupfl';
     public const string SYNCHRONIZE = 'actsynlnk';
     public const string ADD_PROPERTY = 'actaddprop';
@@ -95,39 +96,63 @@ class ActionsLinks extends Actions implements ActionsInterface {
     }
 
     /**
-     * Écrit un lien pré-signé téléchargé.
-     * Fonction désactivée en attente de refactoring : le corps est commenté.
+     * Écrit un bloc de liens pré-signé téléchargé.
+     * Le bloc a déjà été vérifié valide et signé par _uploadLink(). Si un
+     * contenu de valeur l'accompagne dans l'argument UPLOAD_SIGNED_VALUE, et
+     * que son empreinte correspond à un objet valeur (nid2) référencé par le
+     * bloc, l'objet est écrit après le bloc. L'objet n'est écrit que s'il est
+     * absent, que sa taille reste sous la limite de lecture et que l'écriture
+     * d'objets est permise.
+     *
+     * @param BlocLink $instance Bloc de liens à écrire.
+     * @return void
      */
-    protected function _actionUploadLink_DISABLED(LinkRegister $link): void
+    protected function _actionUploadLink(BlocLink $instance): void
     {
-        /*if (!$link->getValid()
-            || true // FIXME
-        )
-            return;
-
         $this->_metrologyInstance->addLog('action upload link', Metrology::LOG_LEVEL_AUDIT, __METHOD__, '00000000');
 
-        if ($link->getSigned()
-            && (($link->getSignersEID() == $this->_authoritiesInstance->getCodeAuthoritiesEID()
-                    && $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadCodeAuthoritiesLink')
-                )
-                || $this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')
-                || $this->_entitiesInstance->getConnectedEntityIsUnlocked()
-            )
-        ) {
-            $link->write();
-            $this->_metrologyInstance->addLog('action upload link - signed link ' . $link->getRaw(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
-        } elseif ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
-            $link = $this->_cacheInstance->newBlockLink('new');
-            $link->addLink(
-                $link->getParsed()['bl/rl/req'] . '>'
-                . $link->getParsed()['bl/rl/nid1'] . '>'
-                . $link->getParsed()['bl/rl/nid2'] . '>'
-                . $link->getParsed()['bl/rl/nid3']
-            );
-            $link->signWrite();
-            $this->_metrologyInstance->addLog('action upload link - unsigned link ' . $link->getRaw(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
-        }*/
+        if (!$instance->write()) {
+            $this->_metrologyInstance->addLog('action upload link write error', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            return;
+        }
+
+        // Extrait les objets valeurs référencés par les liens du bloc.
+        $listValueID = array();
+        foreach ($instance->getLinks() as $link) {
+            $nid2 = $link->getParsed()['bl/rl/nid2'];
+            if ($nid2 != '' && $nid2 != '0') {
+                $listValueID[$nid2] = true;
+            }
+        }
+
+        // Ecrit le contenu de valeur transmis avec le bloc.
+        $argValue = trim((string)filter_input(INPUT_POST, self::UPLOAD_SIGNED_VALUE, FILTER_UNSAFE_RAW));
+        if ($argValue === '') {
+            return;
+        }
+        $maxSize = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
+        if (strlen($argValue) > $maxSize) {
+            $this->_metrologyInstance->addLog('action upload link value too big', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            return;
+        }
+        $valueID = $this->getNidFromData($argValue);
+        if ($valueID == '0' || !isset($listValueID[$valueID])) {
+            $this->_metrologyInstance->addLog('action upload link value not referenced by link', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            return;
+        }
+        if ($this->_nebuleInstance->getIoInstance()->checkObjectPresent($valueID)) {
+            return;
+        }
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject'))) {
+            $this->_metrologyInstance->addLog('action upload link value not permitted', Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+            return;
+        }
+        $data = $argValue;
+        if ($this->_nebuleInstance->getIoInstance()->setObject($valueID, $data)) {
+            $this->_metrologyInstance->addLog('action upload link - value object ' . $valueID, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '00000000');
+        } else {
+            $this->_metrologyInstance->addLog('action upload link value write error ' . $valueID, Metrology::LOG_LEVEL_ERROR, __METHOD__, '00000000');
+        }
     }
 
 
@@ -171,7 +196,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
     /*protected function _extractActionSignLink1(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink'))
             return;
 
         $this->_actionSignLinkInstance1 = $this->getFilterInput(self::SIGN1);
@@ -296,13 +321,13 @@ class ActionsLinks extends Actions implements ActionsInterface {
      * invalide par LinkRegister::_checkRL().
      * L'obfuscation est possible via l'argument SIGN_RL_OBFUSCATE si l'option
      * defaultObfuscateLinks est active.
-     * Nécessite l'option groupée GroupSignLink, donc une entité déverrouillée.
+     * Nécessite l'option groupée GroupCreateLink, donc une entité déverrouillée.
      * Le résultat de l'action est exposé par getSignLinkDone() et
      * getSignLinkError().
      */
     protected function _actionSignLinkParts(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink')) {
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')) {
             return;
         }
 
@@ -355,7 +380,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
     /*protected function _extractActionSignLink2(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink'))
             return;
 
         $arg = $this->getFilterInput(self::SIGN2);
@@ -372,7 +397,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
     /*protected function _extractActionSignLink3(): void
     {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink'))
+        if (!$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink'))
             return;
 
         $arg = $this->getFilterInput(self::SIGN3);
@@ -387,8 +412,12 @@ class ActionsLinks extends Actions implements ActionsInterface {
     protected ?BlocLink $_actionUploadLinkInstance = null;
     /**
      * Télécharge un lien pré-signé.
-     * Lit le lien dans l'argument UPLOAD_SIGNED, vérifie sa validité, sa
-     * signature et le droit du signataire, puis le transmet à l'écriture.
+     * Lit le bloc de liens dans l'argument UPLOAD_SIGNED, vérifie sa validité,
+     * sa signature et le droit du signataire, puis l'écrit. Un contenu de
+     * valeur peut accompagner le bloc dans l'argument UPLOAD_SIGNED_VALUE :
+     * si son empreinte correspond à un objet valeur (nid2) référencé par le
+     * bloc, l'objet est aussi écrit. C'est le chemin de réception du
+     * pilotage des options d'une instance distante.
      * Nécessite l'option groupée GroupUploadLink et un des droits
      * permitPublicUploadLink, permitPublicUploadCodeAuthoritiesLink ou une
      * entité déverrouillée.
@@ -426,10 +455,7 @@ class ActionsLinks extends Actions implements ActionsInterface {
         ) {
             $this->_actionUploadLinkInstance = $instance;
 
-            // Lien pré-signé.
-            if (is_a($this->_actionUploadLinkInstance, 'Nebule\\Library\\LinkRegister')) {
-                $this->_actionUploadLink_DISABLED($this->_actionUploadLinkInstance);
-            }
+            $this->_actionUploadLink($instance);
         }
         unset($instance);
     }

@@ -1983,7 +1983,7 @@ input[type=password], input[type=text], input[type=email] {
             $appHookList = $module->getHookList('selfMenu', $this->_nebuleInstance->getCurrentObjectInstance());
             if (sizeof($appHookList) != 0) {
                 foreach ($appHookList as $appHook) {
-                    if ($appHook['name'] != '') {
+                    if (($appHook['name'] ?? '') != '') {
                         $icon = $appHook['icon'];
                         if ($icon == '') {
                             $icon = $module::MODULE_LOGO;
@@ -1991,7 +1991,7 @@ input[type=password], input[type=text], input[type=email] {
                         if ($icon == '') {
                             $icon = self::DEFAULT_ICON_IMLOG;
                         }
-                        $desc = $this->_translateInstance->getTranslate($appHook['desc']);
+                        $desc = $this->_translateInstance->getTranslate($appHook['desc'] ?? '');
                         if ($desc == '') {
                             $desc = '&nbsp;';
                         }
@@ -2018,7 +2018,7 @@ input[type=password], input[type=text], input[type=email] {
             $appHookList = $module->getHookList($currentModuleName . 'SelfMenu', $this->_nebuleInstance->getCurrentObjectInstance());
             if (sizeof($appHookList) != 0) {
                 foreach ($appHookList as $appHook) {
-                    if ($appHook['name'] != '') {
+                    if (($appHook['name'] ?? '') != '') {
                         $icon = $appHook['icon'];
                         if ($icon == '') {
                             $icon = $module::MODULE_LOGO;
@@ -2026,7 +2026,7 @@ input[type=password], input[type=text], input[type=email] {
                         if ($icon == '') {
                             $icon = self::DEFAULT_ICON_IMLOG;
                         }
-                        $desc = $module->getTranslate($appHook['desc']);
+                        $desc = $module->getTranslate($appHook['desc'] ?? '');
                         if ($desc == '') {
                             $desc = '&nbsp;';
                         }
@@ -2051,13 +2051,13 @@ input[type=password], input[type=text], input[type=email] {
                 $appHookList = $module->getHookList('menu', $this->_nebuleInstance->getCurrentObjectInstance());
                 if (sizeof($appHookList) != 0) {
                     foreach ($appHookList as $appHook) {
-                        if ($appHook['name'] != '') {
+                        if (($appHook['name'] ?? '') != '') {
                             $icon = $appHook['icon'];
                             if ($icon == '')
                                 $icon = $module::MODULE_LOGO;
                             if ($icon == '')
                                 $icon = self::DEFAULT_ICON_IMLOG;
-                            $desc = $module->getTranslate($appHook['desc']);
+                            $desc = $module->getTranslate($appHook['desc'] ?? '');
                             if ($desc == '')
                                 $desc = '&nbsp;';
                             $list[$j]['icon'] = $icon;
@@ -4213,14 +4213,14 @@ input[type=password], input[type=text], input[type=email] {
 
         // Ajoute les actions demandées spécifiquement et individuellement.
         foreach ($appHookList as $appHook) {
-            if ($appHook['name'] != '') {
+            if (($appHook['name'] ?? '') != '') {
                 $dispHookList[$i]['moduleName'] = '&nbsp;';
                 $dispHookList[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                 $dispHookList[$i]['icon'] = $appHook['icon'];
                 if ($dispHookList[$i]['icon'] == '') {
                     $dispHookList[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
                 }
-                $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
+                $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc'] ?? '');
                 $dispHookList[$i]['link'] = $appHook['link'];
                 if (isset($appHook['css'])
                     && $appHook['css'] != ''
@@ -4245,14 +4245,14 @@ input[type=password], input[type=text], input[type=email] {
                         . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '26e60b29');
                 }
                 foreach ($appHookList as $appHook) {
-                    if ($appHook['name'] != '') {
+                    if (($appHook['name'] ?? '') != '') {
                         $dispHookList[$i]['moduleName'] = $this->_translateInstance->getTranslate($module::TRANSLATE_TABLE['en-en'][$module::MODULE_NAME]);
                         $dispHookList[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                         $dispHookList[$i]['icon'] = $appHook['icon'];
                         if ($dispHookList[$i]['icon'] == '') {
                             $dispHookList[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
                         }
-                        $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
+                        $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc'] ?? '');
                         $dispHookList[$i]['link'] = $appHook['link'];
                         if (isset($appHook['css'])
                             && $appHook['css'] != ''
@@ -4279,14 +4279,14 @@ input[type=password], input[type=text], input[type=email] {
                         . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '210fff24');
                 }
                 foreach ($appHookList as $appHook) {
-                    if ($appHook['name'] != '') {
+                    if (($appHook['name'] ?? '') != '') {
                         $dispHookList[$i]['moduleName'] = $this->_translateInstance->getTranslate($module::TRANSLATE_TABLE['en-en'][$module::MODULE_NAME]);
                         $dispHookList[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                         $dispHookList[$i]['icon'] = $appHook['icon'];
                         if ($dispHookList[$i]['icon'] == '') {
                             $dispHookList[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
                         }
-                        $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
+                        $dispHookList[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc'] ?? '');
                         $dispHookList[$i]['link'] = $appHook['link'];
                         if (isset($appHook['css'])
                             && $appHook['css'] != ''
@@ -4313,14 +4313,14 @@ input[type=password], input[type=text], input[type=email] {
                     . $e->getTraceAsString(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '230a27d3');
             }
             foreach ($appHookList as $appHook) {
-                if ($appHook['name'] != '') {
+                if (($appHook['name'] ?? '') != '') {
                     $dispHookListT[$i]['moduleName'] = $this->_translateInstance->getTranslate($module::TRANSLATE_TABLE['en-en'][$module::MODULE_NAME]);
                     $dispHookListT[$i]['name'] = $this->_translateInstance->getTranslate($appHook['name']);
                     $dispHookListT[$i]['icon'] = $appHook['icon'];
                     if ($dispHookListT[$i]['icon'] == '') {
                         $dispHookListT[$i]['icon'] = self::DEFAULT_ICON_LSTOBJ;
                     }
-                    $dispHookListT[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc']);
+                    $dispHookListT[$i]['desc'] = $this->_translateInstance->getTranslate($appHook['desc'] ?? '');
                     $dispHookListT[$i]['link'] = $appHook['link'];
                     if (isset($appHook['css'])
                         && $appHook['css'] != ''
@@ -4907,7 +4907,7 @@ input[type=password], input[type=text], input[type=email] {
             $appHookList = $module->getHookList($hook, $nid);
             $appHook = null;
             foreach ($appHookList as $appHook) {
-                if ($appHook['name'] != '') {
+                if (($appHook['name'] ?? '') != '') {
                     $list[$i]['ref'] = $module->getTraduction($module::MODULE_NAME);
                     $list[$i]['title'] = $module->getTraduction($appHook['name']);
                     $list[$i]['icon'] = $appHook['icon'];

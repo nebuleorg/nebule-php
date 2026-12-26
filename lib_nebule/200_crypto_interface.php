@@ -705,17 +705,18 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
 
         <?php Displays::docDispTitle(4, 'ccol', 'Options via Liens'); ?>
         <p>Dans les deux méthodes pour gérer les options, il y a le lien d'option. Toutes les options, à l'exception de celles dites en lecture seule, peuvent être définies par les liens d'options correspondants.</p>
-        <p>Toutes les options définies par des liens sont attachées à des entités. C'est à dire que le lien d'une option doit contenir l'entité à laquelle s'applique le lien. L'utilisation ou non de l'option se fait par l'entité si le lien lui appartient ou si elle est subordonnée à l'entité signataire du lien (voir <a href="#ccos">CCOS</a>). Les liens de l'entité de subordination sont prioritaires sur les liens propres.</p>
+        <p>Toutes les options définies par des liens sont attachées à des entités. C'est à dire que le lien d'une option doit contenir l'entité locale de l'instance sur laquelle s'applique le lien, portée par nid1. L'utilisation ou non de l'option se fait par l'instance si le lien s'applique à son entité locale et qu'il est signé par cette entité ou par l'entité de subordination (voir <a href="#ccos">CCOS</a>). Les liens de l'entité de subordination sont prioritaires sur les liens propres.</p>
         <p>Toutes les options inscrites dans le fichier des options sont dites forcées et ne peuvent être surchargées par un lien d'option.</p>
         <p>La valeur de l'option doit être présente ou écrite dans l'objet correspondant. Si la valeur de l'option ne peut être lu, elle ne sera pas prise en compte. Le nom de l'option n'a pas besoin d'être écrit dans l'objet correspondant, il est déjà défini dans le code.</p>
         <p>Les options définies par les liens ne sont pas prises en compte par la bibliothèque nebule en PHP procédurale du bootstrap.</p>
         <p>L'option se définit en créant un lien :</p>
         <ul>
             <li>req : <code>l</code></li>
-            <li>nid1 : ID entité visée</li>
+            <li>nid1 : ID de l'entité visée, l'entité locale de l'instance sur laquelle s'applique l'option</li>
             <li>nid2 : hash(valeur de l'option)</li>
             <li>nid3 : hash(‘nebule/option/’ + nom de l'option)</li>
         </ul>
+        <p>Le signataire du lien est porté par la signature du bloc de liens conteneur : l'entité locale pour elle-même, ou l'entité de subordination pour une instance précise, sans que le lien soit pour elle-même.</p>
         <p>La signature, le signataire et la chronologie du lien sont portés par le bloc de liens conteneur.</p>
         <p>Liste des options non modifiables via des liens :</p>
         <ul>
@@ -731,6 +732,24 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <?php Displays::docDispTitle(4, 'ccos', 'Subordination'); ?>
         <p>Une entité peut définir ses propres options mais peut aussi se voir défini ses options par une autre entité. C'est principalement utilisé afin de piloter des instances sur des serveurs distants.</p>
         <p>La mise en place de ce mécanisme permet de maintenir autant que possible le contrôle sur un serveur que l'on ne maîtrise pas physiquement. Elle est mise en place via l'option <code>subordinationEntity</code> en lecture seule écrite dans le fichier des options. Cela veut dire aussi qu'une entité peut être compromise et pilotée à distance si le fichier des options est modifié par une entité tièrce.</p>
+        <p>Le pilotage se joue en deux désignations, chacune dans un sens. D'un côté, l'entité pilote désigne
+            ses entités subordonnées par un lien :</p>
+        <ul>
+            <li>action : <code>f</code> ;</li>
+            <li>nid1 : ID de l'entité pilote ;</li>
+            <li>nid2 : ID de l'entité subordonnée ;</li>
+            <li>nid3 : RID de l'objet réservé <code>nebule/objet/entite/subordination</code>.</li>
+        </ul>
+        <p>Le lien est signé de l'entité pilote, et révocable par un lien <code>x</code> plus récent. Une
+            entité subordonnée n'a pas besoin d'être connue localement de l'entité pilote : son empreinte
+            suffit. De l'autre côté, l'instance pilotée désigne son entité de subordination par l'option
+            <code>subordinationEntity</code> — c'est cette option locale qui donne effet aux liens d'options
+            signés de cette entité (cf <a href="#ccol">CCOL</a>). Une désignation par lien sans option locale
+            correspondante reste sans effet sur l'instance pilotée.</p>
+        <p>Les liens d'options pour une entité subordonnée sont écrits avec cette entité en nid1, puis
+            synchronisés vers ses localisations (cf <a href="#oll">OLL</a>) ; l'instance pilotée les tire
+            depuis les localisations de son entité de subordination. Le pilotage suit ainsi le mécanisme
+            générique de transfert des objets et liens (cf <a href="#oot">OOT</a>).</p>
         <p>La subordination peut être faite vers une seule entité, défini par son identifiant, ou pour un groupe d'entités. La gestion du groupe n'est pas encore fonctionnel, seule une entité peut être défini.</p>
         <p>La subordination n'est pas prise en compte par la bibliothèque nebule en PHP procédurale du bootstrap.</p>
 
@@ -756,9 +775,17 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
             pas mettre à plat le serveur. C’est pourquoi le stockage par défaut expose directement les
             dossiers <code>/o</code> et <code>/l</code> au serveur web : la lecture d’un objet ou d’un bloc
             de liens est une simple récupération de fichier, sans exécution de code côté serveur.</p>
-        <p>A faire : le téléversement montant — envoi d’objets et de liens vers une instance, via une
-            application ou une API — n’est pas encore implémenté ; les échanges sont aujourd’hui limités au
-            téléchargement.</p>
+        <p>Le téléversement montant des liens est implémenté pour les liens pré-signés : un bloc de liens
+            déjà signé est envoyé par l’argument <code>actupsl</code>, accompagné si nécessaire du contenu
+            de son objet valeur par l’argument <code>actupslv</code> — l’instance vérifie que l’empreinte
+            du contenu correspond au nid2 d’un des liens du bloc et que sa taille respecte
+            <code>ioReadMaxData</code>. La réception nécessite l’option groupée <code>GroupUploadLink</code>
+            et, parmi <code>permitPublicUploadLink</code>, <code>permitPublicUploadCodeAuthoritiesLink</code>
+            ou une entité déverrouillée, au moins une active ; hors entité déverrouillée et
+            <code>permitPublicUploadLink</code>, seuls les blocs signés des maîtres de code sont acceptés.
+            L’écriture de l’objet valeur nécessite de plus <code>permitWrite</code> et
+            <code>permitWriteObject</code>. A faire : le téléversement générique d’objets et de liens
+            non signés à la volée, via une application ou une API, n’est pas implémenté.</p>
 
         <?php Displays::docDispTitle(5, 'cecto', 'Comportement au Téléchargement d’Objets'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

@@ -145,14 +145,14 @@ class ModuleUpload extends Module {
 
     /**
      * Retourne si le téléversement d'un lien morceau par morceau est permis.
-     * Nécessite une entité déverrouillée, les options du groupe GroupSignLink
+     * Nécessite une entité déverrouillée, les options du groupe GroupCreateLink
      * et celles du groupe GroupUploadLink, dont permitUploadLink.
      *
      * @return boolean
      */
     private function _getPermitLinkParts(): bool {
         return $this->_unlocked
-            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupSignLink')
+            && $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
             && $this->_configurationInstance->checkGroupedBooleanOptions('GroupUploadLink');
     }
 
