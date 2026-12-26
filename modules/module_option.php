@@ -33,7 +33,7 @@ class ModuleOption extends Module {
     public const string MODULE_COMMAND_NAME = 'option';
     public const string MODULE_DEFAULT_VIEW = 'menu';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261224';
+    public const string MODULE_VERSION = '020261226';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GPL v3 2016-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
@@ -46,6 +46,7 @@ class ModuleOption extends Module {
         'optdisplay');
 
     // Vues des options par catégorie : nom de vue => catégorie de Configuration::OPTIONS_CATEGORIES.
+    // Les catégories sont affichées traduites via les clefs '::OptionCategory*', voir _getOptionCategoryKey().
     public const array MODULE_OPTIONS_CATEGORY_VIEWS = array(
         'optglobal' => 'Global',
         'optobjects' => 'Objects',
@@ -307,13 +308,13 @@ class ModuleOption extends Module {
         if (!is_a($subInstance, 'Nebule\Library\Entity')
             || $subInstance->getID() == '0'
         ) {
-            $this->_actionSyncOptionsMessage = 'No subordination entity designated on the environment file.';
+            $this->_actionSyncOptionsMessage = '::NoSubordinationEntity';
             return;
         }
 
         $locations = $subInstance->getLocations('all');
         if (sizeof($locations) == 0) {
-            $this->_actionSyncOptionsMessage = 'The subordination entity has no location.';
+            $this->_actionSyncOptionsMessage = '::SubordinationNoLocation';
             return;
         }
 
@@ -349,9 +350,9 @@ class ModuleOption extends Module {
         }
 
         if ($ok) {
-            $this->_actionSyncOptionsMessage = 'Options links synchronized from the subordination locations. Need a second page reload to update options.';
+            $this->_actionSyncOptionsMessage = '::SyncPullDone';
         } else {
-            $this->_actionSyncOptionsMessage = 'No options links found on the subordination locations.';
+            $this->_actionSyncOptionsMessage = '::SyncPullNoLinks';
         }
     }
 
@@ -376,14 +377,14 @@ class ModuleOption extends Module {
         if (!\Nebule\Library\Node::checkNID($target, false, false)
             || !$this->_getEntityIsSubordinatedByConnected($target)
         ) {
-            $this->_actionSyncOptionsMessage = 'The selected entity is not designated as subordinated by the connected entity.';
+            $this->_actionSyncOptionsMessage = '::PushTargetNotSubordinated';
             return;
         }
 
         $targetInstance = $this->_cacheInstance->newEntity($target);
         $locations = $targetInstance->getLocations('all');
         if (sizeof($locations) == 0) {
-            $this->_actionSyncOptionsMessage = 'The subordinated entity has no location.';
+            $this->_actionSyncOptionsMessage = '::SubordinatedNoLocation';
             return;
         }
 
@@ -399,7 +400,7 @@ class ModuleOption extends Module {
         );
         $targetInstance->getLinks($linksList, $filter, 'all', false);
         if (sizeof($linksList) == 0) {
-            $this->_actionSyncOptionsMessage = 'No options links to synchronize for this subordinated entity.';
+            $this->_actionSyncOptionsMessage = '::PushNoLinksToSync';
             return;
         }
 
@@ -425,9 +426,9 @@ class ModuleOption extends Module {
         }
 
         if ($count != 0) {
-            $this->_actionSyncOptionsMessage = 'Options links synchronized to the subordinated locations.';
+            $this->_actionSyncOptionsMessage = '::SyncPushDone';
         } else {
-            $this->_actionSyncOptionsMessage = 'Unable to synchronize options links to the subordinated locations.';
+            $this->_actionSyncOptionsMessage = '::SyncPushFail';
         }
     }
 
@@ -544,22 +545,20 @@ class ModuleOption extends Module {
         $this->_displayAddEntityState($instanceList);
 
         $this->_addBlankLine($instanceList);
-        $this->_displayAddButton($instanceList, 'Options', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+        $this->_displayAddButton($instanceList, '::Options', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]));
-        $this->_displayAddButton($instanceList, 'Global authorities', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
-            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[2]));
-        $this->_displayAddButton($instanceList, 'Local authorities', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
-            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[3]));
-        $this->_displayAddButton($instanceList, 'Applications', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+        $this->_displayAddButton($instanceList, '::Applications', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[4]));
-        $this->_displayAddButton($instanceList, 'Local recovery', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+        $this->_displayAddButton($instanceList, '::GlobalAuthorities', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[2]));
+        $this->_displayAddButton($instanceList, '::LocalAuthorities', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+            $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[3]));
+        $this->_displayAddButton($instanceList, '::LocalRecovery', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[5]));
-        $this->_displayAddButton($instanceList, 'Subordinations', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+        $this->_displayAddButton($instanceList, '::Subordinations', \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[6]));
 
-        $message = "The 'option' application display current configurations such as options, applications and entities with special capabilities.";
-        $message .= " Local authorities can modify some of those configurations.";
-        $this->_addInfo($instanceList, $message, \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::MenuInfo', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
 
         $instanceList->setOnePerLine();
         $instanceList->display();
@@ -572,7 +571,7 @@ class ModuleOption extends Module {
      */
     private function _displayOptions(): void {
         $this->_metrologyInstance->addLog('display options', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '3f8a1c5d');
-        $this->_displaySimpleTitle('Options');
+        $this->_displaySimpleTitle('::Options');
 
         // Contexte de subordination : entité locale pilotée, entités
         // subordonnées sélectionnables, et synchronisations des liens d'options.
@@ -580,7 +579,7 @@ class ModuleOption extends Module {
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         foreach ($this::MODULE_OPTIONS_CATEGORY_VIEWS as $viewName => $optionCategory) {
-            $this->_displayAddButton($instanceList, $optionCategory, \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
+            $this->_displayAddButton($instanceList, $this->_getOptionCategoryKey($optionCategory), \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
                 $this->_getViewURL($viewName) . $this->_getTargetCommand());
         }
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
@@ -591,29 +590,19 @@ class ModuleOption extends Module {
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
 
         $instanceMessage1 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-        $instanceMessage1->setMessage("The type of option can be 'string', 'boolean' or 'integer'. The type
-            is defined by construct and can't be changed.<br/>&nbsp;");
+        $instanceMessage1->setMessage('::OptionsTypeInfo');
         $instanceMessage1->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage1->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instanceList->addItem($instanceMessage1);
 
         $instanceMessage2 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-        $instanceMessage2->setMessage("Status of an option can be :<br/>
-                - useful : it's value have to be changed for normal operation.<br/>
-                - careful : it's value can be changed for normal operation but be careful this may reduce availability
-                or stability.<br/>
-                - critical : it's value should not be changed for normal operation, it's critical for the security. Be
-                sure it's not an error.<br/>&nbsp;");
+        $instanceMessage2->setMessage('::OptionsStatusInfo');
         $instanceMessage2->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage2->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instanceList->addItem($instanceMessage2);
 
         $instanceMessage3 = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
-        $instanceMessage3->setMessage("Protection of an option can be :<br/>
-                - writable : the value can be changed with a link.<br/>
-                - forced : the value have been changed in the local environment file. It can't be changed by link.<br/>
-                - locked : the option is defined as it's value can't be changed by link. It can be overridden in the
-                local environment file.<br/>&nbsp;");
+        $instanceMessage3->setMessage('::OptionsProtectionInfo');
         $instanceMessage3->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceMessage3->setRatio(\Nebule\Library\DisplayItem::RATIO_LONG);
         $instanceList->addItem($instanceMessage3);
@@ -633,7 +622,7 @@ class ModuleOption extends Module {
      */
     private function _displayOptionsCategory(string $optionCategory): void {
         $this->_metrologyInstance->addLog('display options category ' . $optionCategory, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'c4a9e2f7');
-        $this->_displaySimpleTitle($optionCategory);
+        $this->_displaySimpleTitle($this->_getOptionCategoryKey($optionCategory));
 
         // Contexte de subordination : entité locale pilotée, entité
         // subordonnée pilotée, et synchronisations des liens d'options.
@@ -648,7 +637,7 @@ class ModuleOption extends Module {
 
         // Bouton de retour à l'index des options.
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        $this->_displayAddButton($instanceList, 'Options list', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
+        $this->_displayAddButton($instanceList, '::OptionsList', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
             $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]) . $this->_getTargetCommand());
         $instanceList->setOnePerLine();
         $instanceList->display();
@@ -694,45 +683,46 @@ class ModuleOption extends Module {
         $instanceList->addItem($instanceOption);
 
         $instanceState = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+        $criticality = $this->_getTranslate('::optCrit' . ucfirst(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName]));
         if ($currentValue == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
-            $instanceState->setMessage(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] . ', by default');
+            $instanceState->setMessage('::optStateDefault', $criticality);
         } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] == 'critical') {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
-            $instanceState->setMessage(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] . ', changed');
+            $instanceState->setMessage('::optStateChanged', $criticality);
         } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] == 'careful') {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
-            $instanceState->setMessage(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] . ', changed');
+            $instanceState->setMessage('::optStateChanged', $criticality);
         } else {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY);
-            $instanceState->setMessage(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] . ', changed');
+            $instanceState->setMessage('::optStateChanged', $criticality);
         }
         $instanceState->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
-        $instanceState->setIconText('Status');
+        $instanceState->setIconText('::Status');
         $instanceList->addItem($instanceState);
 
         $instanceList->addItem($this->_addInfoShort(
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE,
-            $optionCategory,
+            $this->_getOptionCategoryKey($optionCategory),
             \Nebule\Library\DisplayItem::RATIO_SHORT,
-            'Category'));
+            '::Category'));
 
         $instanceList->addItem($this->_addInfoShort(
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE,
             \Nebule\Library\Configuration::OPTIONS_TYPE[$optionName],
             \Nebule\Library\DisplayItem::RATIO_SHORT,
-            'Type'));
+            '::Type'));
 
         if (!\Nebule\Library\Configuration::OPTIONS_WRITABLE[$optionName]) {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
-            $instanceQuery->setMessage('Not writeable');
+            $instanceQuery->setMessage('::optNotWriteable');
         } elseif ($target == ''
             && \Nebule\Library\Configuration::getOptionFromEnvironmentAsStringStatic($optionName) !== '' // FIXME ne fonctionne pas
         ) {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
-            $instanceQuery->setMessage('Forced on config file');
+            $instanceQuery->setMessage('::optForcedOnConfigFile');
         } elseif ($this->_unlocked
             && $this->_getConnectedEntityPermitChangeOptionOnTarget($target)
         ) {
@@ -746,44 +736,44 @@ class ModuleOption extends Module {
             $instanceQuery->setHiddenInput1(self::COMMAND_OPTION_NAME, $optionName);
             $instanceQuery->setInputName(self::COMMAND_OPTION_VALUE);
             $instanceQuery->setInputValue($currentValue);
-            $instanceQuery->setMessage('Change value');
+            $instanceQuery->setMessage('::ChangeValue');
         } else {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_BACK);
             $instanceQuery->setLink('?'
                 . References::COMMAND_SWITCH_APPLICATION . '=' . self::REFERENCE_AUTHENTICATION_APPLICATION
                 . '&' . References::COMMAND_APPLICATION_BACK . '=' . $this->_applicationInstance::APPLICATION_NODE);
-            $instanceQuery->setMessage('Not connected');
+            $instanceQuery->setMessage('::NotConnected');
         }
         $instanceQuery->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
-        $instanceQuery->setIconText('Change value');
+        $instanceQuery->setIconText('::ChangeValue');
         $instanceList->addItem($instanceQuery);
 
         if ($currentValue === \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
             $instanceList->addItem($this->_addInfoShort(
                 \Nebule\Library\DisplayItemIconMessage::TYPE_OK,
-                'Is default value',
+                '::optIsDefaultValue',
                 \Nebule\Library\DisplayItem::RATIO_SHORT,
-                'Curent value'));
+                '::CurrentValue'));
         } else {
             $instanceList->addItem($this->_addInfoShort(
                 \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION,
                 '"' . $currentValue . '"',
                 \Nebule\Library\DisplayItem::RATIO_LONG,
-                'Curent value'));
+                '::CurrentValue'));
         }
 
         $instanceList->addItem($this->_addInfoShort(
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE,
             '"' . \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName] . '"',
             \Nebule\Library\DisplayItem::RATIO_LONG,
-            'Default value'));
+            '::DefaultValue'));
 
         $instanceList->addItem($this->_addInfoShort(
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE,
             \Nebule\Library\Configuration::OPTIONS_DESCRIPTION[$optionName],
             \Nebule\Library\DisplayItem::RATIO_LONG,
-            'Description'));
+            '::Description'));
 
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->setPageColumns(4);
@@ -798,7 +788,7 @@ class ModuleOption extends Module {
      */
     private function _displayGlobalAuthorities(): void {
         $this->_metrologyInstance->addLog('display global authorities', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '6e1f3b8a');
-        $this->_displaySimpleTitle('Global authorities');
+        $this->_displaySimpleTitle('::GlobalAuthorities');
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -818,8 +808,7 @@ class ModuleOption extends Module {
         $instanceList->display();
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        $this->_addInfo($instanceList, "The global authorities are entities with specials capabilities on common
-            things like code. Global authorities can't be removed or disabled.", \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, "::GlobalAuthoritiesInfo", \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->display();
 
@@ -834,7 +823,7 @@ class ModuleOption extends Module {
      */
     private function _displayLocalAuthorities(): void {
         $this->_metrologyInstance->addLog('display local authorities', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'a5c7e2f0');
-        $this->_displaySimpleTitle('Local authorities');
+        $this->_displaySimpleTitle('::LocalAuthorities');
 
         $refAuthority = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_AUTORITE_LOCALE, References::REFERENCE_CRYPTO_HASH_ALGORITHM);
 
@@ -877,7 +866,7 @@ class ModuleOption extends Module {
                             && $authoritySigner == $this->_entitiesInstance->getGhostEntityEID()
                         ) {
                             $list = array();
-                            $list[0]['name'] = 'Remove';
+                            $list[0]['name'] = '::Remove';
                             $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
                             $list[0]['link'] = '/?'
                                 . \Nebule\Library\ActionsLinks::SIGN1 . '=x>' . $this->_entitiesInstance->getServerEntityEID() . '>' . $instance->getID() . '>' . $refAuthority
@@ -891,7 +880,7 @@ class ModuleOption extends Module {
                 $listOkEntities[$instance->getID()] = true;
             }
             if ($this->_unlocked) {
-                $this->_addInfo($instanceList, 'On authority removing, need a second page reload to update the liste.',
+                $this->_addInfo($instanceList, '::AuthorityReloadInfo',
                     \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
             }
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
@@ -908,7 +897,7 @@ class ModuleOption extends Module {
         if ($this->_permitAction($this->_entitiesInstance->getGhostEntityInstance())
             && $this->_configurationInstance->getOptionAsBoolean('permitLocalSecondaryAuthorities')
         ) {
-            $this->_displaySimpleTitle('Add entities as local authority', Displays::DEFAULT_ICON_ADD);
+            $this->_displaySimpleTitle('::AddEntitiesAsLocalAuthority', Displays::DEFAULT_ICON_ADD);
 
             // Lister les entités.
             $listEntities = $this->_entitiesInstance->getListEntitiesInstances();
@@ -929,7 +918,7 @@ class ModuleOption extends Module {
                         && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitUploadLink'))
                     ) {
                         $list = array();
-                        $list[0]['name'] = 'Add';
+                        $list[0]['name'] = '::Add';
                         $list[0]['icon'] = Displays::DEFAULT_ICON_LL;
                         $list[0]['link'] = '/?'
                             . \Nebule\Library\ActionsLinks::SIGN1 . '=f>' . $this->_entitiesInstance->getServerEntityEID() . '>' . $id . '>' . $refAuthority
@@ -947,7 +936,7 @@ class ModuleOption extends Module {
 
             if ($this->_unlocked) {
                 // Ajoute le message.
-                $this->_addInfo($instanceList, 'On new authority add, need a second page reload to update the liste.',
+                $this->_addInfo($instanceList, '::NewAuthorityReloadInfo',
                     \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
             }
 
@@ -958,16 +947,11 @@ class ModuleOption extends Module {
         }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        $this->_addInfo($instanceList, "The local authorities are entities with specials capabilities on local
-            server.", \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $this->_addInfo($instanceList, "Local authorities have two origins:<br />
-            1: Forced authorities, set by configuration options. They are marked as 'is forced'.<br />
-            2: Authorities designated by links signed by the server entity or the default entity.",
+        $this->_addInfo($instanceList, '::LocalAuthoritiesInfo', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::LocalAuthoritiesOrigins',
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $this->_addInfo($instanceList, "An authority designated by a link can be removed.
-            <br />
-            Forced authorities can't be removed, they are set by two options on the environment file :
-            'permitServerEntityAsAuthority' and 'permitDefaultEntityAsAuthority'.", \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::LocalAuthoritiesRemoval',
+            \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->display();
 
@@ -981,7 +965,7 @@ class ModuleOption extends Module {
      */
     private function _displayApplications(): void {
         $this->_metrologyInstance->addLog('display applications', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'd2b8e4c6');
-        $this->_displaySimpleTitle('Applications');
+        $this->_displaySimpleTitle('::Applications');
 
         $referencePHP = $this->getNidFromData(References::REFERENCE_OBJECT_APP_PHP, References::REFERENCE_CRYPTO_HASH_ALGORITHM);
 
@@ -1086,23 +1070,10 @@ class ModuleOption extends Module {
         }*/
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        $this->_addInfo($instanceList, 'Many different applications can be used. The application to use can
-            be selected from the list on <a href="?a=1">application 1</a> or here on this list.<br/>
-            At any time you can switch to another application and come back later to the first one without losing work
-            in progress or authentication.', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $this->_addInfo($instanceList, "An application can be enabled or disabled.<br/>
-            To be usable, each application have to be enabled on the list here. Without activation, the bootstrap
-            refuse to load an application.<br/>
-            To be enabled, an application have to be activated with a link generated by a local authority.<br/>
-            By default, the application 'option' is automatically enabled and can't be disabled.", \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $this->_addInfo($instanceList, 'All applications can be synchronized to get last updates.<br/>
-            Synchronization must be enabled with the option <i>permitSynchronizeApplication</i> and if needed with
-            the option <i>permitPublicSynchronizeApplication</i>.', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $this->_addInfo($instanceList, 'Each application is declared by the
-            <a href="' . 'http' . '://' . 'code.master.nebule.org">code master</a> or by a local authority and can be updated by a
-            local authority.<br/>
-            On first loading of an application, a preload permit to enhance the user experience. The preload can be
-            disabled for an application by the code master or by a local authority.', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::ApplicationsListInfo', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::ApplicationsActivationInfo', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::ApplicationsSyncInfo', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
+        $this->_addInfo($instanceList, '::ApplicationsDeclarationInfo', \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->display();
 
@@ -1115,7 +1086,7 @@ class ModuleOption extends Module {
      */
     private function _displayRecoveryEntities(): void {
         $this->_metrologyInstance->addLog('display recovery entities', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f7a9d3e1');
-        $this->_displaySimpleTitle('Local recovery');
+        $this->_displaySimpleTitle('::LocalRecovery');
 
         $listAuthorities = $this->_authoritiesInstance->getAuthoritiesID();
         $listOkEntities = array();
@@ -1144,7 +1115,7 @@ class ModuleOption extends Module {
                         && $recoverySigner == $this->_entitiesInstance->getGhostEntityEID()
                     ) {
                         $list = array();
-                        $list[0]['name'] = 'Remove';
+                        $list[0]['name'] = '::Remove';
                         $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
                         $list[0]['link'] = '/?'
                             . \Nebule\Library\ActionsLinks::SIGN1 . '=x>' . $this->_entitiesInstance->getServerEntityEID() . '>' . $instance->getID() . '>' . $refRecovery
@@ -1157,7 +1128,7 @@ class ModuleOption extends Module {
                 $listOkEntities[$instance->getID()] = true;
             }
             if ($this->_unlocked) {
-                $this->_addInfo($instanceList, 'On recovery removing, need a second page reload to update the liste.',
+                $this->_addInfo($instanceList, '::RecoveryReloadInfo',
                     \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
             }
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
@@ -1174,7 +1145,7 @@ class ModuleOption extends Module {
         if ($this->_permitAction($this->_entitiesInstance->getGhostEntityInstance())
             && $this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')
         ) {
-            $this->_displaySimpleTitle('Add entities as recovery', Displays::DEFAULT_ICON_ADD);
+            $this->_displaySimpleTitle('::AddEntitiesAsRecovery', Displays::DEFAULT_ICON_ADD);
 
             // Lister les entités.
             $listEntities = $this->_entitiesInstance->getListEntitiesInstances();
@@ -1196,7 +1167,7 @@ class ModuleOption extends Module {
                         && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitUploadLink'))
                     ) {
                         $list = array();
-                        $list[0]['name'] = 'Add';
+                        $list[0]['name'] = '::Add';
                         $list[0]['icon'] = Displays::DEFAULT_ICON_LL;
                         $list[0]['link'] = '/?'
                             . \Nebule\Library\ActionsLinks::SIGN1 . '=f>' . $this->_entitiesInstance->getServerEntityEID() . '>' . $id . '>' . $refRecovery
@@ -1213,7 +1184,7 @@ class ModuleOption extends Module {
             unset($instance, $id);
 
             // Ajoute le message.
-            $this->_addInfo($instanceList, 'On new recovery add, need a second page reload to update the liste.',
+            $this->_addInfo($instanceList, '::NewRecoveryReloadInfo',
                 \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
 
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
@@ -1223,11 +1194,11 @@ class ModuleOption extends Module {
         }
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        $this->_addInfo($instanceList, "The recovery entities can, if needed, unprotect an object. This can be a security choose in an enterprise or legal contraint in some countries.",
+        $this->_addInfo($instanceList, '::RecoveryUnprotectInfo',
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-        $this->_addInfo($instanceList, "Whatever the entity that protect an object, the protection is automatically and silently shared with recovery entities. All recovery entities are displayed here, none are hidden.",
+        $this->_addInfo($instanceList, '::RecoveryShareInfo',
             \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
-        $this->_addInfo($instanceList, "An entity can be added as recovery entity and later can be removed. Entities marqued as instance entity or default entity can't be removed, they are forced by two options on the environment file : 'permitServerEntityAsRecovery' and 'permitDefaultEntityAsRecovery'.",
+        $this->_addInfo($instanceList, '::RecoveryAddRemoveInfo',
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->display();
@@ -1243,7 +1214,7 @@ class ModuleOption extends Module {
      */
     private function _displaySubordinations(): void {
         $this->_metrologyInstance->addLog('display subordinations', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f7b9e4d2');
-        $this->_displaySimpleTitle('Subordinations');
+        $this->_displaySimpleTitle('::Subordinations');
 
         // Message de résultat d'une désignation.
         if ($this->_actionSubordinateMessage != '') {
@@ -1275,16 +1246,16 @@ class ModuleOption extends Module {
                 && $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
             ) {
                 $list = array();
-                $list[0]['name'] = 'Remove';
-                $list[0]['desc'] = 'Remove the subordination of this entity by the connected entity.';
+                $list[0]['name'] = '::Remove';
+                $list[0]['desc'] = '::RemoveSubordinationDesc';
                 $list[0]['icon'] = Displays::DEFAULT_ICON_LX;
                 $list[0]['link'] = '/?'
                     . \Nebule\Library\ActionsLinks::SIGN1 . '=x>' . $connectedEID . '>' . $subEID . '>' . $refSub
                     . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                     . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this::MODULE_REGISTERED_VIEWS[6]
                     . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
-                $list[1]['name'] = 'Options';
-                $list[1]['desc'] = 'Edit the options of this subordinated entity.';
+                $list[1]['name'] = '::Options';
+                $list[1]['desc'] = '::EditSubordinatedOptionsDesc';
                 $list[1]['icon'] = Displays::DEFAULT_ICON_LL;
                 $list[1]['link'] = $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1])
                     . '&' . self::COMMAND_OPTION_TARGET . '=' . $subEID;
@@ -1303,7 +1274,7 @@ class ModuleOption extends Module {
         if ($this->_unlocked
             && $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
         ) {
-            $this->_displaySimpleTitle('Add entities as subordinated', Displays::DEFAULT_ICON_ADD);
+            $this->_displaySimpleTitle('::AddEntitiesAsSubordinated', Displays::DEFAULT_ICON_ADD);
 
             $listEntities = $this->_entitiesInstance->getListEntitiesInstances();
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
@@ -1319,8 +1290,8 @@ class ModuleOption extends Module {
                 $this->_setAddEntityFlags($instanceEntity, $instance, false, false);
 
                 $list = array();
-                $list[0]['name'] = 'Add';
-                $list[0]['desc'] = 'Designate this entity as subordinated by the connected entity.';
+                $list[0]['name'] = '::Add';
+                $list[0]['desc'] = '::DesignateSubordinatedDesc';
                 $list[0]['icon'] = Displays::DEFAULT_ICON_LL;
                 $list[0]['link'] = '/?'
                     . \Nebule\Library\ActionsLinks::SIGN1 . '=f>' . $connectedEID . '>' . $id . '>' . $refSub
@@ -1354,14 +1325,14 @@ class ModuleOption extends Module {
             $instanceForm->setWithFormOpen(true);
             $instanceForm->setWithFormClose(false);
             $instanceForm->setWithSubmit(false);
-            $instanceForm->setIconText('Entity ID');
+            $instanceForm->setIconText('::EntityID');
             $instanceList->addItem($instanceForm);
 
             $instanceForm = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
             $instanceForm->setType(\Nebule\Library\DisplayQuery::QUERY_TEXT);
-            $instanceForm->setMessage('Designate as subordinated');
+            $instanceForm->setMessage('::DesignateAsSubordinated');
             $instanceForm->setInputValue('');
-            $instanceForm->setInputName('Designate as subordinated');
+            $instanceForm->setInputName($this->_getTranslate('::DesignateAsSubordinated'));
             $instanceForm->setWithFormOpen(false);
             $instanceForm->setWithFormClose(true);
             $instanceForm->setWithSubmit(true);
@@ -1380,21 +1351,17 @@ class ModuleOption extends Module {
             $this->_setCommonEntityFlags($instanceEntity, $subInstance, false);
             $instanceEntity->setFlagProtection(true);
             $instanceList->addItem($instanceEntity);
-            $this->_addInfo($instanceList, 'This instance is subordinated to this entity, designated by the option'
-                . " 'subordinationEntity' on the environment file. Its options links have priority over the local entity's ones.",
+            $this->_addInfo($instanceList, '::InstanceSubordinatedInfo',
                 \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         } else {
-            $this->_addInfo($instanceList, "This instance is not subordinated. To be piloted, an entity has to be designated"
-                . " by the option 'subordinationEntity' on the environment file.",
+            $this->_addInfo($instanceList, '::InstanceNotSubordinatedInfo',
                 \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         }
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
         $instanceList->display();
 
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        $this->_addInfo($instanceList, "Any entity can designate subordinated entities with links. The options links it"
-            . ' writes for a subordinated entity are only applied by an instance if this instance designates it by the'
-            . " option 'subordinationEntity' on its environment file.",
+        $this->_addInfo($instanceList, '::SubordinationDesignationInfo',
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_SMALL);
         $instanceList->display();
@@ -1429,19 +1396,17 @@ class ModuleOption extends Module {
             $instanceEntity->setFlagProtection(true);
             $instanceList->addItem($instanceEntity);
 
-            $this->_addInfo($instanceList, 'The options are edited for this subordinated entity, not for the local entity.'
-                . ' The links are applied by the instance of this entity if it designates the connected entity by its option'
-                . " 'subordinationEntity'.",
-                \Nebule\Library\DisplayItemIconMessage::TYPE_WARN, 'Piloted entity');
+            $this->_addInfo($instanceList, '::PilotedEntityInfo',
+                \Nebule\Library\DisplayItemIconMessage::TYPE_WARN, '::PilotedEntity');
 
             // Bouton de retour aux options de l'entité locale.
-            $this->_displayAddButton($instanceList, 'Local options', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
+            $this->_displayAddButton($instanceList, '::LocalOptions', \Nebule\Library\DisplayItemIconMessage::TYPE_BACK,
                 $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]));
 
             // Bouton de synchronisation vers les localisations de l'entité pilotée.
             $locations = $targetInstance->getLocations('self');
             if (count($locations) > 0) {
-                $this->_displayAddButton($instanceList, 'Synchronize options links to locations',
+                $this->_displayAddButton($instanceList, '::SyncOptionsLinksToLocations',
                     \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
                     $this->_getViewURL($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView())
                     . $this->_getTargetCommand()
@@ -1451,8 +1416,8 @@ class ModuleOption extends Module {
         } else {
             // Options de l'entité locale.
             if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
-                $this->_addInfo($instanceList, 'The options are edited for the local entity of this instance.',
-                    \Nebule\Library\DisplayItemIconMessage::TYPE_OK, 'Edited entity');
+                $this->_addInfo($instanceList, '::EditedLocalEntityInfo',
+                    \Nebule\Library\DisplayItemIconMessage::TYPE_OK, '::EditedEntity');
             }
 
             // Bouton de synchronisation depuis les localisations de l'entité de subordination.
@@ -1467,7 +1432,7 @@ class ModuleOption extends Module {
 
                 $locations = $subInstance->getLocations('self');
                 if (count($locations) > 0) {
-                    $this->_displayAddButton($instanceList, 'Synchronize options links from locations',
+                    $this->_displayAddButton($instanceList, '::SyncOptionsLinksFromLocations',
                         \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
                         $this->_getViewURL($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView())
                         . '&' . self::COMMAND_SYNC_PULL . '=y'
@@ -1479,7 +1444,7 @@ class ModuleOption extends Module {
             $listSubordinated = $this->_getSubordinatedEntitiesID($connectedEID);
             foreach ($listSubordinated as $subEID) {
                 $subInstance = $this->_cacheInstance->newEntity($subEID);
-                $this->_displayAddButton($instanceList, 'Pilot options of ' . $subInstance->getName(),
+                $this->_displayAddButton($instanceList, $this->_getTranslate('::PilotOptionsOf') . ' ' . $subInstance->getName(),
                     \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
                     $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1]) . '&' . self::COMMAND_OPTION_TARGET . '=' . $subEID);
             }
@@ -1554,7 +1519,7 @@ class ModuleOption extends Module {
             \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE,
             $eid,
             \Nebule\Library\DisplayItem::RATIO_SHORT,
-            'Signer EID'));
+            '::SignerEID'));
         $instanceList->addItem($this->_getInfoAppNoPreload($hashTarget));
         $activated = $this->_getIsApplicationActivated($hashTarget);
 
@@ -1586,7 +1551,7 @@ class ModuleOption extends Module {
                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                 . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()
                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
-            $instanceActivation->setIconText('Activation');
+            $instanceActivation->setIconText('::Activation');
             $instanceList->addItem($instanceActivation);
         } else {
             $instanceList->addItem($this->_getInfoAppActivated($hashTarget, $activated));
@@ -1913,13 +1878,13 @@ class ModuleOption extends Module {
     private function _getIsInstanceOrDefault(\Nebule\Library\Entity $eid): string {
         $message = '';
         if ($eid->getID() == $this->_entitiesInstance->getServerEntityEID()) {
-            $message = 'Instance entity';
+            $message = $this->_getTranslate('::InstanceEntity');
         }
         if ($eid->getID() == $this->_entitiesInstance->getDefaultEntityEID()) {
             if ($message != '') {
                 $message .= ', ';
             }
-            $message .= 'Default entity';
+            $message .= $this->_getTranslate('::DefaultEntity');
         }
         return $message;
     }
@@ -1998,6 +1963,36 @@ class ModuleOption extends Module {
     private function _getViewURL(string $view): string {
         return '/?' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
             . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $view;
+    }
+
+
+    /**
+     * Retourne la traduction d'un message par l'instance de traduction de
+     * l'application, avec repli sur la langue par défaut. À utiliser pour les
+     * libellés passés à des fonctions d'affichage qui ne traduisent pas.
+     *
+     * @param string $text Message ou clef de traduction.
+     * @return string
+     */
+    private function _getTranslate(string $text): string {
+        if ($this->_translateInstance === null) {
+            $this->_translateInstance = $this->_applicationInstance->getTranslateInstance();
+        }
+        return $this->_translateInstance->getTranslate($text);
+    }
+
+
+    /**
+     * Retourne la clef de traduction du nom d'une catégorie d'options.
+     * Les catégories sont les valeurs brutes de Configuration::OPTIONS_CATEGORIES,
+     * reprises dans MODULE_OPTIONS_CATEGORY_VIEWS ; les clefs de traduction sont
+     * de la forme '::OptionCategory<Category>'.
+     *
+     * @param string $optionCategory Nom de catégorie brute, comme 'Global' ou 'I/O'.
+     * @return string
+     */
+    private function _getOptionCategoryKey(string $optionCategory): string {
+        return '::OptionCategory' . str_replace('/', '', $optionCategory);
     }
 
 
@@ -2147,6 +2142,94 @@ class ModuleOption extends Module {
             '::SubordinateAlready' => "Cette entité est déjà désignée comme subordonnée par l'entité connectée.",
             '::SubordinateDone' => 'Entité désignée comme subordonnée.',
             '::SubordinateNotDone' => "Impossible de désigner l'entité comme subordonnée.",
+            '::Options' => 'Options',
+            '::GlobalAuthorities' => 'Autorités globales',
+            '::LocalAuthorities' => 'Autorités locales',
+            '::Applications' => 'Applications',
+            '::LocalRecovery' => 'Recouvrement local',
+            '::Subordinations' => 'Subordinations',
+            '::MenuInfo' => "L'application « option » affiche les configurations courantes comme les options, les applications et les entités aux capacités particulières. Les autorités locales peuvent modifier une partie de ces configurations.",
+            '::OptionCategoryGlobal' => 'Global',
+            '::OptionCategoryObjects' => 'Objets',
+            '::OptionCategoryLinks' => 'Liens',
+            '::OptionCategoryEntities' => 'Entités',
+            '::OptionCategoryGroups' => 'Groupes',
+            '::OptionCategoryConversations' => 'Conversations',
+            '::OptionCategoryCurrencies' => 'Monnaies',
+            '::OptionCategoryApplications' => 'Applications',
+            '::OptionCategoryLogs' => 'Journaux',
+            '::OptionCategoryCryptography' => 'Cryptographie',
+            '::OptionCategoryIO' => 'E/S',
+            '::OptionCategoryDisplay' => 'Affichage',
+            '::OptionsList' => 'Liste des options',
+            '::OptionsTypeInfo' => "Le type d'une option peut être « string », « boolean » ou « integer ». Le type est défini à la construction et ne peut pas être changé.<br/>&nbsp;",
+            '::OptionsStatusInfo' => "L'état d'une option peut être :<br/>- utile : sa valeur doit être changée pour un fonctionnement normal.<br/>- prudence : sa valeur peut être changée pour un fonctionnement normal, mais attention, cela peut réduire la disponibilité ou la stabilité.<br/>- critique : sa valeur ne devrait pas être changée pour un fonctionnement normal, elle est critique pour la sécurité. Être sûr que ce n'est pas une erreur.<br/>&nbsp;",
+            '::OptionsProtectionInfo' => "La protection d'une option peut être :<br/>- inscriptible : la valeur peut être changée par un lien.<br/>- forcée : la valeur a été changée dans le fichier d'environnement local. Elle ne peut pas être changée par lien.<br/>- verrouillée : l'option est définie comme non modifiable par lien. Elle peut être surchargée dans le fichier d'environnement local.<br/>&nbsp;",
+            '::Status' => 'État',
+            '::Category' => 'Catégorie',
+            '::Type' => 'Type',
+            '::ChangeValue' => 'Changer la valeur',
+            '::NotConnected' => 'Non connecté',
+            '::CurrentValue' => 'Valeur courante',
+            '::DefaultValue' => 'Valeur par défaut',
+            '::Description' => 'Description',
+            '::optNotWriteable' => 'Non inscriptible',
+            '::optForcedOnConfigFile' => 'Forcée sur le fichier de configuration',
+            '::optIsDefaultValue' => 'Est la valeur par défaut',
+            '::optCritUseful' => 'utile',
+            '::optCritCareful' => 'prudence',
+            '::optCritCritical' => 'critique',
+            '::optStateDefault' => '%s, par défaut',
+            '::optStateChanged' => '%s, modifiée',
+            '::GlobalAuthoritiesInfo' => "Les autorités globales sont des entités avec des capacités particulières sur les choses communes comme le code. Les autorités globales ne peuvent pas être supprimées ou désactivées.",
+            '::Remove' => 'Supprimer',
+            '::Add' => 'Ajouter',
+            '::AuthorityReloadInfo' => "Sur la suppression d'une autorité, un second rechargement de la page est nécessaire pour mettre à jour la liste.",
+            '::AddEntitiesAsLocalAuthority' => 'Ajouter des entités comme autorité locale',
+            '::NewAuthorityReloadInfo' => "Sur l'ajout d'une nouvelle autorité, un second rechargement de la page est nécessaire pour mettre à jour la liste.",
+            '::LocalAuthoritiesInfo' => "Les autorités locales sont des entités avec des capacités particulières sur le serveur local.",
+            '::LocalAuthoritiesOrigins' => "Les autorités locales ont deux origines :<br />1 : Autorités forcées, définies par les options de configuration. Elles sont marquées comme « forcée ».<br />2 : Autorités désignées par des liens signés par l'entité serveur ou l'entité par défaut.",
+            '::LocalAuthoritiesRemoval' => "Une autorité désignée par un lien peut être supprimée.<br />Les autorités forcées ne peuvent pas être supprimées, elles sont définies par deux options du fichier d'environnement : « permitServerEntityAsAuthority » et « permitDefaultEntityAsAuthority ».",
+            '::SignerEID' => 'EID signataire',
+            '::Activation' => 'Activation',
+            '::ApplicationsListInfo' => "Différentes applications peuvent être utilisées. L'application à utiliser peut être sélectionnée depuis la liste sur l'<a href=\"?a=1\">application 1</a> ou ici sur cette liste.<br/>À tout moment, il est possible de basculer vers une autre application et de revenir plus tard à la première sans perdre le travail en cours ou l'authentification.",
+            '::ApplicationsActivationInfo' => "Une application peut être activée ou désactivée.<br/>Pour être utilisable, chaque application doit être activée sur la liste ici. Sans activation, l'amorçage refuse de charger une application.<br/>Pour être activée, une application doit l'être avec un lien généré par une autorité locale.<br/>Par défaut, l'application « option » est automatiquement activée et ne peut pas être désactivée.",
+            '::ApplicationsSyncInfo' => "Toutes les applications peuvent être synchronisées pour récupérer les dernières mises à jour.<br/>La synchronisation doit être permise avec l'option <i>permitSynchronizeApplication</i> et si nécessaire avec l'option <i>permitPublicSynchronizeApplication</i>.",
+            '::ApplicationsDeclarationInfo' => "Chaque application est déclarée par le <a href=\"http://code.master.nebule.org\">maître du code</a> ou par une autorité locale et peut être mise à jour par une autorité locale.<br/>Au premier chargement d'une application, un préchargement permet d'améliorer l'expérience utilisateur. Le préchargement peut être désactivé pour une application par le maître du code ou par une autorité locale.",
+            '::RecoveryReloadInfo' => "Sur la suppression d'une entité de recouvrement, un second rechargement de la page est nécessaire pour mettre à jour la liste.",
+            '::AddEntitiesAsRecovery' => 'Ajouter des entités comme entité de recouvrement',
+            '::NewRecoveryReloadInfo' => "Sur l'ajout d'une nouvelle entité de recouvrement, un second rechargement de la page est nécessaire pour mettre à jour la liste.",
+            '::RecoveryUnprotectInfo' => "Les entités de recouvrement peuvent, si nécessaire, déprotéger un objet. Cela peut être un choix de sécurité en entreprise ou une contrainte légale dans certains pays.",
+            '::RecoveryShareInfo' => "Quelle que soit l'entité qui protège un objet, la protection est automatiquement et silencieusement partagée avec les entités de recouvrement. Toutes les entités de recouvrement sont affichées ici, aucune n'est cachée.",
+            '::RecoveryAddRemoveInfo' => "Une entité peut être ajoutée comme entité de recouvrement et ensuite supprimée. Les entités marquées comme entité instance ou entité par défaut ne peuvent pas être supprimées, elles sont forcées par deux options du fichier d'environnement : « permitServerEntityAsRecovery » et « permitDefaultEntityAsRecovery ».",
+            '::RemoveSubordinationDesc' => "Supprimer la subordination de cette entité par l'entité connectée.",
+            '::EditSubordinatedOptionsDesc' => "Éditer les options de cette entité subordonnée.",
+            '::AddEntitiesAsSubordinated' => 'Ajouter des entités comme subordonnées',
+            '::DesignateSubordinatedDesc' => "Désigner cette entité comme subordonnée par l'entité connectée.",
+            '::EntityID' => "Empreinte de l'entité",
+            '::DesignateAsSubordinated' => 'Désigner comme subordonnée',
+            '::InstanceSubordinatedInfo' => "Cette instance est subordonnée à cette entité, désignée par l'option « subordinationEntity » du fichier d'environnement. Ses liens d'options ont priorité sur ceux de l'entité locale.",
+            '::InstanceNotSubordinatedInfo' => "Cette instance n'est pas subordonnée. Pour être pilotée, une entité doit être désignée par l'option « subordinationEntity » du fichier d'environnement.",
+            '::SubordinationDesignationInfo' => "Toute entité peut désigner des entités subordonnées par des liens. Les liens d'options qu'elle écrit pour une entité subordonnée ne sont appliqués par une instance que si celle-ci la désigne par l'option « subordinationEntity » de son fichier d'environnement.",
+            '::SubordinatedNoLocation' => "L'entité subordonnée n'a pas de localisation.",
+            '::PilotedEntity' => 'Entité pilotée',
+            '::PilotedEntityInfo' => "Les options sont éditées pour cette entité subordonnée, pas pour l'entité locale. Les liens sont appliqués par l'instance de cette entité si elle désigne l'entité connectée par son option « subordinationEntity ».",
+            '::LocalOptions' => 'Options locales',
+            '::SyncOptionsLinksToLocations' => "Synchroniser les liens d'options vers les localisations",
+            '::EditedEntity' => 'Entité éditée',
+            '::EditedLocalEntityInfo' => "Les options sont éditées pour l'entité locale de cette instance.",
+            '::SyncOptionsLinksFromLocations' => "Synchroniser les liens d'options depuis les localisations",
+            '::PilotOptionsOf' => 'Piloter les options de',
+            '::InstanceEntity' => 'Entité instance',
+            '::DefaultEntity' => 'Entité par défaut',
+            '::NoSubordinationEntity' => "Aucune entité de subordination désignée dans le fichier d'environnement.",
+            '::SubordinationNoLocation' => "L'entité de subordination n'a pas de localisation.",
+            '::SyncPullDone' => "Liens d'options synchronisés depuis les localisations de subordination. Un second rechargement de la page est nécessaire pour mettre à jour les options.",
+            '::SyncPullNoLinks' => "Aucun lien d'options trouvé sur les localisations de subordination.",
+            '::PushTargetNotSubordinated' => "L'entité sélectionnée n'est pas désignée comme subordonnée par l'entité connectée.",
+            '::PushNoLinksToSync' => "Aucun lien d'options à synchroniser pour cette entité subordonnée.",
+            '::SyncPushDone' => "Liens d'options synchronisés vers les localisations subordonnées.",
+            '::SyncPushFail' => "Impossible de synchroniser les liens d'options vers les localisations subordonnées.",
         ],
         'en-en' => [
             '::ModuleName' => 'Option module',
@@ -2169,28 +2252,754 @@ class ModuleOption extends Module {
             '::SubordinateAlready' => 'This entity is already designated as subordinated by the connected entity.',
             '::SubordinateDone' => 'Entity designated as subordinated.',
             '::SubordinateNotDone' => 'Unable to designate the entity as subordinated.',
+            '::Options' => 'Options',
+            '::GlobalAuthorities' => 'Global authorities',
+            '::LocalAuthorities' => 'Local authorities',
+            '::Applications' => 'Applications',
+            '::LocalRecovery' => 'Local recovery',
+            '::Subordinations' => 'Subordinations',
+            '::MenuInfo' => "The 'option' application display current configurations such as options, applications and entities with special capabilities. Local authorities can modify some of those configurations.",
+            '::OptionCategoryGlobal' => 'Global',
+            '::OptionCategoryObjects' => 'Objects',
+            '::OptionCategoryLinks' => 'Links',
+            '::OptionCategoryEntities' => 'Entities',
+            '::OptionCategoryGroups' => 'Groups',
+            '::OptionCategoryConversations' => 'Conversations',
+            '::OptionCategoryCurrencies' => 'Currencies',
+            '::OptionCategoryApplications' => 'Applications',
+            '::OptionCategoryLogs' => 'Logs',
+            '::OptionCategoryCryptography' => 'Cryptography',
+            '::OptionCategoryIO' => 'I/O',
+            '::OptionCategoryDisplay' => 'Display',
+            '::OptionsList' => 'Options list',
+            '::OptionsTypeInfo' => "The type of option can be 'string', 'boolean' or 'integer'. The type is defined by construct and can't be changed.<br/>&nbsp;",
+            '::OptionsStatusInfo' => "Status of an option can be :<br/>- useful : it's value have to be changed for normal operation.<br/>- careful : it's value can be changed for normal operation but be careful this may reduce availability or stability.<br/>- critical : it's value should not be changed for normal operation, it's critical for the security. Be sure it's not an error.<br/>&nbsp;",
+            '::OptionsProtectionInfo' => "Protection of an option can be :<br/>- writable : the value can be changed with a link.<br/>- forced : the value have been changed in the local environment file. It can't be changed by link.<br/>- locked : the option is defined as it's value can't be changed by link. It can be overridden in the local environment file.<br/>&nbsp;",
+            '::Status' => 'Status',
+            '::Category' => 'Category',
+            '::Type' => 'Type',
+            '::ChangeValue' => 'Change value',
+            '::NotConnected' => 'Not connected',
+            '::CurrentValue' => 'Current value',
+            '::DefaultValue' => 'Default value',
+            '::Description' => 'Description',
+            '::optNotWriteable' => 'Not writeable',
+            '::optForcedOnConfigFile' => 'Forced on config file',
+            '::optIsDefaultValue' => 'Is default value',
+            '::optCritUseful' => 'useful',
+            '::optCritCareful' => 'careful',
+            '::optCritCritical' => 'critical',
+            '::optStateDefault' => '%s, by default',
+            '::optStateChanged' => '%s, changed',
+            '::GlobalAuthoritiesInfo' => "The global authorities are entities with specials capabilities on common things like code. Global authorities can't be removed or disabled.",
+            '::Remove' => 'Remove',
+            '::Add' => 'Add',
+            '::AuthorityReloadInfo' => 'On authority removing, need a second page reload to update the list.',
+            '::AddEntitiesAsLocalAuthority' => 'Add entities as local authority',
+            '::NewAuthorityReloadInfo' => 'On new authority add, need a second page reload to update the list.',
+            '::LocalAuthoritiesInfo' => 'The local authorities are entities with specials capabilities on local server.',
+            '::LocalAuthoritiesOrigins' => "Local authorities have two origins:<br />1: Forced authorities, set by configuration options. They are marked as 'is forced'.<br />2: Authorities designated by links signed by the server entity or the default entity.",
+            '::LocalAuthoritiesRemoval' => "An authority designated by a link can be removed.<br />Forced authorities can't be removed, they are set by two options on the environment file : 'permitServerEntityAsAuthority' and 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'Signer EID',
+            '::Activation' => 'Activation',
+            '::ApplicationsListInfo' => 'Many different applications can be used. The application to use can be selected from the list on <a href="?a=1">application 1</a> or here on this list.<br/>At any time you can switch to another application and come back later to the first one without losing work in progress or authentication.',
+            '::ApplicationsActivationInfo' => "An application can be enabled or disabled.<br/>To be usable, each application have to be enabled on the list here. Without activation, the bootstrap refuse to load an application.<br/>To be enabled, an application have to be activated with a link generated by a local authority.<br/>By default, the application 'option' is automatically enabled and can't be disabled.",
+            '::ApplicationsSyncInfo' => 'All applications can be synchronized to get last updates.<br/>Synchronization must be enabled with the option <i>permitSynchronizeApplication</i> and if needed with the option <i>permitPublicSynchronizeApplication</i>.',
+            '::ApplicationsDeclarationInfo' => 'Each application is declared by the <a href="http://code.master.nebule.org">code master</a> or by a local authority and can be updated by a local authority.<br/>On first loading of an application, a preload permit to enhance the user experience. The preload can be disabled for an application by the code master or by a local authority.',
+            '::RecoveryReloadInfo' => 'On recovery removing, need a second page reload to update the list.',
+            '::AddEntitiesAsRecovery' => 'Add entities as recovery',
+            '::NewRecoveryReloadInfo' => 'On new recovery add, need a second page reload to update the list.',
+            '::RecoveryUnprotectInfo' => 'The recovery entities can, if needed, unprotect an object. This can be a security choose in an enterprise or legal contraint in some countries.',
+            '::RecoveryShareInfo' => 'Whatever the entity that protect an object, the protection is automatically and silently shared with recovery entities. All recovery entities are displayed here, none are hidden.',
+            '::RecoveryAddRemoveInfo' => "An entity can be added as recovery entity and later can be removed. Entities marqued as instance entity or default entity can't be removed, they are forced by two options on the environment file : 'permitServerEntityAsRecovery' and 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => 'Remove the subordination of this entity by the connected entity.',
+            '::EditSubordinatedOptionsDesc' => 'Edit the options of this subordinated entity.',
+            '::AddEntitiesAsSubordinated' => 'Add entities as subordinated',
+            '::DesignateSubordinatedDesc' => 'Designate this entity as subordinated by the connected entity.',
+            '::EntityID' => 'Entity ID',
+            '::DesignateAsSubordinated' => 'Designate as subordinated',
+            '::InstanceSubordinatedInfo' => "This instance is subordinated to this entity, designated by the option 'subordinationEntity' on the environment file. Its options links have priority over the local entity's ones.",
+            '::InstanceNotSubordinatedInfo' => "This instance is not subordinated. To be piloted, an entity has to be designated by the option 'subordinationEntity' on the environment file.",
+            '::SubordinationDesignationInfo' => "Any entity can designate subordinated entities with links. The options links it writes for a subordinated entity are only applied by an instance if this instance designates it by the option 'subordinationEntity' on its environment file.",
+            '::SubordinatedNoLocation' => 'The subordinated entity has no location.',
+            '::PilotedEntity' => 'Piloted entity',
+            '::PilotedEntityInfo' => "The options are edited for this subordinated entity, not for the local entity. The links are applied by the instance of this entity if it designates the connected entity by its option 'subordinationEntity'.",
+            '::LocalOptions' => 'Local options',
+            '::SyncOptionsLinksToLocations' => 'Synchronize options links to locations',
+            '::EditedEntity' => 'Edited entity',
+            '::EditedLocalEntityInfo' => 'The options are edited for the local entity of this instance.',
+            '::SyncOptionsLinksFromLocations' => 'Synchronize options links from locations',
+            '::PilotOptionsOf' => 'Pilot options of',
+            '::InstanceEntity' => 'Instance entity',
+            '::DefaultEntity' => 'Default entity',
+            '::NoSubordinationEntity' => 'No subordination entity designated on the environment file.',
+            '::SubordinationNoLocation' => 'The subordination entity has no location.',
+            '::SyncPullDone' => 'Options links synchronized from the subordination locations. Need a second page reload to update options.',
+            '::SyncPullNoLinks' => 'No options links found on the subordination locations.',
+            '::PushTargetNotSubordinated' => 'The selected entity is not designated as subordinated by the connected entity.',
+            '::PushNoLinksToSync' => 'No options links to synchronize for this subordinated entity.',
+            '::SyncPushDone' => 'Options links synchronized to the subordinated locations.',
+            '::SyncPushFail' => 'Unable to synchronize options links to the subordinated locations.',
         ],
         'es-co' => [
             '::ModuleName' => 'Módulo de opciones',
             '::MenuName' => 'Opciones',
             '::ModuleDescription' => 'Módulo de visualización de la configuración de la instancia',
             '::ModuleHelp' => 'Este módulo muestra la configuración actual de la instancia: opciones, aplicaciones, autoridades y entidades de recuperación. Las autoridades locales pueden modificar parte de esta configuración.',
-            '::NoPreload' => 'Not preloaded',
-            '::OkPreload' => 'Preloaded',
-            '::Activated' => 'Activated',
-            '::NotActivated' => 'Not activated',
-            '::NotPermit' => 'Not permitted',
-            '::Activate' => 'Activate',
-            '::Deactivate' => 'Deactivate',
-            '::Open' => 'Open',
-            '::OpenApp' => 'Open application',
-            '::Synchronize' => 'Synchronize',
-            '::SynchronizeApp' => 'Synchronize application',
-            '::EntityUnlocked' => 'Entity unlocked',
-            '::EntityLocked' => 'Entity locked',
-            '::SubordinateAlready' => 'This entity is already designated as subordinated by the connected entity.',
-            '::SubordinateDone' => 'Entity designated as subordinated.',
-            '::SubordinateNotDone' => 'Unable to designate the entity as subordinated.',
+            '::NoPreload' => 'Sin precarga',
+            '::OkPreload' => 'Precargada',
+            '::Activated' => 'Activada',
+            '::NotActivated' => 'No activada',
+            '::NotPermit' => 'No permitido',
+            '::Activate' => 'Activar',
+            '::Deactivate' => 'Desactivar',
+            '::Open' => 'Abrir',
+            '::OpenApp' => 'Abrir la aplicación',
+            '::Synchronize' => 'Sincronizar',
+            '::SynchronizeApp' => 'Sincronizar la aplicación',
+            '::EntityUnlocked' => 'Entidad desbloqueada',
+            '::EntityLocked' => 'Entidad bloqueada',
+            '::SubordinateAlready' => 'Esta entidad ya está designada como subordinada por la entidad conectada.',
+            '::SubordinateDone' => 'Entidad designada como subordinada.',
+            '::SubordinateNotDone' => 'No se puede designar la entidad como subordinada.',
+            '::Options' => 'Opciones',
+            '::GlobalAuthorities' => 'Autoridades globales',
+            '::LocalAuthorities' => 'Autoridades locales',
+            '::Applications' => 'Aplicaciones',
+            '::LocalRecovery' => 'Recuperación local',
+            '::Subordinations' => 'Subordinaciones',
+            '::MenuInfo' => "La aplicación 'option' muestra las configuraciones actuales como las opciones, las aplicaciones y las entidades con capacidades especiales. Las autoridades locales pueden modificar parte de estas configuraciones.",
+            '::OptionCategoryGlobal' => 'Global',
+            '::OptionCategoryObjects' => 'Objetos',
+            '::OptionCategoryLinks' => 'Enlaces',
+            '::OptionCategoryEntities' => 'Entidades',
+            '::OptionCategoryGroups' => 'Grupos',
+            '::OptionCategoryConversations' => 'Conversaciones',
+            '::OptionCategoryCurrencies' => 'Monedas',
+            '::OptionCategoryApplications' => 'Aplicaciones',
+            '::OptionCategoryLogs' => 'Registros',
+            '::OptionCategoryCryptography' => 'Criptografía',
+            '::OptionCategoryIO' => 'E/S',
+            '::OptionCategoryDisplay' => 'Visualización',
+            '::OptionsList' => 'Lista de opciones',
+            '::OptionsTypeInfo' => "El tipo de una opción puede ser 'string', 'boolean' o 'integer'. El tipo se define en la construcción y no se puede cambiar.<br/>&nbsp;",
+            '::OptionsStatusInfo' => "El estado de una opción puede ser :<br/>- útil : su valor debe cambiarse para un funcionamiento normal.<br/>- cuidado : su valor puede cambiarse para un funcionamiento normal, pero cuidado, esto puede reducir la disponibilidad o la estabilidad.<br/>- crítico : su valor no debería cambiarse para un funcionamiento normal, es crítico para la seguridad. Estar seguro de que no es un error.<br/>&nbsp;",
+            '::OptionsProtectionInfo' => "La protección de una opción puede ser :<br/>- escribible : el valor puede cambiarse con un enlace.<br/>- forzada : el valor ha sido cambiado en el archivo de entorno local. No puede cambiarse por enlace.<br/>- bloqueada : la opción se define con un valor que no puede cambiarse por enlace. Puede sobrescribirse en el archivo de entorno local.<br/>&nbsp;",
+            '::Status' => 'Estado',
+            '::Category' => 'Categoría',
+            '::Type' => 'Tipo',
+            '::ChangeValue' => 'Cambiar el valor',
+            '::NotConnected' => 'No conectado',
+            '::CurrentValue' => 'Valor actual',
+            '::DefaultValue' => 'Valor por defecto',
+            '::Description' => 'Descripción',
+            '::optNotWriteable' => 'No escribible',
+            '::optForcedOnConfigFile' => 'Forzada en el archivo de configuración',
+            '::optIsDefaultValue' => 'Es el valor por defecto',
+            '::optCritUseful' => 'útil',
+            '::optCritCareful' => 'cuidado',
+            '::optCritCritical' => 'crítico',
+            '::optStateDefault' => '%s, por defecto',
+            '::optStateChanged' => '%s, modificada',
+            '::GlobalAuthoritiesInfo' => "Las autoridades globales son entidades con capacidades especiales sobre las cosas comunes como el código. Las autoridades globales no se pueden quitar ni desactivar.",
+            '::Remove' => 'Quitar',
+            '::Add' => 'Añadir',
+            '::AuthorityReloadInfo' => 'Al quitar una autoridad, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::AddEntitiesAsLocalAuthority' => 'Añadir entidades como autoridad local',
+            '::NewAuthorityReloadInfo' => 'Al añadir una nueva autoridad, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::LocalAuthoritiesInfo' => 'Las autoridades locales son entidades con capacidades especiales sobre el servidor local.',
+            '::LocalAuthoritiesOrigins' => "Las autoridades locales tienen dos orígenes:<br />1: Autoridades forzadas, definidas por las opciones de configuración. Están marcadas como 'forzada'.<br />2: Autoridades designadas por enlaces firmados por la entidad servidor o la entidad por defecto.",
+            '::LocalAuthoritiesRemoval' => "Una autoridad designada por un enlace se puede quitar.<br />Las autoridades forzadas no se pueden quitar, están definidas por dos opciones del archivo de entorno : 'permitServerEntityAsAuthority' y 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'EID firmante',
+            '::Activation' => 'Activación',
+            '::ApplicationsListInfo' => 'Se pueden usar muchas aplicaciones diferentes. La aplicación a usar se puede seleccionar desde la lista de la <a href="?a=1">aplicación 1</a> o aquí en esta lista.<br/>En cualquier momento se puede cambiar a otra aplicación y volver más tarde a la primera sin perder el trabajo en curso o la autenticación.',
+            '::ApplicationsActivationInfo' => "Una aplicación se puede activar o desactivar.<br/>Para ser utilizable, cada aplicación tiene que estar activada en la lista de aquí. Sin activación, el arranque se niega a cargar una aplicación.<br/>Para estar activada, una aplicación tiene que activarse con un enlace generado por una autoridad local.<br/>Por defecto, la aplicación 'option' se activa automáticamente y no se puede desactivar.",
+            '::ApplicationsSyncInfo' => 'Todas las aplicaciones se pueden sincronizar para obtener las últimas actualizaciones.<br/>La sincronización debe permitirse con la opción <i>permitSynchronizeApplication</i> y si es necesario con la opción <i>permitPublicSynchronizeApplication</i>.',
+            '::ApplicationsDeclarationInfo' => 'Cada aplicación es declarada por el <a href="http://code.master.nebule.org">maestro del código</a> o por una autoridad local y puede ser actualizada por una autoridad local.<br/>En la primera carga de una aplicación, una precarga permite mejorar la experiencia del usuario. La precarga se puede desactivar para una aplicación por el maestro del código o por una autoridad local.',
+            '::RecoveryReloadInfo' => 'Al quitar una entidad de recuperación, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::AddEntitiesAsRecovery' => 'Añadir entidades como entidad de recuperación',
+            '::NewRecoveryReloadInfo' => 'Al añadir una nueva entidad de recuperación, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::RecoveryUnprotectInfo' => 'Las entidades de recuperación pueden, si es necesario, desproteger un objeto. Esto puede ser una elección de seguridad en una empresa o una obligación legal en algunos países.',
+            '::RecoveryShareInfo' => 'Sea cual sea la entidad que protege un objeto, la protección se comparte automática y silenciosamente con las entidades de recuperación. Todas las entidades de recuperación se muestran aquí, ninguna está oculta.',
+            '::RecoveryAddRemoveInfo' => "Una entidad se puede añadir como entidad de recuperación y más tarde se puede quitar. Las entidades marcadas como entidad instancia o entidad por defecto no se pueden quitar, están forzadas por dos opciones del archivo de entorno : 'permitServerEntityAsRecovery' y 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => 'Quitar la subordinación de esta entidad por la entidad conectada.',
+            '::EditSubordinatedOptionsDesc' => 'Editar las opciones de esta entidad subordinada.',
+            '::AddEntitiesAsSubordinated' => 'Añadir entidades como subordinadas',
+            '::DesignateSubordinatedDesc' => 'Designar esta entidad como subordinada por la entidad conectada.',
+            '::EntityID' => 'ID de entidad',
+            '::DesignateAsSubordinated' => 'Designar como subordinada',
+            '::InstanceSubordinatedInfo' => "Esta instancia está subordinada a esta entidad, designada por la opción 'subordinationEntity' del archivo de entorno. Sus enlaces de opciones tienen prioridad sobre los de la entidad local.",
+            '::InstanceNotSubordinatedInfo' => "Esta instancia no está subordinada. Para ser pilotada, una entidad tiene que ser designada por la opción 'subordinationEntity' del archivo de entorno.",
+            '::SubordinationDesignationInfo' => "Cualquier entidad puede designar entidades subordinadas con enlaces. Los enlaces de opciones que escribe para una entidad subordinada solo los aplica una instancia si esta la designa por la opción 'subordinationEntity' de su archivo de entorno.",
+            '::SubordinatedNoLocation' => 'La entidad subordinada no tiene localización.',
+            '::PilotedEntity' => 'Entidad pilotada',
+            '::PilotedEntityInfo' => "Las opciones se editan para esta entidad subordinada, no para la entidad local. Los enlaces los aplica la instancia de esta entidad si designa a la entidad conectada por su opción 'subordinationEntity'.",
+            '::LocalOptions' => 'Opciones locales',
+            '::SyncOptionsLinksToLocations' => 'Sincronizar los enlaces de opciones hacia las localizaciones',
+            '::EditedEntity' => 'Entidad editada',
+            '::EditedLocalEntityInfo' => 'Las opciones se editan para la entidad local de esta instancia.',
+            '::SyncOptionsLinksFromLocations' => 'Sincronizar los enlaces de opciones desde las localizaciones',
+            '::PilotOptionsOf' => 'Pilotar las opciones de',
+            '::InstanceEntity' => 'Entidad instancia',
+            '::DefaultEntity' => 'Entidad por defecto',
+            '::NoSubordinationEntity' => 'Ninguna entidad de subordinación designada en el archivo de entorno.',
+            '::SubordinationNoLocation' => 'La entidad de subordinación no tiene localización.',
+            '::SyncPullDone' => 'Enlaces de opciones sincronizados desde las localizaciones de subordinación. Se necesita una segunda recarga de la página para actualizar las opciones.',
+            '::SyncPullNoLinks' => 'No se han encontrado enlaces de opciones en las localizaciones de subordinación.',
+            '::PushTargetNotSubordinated' => 'La entidad seleccionada no está designada como subordinada por la entidad conectada.',
+            '::PushNoLinksToSync' => 'No hay enlaces de opciones que sincronizar para esta entidad subordinada.',
+            '::SyncPushDone' => 'Enlaces de opciones sincronizados hacia las localizaciones subordinadas.',
+            '::SyncPushFail' => 'No se pueden sincronizar los enlaces de opciones hacia las localizaciones subordinadas.',
+        ],
+        'de-de' => [
+            '::ModuleName' => 'Optionsmodul',
+            '::MenuName' => 'Optionen',
+            '::ModuleDescription' => 'Modul zur Anzeige der Instanzkonfiguration',
+            '::ModuleHelp' => 'Dieses Modul zeigt die aktuelle Konfiguration der Instanz: Optionen, Anwendungen, Autoritäten und Wiederherstellungs-Entitäten. Lokale Autoritäten können einen Teil dieser Konfiguration ändern.',
+            '::NoPreload' => 'Nicht vorgeladen',
+            '::OkPreload' => 'Vorgeladen',
+            '::Activated' => 'Aktiviert',
+            '::NotActivated' => 'Nicht aktiviert',
+            '::NotPermit' => 'Nicht erlaubt',
+            '::Activate' => 'Aktivieren',
+            '::Deactivate' => 'Deaktivieren',
+            '::Open' => 'Öffnen',
+            '::OpenApp' => 'Anwendung öffnen',
+            '::Synchronize' => 'Synchronisieren',
+            '::SynchronizeApp' => 'Anwendung synchronisieren',
+            '::EntityUnlocked' => 'Entität entriegelt',
+            '::EntityLocked' => 'Entität gesperrt',
+            '::SubordinateAlready' => 'Diese Entität ist bereits von der verbundenen Entität als untergeordnet gekennzeichnet.',
+            '::SubordinateDone' => 'Entität als untergeordnet gekennzeichnet.',
+            '::SubordinateNotDone' => 'Die Entität kann nicht als untergeordnet gekennzeichnet werden.',
+            '::Options' => 'Optionen',
+            '::GlobalAuthorities' => 'Globale Autoritäten',
+            '::LocalAuthorities' => 'Lokale Autoritäten',
+            '::Applications' => 'Anwendungen',
+            '::LocalRecovery' => 'Lokale Wiederherstellung',
+            '::Subordinations' => 'Unterordnungen',
+            '::MenuInfo' => "Die Anwendung 'option' zeigt aktuelle Konfigurationen wie Optionen, Anwendungen und Entitäten mit besonderen Fähigkeiten. Lokale Autoritäten können einen Teil dieser Konfigurationen ändern.",
+            '::OptionCategoryGlobal' => 'Global',
+            '::OptionCategoryObjects' => 'Objekte',
+            '::OptionCategoryLinks' => 'Verknüpfungen',
+            '::OptionCategoryEntities' => 'Entitäten',
+            '::OptionCategoryGroups' => 'Gruppen',
+            '::OptionCategoryConversations' => 'Unterhaltungen',
+            '::OptionCategoryCurrencies' => 'Währungen',
+            '::OptionCategoryApplications' => 'Anwendungen',
+            '::OptionCategoryLogs' => 'Protokolle',
+            '::OptionCategoryCryptography' => 'Kryptographie',
+            '::OptionCategoryIO' => 'E/A',
+            '::OptionCategoryDisplay' => 'Anzeige',
+            '::OptionsList' => 'Optionsliste',
+            '::OptionsTypeInfo' => "Der Typ einer Option kann 'string', 'boolean' oder 'integer' sein. Der Typ ist konstruktionsbedingt festgelegt und kann nicht geändert werden.<br/>&nbsp;",
+            '::OptionsStatusInfo' => 'Der Status einer Option kann sein:<br/>- nützlich: ihr Wert muss für den normalen Betrieb geändert werden.<br/>- vorsichtig: ihr Wert kann für den normalen Betrieb geändert werden, aber Vorsicht, dies kann die Verfügbarkeit oder Stabilität verringern.<br/>- kritisch: ihr Wert sollte für den normalen Betrieb nicht geändert werden, er ist kritisch für die Sicherheit. Sicher sein, dass es kein Fehler ist.<br/>&nbsp;',
+            '::OptionsProtectionInfo' => 'Der Schutz einer Option kann sein:<br/>- schreibbar: der Wert kann mit einer Verknüpfung geändert werden.<br/>- erzwungen: der Wert wurde in der lokalen Umgebungsdatei geändert. Er kann nicht per Verknüpfung geändert werden.<br/>- gesperrt: die Option ist so definiert, dass ihr Wert nicht per Verknüpfung geändert werden kann. Sie kann in der lokalen Umgebungsdatei außer Kraft gesetzt werden.<br/>&nbsp;',
+            '::Status' => 'Status',
+            '::Category' => 'Kategorie',
+            '::Type' => 'Typ',
+            '::ChangeValue' => 'Wert ändern',
+            '::NotConnected' => 'Nicht verbunden',
+            '::CurrentValue' => 'Aktueller Wert',
+            '::DefaultValue' => 'Standardwert',
+            '::Description' => 'Beschreibung',
+            '::optNotWriteable' => 'Nicht schreibbar',
+            '::optForcedOnConfigFile' => 'In der Konfigurationsdatei erzwungen',
+            '::optIsDefaultValue' => 'Ist der Standardwert',
+            '::optCritUseful' => 'nützlich',
+            '::optCritCareful' => 'vorsichtig',
+            '::optCritCritical' => 'kritisch',
+            '::optStateDefault' => '%s, standardmäßig',
+            '::optStateChanged' => '%s, geändert',
+            '::GlobalAuthoritiesInfo' => 'Die globalen Autoritäten sind Entitäten mit besonderen Fähigkeiten für gemeinsame Dinge wie Code. Globale Autoritäten können nicht entfernt oder deaktiviert werden.',
+            '::Remove' => 'Entfernen',
+            '::Add' => 'Hinzufügen',
+            '::AuthorityReloadInfo' => 'Beim Entfernen einer Autorität ist ein zweites Neuladen der Seite nötig, um die Liste zu aktualisieren.',
+            '::AddEntitiesAsLocalAuthority' => 'Entitäten als lokale Autorität hinzufügen',
+            '::NewAuthorityReloadInfo' => 'Beim Hinzufügen einer neuen Autorität ist ein zweites Neuladen der Seite nötig, um die Liste zu aktualisieren.',
+            '::LocalAuthoritiesInfo' => 'Die lokalen Autoritäten sind Entitäten mit besonderen Fähigkeiten auf dem lokalen Server.',
+            '::LocalAuthoritiesOrigins' => "Lokale Autoritäten haben zwei Ursprünge:<br />1: Erzwungene Autoritäten, die durch Konfigurationsoptionen gesetzt sind. Sie sind als 'erzwungen' markiert.<br />2: Autoritäten, die durch Verknüpfungen gekennzeichnet sind, die von der Server-Entität oder der Standard-Entität signiert wurden.",
+            '::LocalAuthoritiesRemoval' => "Eine durch eine Verknüpfung gekennzeichnete Autorität kann entfernt werden.<br />Erzwungene Autoritäten können nicht entfernt werden, sie werden durch zwei Optionen der Umgebungsdatei gesetzt: 'permitServerEntityAsAuthority' und 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'Unterzeichner-EID',
+            '::Activation' => 'Aktivierung',
+            '::ApplicationsListInfo' => 'Es können viele verschiedene Anwendungen verwendet werden. Die zu verwendende Anwendung kann aus der Liste der <a href="?a=1">Anwendung 1</a> oder hier in dieser Liste gewählt werden.<br/>Jederzeit kann zu einer anderen Anwendung gewechselt und später zur ersten zurückgekehrt werden, ohne laufende Arbeit oder Authentifizierung zu verlieren.',
+            '::ApplicationsActivationInfo' => "Eine Anwendung kann aktiviert oder deaktiviert werden.<br/>Um nutzbar zu sein, muss jede Anwendung hier in der Liste aktiviert sein. Ohne Aktivierung verweigert der Bootstrap das Laden einer Anwendung.<br/>Um aktiviert zu werden, muss eine Anwendung mit einer von einer lokalen Autorität erzeugten Verknüpfung aktiviert werden.<br/>Standardmäßig ist die Anwendung 'option' automatisch aktiviert und kann nicht deaktiviert werden.",
+            '::ApplicationsSyncInfo' => 'Alle Anwendungen können synchronisiert werden, um die letzten Updates zu erhalten.<br/>Die Synchronisierung muss mit der Option <i>permitSynchronizeApplication</i> und falls nötig mit der Option <i>permitPublicSynchronizeApplication</i> erlaubt sein.',
+            '::ApplicationsDeclarationInfo' => 'Jede Anwendung wird vom <a href="http://code.master.nebule.org">Code-Master</a> oder von einer lokalen Autorität deklariert und kann von einer lokalen Autorität aktualisiert werden.<br/>Beim ersten Laden einer Anwendung verbessert ein Vorabladen die Nutzererfahrung. Das Vorabladen kann für eine Anwendung vom Code-Master oder von einer lokalen Autorität deaktiviert werden.',
+            '::RecoveryReloadInfo' => 'Beim Entfernen einer Wiederherstellungs-Entität ist ein zweites Neuladen der Seite nötig, um die Liste zu aktualisieren.',
+            '::AddEntitiesAsRecovery' => 'Entitäten als Wiederherstellungs-Entität hinzufügen',
+            '::NewRecoveryReloadInfo' => 'Beim Hinzufügen einer neuen Wiederherstellungs-Entität ist ein zweites Neuladen der Seite nötig, um die Liste zu aktualisieren.',
+            '::RecoveryUnprotectInfo' => 'Die Wiederherstellungs-Entitäten können bei Bedarf ein Objekt entschützen. Das kann eine Sicherheitsentscheidung in einem Unternehmen oder eine gesetzliche Vorgabe in manchen Ländern sein.',
+            '::RecoveryShareInfo' => 'Unabhängig davon, welche Entität ein Objekt schützt, wird der Schutz automatisch und stillschweigend mit den Wiederherstellungs-Entitäten geteilt. Alle Wiederherstellungs-Entitäten werden hier angezeigt, keine ist verborgen.',
+            '::RecoveryAddRemoveInfo' => "Eine Entität kann als Wiederherstellungs-Entität hinzugefügt und später wieder entfernt werden. Als Instanz-Entität oder Standard-Entität markierte Entitäten können nicht entfernt werden, sie werden durch zwei Optionen der Umgebungsdatei erzwungen: 'permitServerEntityAsRecovery' und 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => 'Die Unterordnung dieser Entität durch die verbundene Entität entfernen.',
+            '::EditSubordinatedOptionsDesc' => 'Die Optionen dieser untergeordneten Entität bearbeiten.',
+            '::AddEntitiesAsSubordinated' => 'Entitäten als untergeordnet hinzufügen',
+            '::DesignateSubordinatedDesc' => 'Diese Entität als untergeordnet durch die verbundene Entität kennzeichnen.',
+            '::EntityID' => 'Entitäts-ID',
+            '::DesignateAsSubordinated' => 'Als untergeordnet kennzeichnen',
+            '::InstanceSubordinatedInfo' => "Diese Instanz ist dieser Entität untergeordnet, die durch die Option 'subordinationEntity' in der Umgebungsdatei bezeichnet ist. Ihre Options-Verknüpfungen haben Vorrang vor denen der lokalen Entität.",
+            '::InstanceNotSubordinatedInfo' => "Diese Instanz ist nicht untergeordnet. Um gesteuert zu werden, muss eine Entität durch die Option 'subordinationEntity' in der Umgebungsdatei bezeichnet werden.",
+            '::SubordinationDesignationInfo' => "Jede Entität kann mit Verknüpfungen untergeordnete Entitäten kennzeichnen. Die Options-Verknüpfungen, die sie für eine untergeordnete Entität schreibt, werden von einer Instanz nur angewendet, wenn diese Instanz sie durch die Option 'subordinationEntity' in ihrer Umgebungsdatei bezeichnet.",
+            '::SubordinatedNoLocation' => 'Die untergeordnete Entität hat keinen Standort.',
+            '::PilotedEntity' => 'Gesteuerte Entität',
+            '::PilotedEntityInfo' => "Die Optionen werden für diese untergeordnete Entität bearbeitet, nicht für die lokale Entität. Die Verknüpfungen werden von der Instanz dieser Entität angewendet, wenn sie die verbundene Entität durch ihre Option 'subordinationEntity' bezeichnet.",
+            '::LocalOptions' => 'Lokale Optionen',
+            '::SyncOptionsLinksToLocations' => 'Options-Verknüpfungen zu den Standorten synchronisieren',
+            '::EditedEntity' => 'Bearbeitete Entität',
+            '::EditedLocalEntityInfo' => 'Die Optionen werden für die lokale Entität dieser Instanz bearbeitet.',
+            '::SyncOptionsLinksFromLocations' => 'Options-Verknüpfungen von den Standorten synchronisieren',
+            '::PilotOptionsOf' => 'Optionen steuern von',
+            '::InstanceEntity' => 'Instanz-Entität',
+            '::DefaultEntity' => 'Standard-Entität',
+            '::NoSubordinationEntity' => 'Keine Unterordnungs-Entität in der Umgebungsdatei bezeichnet.',
+            '::SubordinationNoLocation' => 'Die Unterordnungs-Entität hat keinen Standort.',
+            '::SyncPullDone' => 'Options-Verknüpfungen von den Unterordnungs-Standorten synchronisiert. Ein zweites Neuladen der Seite ist nötig, um die Optionen zu aktualisieren.',
+            '::SyncPullNoLinks' => 'Keine Options-Verknüpfungen auf den Unterordnungs-Standorten gefunden.',
+            '::PushTargetNotSubordinated' => 'Die ausgewählte Entität ist nicht von der verbundenen Entität als untergeordnet gekennzeichnet.',
+            '::PushNoLinksToSync' => 'Keine Options-Verknüpfungen für diese untergeordnete Entität zu synchronisieren.',
+            '::SyncPushDone' => 'Options-Verknüpfungen zu den untergeordneten Standorten synchronisiert.',
+            '::SyncPushFail' => 'Die Options-Verknüpfungen können nicht zu den untergeordneten Standorten synchronisiert werden.',
+        ],
+        'es-es' => [
+            '::ModuleName' => 'Módulo de opciones',
+            '::MenuName' => 'Opciones',
+            '::ModuleDescription' => 'Módulo de visualización de la configuración de la instancia',
+            '::ModuleHelp' => 'Este módulo muestra la configuración actual de la instancia: opciones, aplicaciones, autoridades y entidades de recuperación. Las autoridades locales pueden modificar parte de esta configuración.',
+            '::NoPreload' => 'Sin precarga',
+            '::OkPreload' => 'Precargada',
+            '::Activated' => 'Activada',
+            '::NotActivated' => 'No activada',
+            '::NotPermit' => 'No permitido',
+            '::Activate' => 'Activar',
+            '::Deactivate' => 'Desactivar',
+            '::Open' => 'Abrir',
+            '::OpenApp' => 'Abrir la aplicación',
+            '::Synchronize' => 'Sincronizar',
+            '::SynchronizeApp' => 'Sincronizar la aplicación',
+            '::EntityUnlocked' => 'Entidad desbloqueada',
+            '::EntityLocked' => 'Entidad bloqueada',
+            '::SubordinateAlready' => 'Esta entidad ya está designada como subordinada por la entidad conectada.',
+            '::SubordinateDone' => 'Entidad designada como subordinada.',
+            '::SubordinateNotDone' => 'No se puede designar la entidad como subordinada.',
+            '::Options' => 'Opciones',
+            '::GlobalAuthorities' => 'Autoridades globales',
+            '::LocalAuthorities' => 'Autoridades locales',
+            '::Applications' => 'Aplicaciones',
+            '::LocalRecovery' => 'Recuperación local',
+            '::Subordinations' => 'Subordinaciones',
+            '::MenuInfo' => "La aplicación 'option' muestra las configuraciones actuales como las opciones, las aplicaciones y las entidades con capacidades especiales. Las autoridades locales pueden modificar parte de estas configuraciones.",
+            '::OptionCategoryGlobal' => 'Global',
+            '::OptionCategoryObjects' => 'Objetos',
+            '::OptionCategoryLinks' => 'Enlaces',
+            '::OptionCategoryEntities' => 'Entidades',
+            '::OptionCategoryGroups' => 'Grupos',
+            '::OptionCategoryConversations' => 'Conversaciones',
+            '::OptionCategoryCurrencies' => 'Monedas',
+            '::OptionCategoryApplications' => 'Aplicaciones',
+            '::OptionCategoryLogs' => 'Registros',
+            '::OptionCategoryCryptography' => 'Criptografía',
+            '::OptionCategoryIO' => 'E/S',
+            '::OptionCategoryDisplay' => 'Visualización',
+            '::OptionsList' => 'Lista de opciones',
+            '::OptionsTypeInfo' => "El tipo de una opción puede ser 'string', 'boolean' o 'integer'. El tipo se define en la construcción y no se puede cambiar.<br/>&nbsp;",
+            '::OptionsStatusInfo' => "El estado de una opción puede ser :<br/>- útil : su valor debe cambiarse para un funcionamiento normal.<br/>- cuidado : su valor puede cambiarse para un funcionamiento normal, pero cuidado, esto puede reducir la disponibilidad o la estabilidad.<br/>- crítico : su valor no debería cambiarse para un funcionamiento normal, es crítico para la seguridad. Estar seguro de que no es un error.<br/>&nbsp;",
+            '::OptionsProtectionInfo' => "La protección de una opción puede ser :<br/>- escribible : el valor puede cambiarse con un enlace.<br/>- forzada : el valor ha sido cambiado en el archivo de entorno local. No puede cambiarse por enlace.<br/>- bloqueada : la opción se define con un valor que no puede cambiarse por enlace. Puede sobrescribirse en el archivo de entorno local.<br/>&nbsp;",
+            '::Status' => 'Estado',
+            '::Category' => 'Categoría',
+            '::Type' => 'Tipo',
+            '::ChangeValue' => 'Cambiar el valor',
+            '::NotConnected' => 'No conectado',
+            '::CurrentValue' => 'Valor actual',
+            '::DefaultValue' => 'Valor por defecto',
+            '::Description' => 'Descripción',
+            '::optNotWriteable' => 'No escribible',
+            '::optForcedOnConfigFile' => 'Forzada en el archivo de configuración',
+            '::optIsDefaultValue' => 'Es el valor por defecto',
+            '::optCritUseful' => 'útil',
+            '::optCritCareful' => 'cuidado',
+            '::optCritCritical' => 'crítico',
+            '::optStateDefault' => '%s, por defecto',
+            '::optStateChanged' => '%s, modificada',
+            '::GlobalAuthoritiesInfo' => "Las autoridades globales son entidades con capacidades especiales sobre las cosas comunes como el código. Las autoridades globales no se pueden quitar ni desactivar.",
+            '::Remove' => 'Quitar',
+            '::Add' => 'Añadir',
+            '::AuthorityReloadInfo' => 'Al quitar una autoridad, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::AddEntitiesAsLocalAuthority' => 'Añadir entidades como autoridad local',
+            '::NewAuthorityReloadInfo' => 'Al añadir una nueva autoridad, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::LocalAuthoritiesInfo' => 'Las autoridades locales son entidades con capacidades especiales sobre el servidor local.',
+            '::LocalAuthoritiesOrigins' => "Las autoridades locales tienen dos orígenes:<br />1: Autoridades forzadas, definidas por las opciones de configuración. Están marcadas como 'forzada'.<br />2: Autoridades designadas por enlaces firmados por la entidad servidor o la entidad por defecto.",
+            '::LocalAuthoritiesRemoval' => "Una autoridad designada por un enlace se puede quitar.<br />Las autoridades forzadas no se pueden quitar, están definidas por dos opciones del archivo de entorno : 'permitServerEntityAsAuthority' y 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'EID firmante',
+            '::Activation' => 'Activación',
+            '::ApplicationsListInfo' => 'Se pueden usar muchas aplicaciones diferentes. La aplicación a usar se puede seleccionar desde la lista de la <a href="?a=1">aplicación 1</a> o aquí en esta lista.<br/>En cualquier momento se puede cambiar a otra aplicación y volver más tarde a la primera sin perder el trabajo en curso o la autenticación.',
+            '::ApplicationsActivationInfo' => "Una aplicación se puede activar o desactivar.<br/>Para ser utilizable, cada aplicación tiene que estar activada en la lista de aquí. Sin activación, el arranque se niega a cargar una aplicación.<br/>Para estar activada, una aplicación tiene que activarse con un enlace generado por una autoridad local.<br/>Por defecto, la aplicación 'option' se activa automáticamente y no se puede desactivar.",
+            '::ApplicationsSyncInfo' => 'Todas las aplicaciones se pueden sincronizar para obtener las últimas actualizaciones.<br/>La sincronización debe permitirse con la opción <i>permitSynchronizeApplication</i> y si es necesario con la opción <i>permitPublicSynchronizeApplication</i>.',
+            '::ApplicationsDeclarationInfo' => 'Cada aplicación es declarada por el <a href="http://code.master.nebule.org">maestro del código</a> o por una autoridad local y puede ser actualizada por una autoridad local.<br/>En la primera carga de una aplicación, una precarga permite mejorar la experiencia del usuario. La precarga se puede desactivar para una aplicación por el maestro del código o por una autoridad local.',
+            '::RecoveryReloadInfo' => 'Al quitar una entidad de recuperación, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::AddEntitiesAsRecovery' => 'Añadir entidades como entidad de recuperación',
+            '::NewRecoveryReloadInfo' => 'Al añadir una nueva entidad de recuperación, se necesita una segunda recarga de la página para actualizar la lista.',
+            '::RecoveryUnprotectInfo' => 'Las entidades de recuperación pueden, si es necesario, desproteger un objeto. Esto puede ser una elección de seguridad en una empresa o una obligación legal en algunos países.',
+            '::RecoveryShareInfo' => 'Sea cual sea la entidad que protege un objeto, la protección se comparte automática y silenciosamente con las entidades de recuperación. Todas las entidades de recuperación se muestran aquí, ninguna está oculta.',
+            '::RecoveryAddRemoveInfo' => "Una entidad se puede añadir como entidad de recuperación y más tarde se puede quitar. Las entidades marcadas como entidad instancia o entidad por defecto no se pueden quitar, están forzadas por dos opciones del archivo de entorno : 'permitServerEntityAsRecovery' y 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => 'Quitar la subordinación de esta entidad por la entidad conectada.',
+            '::EditSubordinatedOptionsDesc' => 'Editar las opciones de esta entidad subordinada.',
+            '::AddEntitiesAsSubordinated' => 'Añadir entidades como subordinadas',
+            '::DesignateSubordinatedDesc' => 'Designar esta entidad como subordinada por la entidad conectada.',
+            '::EntityID' => 'ID de entidad',
+            '::DesignateAsSubordinated' => 'Designar como subordinada',
+            '::InstanceSubordinatedInfo' => "Esta instancia está subordinada a esta entidad, designada por la opción 'subordinationEntity' del archivo de entorno. Sus enlaces de opciones tienen prioridad sobre los de la entidad local.",
+            '::InstanceNotSubordinatedInfo' => "Esta instancia no está subordinada. Para ser pilotada, una entidad tiene que ser designada por la opción 'subordinationEntity' del archivo de entorno.",
+            '::SubordinationDesignationInfo' => "Cualquier entidad puede designar entidades subordinadas con enlaces. Los enlaces de opciones que escribe para una entidad subordinada solo los aplica una instancia si esta la designa por la opción 'subordinationEntity' de su archivo de entorno.",
+            '::SubordinatedNoLocation' => 'La entidad subordinada no tiene localización.',
+            '::PilotedEntity' => 'Entidad pilotada',
+            '::PilotedEntityInfo' => "Las opciones se editan para esta entidad subordinada, no para la entidad local. Los enlaces los aplica la instancia de esta entidad si designa a la entidad conectada por su opción 'subordinationEntity'.",
+            '::LocalOptions' => 'Opciones locales',
+            '::SyncOptionsLinksToLocations' => 'Sincronizar los enlaces de opciones hacia las localizaciones',
+            '::EditedEntity' => 'Entidad editada',
+            '::EditedLocalEntityInfo' => 'Las opciones se editan para la entidad local de esta instancia.',
+            '::SyncOptionsLinksFromLocations' => 'Sincronizar los enlaces de opciones desde las localizaciones',
+            '::PilotOptionsOf' => 'Pilotar las opciones de',
+            '::InstanceEntity' => 'Entidad instancia',
+            '::DefaultEntity' => 'Entidad por defecto',
+            '::NoSubordinationEntity' => 'Ninguna entidad de subordinación designada en el archivo de entorno.',
+            '::SubordinationNoLocation' => 'La entidad de subordinación no tiene localización.',
+            '::SyncPullDone' => 'Enlaces de opciones sincronizados desde las localizaciones de subordinación. Se necesita una segunda recarga de la página para actualizar las opciones.',
+            '::SyncPullNoLinks' => 'No se han encontrado enlaces de opciones en las localizaciones de subordinación.',
+            '::PushTargetNotSubordinated' => 'La entidad seleccionada no está designada como subordinada por la entidad conectada.',
+            '::PushNoLinksToSync' => 'No hay enlaces de opciones que sincronizar para esta entidad subordinada.',
+            '::SyncPushDone' => 'Enlaces de opciones sincronizados hacia las localizaciones subordinadas.',
+            '::SyncPushFail' => 'No se pueden sincronizar los enlaces de opciones hacia las localizaciones subordinadas.',
+        ],
+        'it-it' => [
+            '::ModuleName' => 'Modulo opzioni',
+            '::MenuName' => 'Opzioni',
+            '::ModuleDescription' => "Modulo di visualizzazione della configurazione dell'istanza",
+            '::ModuleHelp' => "Questo modulo mostra la configurazione attuale dell'istanza: opzioni, applicazioni, autorità ed entità di recupero. Le autorità locali possono modificare parte di questa configurazione.",
+            '::NoPreload' => 'Non precaricata',
+            '::OkPreload' => 'Precaricata',
+            '::Activated' => 'Attivata',
+            '::NotActivated' => 'Non attivata',
+            '::NotPermit' => 'Non consentito',
+            '::Activate' => 'Attiva',
+            '::Deactivate' => 'Disattiva',
+            '::Open' => 'Apri',
+            '::OpenApp' => "Apri l'applicazione",
+            '::Synchronize' => 'Sincronizza',
+            '::SynchronizeApp' => "Sincronizza l'applicazione",
+            '::EntityUnlocked' => 'Entità sbloccata',
+            '::EntityLocked' => 'Entità bloccata',
+            '::SubordinateAlready' => "Questa entità è già designata come subordinata dall'entità connessa.",
+            '::SubordinateDone' => 'Entità designata come subordinata.',
+            '::SubordinateNotDone' => 'Impossibile designare l\'entità come subordinata.',
+            '::Options' => 'Opzioni',
+            '::GlobalAuthorities' => 'Autorità globali',
+            '::LocalAuthorities' => 'Autorità locali',
+            '::Applications' => 'Applicazioni',
+            '::LocalRecovery' => 'Recupero locale',
+            '::Subordinations' => 'Subordinazioni',
+            '::MenuInfo' => "L'applicazione 'option' mostra le configurazioni attuali come opzioni, applicazioni ed entità con capacità speciali. Le autorità locali possono modificare parte di queste configurazioni.",
+            '::OptionCategoryGlobal' => 'Globale',
+            '::OptionCategoryObjects' => 'Oggetti',
+            '::OptionCategoryLinks' => 'Collegamenti',
+            '::OptionCategoryEntities' => 'Entità',
+            '::OptionCategoryGroups' => 'Gruppi',
+            '::OptionCategoryConversations' => 'Conversazioni',
+            '::OptionCategoryCurrencies' => 'Valute',
+            '::OptionCategoryApplications' => 'Applicazioni',
+            '::OptionCategoryLogs' => 'Registri',
+            '::OptionCategoryCryptography' => 'Crittografia',
+            '::OptionCategoryIO' => 'I/O',
+            '::OptionCategoryDisplay' => 'Visualizzazione',
+            '::OptionsList' => 'Elenco delle opzioni',
+            '::OptionsTypeInfo' => "Il tipo di un'opzione può essere 'string', 'boolean' o 'integer'. Il tipo è definito in costruzione e non può essere cambiato.<br/>&nbsp;",
+            '::OptionsStatusInfo' => "Lo stato di un'opzione può essere :<br/>- utile : il suo valore deve essere cambiato per un funzionamento normale.<br/>- attenzione : il suo valore può essere cambiato per un funzionamento normale, ma attenzione, questo può ridurre la disponibilità o la stabilità.<br/>- critico : il suo valore non dovrebbe essere cambiato per un funzionamento normale, è critico per la sicurezza. Essere sicuri che non sia un errore.<br/>&nbsp;",
+            '::OptionsProtectionInfo' => "La protezione di un'opzione può essere :<br/>- scrivibile : il valore può essere cambiato con un collegamento.<br/>- forzata : il valore è stato cambiato nel file d'ambiente locale. Non può essere cambiato tramite collegamento.<br/>- bloccata : l'opzione è definita in modo che il suo valore non possa essere cambiato tramite collegamento. Può essere sovrascritta nel file d'ambiente locale.<br/>&nbsp;",
+            '::Status' => 'Stato',
+            '::Category' => 'Categoria',
+            '::Type' => 'Tipo',
+            '::ChangeValue' => 'Cambia il valore',
+            '::NotConnected' => 'Non connesso',
+            '::CurrentValue' => 'Valore attuale',
+            '::DefaultValue' => 'Valore predefinito',
+            '::Description' => 'Descrizione',
+            '::optNotWriteable' => 'Non scrivibile',
+            '::optForcedOnConfigFile' => 'Forzata nel file di configurazione',
+            '::optIsDefaultValue' => 'È il valore predefinito',
+            '::optCritUseful' => 'utile',
+            '::optCritCareful' => 'attenzione',
+            '::optCritCritical' => 'critico',
+            '::optStateDefault' => '%s, predefinito',
+            '::optStateChanged' => '%s, modificato',
+            '::GlobalAuthoritiesInfo' => 'Le autorità globali sono entità con capacità speciali sulle cose comuni come il codice. Le autorità globali non possono essere rimosse né disattivate.',
+            '::Remove' => 'Rimuovi',
+            '::Add' => 'Aggiungi',
+            '::AuthorityReloadInfo' => "Alla rimozione di un'autorità, serve un secondo ricaricamento della pagina per aggiornare l'elenco.",
+            '::AddEntitiesAsLocalAuthority' => 'Aggiungi entità come autorità locale',
+            '::NewAuthorityReloadInfo' => "All'aggiunta di una nuova autorità, serve un secondo ricaricamento della pagina per aggiornare l'elenco.",
+            '::LocalAuthoritiesInfo' => 'Le autorità locali sono entità con capacità speciali sul server locale.',
+            '::LocalAuthoritiesOrigins' => "Le autorità locali hanno due origini:<br />1: Autorità forzate, impostate dalle opzioni di configurazione. Sono contrassegnate come 'forzata'.<br />2: Autorità designate da collegamenti firmati dall'entità server o dall'entità predefinita.",
+            '::LocalAuthoritiesRemoval' => "Un'autorità designata da un collegamento può essere rimossa.<br />Le autorità forzate non possono essere rimosse, sono impostate da due opzioni del file d'ambiente : 'permitServerEntityAsAuthority' e 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'EID del firmatario',
+            '::Activation' => 'Attivazione',
+            '::ApplicationsListInfo' => "Possono essere usate molte applicazioni diverse. L'applicazione da usare può essere selezionata dall'elenco dell'<a href=\"?a=1\">applicazione 1</a> o qui in questo elenco.<br/>In ogni momento si può passare a un'altra applicazione e tornare poi alla prima senza perdere il lavoro in corso o l'autenticazione.",
+            '::ApplicationsActivationInfo' => "Un'applicazione può essere attivata o disattivata.<br/>Per essere utilizzabile, ogni applicazione deve essere attivata nell'elenco qui. Senza attivazione, il bootstrap rifiuta di caricare un'applicazione.<br/>Per essere attivata, un'applicazione deve esserlo con un collegamento generato da un'autorità locale.<br/>Per impostazione predefinita, l'applicazione 'option' è attivata automaticamente e non può essere disattivata.",
+            '::ApplicationsSyncInfo' => "Tutte le applicazioni possono essere sincronizzate per ottenere gli ultimi aggiornamenti.<br/>La sincronizzazione deve essere consentita con l'opzione <i>permitSynchronizeApplication</i> e se necessario con l'opzione <i>permitPublicSynchronizeApplication</i>.",
+            '::ApplicationsDeclarationInfo' => "Ogni applicazione è dichiarata dal <a href=\"http://code.master.nebule.org\">maestro del codice</a> o da un'autorità locale e può essere aggiornata da un'autorità locale.<br/>Al primo caricamento di un'applicazione, un precaricamento permette di migliorare l'esperienza dell'utente. Il precaricamento può essere disattivato per un'applicazione dal maestro del codice o da un'autorità locale.",
+            '::RecoveryReloadInfo' => "Alla rimozione di un'entità di recupero, serve un secondo ricaricamento della pagina per aggiornare l'elenco.",
+            '::AddEntitiesAsRecovery' => 'Aggiungi entità come entità di recupero',
+            '::NewRecoveryReloadInfo' => "All'aggiunta di una nuova entità di recupero, serve un secondo ricaricamento della pagina per aggiornare l'elenco.",
+            '::RecoveryUnprotectInfo' => "Le entità di recupero possono, se necessario, rimuovere la protezione di un oggetto. Può essere una scelta di sicurezza in un'azienda o un obbligo legale in alcuni paesi.",
+            '::RecoveryShareInfo' => "Qualunque sia l'entità che protegge un oggetto, la protezione è condivisa automaticamente e silenziosamente con le entità di recupero. Tutte le entità di recupero sono mostrate qui, nessuna è nascosta.",
+            '::RecoveryAddRemoveInfo' => "Un'entità può essere aggiunta come entità di recupero e in seguito rimossa. Le entità contrassegnate come entità istanza o entità predefinita non possono essere rimosse, sono forzate da due opzioni del file d'ambiente : 'permitServerEntityAsRecovery' e 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => "Rimuovi la subordinazione di questa entità da parte dell'entità connessa.",
+            '::EditSubordinatedOptionsDesc' => 'Modifica le opzioni di questa entità subordinata.',
+            '::AddEntitiesAsSubordinated' => 'Aggiungi entità come subordinate',
+            '::DesignateSubordinatedDesc' => "Designa questa entità come subordinata da parte dell'entità connessa.",
+            '::EntityID' => "ID dell'entità",
+            '::DesignateAsSubordinated' => 'Designa come subordinata',
+            '::InstanceSubordinatedInfo' => "Questa istanza è subordinata a questa entità, designata dall'opzione 'subordinationEntity' del file d'ambiente. I suoi collegamenti di opzioni hanno priorità su quelli dell'entità locale.",
+            '::InstanceNotSubordinatedInfo' => "Questa istanza non è subordinata. Per essere pilotata, un'entità deve essere designata dall'opzione 'subordinationEntity' del file d'ambiente.",
+            '::SubordinationDesignationInfo' => "Qualsiasi entità può designare entità subordinate con collegamenti. I collegamenti di opzioni che scrive per un'entità subordinata sono applicati da un'istanza solo se questa la designa con l'opzione 'subordinationEntity' del suo file d'ambiente.",
+            '::SubordinatedNoLocation' => "L'entità subordinata non ha localizzazione.",
+            '::PilotedEntity' => 'Entità pilotata',
+            '::PilotedEntityInfo' => "Le opzioni sono modificate per questa entità subordinata, non per l'entità locale. I collegamenti sono applicati dall'istanza di questa entità se designa l'entità connessa con la sua opzione 'subordinationEntity'.",
+            '::LocalOptions' => 'Opzioni locali',
+            '::SyncOptionsLinksToLocations' => 'Sincronizza i collegamenti di opzioni verso le localizzazioni',
+            '::EditedEntity' => 'Entità modificata',
+            '::EditedLocalEntityInfo' => "Le opzioni sono modificate per l'entità locale di questa istanza.",
+            '::SyncOptionsLinksFromLocations' => 'Sincronizza i collegamenti di opzioni dalle localizzazioni',
+            '::PilotOptionsOf' => 'Pilota le opzioni di',
+            '::InstanceEntity' => 'Entità istanza',
+            '::DefaultEntity' => 'Entità predefinita',
+            '::NoSubordinationEntity' => "Nessuna entità di subordinazione designata nel file d'ambiente.",
+            '::SubordinationNoLocation' => "L'entità di subordinazione non ha localizzazione.",
+            '::SyncPullDone' => "Collegamenti di opzioni sincronizzati dalle localizzazioni di subordinazione. Serve un secondo ricaricamento della pagina per aggiornare le opzioni.",
+            '::SyncPullNoLinks' => 'Nessun collegamento di opzioni trovato sulle localizzazioni di subordinazione.',
+            '::PushTargetNotSubordinated' => "L'entità selezionata non è designata come subordinata dall'entità connessa.",
+            '::PushNoLinksToSync' => 'Nessun collegamento di opzioni da sincronizzare per questa entità subordinata.',
+            '::SyncPushDone' => 'Collegamenti di opzioni sincronizzati verso le localizzazioni subordinate.',
+            '::SyncPushFail' => 'Impossibile sincronizzare i collegamenti di opzioni verso le localizzazioni subordinate.',
+        ],
+        'pl-pl' => [
+            '::ModuleName' => 'Moduł opcji',
+            '::MenuName' => 'Opcje',
+            '::ModuleDescription' => 'Moduł wyświetlania konfiguracji instancji',
+            '::ModuleHelp' => 'Ten moduł wyświetla bieżącą konfigurację instancji: opcje, aplikacje, autorytety i encje odzyskiwania. Autorytety lokalne mogą modyfikować część tej konfiguracji.',
+            '::NoPreload' => 'Bez wstępnego ładowania',
+            '::OkPreload' => 'Wstępnie załadowana',
+            '::Activated' => 'Aktywowana',
+            '::NotActivated' => 'Nieaktywowana',
+            '::NotPermit' => 'Niedozwolone',
+            '::Activate' => 'Aktywuj',
+            '::Deactivate' => 'Dezaktywuj',
+            '::Open' => 'Otwórz',
+            '::OpenApp' => 'Otwórz aplikację',
+            '::Synchronize' => 'Synchronizuj',
+            '::SynchronizeApp' => 'Synchronizuj aplikację',
+            '::EntityUnlocked' => 'Encja odblokowana',
+            '::EntityLocked' => 'Encja zablokowana',
+            '::SubordinateAlready' => 'Ta encja jest już wyznaczona jako podporządkowana przez podłączoną encję.',
+            '::SubordinateDone' => 'Encja wyznaczona jako podporządkowana.',
+            '::SubordinateNotDone' => 'Nie można wyznaczyć encji jako podporządkowanej.',
+            '::Options' => 'Opcje',
+            '::GlobalAuthorities' => 'Autorytety globalne',
+            '::LocalAuthorities' => 'Autorytety lokalne',
+            '::Applications' => 'Aplikacje',
+            '::LocalRecovery' => 'Odzyskiwanie lokalne',
+            '::Subordinations' => 'Podporządkowania',
+            '::MenuInfo' => "Aplikacja 'option' wyświetla bieżące konfiguracje, takie jak opcje, aplikacje i encje o szczególnych zdolnościach. Autorytety lokalne mogą modyfikować część tych konfiguracji.",
+            '::OptionCategoryGlobal' => 'Globalne',
+            '::OptionCategoryObjects' => 'Obiekty',
+            '::OptionCategoryLinks' => 'Powiązania',
+            '::OptionCategoryEntities' => 'Encje',
+            '::OptionCategoryGroups' => 'Grupy',
+            '::OptionCategoryConversations' => 'Rozmowy',
+            '::OptionCategoryCurrencies' => 'Waluty',
+            '::OptionCategoryApplications' => 'Aplikacje',
+            '::OptionCategoryLogs' => 'Dzienniki',
+            '::OptionCategoryCryptography' => 'Kryptografia',
+            '::OptionCategoryIO' => 'We/Wy',
+            '::OptionCategoryDisplay' => 'Wyświetlanie',
+            '::OptionsList' => 'Lista opcji',
+            '::OptionsTypeInfo' => "Typ opcji może być 'string', 'boolean' lub 'integer'. Typ jest zdefiniowany w konstrukcji i nie może być zmieniony.<br/>&nbsp;",
+            '::OptionsStatusInfo' => "Stan opcji może być :<br/>- użyteczny : jego wartość musi być zmieniona do normalnego działania.<br/>- ostrożnie : jego wartość może być zmieniona do normalnego działania, ale ostrożnie, może to zmniejszyć dostępność lub stabilność.<br/>- krytyczny : jego wartość nie powinna być zmieniana do normalnego działania, jest krytyczna dla bezpieczeństwa. Upewnić się, że to nie błąd.<br/>&nbsp;",
+            '::OptionsProtectionInfo' => "Ochrona opcji może być :<br/>- zapisywalna : wartość może być zmieniona powiązaniem.<br/>- wymuszona : wartość została zmieniona w lokalnym pliku środowiska. Nie może być zmieniona powiązaniem.<br/>- zablokowana : opcja jest zdefiniowana tak, że jej wartość nie może być zmieniona powiązaniem. Może być zastąpiona w lokalnym pliku środowiska.<br/>&nbsp;",
+            '::Status' => 'Stan',
+            '::Category' => 'Kategoria',
+            '::Type' => 'Typ',
+            '::ChangeValue' => 'Zmień wartość',
+            '::NotConnected' => 'Nie podłączono',
+            '::CurrentValue' => 'Wartość bieżąca',
+            '::DefaultValue' => 'Wartość domyślna',
+            '::Description' => 'Opis',
+            '::optNotWriteable' => 'Niezapisywalna',
+            '::optForcedOnConfigFile' => 'Wymuszona w pliku konfiguracji',
+            '::optIsDefaultValue' => 'Jest wartością domyślną',
+            '::optCritUseful' => 'użyteczna',
+            '::optCritCareful' => 'ostrożnie',
+            '::optCritCritical' => 'krytyczna',
+            '::optStateDefault' => '%s, domyślnie',
+            '::optStateChanged' => '%s, zmieniona',
+            '::GlobalAuthoritiesInfo' => 'Autorytety globalne to encje o szczególnych zdolnościach wobec rzeczy wspólnych, takich jak kod. Autorytetów globalnych nie można usunąć ani wyłączyć.',
+            '::Remove' => 'Usuń',
+            '::Add' => 'Dodaj',
+            '::AuthorityReloadInfo' => 'Po usunięciu autorytetu potrzebne jest drugie przeładowanie strony, aby zaktualizować listę.',
+            '::AddEntitiesAsLocalAuthority' => 'Dodaj encje jako autorytet lokalny',
+            '::NewAuthorityReloadInfo' => 'Po dodaniu nowego autorytetu potrzebne jest drugie przeładowanie strony, aby zaktualizować listę.',
+            '::LocalAuthoritiesInfo' => 'Autorytety lokalne to encje o szczególnych zdolnościach na lokalnym serwerze.',
+            '::LocalAuthoritiesOrigins' => "Autorytety lokalne mają dwa pochodzenia:<br />1: Autorytety wymuszone, ustawione opcjami konfiguracji. Są oznaczone jako 'wymuszona'.<br />2: Autorytety wyznaczone powiązaniami podpisanymi przez encję serwera lub encję domyślną.",
+            '::LocalAuthoritiesRemoval' => "Autorytet wyznaczony powiązaniem może być usunięty.<br />Autorytetów wymuszonych nie można usunąć, są ustawione dwiema opcjami pliku środowiska : 'permitServerEntityAsAuthority' i 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'EID podpisującego',
+            '::Activation' => 'Aktywacja',
+            '::ApplicationsListInfo' => 'Można używać wielu różnych aplikacji. Aplikację do użycia można wybrać z listy <a href="?a=1">aplikacji 1</a> lub tutaj z tej listy.<br/>W każdej chwili można przełączyć się na inną aplikację i wrócić później do pierwszej bez utraty pracy w toku lub uwierzytelnienia.',
+            '::ApplicationsActivationInfo' => "Aplikacja może być aktywowana lub dezaktywowana.<br/>Aby była użyteczna, każda aplikacja musi być aktywowana na tej liście. Bez aktywacji bootstrap odmawia załadowania aplikacji.<br/>Aby została aktywowana, aplikacja musi być aktywowana powiązaniem wygenerowanym przez autorytet lokalny.<br/>Domyślnie aplikacja 'option' jest aktywowana automatycznie i nie może być dezaktywowana.",
+            '::ApplicationsSyncInfo' => 'Wszystkie aplikacje można synchronizować, aby uzyskać ostatnie aktualizacje.<br/>Synchronizacja musi być dozwolona opcją <i>permitSynchronizeApplication</i> i w razie potrzeby opcją <i>permitPublicSynchronizeApplication</i>.',
+            '::ApplicationsDeclarationInfo' => 'Każdą aplikację deklaruje <a href="http://code.master.nebule.org">mistrz kodu</a> lub autorytet lokalny i może ją aktualizować autorytet lokalny.<br/>Przy pierwszym ładowaniu aplikacji wstępne ładowanie poprawia doświadczenie użytkownika. Wstępne ładowanie może zostać wyłączone dla aplikacji przez mistrza kodu lub autorytet lokalny.',
+            '::RecoveryReloadInfo' => 'Po usunięciu encji odzyskiwania potrzebne jest drugie przeładowanie strony, aby zaktualizować listę.',
+            '::AddEntitiesAsRecovery' => 'Dodaj encje jako encję odzyskiwania',
+            '::NewRecoveryReloadInfo' => 'Po dodaniu nowej encji odzyskiwania potrzebne jest drugie przeładowanie strony, aby zaktualizować listę.',
+            '::RecoveryUnprotectInfo' => 'Encje odzyskiwania mogą w razie potrzeby zdjąć ochronę obiektu. Może to być wybór bezpieczeństwa w firmie lub wymóg prawny w niektórych krajach.',
+            '::RecoveryShareInfo' => 'Niezależnie od tego, która encja chroni obiekt, ochrona jest automatycznie i po cichu współdzielona z encjami odzyskiwania. Wszystkie encje odzyskiwania są tutaj wyświetlane, żadna nie jest ukryta.',
+            '::RecoveryAddRemoveInfo' => "Encję można dodać jako encję odzyskiwania i później usunąć. Encje oznaczone jako encja instancji lub encja domyślna nie mogą być usunięte, są wymuszone dwiema opcjami pliku środowiska : 'permitServerEntityAsRecovery' i 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => 'Usuń podporządkowanie tej encji przez podłączoną encję.',
+            '::EditSubordinatedOptionsDesc' => 'Edytuj opcje tej encji podporządkowanej.',
+            '::AddEntitiesAsSubordinated' => 'Dodaj encje jako podporządkowane',
+            '::DesignateSubordinatedDesc' => 'Wyznacz tę encję jako podporządkowaną przez podłączoną encję.',
+            '::EntityID' => 'ID encji',
+            '::DesignateAsSubordinated' => 'Wyznacz jako podporządkowaną',
+            '::InstanceSubordinatedInfo' => "Ta instancja jest podporządkowana tej encji, wyznaczonej opcją 'subordinationEntity' w pliku środowiska. Jej powiązania opcji mają pierwszeństwo przed powiązaniami encji lokalnej.",
+            '::InstanceNotSubordinatedInfo' => "Ta instancja nie jest podporządkowana. Aby nią sterować, encja musi być wyznaczona opcją 'subordinationEntity' w pliku środowiska.",
+            '::SubordinationDesignationInfo' => "Każda encja może wyznaczyć powiązaniami encje podporządkowane. Powiązania opcji, które zapisuje dla encji podporządkowanej, są stosowane przez instancję tylko wtedy, gdy ta instancja wyznaczy ją opcją 'subordinationEntity' w swoim pliku środowiska.",
+            '::SubordinatedNoLocation' => 'Encja podporządkowana nie ma lokalizacji.',
+            '::PilotedEntity' => 'Encja sterowana',
+            '::PilotedEntityInfo' => "Opcje są edytowane dla tej encji podporządkowanej, nie dla encji lokalnej. Powiązania są stosowane przez instancję tej encji, jeśli wyznacza ona podłączoną encję swoją opcją 'subordinationEntity'.",
+            '::LocalOptions' => 'Opcje lokalne',
+            '::SyncOptionsLinksToLocations' => 'Synchronizuj powiązania opcji do lokalizacji',
+            '::EditedEntity' => 'Encja edytowana',
+            '::EditedLocalEntityInfo' => 'Opcje są edytowane dla encji lokalnej tej instancji.',
+            '::SyncOptionsLinksFromLocations' => 'Synchronizuj powiązania opcji z lokalizacji',
+            '::PilotOptionsOf' => 'Steruj opcjami',
+            '::InstanceEntity' => 'Encja instancji',
+            '::DefaultEntity' => 'Encja domyślna',
+            '::NoSubordinationEntity' => 'Brak encji podporządkowania wyznaczonej w pliku środowiska.',
+            '::SubordinationNoLocation' => 'Encja podporządkowania nie ma lokalizacji.',
+            '::SyncPullDone' => 'Powiązania opcji zsynchronizowane z lokalizacji podporządkowania. Potrzebne jest drugie przeładowanie strony, aby zaktualizować opcje.',
+            '::SyncPullNoLinks' => 'Nie znaleziono powiązań opcji na lokalizacjach podporządkowania.',
+            '::PushTargetNotSubordinated' => 'Wybrana encja nie jest wyznaczona jako podporządkowana przez podłączoną encję.',
+            '::PushNoLinksToSync' => 'Brak powiązań opcji do zsynchronizowania dla tej encji podporządkowanej.',
+            '::SyncPushDone' => 'Powiązania opcji zsynchronizowane do lokalizacji podporządkowanych.',
+            '::SyncPushFail' => 'Nie można zsynchronizować powiązań opcji do lokalizacji podporządkowanych.',
+        ],
+        'ua-ua' => [
+            '::ModuleName' => 'Модуль опцій',
+            '::MenuName' => 'Опції',
+            '::ModuleDescription' => 'Модуль відображення конфігурації екземпляра',
+            '::ModuleHelp' => 'Цей модуль показує поточну конфігурацію екземпляра: опції, застосунки, авторитети та сутності відновлення. Локальні авторитети можуть змінювати частину цієї конфігурації.',
+            '::NoPreload' => 'Без попереднього завантаження',
+            '::OkPreload' => 'Попередньо завантажено',
+            '::Activated' => 'Активовано',
+            '::NotActivated' => 'Не активовано',
+            '::NotPermit' => 'Не дозволено',
+            '::Activate' => 'Активувати',
+            '::Deactivate' => 'Деактивувати',
+            '::Open' => 'Відкрити',
+            '::OpenApp' => 'Відкрити застосунок',
+            '::Synchronize' => 'Синхронізувати',
+            '::SynchronizeApp' => 'Синхронізувати застосунок',
+            '::EntityUnlocked' => 'Сутність розблокована',
+            '::EntityLocked' => 'Сутність заблокована',
+            '::SubordinateAlready' => 'Ця сутність уже призначена підлеглою підключеною сутністю.',
+            '::SubordinateDone' => 'Сутність призначена підлеглою.',
+            '::SubordinateNotDone' => 'Неможливо призначити сутність підлеглою.',
+            '::Options' => 'Опції',
+            '::GlobalAuthorities' => 'Глобальні авторитети',
+            '::LocalAuthorities' => 'Локальні авторитети',
+            '::Applications' => 'Застосунки',
+            '::LocalRecovery' => 'Локальне відновлення',
+            '::Subordinations' => 'Підпорядкування',
+            '::MenuInfo' => "Застосунок 'option' показує поточні конфігурації, такі як опції, застосунки та сутності з особливими можливостями. Локальні авторитети можуть змінювати частину цих конфігурацій.",
+            '::OptionCategoryGlobal' => 'Глобальні',
+            '::OptionCategoryObjects' => 'Об’єкти',
+            '::OptionCategoryLinks' => 'Зв’язки',
+            '::OptionCategoryEntities' => 'Сутності',
+            '::OptionCategoryGroups' => 'Групи',
+            '::OptionCategoryConversations' => 'Розмови',
+            '::OptionCategoryCurrencies' => 'Валюти',
+            '::OptionCategoryApplications' => 'Застосунки',
+            '::OptionCategoryLogs' => 'Журнали',
+            '::OptionCategoryCryptography' => 'Криптографія',
+            '::OptionCategoryIO' => 'В/В',
+            '::OptionCategoryDisplay' => 'Відображення',
+            '::OptionsList' => 'Перелік опцій',
+            '::OptionsTypeInfo' => "Тип опції може бути 'string', 'boolean' або 'integer'. Тип визначено конструкцією і його не можна змінити.<br/>&nbsp;",
+            '::OptionsStatusInfo' => 'Стан опції може бути :<br/>- корисний : його значення потрібно змінити для нормальної роботи.<br/>- обережно : його значення можна змінити для нормальної роботи, але обережно, це може зменшити доступність або стабільність.<br/>- критичний : його значення не слід змінювати для нормальної роботи, воно критичне для безпеки. Переконатися, що це не помилка.<br/>&nbsp;',
+            '::OptionsProtectionInfo' => 'Захист опції може бути :<br/>- доступний для запису : значення можна змінити зв’язком.<br/>- примусовий : значення змінено в локальному файлі середовища. Його не можна змінити зв’язком.<br/>- заблокований : опція визначена так, що її значення не можна змінити зв’язком. Її можна перевизначити в локальному файлі середовища.<br/>&nbsp;',
+            '::Status' => 'Стан',
+            '::Category' => 'Категорія',
+            '::Type' => 'Тип',
+            '::ChangeValue' => 'Змінити значення',
+            '::NotConnected' => 'Не підключено',
+            '::CurrentValue' => 'Поточне значення',
+            '::DefaultValue' => 'Типове значення',
+            '::Description' => 'Опис',
+            '::optNotWriteable' => 'Недоступна для запису',
+            '::optForcedOnConfigFile' => 'Примусово задана у файлі конфігурації',
+            '::optIsDefaultValue' => 'Є типовим значенням',
+            '::optCritUseful' => 'корисна',
+            '::optCritCareful' => 'обережно',
+            '::optCritCritical' => 'критична',
+            '::optStateDefault' => '%s, типово',
+            '::optStateChanged' => '%s, змінено',
+            '::GlobalAuthoritiesInfo' => 'Глобальні авторитети — це сутності з особливими можливостями щодо спільних речей, таких як код. Глобальних авторитетів не можна вилучити або вимкнути.',
+            '::Remove' => 'Вилучити',
+            '::Add' => 'Додати',
+            '::AuthorityReloadInfo' => 'Після вилучення авторитету потрібне друге перезавантаження сторінки, щоб оновити перелік.',
+            '::AddEntitiesAsLocalAuthority' => 'Додати сутності як локальний авторитет',
+            '::NewAuthorityReloadInfo' => 'Після додавання нового авторитету потрібне друге перезавантаження сторінки, щоб оновити перелік.',
+            '::LocalAuthoritiesInfo' => 'Локальні авторитети — це сутності з особливими можливостями на локальному сервері.',
+            '::LocalAuthoritiesOrigins' => "Локальні авторитети мають два походження:<br />1: Примусові авторитети, задані опціями конфігурації. Вони позначені як 'примусовий'.<br />2: Авторитети, призначені зв’язками, підписаними серверною сутністю або типовою сутністю.",
+            '::LocalAuthoritiesRemoval' => "Авторитет, призначений зв’язком, можна вилучити.<br />Примусових авторитетів не можна вилучити, вони задані двома опціями файлу середовища : 'permitServerEntityAsAuthority' і 'permitDefaultEntityAsAuthority'.",
+            '::SignerEID' => 'EID підписанта',
+            '::Activation' => 'Активація',
+            '::ApplicationsListInfo' => 'Можна використовувати багато різних застосунків. Застосунок для використання можна вибрати зі списку <a href="?a=1">застосунку 1</a> або тут зі цього списку.<br/>У будь-який момент можна перейти до іншого застосунку і повернутися пізніше до першого без втрати роботи в процесі або автентифікації.',
+            '::ApplicationsActivationInfo' => "Застосунок можна активувати або деактивувати.<br/>Щоб бути придатним, кожен застосунок має бути активований у списку тут. Без активації завантажувач відмовляється завантажувати застосунок.<br/>Щоб бути активованим, застосунок має бути активований зв’язком, створеним локальним авторитетом.<br/>Типово застосунок 'option' активується автоматично і його не можна деактивувати.",
+            '::ApplicationsSyncInfo' => 'Усі застосунки можна синхронізувати, щоб отримати останні оновлення.<br/>Синхронізацію має бути дозволено опцією <i>permitSynchronizeApplication</i> і за потреби опцією <i>permitPublicSynchronizeApplication</i>.',
+            '::ApplicationsDeclarationInfo' => 'Кожен застосунок оголошує <a href="http://code.master.nebule.org">майстер коду</a> або локальний авторитет, і його може оновити локальний авторитет.<br/>При першому завантаженні застосунку попереднє завантаження покращує досвід користувача. Попереднє завантаження можна вимкнути для застосунку майстром коду або локальним авторитетом.',
+            '::RecoveryReloadInfo' => 'Після вилучення сутності відновлення потрібне друге перезавантаження сторінки, щоб оновити перелік.',
+            '::AddEntitiesAsRecovery' => 'Додати сутності як сутність відновлення',
+            '::NewRecoveryReloadInfo' => 'Після додавання нової сутності відновлення потрібне друге перезавантаження сторінки, щоб оновити перелік.',
+            '::RecoveryUnprotectInfo' => 'Сутності відновлення можуть за потреби зняти захист з об’єкта. Це може бути вибір безпеки в компанії або правова вимога в деяких країнах.',
+            '::RecoveryShareInfo' => 'Яка б сутність не захищала об’єкт, захист автоматично й непомітно поділяється зі сутностями відновлення. Усі сутності відновлення показані тут, жодна не прихована.',
+            '::RecoveryAddRemoveInfo' => "Сутність можна додати як сутність відновлення, а пізніше вилучити. Сутності, позначені як сутність екземпляра або типова сутність, не можна вилучити, вони примусово задані двома опціями файлу середовища : 'permitServerEntityAsRecovery' і 'permitDefaultEntityAsRecovery'.",
+            '::RemoveSubordinationDesc' => 'Вилучити підпорядкування цієї сутності підключеною сутністю.',
+            '::EditSubordinatedOptionsDesc' => 'Редагувати опції цієї підлеглої сутності.',
+            '::AddEntitiesAsSubordinated' => 'Додати сутності як підлеглі',
+            '::DesignateSubordinatedDesc' => 'Призначити цю сутність підлеглою підключеною сутністю.',
+            '::EntityID' => 'ID сутності',
+            '::DesignateAsSubordinated' => 'Призначити підлеглою',
+            '::InstanceSubordinatedInfo' => "Цей екземпляр підпорядкований цій сутності, призначеній опцією 'subordinationEntity' у файлі середовища. Її зв’язки опцій мають пріоритет над зв’язками локальної сутності.",
+            '::InstanceNotSubordinatedInfo' => "Цей екземпляр не підпорядкований. Щоб ним керувати, сутність має бути призначена опцією 'subordinationEntity' у файлі середовища.",
+            '::SubordinationDesignationInfo' => "Будь-яка сутність може призначати зв’язками підлеглі сутності. Зв’язки опцій, які вона записує для підлеглої сутності, застосовуються екземпляром лише якщо цей екземпляр призначає її опцією 'subordinationEntity' у своєму файлі середовища.",
+            '::SubordinatedNoLocation' => 'Підлегла сутність не має локації.',
+            '::PilotedEntity' => 'Керована сутність',
+            '::PilotedEntityInfo' => "Опції редагуються для цієї підлеглої сутності, а не для локальної сутності. Зв’язки застосовує екземпляр цієї сутності, якщо вона призначає підключену сутність своєю опцією 'subordinationEntity'.",
+            '::LocalOptions' => 'Локальні опції',
+            '::SyncOptionsLinksToLocations' => 'Синхронізувати зв’язки опцій до локацій',
+            '::EditedEntity' => 'Редагована сутність',
+            '::EditedLocalEntityInfo' => 'Опції редагуються для локальної сутності цього екземпляра.',
+            '::SyncOptionsLinksFromLocations' => 'Синхронізувати зв’язки опцій з локацій',
+            '::PilotOptionsOf' => 'Керувати опціями',
+            '::InstanceEntity' => 'Сутність екземпляра',
+            '::DefaultEntity' => 'Типова сутність',
+            '::NoSubordinationEntity' => 'У файлі середовища не призначено сутності підпорядкування.',
+            '::SubordinationNoLocation' => 'Сутність підпорядкування не має локації.',
+            '::SyncPullDone' => 'Зв’язки опцій синхронізовано з локацій підпорядкування. Потрібне друге перезавантаження сторінки, щоб оновити опції.',
+            '::SyncPullNoLinks' => 'На локаціях підпорядкування не знайдено зв’язків опцій.',
+            '::PushTargetNotSubordinated' => 'Вибрана сутність не призначена підлеглою підключеною сутністю.',
+            '::PushNoLinksToSync' => 'Немає зв’язків опцій для синхронізації для цієї підлеглої сутності.',
+            '::SyncPushDone' => 'Зв’язки опцій синхронізовано до підлеглих локацій.',
+            '::SyncPushFail' => 'Неможливо синхронізувати зв’язки опцій до підлеглих локацій.',
         ],
     ];
 }
