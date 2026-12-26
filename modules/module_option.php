@@ -1426,7 +1426,7 @@ class ModuleOption extends Module {
             // Pilotage d'une entité subordonnée.
             $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $targetInstance = $this->_cacheInstance->newEntity($target);
-            $this->_setCommonEntityFlags($instanceEntity, $targetInstance);
+            $this->_setCommonEntityFlags($instanceEntity, $targetInstance, false);
             $instanceEntity->setFlagProtection(true);
             $instanceList->addItem($instanceEntity);
 
@@ -1441,7 +1441,7 @@ class ModuleOption extends Module {
 
             // Bouton de synchronisation vers les localisations de l'entité pilotée.
             $locations = $targetInstance->getLocations('all');
-            if (sizeof($locations) > 0) {
+            if (count($locations) > 0) {
                 $this->_displayAddButton($instanceList, 'Synchronize options links to locations',
                     \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
                     $this->_getViewURL($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView())
@@ -1451,25 +1451,23 @@ class ModuleOption extends Module {
             }
         } else {
             // Options de l'entité locale.
-            $this->_addInfo($instanceList, 'The options are edited for the local entity of this instance.',
-                \Nebule\Library\DisplayItemIconMessage::TYPE_OK, 'Edited entity');
+            if ($this->_entitiesInstance->getConnectedEntityIsUnlocked()) {
+                $this->_addInfo($instanceList, 'The options are edited for the local entity of this instance.',
+                    \Nebule\Library\DisplayItemIconMessage::TYPE_OK, 'Edited entity');
+            }
 
             // Bouton de synchronisation depuis les localisations de l'entité de subordination.
             $subInstance = $this->_nebuleInstance->getSubordinationEntity();
-            if (is_a($subInstance, 'Nebule\Library\Entity')
-                && $subInstance->getID() != '0'
+            if ($subInstance instanceof \Nebule\Library\Entity
+                && $subInstance->getID() !== '0'
             ) {
                 $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
-                $this->_setCommonEntityFlags($instanceEntity, $subInstance);
+                $this->_setCommonEntityFlags($instanceEntity, $subInstance, false);
                 $instanceEntity->setFlagProtection(true);
                 $instanceList->addItem($instanceEntity);
 
-                $this->_addInfo($instanceList, 'This instance is subordinated to this entity. Its options links have priority'
-                    . " over the local entity's ones.",
-                    \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE, 'Subordination');
-
                 $locations = $subInstance->getLocations('all');
-                if (sizeof($locations) > 0) {
+                if (count($locations) > 0) {
                     $this->_displayAddButton($instanceList, 'Synchronize options links from locations',
                         \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY,
                         $this->_getViewURL($this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView())
@@ -1687,7 +1685,7 @@ class ModuleOption extends Module {
         if (is_a($pilotInstance, 'Nebule\Library\Entity')) {
             $refSub = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION);
             $linksList = $pilotInstance->getLinksOnFields($pilotEID, '', 'f',
-                $pilotEID, '', $refSub, '', 'all');
+                $pilotEID, '', $refSub, '', 'self');
             foreach ($linksList as $link) {
                 $nid2 = $link->getParsed()['bl/rl/nid2'];
                 if ($nid2 != '' && $nid2 != '0') {

@@ -1263,7 +1263,7 @@ input {
                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
 
         // Liste des localisations, avec un bouton de suppression par localisation.
-        $locationsLinks = $entity->getPropertiesLinks(References::REFERENCE_NEBULE_OBJET_LOCALISATION, 'all');
+        $locationsLinks = $entity->getPropertiesLinks(References::REFERENCE_NEBULE_OBJET_LOCALISATION, 'self');
         foreach ($locationsLinks as $locationLink) {
             $locationID = $locationLink->getParsed()['bl/rl/nid2'];
             $location = trim($this->_cacheInstance->newNode($locationID)->readOneLineAsText());

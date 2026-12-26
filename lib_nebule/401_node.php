@@ -89,7 +89,7 @@ class Node extends Functions implements nodeInterface {
         parent::__construct($nebuleInstance);
         $this->setEnvironmentLibrary($nebuleInstance);
 
-        $id = trim(strtolower($nid));
+        $id = strtolower(trim($nid));
         if (self::checkNID($id, false, false)
         ) {
             $this->_id = $id;
@@ -135,10 +135,10 @@ class Node extends Functions implements nodeInterface {
     public function setContent(string &$data): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_isNew
-                || $this->_id != '0'
-                || strlen($data) == 0
+                || $this->_id !== '0'
+                || $data === ''
                 || $this->_haveData
-                || get_class($this) != 'Nebule\Library\Node'
+                || get_class($this) !== 'Nebule\Library\Node'
         ) {
             return false;
         }
@@ -187,7 +187,7 @@ class Node extends Functions implements nodeInterface {
      * @param bool   $permitZero permit NID='0'
      * @return boolean
      */
-    static public function checkNID(string &$nid, bool $permitNull = false, bool $permitZero = false): bool {
+    public static function checkNID(string &$nid, bool $permitNull = false, bool $permitZero = false): bool {
         // Maybe empty or zero in some case.
         if ($permitNull && $nid === '') {
             return true;
@@ -220,7 +220,7 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        if ($algo == 'none' || $algo == 'string') {
+        if ($algo === 'none' || $algo === 'string') {
             $minSize = BlocLink::NID_MIN_NONE_SIZE;
         } else {
             $minSize = BlocLink::NID_MIN_HASH_SIZE;
@@ -258,7 +258,7 @@ class Node extends Functions implements nodeInterface {
         if ((int)$size > BlocLink::NID_MAX_HASH_SIZE) {
             return false;
         }
-        if ((strlen($hash) * 4) != (int)$size) {
+        if ((strlen($hash) * 4) !== (int)$size) {
             return false;
         }
 
@@ -275,7 +275,7 @@ class Node extends Functions implements nodeInterface {
      * @param bool   $permitZero permit NID='0'
      * @return boolean
      */
-    static public function checkVirtualNID(string &$nid, bool $permitNull = false, bool $permitZero = false): bool {
+    public static function checkVirtualNID(string &$nid, bool $permitNull = false, bool $permitZero = false): bool {
         // May be empty or zero in some case.
         if ($permitNull && $nid === '') {
             return true;
@@ -308,7 +308,7 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        if ($algo == 'none' || $algo == 'string') {
+        if ($algo === 'none' || $algo === 'string') {
             $minSize = BlocLink::NID_MIN_NONE_SIZE;
         } else {
             $minSize = BlocLink::NID_MIN_HASH_SIZE;
@@ -346,15 +346,15 @@ class Node extends Functions implements nodeInterface {
         if ((int)$size > BlocLink::NID_MAX_HASH_SIZE) {
             return false;
         }
-        if ((strlen($hash) * 4) != (int)$size) {
+        if ((strlen($hash) * 4) !== (int)$size) {
             return false;
         }
 
         // FIXME reduce the code with this limites
-        if (strlen($nid) != ((References::VIRTUAL_NODE_SIZE * 2) + strlen('.none.' . (References::VIRTUAL_NODE_SIZE * 8)))) {
+        if (strlen($nid) !== ((References::VIRTUAL_NODE_SIZE * 2) + strlen('.none.' . (References::VIRTUAL_NODE_SIZE * 8)))) {
             return false;
         }
-        if (substr($nid, References::VIRTUAL_NODE_SIZE * 2) != '.none.' . (References::VIRTUAL_NODE_SIZE * 8)) {
+        if (substr($nid, References::VIRTUAL_NODE_SIZE * 2) !== '.none.' . (References::VIRTUAL_NODE_SIZE * 8)) {
             return false;
         }
 
@@ -379,7 +379,7 @@ class Node extends Functions implements nodeInterface {
         $algo = $this->getProperty(References::REFERENCE_NEBULE_OBJET_HASH, 'all');
         $this->_metrologyInstance->addLog('Object ' . $this->_id . ' hash = ' . $algo, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '09c0ab8c');
 
-        if ($algo != '') {
+        if ($algo !== '') {
             return $algo;
         }
         return '';
@@ -387,7 +387,7 @@ class Node extends Functions implements nodeInterface {
 
     public function checkPresent(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id == '0') {
+        if ($this->_id === '0') {
             return false;
         }
 
@@ -436,14 +436,14 @@ class Node extends Functions implements nodeInterface {
             return array();
         }
 
-        if (!$this->checkNID($type)) {
+        if (!self::checkNID($type)) {
             $type = $this->_nebuleInstance->getFromDataNID($type);
         }
 
         $links = array();
         $this->_getLinksByNID3($links, $type, $socialClass, $context);
 
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return array();
         }
 
@@ -457,13 +457,12 @@ class Node extends Functions implements nodeInterface {
         foreach ($links as $r) {
             $date = $r->getDate();
             if (isset($sortedLinks[$date])) {
-                $date = $date . bin2hex($this->_cryptoInstance->getRandom(4, Crypto::RANDOM_PSEUDO));
+                $date .= bin2hex($this->_cryptoInstance->getRandom(4, Crypto::RANDOM_PSEUDO));
             }
             $sortedLinks[$date] = $r;
         }
         unset($links);
 
-        //krsort($sortedLinks, SORT_STRING);
         ksort($sortedLinks, SORT_STRING);
 
         return $sortedLinks;
@@ -487,7 +486,7 @@ class Node extends Functions implements nodeInterface {
 
         $links = $this->getPropertiesLinks($type, $socialClass, $context);
 
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return null;
         }
         $link = end($links);
@@ -514,7 +513,7 @@ class Node extends Functions implements nodeInterface {
 
         $link = $this->getPropertyLink($type, $socialClass, $context);
 
-        if (!is_a($link, 'Nebule\Library\LinkRegister')) {
+        if (!$link instanceof \Nebule\Library\LinkRegister) {
             return '';
         }
 
@@ -540,12 +539,16 @@ class Node extends Functions implements nodeInterface {
             return array();
         }
 
+        if (!self::checkNID($type)) {
+            $type = $this->_nebuleInstance->getFromDataNID($type);
+        }
+
         $properties = array();
 
         $list = array();
         $this->_getLinksByNID3($list, $type, $socialClass, $context);
 
-        if (sizeof($list) == 0) {
+        if (count($list) === 0) {
             return array();
         }
 
@@ -576,7 +579,7 @@ class Node extends Functions implements nodeInterface {
         $link = $this->getPropertyLink($type, $socialClass, $context);
 
         $property = '';
-        if ($link != null && is_a($link, 'Nebule\Library\LinkRegister')) {
+        if ($link !== null && $link instanceof \Nebule\Library\LinkRegister) {
             $property = $this->_readOneLineOtherObject($link->getParsed()['bl/rl/nid2']);
         }
 
@@ -597,6 +600,10 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($type === '') {
             return array();
+        }
+
+        if (!self::checkNID($type)) {
+            $type = $this->_nebuleInstance->getFromDataNID($type);
         }
 
         $properties = array();
@@ -624,8 +631,11 @@ class Node extends Functions implements nodeInterface {
      */
     public function getHaveProperty(string $type, string $property, string $socialClass = 'myself', string $context = ''): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->checkNID($property)) {
+        if (!self::checkNID($property)) {
             $property = $this->_nebuleInstance->getFromDataNID($property);
+        }
+        if (!self::checkNID($type)) {
+            $type = $this->_nebuleInstance->getFromDataNID($type);
         }
         $filter = array(
                 'bl/rl/req' => 'l',
@@ -639,11 +649,7 @@ class Node extends Functions implements nodeInterface {
         $links = array();
         $this->getLinks($links, $filter, $socialClass, false);
 
-        if (sizeof($links) != 0) {
-            return true;
-        }
-
-        return false;
+        return count($links) !== 0;
     }
 
     /**
@@ -659,7 +665,7 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $list = $this->getPropertiesID($type, $socialClass, $context);
 
-        if (in_array($propertyID, $list)) {
+        if (in_array($propertyID, $list, true)) {
             return true;
         }
 
@@ -687,7 +693,7 @@ class Node extends Functions implements nodeInterface {
         $links = $this->getPropertiesLinks(References::REFERENCE_NEBULE_OBJET_TYPE, 'all', $context);
 
         foreach ($links as $link) {
-            if ($type === '' || $link->getParsed()['bl/rl/nid2'] == $type) {
+            if ($type === '' || $link->getParsed()['bl/rl/nid2'] === $type) {
                 $signers[$link->getParsed()['bs/rs1/eid']] = $link->getParsed()['bs/rs1/eid'];
             }
         }
@@ -722,9 +728,9 @@ class Node extends Functions implements nodeInterface {
 
         foreach ($links as $link) {
             if ($type === ''
-                    || $link->getParsed()['bl/rl/nid2'] == $type
+                    || $link->getParsed()['bl/rl/nid2'] === $type
             ) {
-                if ($link->getParsed()['bs/rs1/eid'] == $entity) {
+                if ($link->getParsed()['bs/rs1/eid'] === $entity) {
                     return true;
                 }
             }
@@ -763,7 +769,7 @@ class Node extends Functions implements nodeInterface {
 
         $privateKey = '';
         $password = '';
-        if (sizeof($signer) != 0) {
+        if (count($signer) !== 0) {
             $signerInstance = $signer['eid'];
             if (isset($signer['key'])) {
                 $privateKey = $signer['key'];
@@ -844,7 +850,7 @@ class Node extends Functions implements nodeInterface {
     public function getName(string $socialClass = '', string $context = ''): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $name = $this->getProperty(References::REFERENCE_NEBULE_OBJET_NOM, $socialClass, $context);
-        if ($name == '') {
+        if ($name === '') {
             $name = $this->_id;
         }
         return $name;
@@ -898,35 +904,35 @@ class Node extends Functions implements nodeInterface {
     public function getFullName(string $socialClass = 'self', string $context = ''): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (isset($this->_fullName)
-                && trim($this->_fullName) != ''
+                && trim($this->_fullName) !== ''
         ) {
             return $this->_fullName;
         }
 
-        $fullname = $this->getName($socialClass, $context);
+        $full_name = $this->getName($socialClass, $context);
 
         $prefix = $this->getPrefixName($socialClass, $context);
-        if ($prefix != '') {
-            $fullname = $prefix . '/' . $fullname;
+        if ($prefix !== '') {
+            $full_name = $prefix . '/' . $full_name;
         }
 
         $suffix = $this->getSuffixName($socialClass, $context);
-        if ($suffix != '') {
-            $fullname = $fullname . '.' . $suffix;
+        if ($suffix !== '') {
+            $full_name .= '.' . $suffix;
         }
 
         $firstname = $this->getFirstname($socialClass, $context);
-        if ($firstname != '') {
-            $fullname = $firstname . ' ' . $fullname;
+        if ($firstname !== '') {
+            $full_name = $firstname . ' ' . $full_name;
         }
 
         $surname = $this->getSurname($socialClass, $context);
-        if ($surname != '') {
-            $fullname = $fullname . ' ' . $surname;
+        if ($surname !== '') {
+            $full_name .= ' ' . $surname;
         }
 
-        $this->_fullName = $fullname;
-        return $fullname;
+        $this->_fullName = $full_name;
+        return $full_name;
     }
 
     public function getLocations(string $socialClass = '', string $context = ''): array {
@@ -966,7 +972,7 @@ class Node extends Functions implements nodeInterface {
             return true;
         }
 
-        if ($this->_id == '0') {
+        if ($this->_id === '0') {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('nul nid', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ff1d7167');
             return false;
         }
@@ -989,8 +995,9 @@ class Node extends Functions implements nodeInterface {
         if ($type === References::REFERENCE_OBJECT_ENTITY) {
             $refEntityID = $this->getNidFromData($type);
             $this->_isEntity = $this->getHavePropertyID(References::RID_OBJECT_TYPE, $refEntityID, $socialClass);
-        } else
+        } else {
             $this->_isEntity = true;
+        }
 
         return $this->_isEntity;
     }
@@ -1018,7 +1025,7 @@ class Node extends Functions implements nodeInterface {
         $this->getLinks($links, $filter, $socialClass);
 
         foreach ($links as $i => $link) {
-            if ($link->getParsed()['bl/rl/nid1'] != $link->getParsed()['bl/rl/nid3']) {
+            if ($link->getParsed()['bl/rl/nid1'] !== $link->getParsed()['bl/rl/nid3']) {
                 unset($links[$i]);
             }
         }
@@ -1045,7 +1052,7 @@ class Node extends Functions implements nodeInterface {
 
         // Tri sur les appartenances aux groupes ou équivalent.
         foreach ($links as $i => $link) {
-            if ($link->getParsed()['bl/rl/nid1'] != $link->getParsed()['bl/rl/nid3']) {
+            if ($link->getParsed()['bl/rl/nid1'] !== $link->getParsed()['bl/rl/nid3']) {
                 unset($links[$i]);
             }
         }
@@ -1089,7 +1096,7 @@ class Node extends Functions implements nodeInterface {
 
         // Tri sur les appartenances aux groupes ou équivalent.
         foreach ($links as $i => $link) {
-            if ($link->getParsed()['bl/rl/nid1'] != $link->getParsed()['bl/rl/nid3']) {
+            if ($link->getParsed()['bl/rl/nid1'] !== $link->getParsed()['bl/rl/nid3']) {
                 unset($links[$i]);
             }
         }
@@ -1117,7 +1124,7 @@ class Node extends Functions implements nodeInterface {
 
         // Tri sur les appartenances aux groupes ou équivalent.
         foreach ($links as $i => $link) {
-            if ($link->getParsed()['bl/rl/nid1'] != $link->getParsed()['bl/rl/nid3']) {
+            if ($link->getParsed()['bl/rl/nid1'] !== $link->getParsed()['bl/rl/nid3']) {
                 unset($links[$i]);
             }
         }
@@ -1218,14 +1225,14 @@ class Node extends Functions implements nodeInterface {
         $this->getLinks($list, $filter, ''); // FIXME
 
         // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (sizeof($list) == 0
+        if (count($list) === 0
                 && $this->_configurationInstance->getOptionAsBoolean('permitListOtherHash')
         ) {
             // TODO
         }
 
         // Si pas marqué, tout va bien. Résultat négatif.
-        if (sizeof($list) == 0) {
+        if (count($list) === 0) {
             return false;
         }
 
@@ -1238,7 +1245,7 @@ class Node extends Functions implements nodeInterface {
     }
 
     /**
-     * Ecrit une marque de Danger.
+     * Écrit une marque de Danger.
      *
      * @return boolean
      */
@@ -1284,14 +1291,14 @@ class Node extends Functions implements nodeInterface {
         $this->getLinks($list, $filter, ''); // FIXME
 
         // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (sizeof($list) == 0
+        if (count($list) === 0
                 && $this->_configurationInstance->getOptionAsBoolean('permitListOtherHash')
         ) {
             // TODO
         }
 
         // Si pas marqué, tout va bien. Résultat négatif.
-        if (sizeof($list) == 0) {
+        if (count($list) === 0) {
             return false;
         }
 
@@ -1304,7 +1311,7 @@ class Node extends Functions implements nodeInterface {
     }
 
     /**
-     * Ecrit une marque de Warning.
+     * Écrit une marque de Warning.
      *
      * @return boolean
      */
@@ -1353,7 +1360,7 @@ class Node extends Functions implements nodeInterface {
             return $this->_cacheMarkProtected;
         }
 
-        if ($this->_id == '0') {
+        if ($this->_id === '0') {
             return false;
         }
 
@@ -1374,17 +1381,13 @@ class Node extends Functions implements nodeInterface {
         $this->getLinks($listT, $filter, $socialClass, false);
 
         // Si pas marqué, résultat négatif.
-        if (sizeof($listS) == 0
-                && sizeof($listT) == 0
-        ) {
-            return false;
-        }
-        return true;
+        return !(count($listS) === 0
+                && count($listT) === 0);
     }
 
     /**
-     * Lit les marques de protection, c'est à dire un lien de chiffrement pour l'objet.
-     * Force la relecture de la marque de protection. A utiliser par exemple après une synchronisation.
+     * Lit les marques de protection, c'est-à-dire un lien de chiffrement pour l'objet.
+     * Force la relecture de la marque de protection. À utiliser par exemple après une synchronisation.
      *
      * @return boolean
      */
@@ -1404,7 +1407,7 @@ class Node extends Functions implements nodeInterface {
     }
 
     /**
-     * Lit les marques de protection, c'est à dire un lien de chiffrement pour l'objet.
+     * Lit les marques de protection, c'est-à-dire un lien de chiffrement pour l'objet.
      * Extrait toutes les valeurs nécéssaires au déchiffrement.
      *
      * @param string $socialClass
@@ -2079,10 +2082,7 @@ class Node extends Functions implements nodeInterface {
      * @return boolean
      */
     public function getMarkEmotion(string $emotion, string $socialClass = '', string $context = ''): bool {
-        if ($this->getMarkEmotionSize($emotion, $socialClass, $context) == 0) {
-            return false;
-        }
-        return true;
+        return $this->getMarkEmotionSize($emotion, $socialClass, $context) !== 0;
     }
 
     /**
@@ -2144,14 +2144,13 @@ class Node extends Functions implements nodeInterface {
         // Nettoyage.
         foreach ($list as $i => $link) {
             // Si méta à 0, supprime le lien.
-            if ($link->getParsed()['bl/rl/nid3'] == '0') {
+            if ($link->getParsed()['bl/rl/nid3'] === '0') {
                 unset($list[$i]);
             }
         }
-        unset($link);
 
         // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (sizeof($list) == 0
+        if (count($list) === 0
                 && $this->_configurationInstance->getOptionAsBoolean('permitListOtherHash')
         ) {
             // TODO
@@ -2170,7 +2169,7 @@ class Node extends Functions implements nodeInterface {
      */
     public function getMarkEmotionSize(string $emotion, string $socialClass = '', string $context = ''): int {
         $list = $this->getMarkEmotionList($emotion, $socialClass, $context);
-        return sizeof($list);
+        return count($list);
     }
 
     /**
@@ -2358,7 +2357,7 @@ class Node extends Functions implements nodeInterface {
         $this->getLinks($linksSym, $filter, $socialClass, false);
         foreach ($linksSym as $linkSym) {
             // Si lien de chiffrement.
-            if ($linkSym->getParsed()['bl/rl/nid3'] != '0') {
+            if ($linkSym->getParsed()['bl/rl/nid3'] !== '0') {
                 // Lit l'objet de clé de chiffrement symétrique et ses liens.
                 $instanceSym = $this->_cacheInstance->newNodeByType($linkSym->getParsed()['bl/rl/nid3']);
                 $linksAsym = array();
@@ -2371,7 +2370,7 @@ class Node extends Functions implements nodeInterface {
                 unset($instanceSym);
                 foreach ($linksAsym as $linkAsym) {
                     // Si lien de chiffrement.
-                    if ($linkAsym->getParsed()['bl/rl/nid3'] != '0') {
+                    if ($linkAsym->getParsed()['bl/rl/nid3'] !== '0') {
                         $result[] = $linkAsym->getParsed()['bl/rl/nid3'];
                     }
                 }
@@ -2409,7 +2408,7 @@ class Node extends Functions implements nodeInterface {
         }
 
         // Si c'est l'objet 0, le supprime.
-        if ($this->_id == '0' || !$this->checkNID($this->_id)) {
+        if ($this->_id === '0' || !self::checkNID($this->_id)) {
             $this->_data = null;
             $this->_metrologyInstance->addLog('Delete object 0', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '2644d3a7');
             $this->_ioInstance->unsetObject('0');
@@ -2445,7 +2444,7 @@ class Node extends Functions implements nodeInterface {
 
         // Calcul l'empreinte.
         $hash = $this->_nebuleInstance->getFromDataNID($this->_data, $hashAlgo);
-        if ($hash == $this->_id) // Si l'objet est valide.
+        if ($hash === $this->_id) // Si l'objet est valide.
         {
             $this->_metrologyInstance->addObjectVerify();
             $this->_haveData = true;
@@ -2510,7 +2509,7 @@ class Node extends Functions implements nodeInterface {
             return null;
         }
 
-        if ($this->_id == '0' || !$this->checkNID($this->_id)) {
+        if ($this->_id === '0' || !self::checkNID($this->_id)) {
             $this->_data = null;
             $this->_metrologyInstance->addLog('Delete object 0', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f8873320');
             $nid = '0';
@@ -2550,7 +2549,7 @@ class Node extends Functions implements nodeInterface {
 
         // Calculate the hash.
         $hash = $this->_nebuleInstance->getFromDataNID($this->_data, $hashAlgo);
-        if ($hash == $this->_id) {
+        if ($hash === $this->_id) {
             $this->_metrologyInstance->addObjectVerify();
             $this->_haveData = true;
             return $this->_data;
@@ -2605,7 +2604,7 @@ class Node extends Functions implements nodeInterface {
         $codeKey = $this->_ioInstance->getObject($this->_idProtectedKey, 0);
         // Calcul l'empreinte de la clé chiffrée.
         $hash = $this->_nebuleInstance->getFromDataNID($codeKey);
-        if ($hash != $this->_idProtectedKey) {
+        if ($hash !== $this->_idProtectedKey) {
             $this->_metrologyInstance->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, '21d5ead8');
             $this->_metrologyInstance->addLog('Protected key content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7f03457f');
             return null;
@@ -2615,7 +2614,7 @@ class Node extends Functions implements nodeInterface {
         $key = $this->_entitiesInstance->getGhostEntityInstance()->decrypt($codeKey);
         // Calcul l'empreinte de la clé.
         $hash = $this->_nebuleInstance->getFromDataNID($key);
-        if ($hash != $this->_idUnprotectedKey) {
+        if ($hash !== $this->_idUnprotectedKey) {
             $this->_metrologyInstance->addLog('Error get unprotected key content : ' . $this->_idUnprotectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'daff00e0');
             $this->_metrologyInstance->addLog('Unprotected key content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ee98026b');
             return null;
@@ -2625,7 +2624,7 @@ class Node extends Functions implements nodeInterface {
         $code = $this->_ioInstance->getObject($this->_idProtected, $limit);
         // Calcul l'empreinte des données.
         $hash = $this->_nebuleInstance->getFromDataNID($code);
-        if ($hash != $this->_idProtected) {
+        if ($hash !== $this->_idProtected) {
             $this->_metrologyInstance->addLog('Error get protected data content : ' . $this->_idProtected, Metrology::LOG_LEVEL_ERROR, __METHOD__, '13f7b8f9');
             $this->_metrologyInstance->addLog('Protected data content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, '3998a68d');
             return null;
@@ -2693,7 +2692,7 @@ class Node extends Functions implements nodeInterface {
         }
 
         if ($limit === 0) {
-            $limit = $this->_configurationInstance->getOptionUntyped('ioReadMaxData');
+            $limit = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
         }
         if ($limit < 4) {
             $limit = 4;
@@ -2752,14 +2751,14 @@ class Node extends Functions implements nodeInterface {
      */
     public function getLinks(array &$links, array $filter, string $socialClass = '', bool $withInvalidLinks = false, bool $withLinkX = false): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if ($this->_id == '0'
+        if ($this->_id === '0'
                 || !$this->_ioInstance->checkLinkPresent($this->_id)
         ) {
             return;
         }
 
         $lines = $this->_ioInstance->getBlockLinks($this->_id, '', 0);
-        if (sizeof($lines) == 0) {
+        if (count($lines) === 0) {
             return;
         }
 
@@ -2775,8 +2774,9 @@ class Node extends Functions implements nodeInterface {
                 $newLinks = $bloc->getLinks(); // FIXME
                 $this->_filterLinksByStructure($newLinks, $filter);
                 $links = array_merge($links, $newLinks);
-            } else
+            } else {
                 $this->_cacheInstance->unsetOnCache($line, Cache::TYPE_BLOCLINK);
+            }
         }
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
         $this->_filterLinksByX($links, $withLinkX);
@@ -2792,20 +2792,20 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Remove a common link when a newer same link in X exists.
         foreach ($links as $i => $linkToCheck) {
-            if ($linkToCheck->getParsed()['bl/rl/req'] == 'x') {
+            if ($linkToCheck->getParsed()['bl/rl/req'] === 'x') {
                 continue;
             }
             foreach ($links as $linkToCompare) {
-                if ($linkToCompare->getParsed()['bl/rl/req'] != 'x') {
+                if ($linkToCompare->getParsed()['bl/rl/req'] !== 'x') {
                     continue;
                 }
-                if (substr($linkToCheck->getParsed()['bl/rl'], 1) != substr($linkToCompare->getParsed()['bl/rl'], 1)) {
+                if (substr($linkToCheck->getParsed()['bl/rl'], 1) !== substr($linkToCompare->getParsed()['bl/rl'], 1)) {
                     continue;
                 }
                 $compare = $this->dateCompare(
                         $linkToCheck->getBlocLink()->getParsed()['bl/rc/mod'], $linkToCheck->getBlocLink()->getParsed()['bl/rc/chr'],
                         $linkToCompare->getBlocLink()->getParsed()['bl/rc/mod'], $linkToCompare->getBlocLink()->getParsed()['bl/rc/chr']);
-                if ($compare > 0) {
+                if ($compare >= 0) {
                     continue;
                 }
                 unset($links[$i]);
@@ -2814,7 +2814,7 @@ class Node extends Functions implements nodeInterface {
         // Cleaning x links
         if (!$withLinkX) {
             foreach ($links as $i => $link) {
-                if ($link->getParsed()['bl/rl/req'] == 'x') {
+                if ($link->getParsed()['bl/rl/req'] === 'x') {
                     unset($links[$i]);
                 }
             }
@@ -2844,7 +2844,7 @@ class Node extends Functions implements nodeInterface {
      * @param array        $filter
      * @return bool
      */
-    protected function _filterLinkByStructure(LinkRegister &$link, array $filter): bool {
+    protected function _filterLinkByStructure(LinkRegister $link, array $filter): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $parsedLink = $link->getParsed();
@@ -2870,13 +2870,13 @@ class Node extends Functions implements nodeInterface {
                 continue;
             }
 
-            if ($fieldName == 'bl/rl/req') {
+            if ($fieldName === 'bl/rl/req') {
                 $listFilterValues[] = 'x';
             }
 
             $onList = false;
             foreach ($listFilterValues as $value) {
-                if ($fieldValue == $value) {
+                if ($fieldValue === $value) {
                     $onList = true;
                     break;
                 }
@@ -2951,7 +2951,7 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $exclude = array();
         $oneLevelUpdate = $this->_findUpdate($this->_id, 0, $exclude, $social, $present, $synchro);
-        if ($oneLevelUpdate != '') {
+        if ($oneLevelUpdate !== '') {
             return $oneLevelUpdate;
         }
         return '';
@@ -2993,7 +2993,7 @@ class Node extends Functions implements nodeInterface {
             if (!isset($exclude[$nid2])) {
                 $nid2Update = $this->_findUpdate($nid2, $level, $exclude, $socialClass, $present, $synchro);
             }
-            if ($nid2Update != '') {
+            if ($nid2Update !== '') {
                 return $nid2Update;
             }
             $exclude[$nid2] = null;
@@ -3067,7 +3067,7 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $links = $this->getReferencedLinks($reference, $socialClass);
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return '';
         }
 
@@ -3082,7 +3082,7 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $nid = $this->getReferencedNID($reference, $socialClass);
-        if ($nid == '') {
+        if ($nid === '') {
             return $this->_id;
         }
         return $nid;
@@ -3127,7 +3127,7 @@ class Node extends Functions implements nodeInterface {
      * @param string $socialClass
      * @return Node
      */
-    public function getReferencedObjectInstance(string $reference = '', string $socialClass = ''): Node {
+    public function getReferencedObjectInstance(string $reference = '', string $socialClass = ''): self {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ref=' . $reference, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         return $this->getTypedInstanceFromNID($this->getReferencedOrSelfNID($reference, $socialClass));
     }
@@ -3145,7 +3145,7 @@ class Node extends Functions implements nodeInterface {
     public function getIsReferencedBy(string $reference = '', string $socialClass = 'all'): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $links = $this->_getReferencedByLinks($reference, $socialClass);
-        return (sizeof($links) != 0);
+        return (count($links) !== 0);
     }
 
     /**
@@ -3161,7 +3161,7 @@ class Node extends Functions implements nodeInterface {
     public function getIsReferenceTo(string $reference = '', string $socialClass = 'all'): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $links = $this->_getReferenceToLinks($reference, $socialClass);
-        return (sizeof($links) != 0);
+        return (count($links) !== 0);
     }
 
     /**
@@ -3176,11 +3176,11 @@ class Node extends Functions implements nodeInterface {
     public function getReferenceToObjectID(string $reference = '', string $socialClass = ''): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $links = $this->_getReferenceToLinks($reference, $socialClass);
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return $this->_id;
         }
         $link = end($links);
-        if (!is_a($link, 'Nebule\Library\LinkRegister')) {
+        if (!$link instanceof \Nebule\Library\LinkRegister) {
             return $this->_id;
         }
         return $link->getParsed()['bl/rl/nid1'];
@@ -3221,12 +3221,12 @@ class Node extends Functions implements nodeInterface {
         $this->getLinks($links, $filter, $socialClass, false);
 
         // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (sizeof($links) == 0
+        if (count($links) === 0
                 && $this->_configurationInstance->getOptionAsBoolean('permitListOtherHash')
         ) {
             // TODO
         }
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return false;
         }
 
@@ -3242,7 +3242,7 @@ class Node extends Functions implements nodeInterface {
         foreach ($localisations as $localisation) {
             // Lecture de l'objet.
             $data = $this->_ioInstance->getObject($this->_id, 0, $localisation);
-            // Ecriture de l'objet.
+            // Écriture de l'objet.
             $this->_ioInstance->setObject($this->_id, $data);
         }
 
@@ -3289,17 +3289,17 @@ class Node extends Functions implements nodeInterface {
         ) {
             // TODO
         }*/
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return false;
         }
 
-        // Fait un tri par pertinance sociale.
+        // Fait un tri par pertinence sociale.
         // TODO
 
         // Extrait le contenu des objets de propriété.
-        foreach ($links as $i => $l) {
-            $localisations[$i] = $this->_readOneLineOtherObject($l->getParsed()['bl/rl/nid2']);
-        }
+        $localisations = array_map(function ($l) {
+            return $this->_readOneLineOtherObject($l->getParsed()['bl/rl/nid2']);
+        }, $links);
 
         // Synchronisation
         foreach ($localisations as $localisation) {
@@ -3328,7 +3328,7 @@ class Node extends Functions implements nodeInterface {
      * @return boolean
      */
     public function syncLinksFromLocations(array $locations): bool {
-        if ($this->_id == '0'
+        if ($this->_id === '0'
             || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObjectLinks')
         ) {
             return false;
@@ -3363,7 +3363,7 @@ class Node extends Functions implements nodeInterface {
      * @return boolean
      */
     public function syncObjectFromLocations(array $locations): bool {
-        if ($this->_id == '0'
+        if ($this->_id === '0'
             || $this->_ioInstance->checkObjectPresent($this->_id)
             || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupSynchronizeObject')
         ) {
@@ -3417,13 +3417,15 @@ class Node extends Functions implements nodeInterface {
         $entity = $this->_entitiesInstance->getGhostEntityEID();
         foreach ($links as $link) {
             // Vérifie si l'entité signataire du lien est l'entité courante.
-            if ($link->getParsed()['bs/rs1/eid'] != $entity) {
+            if ($link->getParsed()['bs/rs1/eid'] !== $entity) {
                 // Si ce n'est pas l'entité courante, quitte.
                 $this->_metrologyInstance->addAction('delobj', $id, false);
                 $deleteObject = false;
             }
         }
 
+        $r1 = false;
+        $r2 = false;
         if ($deleteObject) {
             // Supprime l'objet.
             $r1 = $this->_ioInstance->unsetObject($id); // FIXME declare vars r1 r2
@@ -3446,7 +3448,7 @@ class Node extends Functions implements nodeInterface {
             $entity = $this->_entitiesInstance->getGhostEntityEID();
             foreach ($links as $link) {
                 // Vérifie si l'entité signataire du lien est l'entité courante.
-                if ($link->getParsed()['bs/rs1/eid'] != $entity) {
+                if ($link->getParsed()['bs/rs1/eid'] !== $entity) {
                     // Si ce n'est pas l'entité courante, quitte.
                     $this->_metrologyInstance->addAction('delobj', $id, false);
                     $deleteObject = false;
@@ -3496,7 +3498,7 @@ class Node extends Functions implements nodeInterface {
 
         $this->_metrologyInstance->addAction('delobj', $this->_id, $r);
 
-        $this->_ioInstance->unsetLink($this->_id);
+        $this->_ioInstance->unsetLink($this->_id); // FIXME
 
         return $r;
     }
@@ -3547,7 +3549,7 @@ class Node extends Functions implements nodeInterface {
      */
     protected function _arrayDateSort(array &$links): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (sizeof($links) == 0) {
+        if (count($links) === 0) {
             return false;
         }
         foreach ($links as $n => $t) {
@@ -3595,8 +3597,9 @@ class Node extends Functions implements nodeInterface {
         if ($ok) {
             $this->_metrologyInstance->addAction('addobj', $this->_id, $ok);
             $this->_metrologyInstance->addLog('OK write objet ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'cddb5083');
-        } else
+        } else {
             $this->_metrologyInstance->addLog('cannot write objet ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '32b4a8f1');
+        }
 
         return $ok;
     }
@@ -3622,7 +3625,7 @@ class Node extends Functions implements nodeInterface {
 }
 
 abstract class HelpNode {
-    static public function echoDocumentationTitles(): void {
+    public static function echoDocumentationTitles(): void {
         ?>
 
         <li><a href="#oo">OO / Objet</a>
@@ -3673,7 +3676,7 @@ abstract class HelpNode {
         <?php
     }
 
-    static public function echoDocumentationCore(): void {
+    public static function echoDocumentationCore(): void {
         ?>
 
         <?php Displays::docDispTitle(1, 'o', 'Objets'); ?>
