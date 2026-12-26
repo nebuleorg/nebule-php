@@ -470,6 +470,7 @@ class ModuleOption extends Module {
 
     protected string $_actionSubordinateTarget = '';
     protected string $_actionSubordinateMessage = '';
+    protected string $_actionSubordinateMessageLevel = \Nebule\Library\DisplayItemIconMessage::TYPE_WARN;
 
     /**
      * Extrait l'empreinte de l'entité à désigner comme subordonnée depuis
@@ -479,9 +480,9 @@ class ModuleOption extends Module {
     protected function _extractActionSubordinate(): void {
         $arg = $this->getFilterInput(self::COMMAND_OPTION_SUBORDINATE, FILTER_FLAG_ENCODE_LOW);
         $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
-        if ($arg != ''
+        if ($arg !== ''
             && \Nebule\Library\Node::checkNID($arg, false, false)
-            && $arg != $connectedEID
+            && $arg !== $connectedEID
         ) {
             $this->_actionSubordinateTarget = $arg;
         }
@@ -497,7 +498,8 @@ class ModuleOption extends Module {
         if (!$this->_entitiesInstance->getConnectedEntityIsUnlocked()
             || !$this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateLink')
         ) {
-            $this->_actionSubordinateMessage = 'The connected entity is not unlocked or the option group GroupCreateLink is not permitted.';
+            $this->_actionSubordinateMessage = '::err_NotPermit';
+            $this->_actionSubordinateMessageLevel = \Nebule\Library\DisplayItemIconMessage::TYPE_ERROR;
             return;
         }
         $this->_metrologyInstance->addLog('action subordinate entity', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'f7b9e4d2');
@@ -505,7 +507,7 @@ class ModuleOption extends Module {
         $target = $this->_actionSubordinateTarget;
         $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
         if ($this->_getEntityIsSubordinatedByConnected($target)) {
-            $this->_actionSubordinateMessage = 'This entity is already designated as subordinated by the connected entity.';
+            $this->_actionSubordinateMessage = '::SubordinateAlready';
             return;
         }
 
@@ -517,9 +519,11 @@ class ModuleOption extends Module {
 
         if ($ok) {
             $this->_metrologyInstance->addLog('subordinate entity ' . $target, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'f7b9e4d2');
-            $this->_actionSubordinateMessage = 'Entity designated as subordinated. Need a second page reload to update the list.';
+            $this->_actionSubordinateMessage = '::SubordinateDone';
+            $this->_actionSubordinateMessageLevel = \Nebule\Library\DisplayItemIconMessage::TYPE_OK;
         } else {
-            $this->_actionSubordinateMessage = 'Unable to designate the entity as subordinated.';
+            $this->_actionSubordinateMessage = '::SubordinateNotDone';
+            $this->_actionSubordinateMessageLevel = \Nebule\Library\DisplayItemIconMessage::TYPE_ERROR;
         }
     }
 
@@ -1243,7 +1247,7 @@ class ModuleOption extends Module {
         // Message de résultat d'une désignation.
         if ($this->_actionSubordinateMessage != '') {
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-            $this->_addInfo($instanceList, $this->_actionSubordinateMessage, \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
+            $this->_addInfo($instanceList, $this->_actionSubordinateMessage, $this->_actionSubordinateMessageLevel);
             $instanceList->setOnePerLine();
             $instanceList->display();
         }
@@ -1577,6 +1581,7 @@ class ModuleOption extends Module {
                 . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
                 . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()
                 . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
+            $instanceActivation->setIconText('Activation');
             $instanceList->addItem($instanceActivation);
         } else {
             $instanceList->addItem($this->_getInfoAppActivated($hashTarget, $activated));
@@ -1586,10 +1591,11 @@ class ModuleOption extends Module {
         $instanceOpen = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceOpen->setType($activated
             ? \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY
-            : \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
+            : \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
         $instanceOpen->setLink('?' . References::COMMAND_SWITCH_APPLICATION . '=' . $hashTarget);
         $instanceOpen->setLinkEnable($activated);
-        $instanceOpen->setMessage('::Open');
+        $instanceOpen->setMessage($activated ? '::OpenApp' : '::NotActivated');
+        $instanceOpen->setIconText('::Open');
         $instanceList->addItem($instanceOpen);
 
         // La synchronisation n'est permise que si les options le permettent :
@@ -1602,13 +1608,14 @@ class ModuleOption extends Module {
         $instanceSync = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $instanceSync->setType($permitSynchronize
             ? \Nebule\Library\DisplayItemIconMessage::TYPE_PLAY
-            : \Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION);
+            : \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
         $instanceSync->setLink('?' . \Nebule\Library\ActionsApplications::SYNCHRONIZE . '=' . $hashTarget
             . '&' . References::COMMAND_SWITCH_APPLICATION . '=' . $this->_routerInstance->getApplicationIID()
             . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayView()
             . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand());
         $instanceSync->setLinkEnable($permitSynchronize);
-        $instanceSync->setMessage('::Synchronize');
+        $instanceSync->setMessage($permitSynchronize ? '::SynchronizeApp' : '::NotPermit');
+        $instanceSync->setIconText('::Synchronize');
         $instanceList->addItem($instanceSync);
     }
 
@@ -2118,12 +2125,18 @@ class ModuleOption extends Module {
             '::OkPreload' => 'Préchargé',
             '::Activated' => 'Activé',
             '::NotActivated' => 'Désactivé',
+            '::NotPermit' => 'Non autorisé',
             '::Activate' => 'Activer',
             '::Deactivate' => 'Désactiver',
-            '::Open' => "Lancer l'application",
-            '::Synchronize' => "Synchroniser l'application",
+            '::Open' => 'Lancer',
+            '::OpenApp' => "Lancer l'application",
+            '::Synchronize' => 'Synchroniser',
+            '::SynchronizeApp' => "Synchroniser l'application",
             '::EntityUnlocked' => 'Entité déverrouillée',
             '::EntityLocked' => 'Entité verrouillée',
+            '::SubordinateAlready' => "Cette entité est déjà désignée comme subordonnée par l'entité connectée.",
+            '::SubordinateDone' => 'Entité désignée comme subordonnée.',
+            '::SubordinateNotDone' => "Impossible de désigner l'entité comme subordonnée.",
         ],
         'en-en' => [
             '::ModuleName' => 'Option module',
@@ -2134,12 +2147,18 @@ class ModuleOption extends Module {
             '::OkPreload' => 'Preloaded',
             '::Activated' => 'Activated',
             '::NotActivated' => 'Not activated',
+            '::NotPermit' => 'Not permitted',
             '::Activate' => 'Activate',
             '::Deactivate' => 'Deactivate',
-            '::Open' => 'Open application',
-            '::Synchronize' => 'Synchronize application',
+            '::Open' => 'Open',
+            '::OpenApp' => 'Open application',
+            '::Synchronize' => 'Synchronize',
+            '::SynchronizeApp' => 'Synchronize application',
             '::EntityUnlocked' => 'Entity unlocked',
             '::EntityLocked' => 'Entity locked',
+            '::SubordinateAlready' => 'This entity is already designated as subordinated by the connected entity.',
+            '::SubordinateDone' => 'Entity designated as subordinated.',
+            '::SubordinateNotDone' => 'Unable to designate the entity as subordinated.',
         ],
         'es-co' => [
             '::ModuleName' => 'Módulo de opciones',
@@ -2150,12 +2169,18 @@ class ModuleOption extends Module {
             '::OkPreload' => 'Preloaded',
             '::Activated' => 'Activated',
             '::NotActivated' => 'Not activated',
+            '::NotPermit' => 'Not permitted',
             '::Activate' => 'Activate',
             '::Deactivate' => 'Deactivate',
-            '::Open' => 'Open application',
-            '::Synchronize' => 'Synchronize application',
+            '::Open' => 'Open',
+            '::OpenApp' => 'Open application',
+            '::Synchronize' => 'Synchronize',
+            '::SynchronizeApp' => 'Synchronize application',
             '::EntityUnlocked' => 'Entity unlocked',
             '::EntityLocked' => 'Entity locked',
+            '::SubordinateAlready' => 'This entity is already designated as subordinated by the connected entity.',
+            '::SubordinateDone' => 'Entity designated as subordinated.',
+            '::SubordinateNotDone' => 'Unable to designate the entity as subordinated.',
         ],
     ];
 }

@@ -1279,8 +1279,8 @@ input {
             if ( $this->_configurationInstance->checkGroupedBooleanOptions('GroupCreateObject') ) {
                 $instance = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
                 $instance->setSocial('all');
-                $instance->setMessage('Delete location');
-                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY);
+                $instance->setMessage('::DeleteLocation');
+                $instance->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_BACK);
                 $instance->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
                 $instance->setLink($commonLink . '&' . \Nebule\Library\ActionsEntities::DELETE_LOCATION . '=' . $locationID);
                 $instanceList->addItem($instance);
@@ -1310,7 +1310,7 @@ input {
 
             $instance = new \Nebule\Library\DisplayQuery($this->_applicationInstance);
             $instance->setType(\Nebule\Library\DisplayQuery::QUERY_TEXT);
-            $instance->setMessage('Add the location');
+            $instance->setMessage('::AddLocation');
             $instance->setInputValue('');
             $instance->setInputName('Add the location');
             $instance->setWithFormOpen(false);
@@ -2492,6 +2492,8 @@ input {
             '::Desc:Signer' => 'Émetteur',
             '::Display:NoEntity' => "Pas d'entité à afficher",
             '::EntityKeys' => "Clés de l'entité",
+            '::DeleteLocation' => 'Supprimer la localisation',
+            '::AddLocation' => 'Ajouter la localisation',
         ],
         'en-en' => [
             '::ModuleName' => 'Entities module',
@@ -2591,6 +2593,8 @@ input {
             '::Desc:Signer' => 'Sender',
             '::Display:NoEntity' => 'No entity to display',
             '::EntityKeys' => "Entity's keys",
+            '::DeleteLocation' => 'Delete location',
+            '::AddLocation' => 'Add the location',
         ],
         'es-co' => [
             '::ModuleName' => 'Módulo de entidades',
@@ -2690,6 +2694,8 @@ input {
             '::Desc:Signer' => 'Remitente',
             '::Display:NoEntity' => 'No hay entidad para mostrar',
             '::EntityKeys' => 'Claves de la entidad',
+            '::DeleteLocation' => 'Eliminar la localización',
+            '::AddLocation' => 'Añadir la localización',
         ],
     ];
 }
