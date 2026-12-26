@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 namespace Nebule\Application\Modules;
+use Nebule\Library\DisplayObject;
+use Nebule\Library\Entity;
 use Nebule\Library\nebule;
 use Nebule\Library\References;
 use Nebule\Library\Metrology;
@@ -1265,7 +1267,7 @@ class ModuleOption extends Module {
             // forcément connue localement : elle est affichée même sans clé
             // publique présente, avec son empreinte comme nom.
             $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
-            $this->_setCommonEntityFlags($instanceEntity, $instance);
+            $this->_setCommonEntityFlags($instanceEntity, $instance, false);
             $instanceEntity->setFlagProtection(true);
             $instanceEntity->setEnableRefs(true);
             $instanceEntity->setRefs(array($connectedEID));
@@ -1284,7 +1286,7 @@ class ModuleOption extends Module {
                     . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
                 $list[1]['name'] = 'Options';
                 $list[1]['desc'] = 'Edit the options of this subordinated entity.';
-                $list[1]['icon'] = Displays::DEFAULT_ICON_IPLAY;
+                $list[1]['icon'] = Displays::DEFAULT_ICON_LL;
                 $list[1]['link'] = $this->_getViewURL($this::MODULE_REGISTERED_VIEWS[1])
                     . '&' . self::COMMAND_OPTION_TARGET . '=' . $subEID;
                 $instanceEntity->setSelfHookList($list);
@@ -1292,6 +1294,11 @@ class ModuleOption extends Module {
             $instanceList->addItem($instanceEntity);
         }
         unset($instance, $subEID);
+
+        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+        $instanceList->setEnableWarnIfEmpty(true);
+        $instanceList->setPageColumns(3);
+        $instanceList->display();
 
         // Affiche les entités à désigner comme subordonnées.
         if ($this->_unlocked
@@ -1310,7 +1317,7 @@ class ModuleOption extends Module {
                     continue;
                 }
                 $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
-                $this->_setAddEntityFlags($instanceEntity, $instance, false);
+                $this->_setAddEntityFlags($instanceEntity, $instance, false, false);
 
                 $list = array();
                 $list[0]['name'] = 'Add';
@@ -1327,6 +1334,11 @@ class ModuleOption extends Module {
                 $instanceList->addItem($instanceEntity);
             }
             unset($instance, $id, $listEntities);
+
+            $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+            $instanceList->setEnableWarnIfEmpty(true);
+            $instanceList->setPageColumns(3);
+            $instanceList->display();
 
             // Désignation d'une entité par son empreinte, pour les entités
             // absentes de la liste des entités connues localement.
@@ -1355,22 +1367,18 @@ class ModuleOption extends Module {
             $instanceForm->setWithFormClose(true);
             $instanceForm->setWithSubmit(true);
             $instanceList->addItem($instanceForm);
-
-            $this->_addInfo($instanceList, "If the entity to subordinate is not in the list of the locally known entities,"
-                . ' designate it by its entity ID (EID). The entity does not need to be known locally.',
-                \Nebule\Library\DisplayItemIconMessage::TYPE_MESSAGE);
-            $instanceList->setOnePerLine();
+            $instanceList->setPageColumns(2);
             $instanceList->display();
         }
 
-        // Etat de subordination de cette instance.
+        // État de subordination de cette instance.
         $subInstance = $this->_nebuleInstance->getSubordinationEntity();
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         if (is_a($subInstance, 'Nebule\Library\Entity')
             && $subInstance->getID() != '0'
         ) {
             $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
-            $this->_setCommonEntityFlags($instanceEntity, $subInstance);
+            $this->_setCommonEntityFlags($instanceEntity, $subInstance, false);
             $instanceEntity->setFlagProtection(true);
             $instanceList->addItem($instanceEntity);
             $this->_addInfo($instanceList, 'This instance is subordinated to this entity, designated by the option'
@@ -1832,23 +1840,26 @@ class ModuleOption extends Module {
     /**
      * Positionne les drapeaux d'affichage communs à une entité.
      *
-     * @param \Nebule\Library\DisplayObject $instance Item d'affichage à compléter.
-     * @param \Nebule\Library\Entity        $eid      Entité à afficher.
+     * @param DisplayObject $instance Item d'affichage à compléter.
+     * @param Entity $eid Entité à afficher.
+     * @param bool $setEnableFlags
      * @return void
      */
-    private function _setCommonEntityFlags(\Nebule\Library\DisplayObject $instance, \Nebule\Library\Entity $eid): void {
+    private function _setCommonEntityFlags(\Nebule\Library\DisplayObject $instance, \Nebule\Library\Entity $eid, bool $setEnableFlags = true): void {
         $instance->setNID($eid);
         $instance->setEnableNID(false);
         $instance->setEnableName(true);
         $instance->setEnableColor(true);
         $instance->setEnableIcon(true);
         $instance->setEnableRefs(false);
-        $instance->setEnableFlags(true);
-        $instance->setEnableFlagProtection(true);
-        $instance->setEnableFlagObfuscate(false);
-        $instance->setEnableFlagUnlocked(true);
-        $instance->setEnableFlagState(true);
-        $instance->setEnableFlagEmotions(false);
+        $instance->setEnableFlags($setEnableFlags);
+        if ($setEnableFlags) {
+            $instance->setEnableFlagProtection(true);
+            $instance->setEnableFlagObfuscate(false);
+            $instance->setEnableFlagUnlocked(true);
+            $instance->setEnableFlagState(true);
+            $instance->setEnableFlagEmotions(false);
+        }
         $instance->setEnableStatus(true);
         $instance->setEnableContent(false);
         $instance->setEnableActions(true);
@@ -1870,19 +1881,21 @@ class ModuleOption extends Module {
      * @param boolean                        $enableRefs Affiche le lien vers l'entité signataire.
      * @return void
      */
-    private function _setAddEntityFlags(\Nebule\Library\DisplayObject $instance, \Nebule\Library\Entity $eid, bool $enableRefs): void {
+    private function _setAddEntityFlags(\Nebule\Library\DisplayObject $instance, \Nebule\Library\Entity $eid, bool $enableRefs, bool $setEnableFlags = true): void {
         $instance->setNID($eid);
         $instance->setEnableNID(false);
         $instance->setEnableName(true);
         $instance->setEnableColor(true);
         $instance->setEnableIcon(true);
         $instance->setEnableRefs($enableRefs);
-        $instance->setEnableFlags(true);
-        $instance->setEnableFlagProtection(false);
-        $instance->setEnableFlagObfuscate(false);
-        $instance->setEnableFlagUnlocked(true);
-        $instance->setEnableFlagState(true);
-        $instance->setEnableFlagEmotions(false);
+        $instance->setEnableFlags($setEnableFlags);
+        if ($setEnableFlags) {
+            $instance->setEnableFlagProtection(false);
+            $instance->setEnableFlagObfuscate(false);
+            $instance->setEnableFlagUnlocked(true);
+            $instance->setEnableFlagState(true);
+            $instance->setEnableFlagEmotions(false);
+        }
         $instance->setEnableStatus(false);
         $instance->setEnableContent(false);
         $instance->setEnableActions(true);
