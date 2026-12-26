@@ -843,6 +843,9 @@ class Translate extends Translates
         </ul>
         <p>Après le premier démarrage, les droits de lecture sont suffisants sauf pour les dossiers <i>o</i> et <i>l</i>
             qui nécessitent le droit d'écriture.</p>
+        <p>Pendant la procédure d'installation, l'accès réseau à l'instance doit être maîtrisé : tant que la
+            configuration n'existe pas, c'est le premier visiteur HTTP qui choisit la racine de confiance de
+            l'instance. Voir <a href="#oabf">OABF</a>.</p>
         <p>Il est possible sur une instance de ne laisser que les droits de lecture sur toute l'arborescence. Cependant,
             cela empêchera toute interaction nécessitant la création d'objets ou de liens. Il est préférable dans ce cas
             de positionner l'option <b>permitWrite</b> à <i>false</i> dans le fichier de configuration. Voir
@@ -868,6 +871,21 @@ class Translate extends Translates
         </ul>
         <p>Au besoin, un certain nombre de ces dossiers et fichiers peuvent être pré-initialisé lorsque l'on dépose le
             <i>bootstrap</i> sur le serveur Web. Mais cela n'est pas le fonctionnement normal.</p>
+        <p>Le <i>firstboot</i> est aussi le moment où se fait le choix de la racine de confiance de l'instance. Tant
+            que le fichier de configuration n'existe pas, le <i>bootstrap</i> présente au premier visiteur HTTP un
+            formulaire demandant l'EID du <i>puppetmaster</i> et sa localisation de synchronisation, puis l'EID de
+            l'entité de subordination et sa localisation. Les valeurs proposées par défaut relient l'instance à la
+            racine de confiance du projet, mais elles peuvent être remplacées, ou transmises directement en
+            arguments d'URL. Une fois validées, elles sont inscrites dans le fichier de configuration créé à cette
+            occasion ; ce fichier est protégé en écriture pour la bibliothèque et les applications, le choix ne
+            peut donc être repris que manuellement par l'administrateur du serveur. Le rôle de racine de confiance
+            du puppetmaster, et la vérification d'une instance fraîchement installée, sont décrits en
+            <a href="#cam">CAM</a>.</p>
+        <p>Ce fonctionnement est un choix de conception assumé pour faciliter l'installation : toute personne
+            atteignant l'instance par le réseau avant sa première configuration peut définir la racine de
+            confiance. Le risque est accepté. Pour maîtriser ce choix, il est recommandé de restreindre l'accès
+            réseau à l'instance pendant l'installation (pare-feu, réseau local), ou de pré-déposer un fichier de
+            configuration sur le serveur Web avant le premier appel.</p>
 
         <?php Displays::docDispTitle(4, 'oabm', 'Commandes'); ?>
         <p>Il est possible d'interagir avec le <i>bootstrap</i> au moyen de commandes dans l'URL.

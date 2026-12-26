@@ -501,6 +501,36 @@ abstract class HelpCrypto {
             confiance. Elle est la seule déclarée en dur dans la bibliothèque, par la valeur par défaut de l’option
             <code>puppetmaster</code>. Cette option est en lecture seule : elle ne peut être modifiée que dans le fichier
             de configuration, pas par des liens.</p>
+        <p>La valeur inscrite lors du premier démarrage est donc déterminante : tant que le fichier de configuration
+            n’existe pas, c’est le premier visiteur HTTP qui choisit l’empreinte du puppetmaster et sa localisation de
+            synchronisation (cf <a href="#oabf">OABF</a>). Ce choix de conception, assumé pour faciliter
+            l’installation, expose la confiance de toute l’instance : quiconque atteint l’instance par le réseau
+            avant son installateur peut y inscrire son propre puppetmaster, et faire désigner par lui ses propres
+            autorités, notamment de code.</p>
+        <p>Un puppetmaster alternatif est un besoin légitime : la vérification ne compare donc pas l’empreinte à
+            celle par défaut du projet, mais à l’empreinte voulue par l’installateur. L’empreinte en vigueur est
+            visible dans les options, sur la page d’interruption du <i>bootstrap</i> comme dans le fichier de
+            configuration.</p>
+        <p>Pour vérifier qu’une instance fraîchement installée n’a pas été ainsi détournée :</p>
+        <ul>
+            <li>comparer l’empreinte du puppetmaster affichée sur la page d’interruption du <i>bootstrap</i>
+                (cf <a href="#oabb">OABB</a>), ou lue dans le fichier de configuration, avec l’empreinte voulue :
+                celle par défaut du projet si elle a été gardée, ou celle du puppetmaster alternatif choisi et
+                notée hors de l’instance lors de l’installation ;</li>
+            <li>vérifier le fichier de configuration : l’empreinte de l’option <code>puppetmaster</code>, celle de
+                l’option <code>subordinationEntity</code>, et l’absence d’options inhabituelles, notamment
+                <code>permitCheckSignOnVerify</code> à faux ;</li>
+            <li>vérifier l’entité de l’instance : l’empreinte affichée doit être celle notée lors de
+                l’installation, et son mot de passe doit fonctionner.</li>
+        </ul>
+        <p>L’intégrité du <i>bootstrap</i> est contrôlée par ailleurs : à chaque démarrage, il calcule sa propre
+            empreinte et exige un lien de la forme
+            <code>f>{IID de l’interface bootstrap}>{empreinte du bootstrap}>{branche de code}</code>, signé par une
+            autorité locale et généré côté préparation par l’outillage du maître du code. Un <i>bootstrap</i>
+            modifié sans lien correspondant interrompt le démarrage sur l’erreur 51 (cf <a href="#oabb">OABB</a>).
+            Ce contrôle reste relatif à la racine de confiance : il détecte une modification du <i>bootstrap</i>
+            vis-à-vis des autorités de l’instance, pas une capture de la racine opérée avant ou pendant le
+            premier démarrage — d’où la vérification de l’empreinte du puppetmaster ci-dessus.</p>
         <p>À l’initialisation, l’instance des autorités charge le puppetmaster par son empreinte, puis en déduit toutes
             les autorités globales. Quand aucun lien de désignation n’existe pour un rôle, le puppetmaster endosse
             lui-même ce rôle : c’est le défaut de secours de chaque autorité.</p>
