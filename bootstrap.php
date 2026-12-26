@@ -2617,6 +2617,7 @@ function lnk_checkNotSuppressed(array &$link, array &$lines): bool {
         if (blk_verify($line)) {
             $linkCompare = blk_parse($line);
             if ($linkCompare['bl/rl/req'] === 'x'
+                && substr($linkCompare['bl/rl'], 1) === substr($link['bl/rl'], 1)
                 && lnk_dateCompare($link['bl/rc/mod'], $link['bl/rc/chr'], $linkCompare['bl/rc/mod'], $linkCompare['bl/rc/chr']) < 0
             ) {
                 return false;
