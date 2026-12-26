@@ -1165,9 +1165,14 @@ function lib_init(): bool {
     if (!ent_checkSecurityAuthorities($nebuleSecurityAuthorities)) {
         $nebuleSecurityAuthorities = ent_getSecurityAuthorities(true);
         if (!ent_checkSecurityAuthorities($nebuleSecurityAuthorities)) {
-            bootstrap_setBreak('83', __FUNCTION__);
-            $needFirstSynchronization = true;
-            return false;
+            // Fetch the designated authorities keys and links, and clear the
+            // public/private key caches before checking again.
+            ent_syncAuthorities($nebuleSecurityAuthorities);
+            if (!ent_checkSecurityAuthorities($nebuleSecurityAuthorities)) {
+                bootstrap_setBreak('83', __FUNCTION__);
+                $needFirstSynchronization = true;
+                return false;
+            }
         }
     }
     foreach ($nebuleSecurityAuthorities as $authority) {
@@ -1178,9 +1183,12 @@ function lib_init(): bool {
     if (!ent_checkCodeAuthorities($nebuleCodeAuthorities)) {
         $nebuleCodeAuthorities = ent_getCodeAuthorities(true);
         if (!ent_checkCodeAuthorities($nebuleCodeAuthorities)) {
-            bootstrap_setBreak('84', __FUNCTION__);
-            $needFirstSynchronization = true;
-            return false;
+            ent_syncAuthorities($nebuleCodeAuthorities);
+            if (!ent_checkCodeAuthorities($nebuleCodeAuthorities)) {
+                bootstrap_setBreak('84', __FUNCTION__);
+                $needFirstSynchronization = true;
+                return false;
+            }
         }
     }
     foreach ($nebuleCodeAuthorities as $authority) {
@@ -1191,9 +1199,12 @@ function lib_init(): bool {
     if (!ent_checkTimeAuthorities($nebuleTimeAuthorities)) {
         $nebuleTimeAuthorities = ent_getTimeAuthorities(true);
         if (!ent_checkTimeAuthorities($nebuleTimeAuthorities)) {
-            bootstrap_setBreak('85', __FUNCTION__);
-            $needFirstSynchronization = true;
-            return false;
+            ent_syncAuthorities($nebuleTimeAuthorities);
+            if (!ent_checkTimeAuthorities($nebuleTimeAuthorities)) {
+                bootstrap_setBreak('85', __FUNCTION__);
+                $needFirstSynchronization = true;
+                return false;
+            }
         }
     }
 
@@ -1201,9 +1212,12 @@ function lib_init(): bool {
     if (!ent_checkDirectoryAuthorities($nebuleDirectoryAuthorities)) {
         $nebuleDirectoryAuthorities = ent_getDirectoryAuthorities(true);
         if (!ent_checkDirectoryAuthorities($nebuleDirectoryAuthorities)) {
-            bootstrap_setBreak('86', __FUNCTION__);
-            $needFirstSynchronization = true;
-            return false;
+            ent_syncAuthorities($nebuleDirectoryAuthorities);
+            if (!ent_checkDirectoryAuthorities($nebuleDirectoryAuthorities)) {
+                bootstrap_setBreak('86', __FUNCTION__);
+                $needFirstSynchronization = true;
+                return false;
+            }
         }
     }
 
@@ -3943,12 +3957,17 @@ function ent_getFullName(string $nid): string {
  */
 function ent_getAskedAuthorities(string $refNid, array &$result, bool $synchronize): array {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
-    if (count($result) != 0) {
-        return $result;
-    }
-
     if ($synchronize) {
+        // Retry: the cached list may be non-empty but stale or unverifiable
+        // (designation links without locally present public keys). Fetch the
+        // reference object and its links again, then rescan from scratch and
+        // replace the previous list.
+        log_add('resync authorities for nid=' . $refNid, 'info', __FUNCTION__, '9d6b3e21');
+        $result = array();
         obj_getDistantContent($refNid, array());
+        lnk_getDistantOnLocations($refNid, array());
+    } elseif (count($result) != 0) {
+        return $result;
     }
 
     $lnkList = array();
