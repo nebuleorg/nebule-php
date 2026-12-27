@@ -81,6 +81,7 @@ class ModuleEntities extends Module {
     private string $_hashEntity;
     private \Nebule\Library\Node $_hashEntityObject;
     private string $_hashType;
+    private ?array $_ghostDesignatedMasters = null;
 
 
 
@@ -393,13 +394,21 @@ class ModuleEntities extends Module {
 
             case '::DisplayAuthorityEntities':
                 if (($this->_authoritiesInstance->getIsPuppetMaster($this->_entitiesInstance->getConnectedEntityInstance())
-                                || $this->_configurationInstance->getOptionAsBoolean('permitActAsMaster'))
+                                || $this->_getActAsMasterMode())
                         && $this->_entitiesInstance->getConnectedEntityIsUnlocked()
                         && $nid != $this->_entitiesInstance->getConnectedEntityEID()
                         && $this->_displayInstance->getCurrentDisplayView() == self::MODULE_REGISTERED_VIEWS[10]
                 ) {
+                    // En mode permitDefaultEntityAsMaster sans être le puppetmaster de la configuration,
+                    // l'état des boutons suit les désignations signées de l'entité en cours
+                    // et non celles du puppetmaster de la configuration.
+                    $actAsMaster = $this->_getActAsMasterMode();
+                    $ghostDesignated = $this->_getGhostDesignatedMasters();
+                    $isMasterSecurity = $actAsMaster
+                            ? isset($ghostDesignated[References::RID_SECURITY_AUTHORITY][$nid])
+                            : $this->_authoritiesInstance->getIsSecurityMasterEID($nid);
                     // Promote as master of security.
-                    if ($this->_authoritiesInstance->getIsSecurityMasterEID($nid)) {
+                    if ($isMasterSecurity) {
                         $req = 'x';
                         $hookArray[] = array(
                                 'name' => '::UnsetSecurityMaster',
@@ -426,8 +435,11 @@ class ModuleEntities extends Module {
                                         . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand(),
                         );
                     }
+                    $isMasterCode = $actAsMaster
+                            ? isset($ghostDesignated[References::RID_CODE_AUTHORITY][$nid])
+                            : $this->_authoritiesInstance->getIsCodeMasterEID($nid);
                     // Promote as master of code.
-                    if ($this->_authoritiesInstance->getIsCodeMasterEID($nid)) {
+                    if ($isMasterCode) {
                         $req = 'x';
                         $hookArray[] = array(
                                 'name' => '::UnsetCodeMaster',
@@ -454,13 +466,16 @@ class ModuleEntities extends Module {
                                         . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand(),
                         );
                     }
+                    $isMasterDirectory = $actAsMaster
+                            ? isset($ghostDesignated[References::RID_DIRECTORY_AUTHORITY][$nid])
+                            : $this->_authoritiesInstance->getIsDirectoryMasterEID($nid);
                     // Promote as master of the directory.
-                    if ($this->_authoritiesInstance->getIsDirectoryMasterEID($nid)) {
+                    if ($isMasterDirectory) {
                         $req = 'x';
                         $hookArray[] = array(
-                                'name' => '::UnsetCodeMaster',
+                                'name' => '::UnsetDirectoryMaster',
                                 'icon' => $this::MODULE_REGISTERED_ICONS[2],
-                                'desc' => '::UnsetCodeMaster',
+                                'desc' => '::UnsetDirectoryMaster',
                                 'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
                                         . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_displayInstance->getCurrentDisplayView()
                                         . '&' . References::COMMAND_SELECT_ENTITY . '=' . $nid
@@ -471,9 +486,9 @@ class ModuleEntities extends Module {
                     } else {
                         $req = 'l';
                         $hookArray[] = array(
-                                'name' => '::SetCodeMaster',
+                                'name' => '::SetDirectoryMaster',
                                 'icon' => $this::MODULE_REGISTERED_ICONS[2],
-                                'desc' => '::SetCodeMaster',
+                                'desc' => '::SetDirectoryMaster',
                                 'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
                                         . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_displayInstance->getCurrentDisplayView()
                                         . '&' . References::COMMAND_SELECT_ENTITY . '=' . $nid
@@ -482,13 +497,16 @@ class ModuleEntities extends Module {
                                         . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand(),
                         );
                     }
+                    $isMasterTime = $actAsMaster
+                            ? isset($ghostDesignated[References::RID_TIME_AUTHORITY][$nid])
+                            : $this->_authoritiesInstance->getIsTimeMasterEID($nid);
                     // Promote as master of time.
-                    if ($this->_authoritiesInstance->getIsTimeMasterEID($nid)) {
+                    if ($isMasterTime) {
                         $req = 'x';
                         $hookArray[] = array(
-                                'name' => '::UnsetCodeMaster',
+                                'name' => '::UnsetTimeMaster',
                                 'icon' => $this::MODULE_REGISTERED_ICONS[2],
-                                'desc' => '::UnsetCodeMaster',
+                                'desc' => '::UnsetTimeMaster',
                                 'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
                                         . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_displayInstance->getCurrentDisplayView()
                                         . '&' . References::COMMAND_SELECT_ENTITY . '=' . $nid
@@ -499,9 +517,9 @@ class ModuleEntities extends Module {
                     } else {
                         $req = 'l';
                         $hookArray[] = array(
-                                'name' => '::SetCodeMaster',
+                                'name' => '::SetTimeMaster',
                                 'icon' => $this::MODULE_REGISTERED_ICONS[2],
-                                'desc' => '::SetCodeMaster',
+                                'desc' => '::SetTimeMaster',
                                 'link' => '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this::MODULE_COMMAND_NAME
                                         . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_displayInstance->getCurrentDisplayView()
                                         . '&' . References::COMMAND_SELECT_ENTITY . '=' . $nid
@@ -833,7 +851,7 @@ input {
 
     private function _findDisplayEntity(): void {
         $this->_displayEntityEID = $this->_nebuleInstance->getCurrentEntityEID();
-        if ($this->_displayEntityEID != '0') {
+        if ($this->_displayEntityEID !== '0') {
             $this->_displayEntityInstance = $this->_nebuleInstance->getCurrentEntityInstance();
         } else {
             $this->_displayEntityEID = $this->_entitiesInstance->getGhostEntityEID();
@@ -849,7 +867,7 @@ input {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $arg = $this->getFilterInput(\Nebule\Library\ActionsEntities::SYNCHRONIZE, FILTER_FLAG_NO_ENCODE_QUOTES);
 
-        if ($arg != ''
+        if ($arg !== ''
             && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject', 'permitWriteLink', 'permitSynchronizeObject', 'permitSynchronizeLink', 'unlocked'))
         ) {
             $this->_synchronizeEntity = true;
@@ -884,7 +902,7 @@ input {
     private function _findSearchEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $arg_url = $this->getFilterInput('srchurl', FILTER_FLAG_ENCODE_LOW);
-        if ($arg_url != ''
+        if ($arg_url !== ''
             && strlen($arg_url) >= 8
         ) {
             $this->_searchEntityURL = $arg_url;
@@ -909,26 +927,26 @@ input {
     private function _actionSearchEntity(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ( $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitWriteObject', 'permitSynchronizeLink', 'permitSynchronizeObject', 'unlocked'))
-            && ($this->_searchEntityID != ''
-                || $this->_searchEntityURL != ''
+            && ($this->_searchEntityID !== ''
+                || $this->_searchEntityURL !== ''
             )
         ) {
             // Recherche l'entité.
-            if ($this->_searchEntityID != ''
-                && $this->_searchEntityURL != ''
+            if ($this->_searchEntityID !== ''
+                && $this->_searchEntityURL !== ''
             ) {
                 // Si recherche sur ID et URL.
                 echo $this->_applicationInstance->getTranslateInstance()->getTranslate('Recherche')
                     . ' ' . $this->_searchEntityURL
                     . ' ' . $this->_displayInstance->displayInlineObjectColorIconName($this->_searchEntityInstance);
-            } elseif ($this->_searchEntityID != ''
-                && $this->_searchEntityURL == ''
+            } elseif ($this->_searchEntityID !== ''
+                && $this->_searchEntityURL === ''
             ) {
                 // Sinon recherche sur ID.
                 echo $this->_applicationInstance->getTranslateInstance()->getTranslate('Recherche')
                     . ' ' . $this->_displayInstance->displayInlineObjectColorIconName($this->_searchEntityInstance);
-            } elseif ($this->_searchEntityID == ''
-                && $this->_searchEntityURL != ''
+            } elseif ($this->_searchEntityID === ''
+                && $this->_searchEntityURL !== ''
             ) {
                 // Sinon recherche sur URL.
                 echo $this->_applicationInstance->getTranslateInstance()->getTranslate('Recherche')
@@ -991,7 +1009,7 @@ input {
             $instance->setFlagUnlocked($entity->getHavePrivateKeyPassword());
             $instance->setEnableFlagState(true);
             $instance->setEnableFlagEmotions(true);
-            if (sizeof($messages) > 0) {
+            if (count($messages) > 0) {
                 $instance->setFlagMessageList($messages);
             }
             $instance->setEnableContent(false);
@@ -1413,7 +1431,7 @@ input {
         unset($linksObfuscated);
 
         // Tri les liens par date.
-        if (sizeof($links) != 0) {
+        if (count($links) !== 0) {
             foreach ($links as $n => $t) {
                 $linkdate[$n] = $t->getDate();
             }
@@ -1421,7 +1439,7 @@ input {
             unset($linkdate, $n, $t);
         }
 
-        if (sizeof($links) != 0) {
+        if (count($links) !== 0) {
             // Indice de fond paire ou impaire.
             $bg = 1;
             // Pour chaque lien.
@@ -1433,7 +1451,7 @@ input {
                     // Extrait l'action.
                     $req = $link->getParsed()['bl/rl/req'];
 
-                    if ($req == 'c') {
+                    if ($req === 'c') {
                         // Extrait nom et ID pour affichage.
                         $signer = $link->getParsed()['bs/rs1/eid'];
                         $date = $link->getDate();
@@ -1459,7 +1477,7 @@ input {
                         </div>
                         <?php
                         unset($signer, $date, $object, $objectInstance);
-                    } elseif ($req == 'k') {
+                    } elseif ($req === 'k') {
                         // Extrait nom et ID pour affichage.
                         $signer = $link->getParsed()['bs/rs1/eid'];
                         $date = $link->getDate();
@@ -1485,7 +1503,7 @@ input {
                         </div>
                         <?php
                         unset($signer, $date, $object, $objectInstance);
-                    } elseif ($req == 'f') {
+                    } elseif ($req === 'f') {
                         // Extrait nom et ID pour affichage.
                         $signer = $link->getParsed()['bs/rs1/eid'];
                         $date = $link->getDate();
@@ -1550,7 +1568,7 @@ input {
                 <?php
                 $dispWarn = false;
                 // Vérifie si l'objet courant est une entité, affiche les messages de cette entité.
-                if ($typemime == 'application/x-pem-file' && $ispresent) {
+                if ($typemime === 'application/x-pem-file' && $ispresent) {
                     $entity = $this->_cacheInstance->newNodeByType($id, \Nebule\Library\Cache::TYPE_ENTITY);
                     echo $this->_applicationInstance->getTranslateInstance()->getTranslate(
                         '::DisplayEntityPublicMessages',
@@ -1587,7 +1605,7 @@ input {
         // liste les liens pour l'entité.
         $links = $entity->getLinksOnFields($entity->getID(), '', 'f', '', '', '');
 
-        if (sizeof($links) != 0) {
+        if (count($links) !== 0) {
             // Indice de fond paire ou impaire.
             $bg = 1;
             // Pour chaque lien.
@@ -1731,7 +1749,7 @@ input {
         $this->_displayInstance->registerInlineContentID('special_entities');
     }
 
-    private function _getDisplaySpecialEntities(\Nebule\Library\Entity $entity, \Nebule\Library\Node $instanceIcon, array $refs): \Nebule\Library\DisplayObject {
+    private function _getDisplaySpecialEntities(\Nebule\Library\Entity $entity, \Nebule\Library\Node $instanceIcon, array $refs, array $extraMessages = array()): \Nebule\Library\DisplayObject {
         $instance = new \Nebule\Library\DisplayObject($this->_applicationInstance);
         $instance->setSocial('self');
         $instance->setNID($entity);
@@ -1746,7 +1764,7 @@ input {
         $instance->setFlagUnlocked($entity->getHavePrivateKeyPassword());
         $instance->setEnableContent(false);
         $instance->setEnableJS(false);
-        if (sizeof($refs) != 0) {
+        if (count($refs) !== 0) {
             $instance->setEnableRefs(true);
             $instance->setRefs($refs[$entity->getID()]);
         } else {
@@ -1755,7 +1773,7 @@ input {
         $instance->setSelfHookName('::DisplayAuthorityEntities');
         $messages = array();
         $entityType = $entity->getKeyType();
-        if ($entityType != '') {
+        if ($entityType !== '') {
             $messages[] = 'Type: ' . $entityType;
         }
         if ($this->_authoritiesInstance->getIsGlobalAuthority($entity)) {
@@ -1779,75 +1797,206 @@ input {
         if ($this->_authoritiesInstance->getIsTimeMaster($entity)) {
             $messages[] = 'Master of time';
         }
-        if ($this->_entitiesInstance->getServerEntityEID() == $entity->getID()) {
+        if ($this->_entitiesInstance->getServerEntityEID() === $entity->getID()) {
             $messages[] = 'Server entity';
         }
-        if ($this->_entitiesInstance->getDefaultEntityEID() == $entity->getID()) {
+        if ($this->_entitiesInstance->getDefaultEntityEID() === $entity->getID()) {
             $messages[] = 'Default entity';
         }
         //if ($this->_entitiesInstance->getGhostEntityEID() == $entity->getID())
         //    $messages[] = 'Ghost entity';
         //if ($this->_entitiesInstance->getConnectedEntityEID() == $entity->getID())
         //    $messages[] = 'Connected entity';
-        if (sizeof($messages) > 0) {
-            $instance->setFlagMessageList($messages);
+        if (count($messages) > 0 || count($extraMessages) > 0) {
+            $instance->setFlagMessageList(array_merge($messages, $extraMessages));
         }
         return $instance;
+    }
+
+    /**
+     * Mode permitDefaultEntityAsMaster : l'entité par défaut de la configuration,
+     * quand elle n'est pas le puppetmaster de la configuration, agit comme un
+     * puppetmaster pour l'interface. Les désignations qu'elle écrit sont signées
+     * d'elle et restent en attente tant qu'elle n'est pas le puppetmaster de la
+     * configuration. Une entité seulement désignée security/code/directory/time
+     * master par le puppetmaster n'a pas ce mode.
+     *
+     * @return boolean
+     */
+    private function _getActAsMasterMode(): bool {
+        return $this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsMaster')
+                && $this->_entitiesInstance->getGhostEntityEID() == $this->_entitiesInstance->getDefaultEntityEID()
+                && $this->_entitiesInstance->getConnectedEntityIsUnlocked()
+                && !$this->_authoritiesInstance->getIsPuppetMasterEID($this->_entitiesInstance->getGhostEntityEID());
+    }
+
+    /**
+     * Liste, par rôle, des entités désignées masters par des liens signés de
+     * l'entité de session (ghost). Sert au mode permitDefaultEntityAsMaster : ces
+     * désignations sont en attente tant que le ghost n'est pas le puppetmaster
+     * de la configuration. Calcul délégué à Authorities::findEntityByType(),
+     * sans le repli sur le signataire. Mémorisé pour la durée de la requête.
+     *
+     * @return array
+     */
+    private function _getGhostDesignatedMasters(): array {
+        if ($this->_ghostDesignatedMasters !== null) {
+            return $this->_ghostDesignatedMasters;
+        }
+        $ghostEID = $this->_entitiesInstance->getGhostEntityEID();
+        $result = array(
+            References::RID_SECURITY_AUTHORITY => array(),
+            References::RID_CODE_AUTHORITY => array(),
+            References::RID_DIRECTORY_AUTHORITY => array(),
+            References::RID_TIME_AUTHORITY => array(),
+        );
+        if ($ghostEID != '') {
+            // $result[$rid] est passé par référence à findEntityByType() :
+            // itérer sur les clés, pas sur les valeurs, sinon le remplissage
+            // par référence se perd dans la copie de l'itération.
+            foreach (array_keys($result) as $rid) {
+                $listInstances = array();
+                $listSigners = array();
+                $this->_authoritiesInstance->findEntityByType($rid, $result[$rid], $listInstances, $listSigners,
+                        'ghost', $ghostEID, false);
+            }
+        }
+        $this->_ghostDesignatedMasters = $result;
+        return $result;
+    }
+
+    /**
+     * Message de rôle pour une désignation en attente du ghost.
+     *
+     * @param string $rid
+     * @return string
+     */
+    private function _getPendingRoleMessage(string $rid): string {
+        switch ($rid) {
+            case References::RID_SECURITY_AUTHORITY:
+                return 'Pending master of security';
+            case References::RID_CODE_AUTHORITY:
+                return 'Pending master of code';
+            case References::RID_DIRECTORY_AUTHORITY:
+                return 'Pending master of directory';
+            case References::RID_TIME_AUTHORITY:
+                return 'Pending master of time';
+        }
+        return 'Pending master';
     }
 
     private function _display_InlineSpecialEntitiesList(): void {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $instanceIcon = $this->_cacheInstance->newNodeByType(Displays::DEFAULT_ICON_USER);
-        $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
         $listOkEntities = array();
+        $actAsMaster = $this->_getActAsMasterMode();
 
-        $instanceList->addItem($this->_getDisplaySpecialEntities($this->_authoritiesInstance->getPuppetmasterInstance(), $instanceIcon, array()));
-        $listOkEntities[$this->_authoritiesInstance->getPuppetmasterEID()] = $this->_authoritiesInstance->getPuppetmasterEID();
+        // Mode permitDefaultEntityAsMaster : l'entité par défaut, non puppetmaster
+        // de la configuration, agit comme maître. Les masters du puppetmaster de la
+        // configuration ne sont pas affichés — on n'agit pas sur les masters d'un
+        // autre puppetmaster. Le message reste en tête, suivi des désignations en
+        // attente du ghost, puis du picker de toutes les entités connues.
+        if ($actAsMaster) {
+            $instanceInformation = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
+            $instanceInformation->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+            $instanceInformation->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
+            $instanceInformation->setMessage('::DefaultEntityAsMasterMessage',
+                    $this->_entitiesInstance->getGhostEntityInstance()->getName('self'),
+                    $this->_authoritiesInstance->getPuppetmasterInstance()->getName('self'),
+                    $this->_entitiesInstance->getGhostEntityInstance()->getName('self'),
+                    $this->_entitiesInstance->getGhostEntityInstance()->getName('self'));
+            $instanceInformation->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+            $instanceInformation->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+            $instanceInformation->display();
 
-        foreach ($this->_authoritiesInstance->getSecurityAuthoritiesInstance() as $entity) {
-            $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getSecuritySignersInstance()));
-            $listOkEntities[$entity->getID()] = $entity->getID();
+            $ghostDesignated = $this->_getGhostDesignatedMasters();
+            if (count($ghostDesignated[References::RID_SECURITY_AUTHORITY]) !== 0
+                    || count($ghostDesignated[References::RID_CODE_AUTHORITY]) !== 0
+                    || count($ghostDesignated[References::RID_DIRECTORY_AUTHORITY]) !== 0
+                    || count($ghostDesignated[References::RID_TIME_AUTHORITY]) !== 0
+            ) {
+                $this->_displaySimpleTitle('::PendingDesignations', $this::MODULE_REGISTERED_ICONS[4]);
+                $instancePendingList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+                foreach ($ghostDesignated as $rid => $listEID) {
+                    foreach ($listEID as $eid) {
+                        $entity = $this->_cacheInstance->newNodeByType($eid, \Nebule\Library\cache::TYPE_ENTITY);
+                        if ($entity instanceof \Nebule\Library\Entity) {
+                            $instancePendingList->addItem($this->_getDisplaySpecialEntities($entity,
+                                    $instanceIcon,
+                                    array(),
+                                    array($this->_getPendingRoleMessage($rid))));
+                        }
+                    }
+                }
+                $instancePendingList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+                $instancePendingList->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+                $instancePendingList->setEnableWarnIfEmpty(false);
+                $instancePendingList->display();
+            }
+
+            // Le picker exclut les entités désignées par le ghost — elles sont
+            // dans le bloc des désignations en attente — et l'entité en cours.
+            foreach ($ghostDesignated as $rid => $listEID) {
+                foreach ($listEID as $eid) {
+                    $listOkEntities[$eid] = $eid;
+                }
+            }
+            $listOkEntities[$this->_entitiesInstance->getConnectedEntityEID()] = $this->_entitiesInstance->getConnectedEntityEID();
+        } else {
+            $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
+
+            $instanceList->addItem($this->_getDisplaySpecialEntities($this->_authoritiesInstance->getPuppetmasterInstance(), $instanceIcon, array()));
+            $listOkEntities[$this->_authoritiesInstance->getPuppetmasterEID()] = $this->_authoritiesInstance->getPuppetmasterEID();
+
+            foreach ($this->_authoritiesInstance->getSecurityAuthoritiesInstance() as $entity) {
+                $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getSecuritySignersInstance()));
+                $listOkEntities[$entity->getID()] = $entity->getID();
+            }
+
+            foreach ($this->_authoritiesInstance->getCodeAuthoritiesInstance() as $entity) {
+                $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getCodeSignersInstance()));
+                $listOkEntities[$entity->getID()] = $entity->getID();
+            }
+
+            foreach ($this->_authoritiesInstance->getDirectoryAuthoritiesInstance() as $entity) {
+                $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getDirectorySignersInstance()));
+                $listOkEntities[$entity->getID()] = $entity->getID();
+            }
+
+            foreach ($this->_authoritiesInstance->getTimeAuthoritiesInstance() as $entity) {
+                $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getTimeSignersInstance()));
+                $listOkEntities[$entity->getID()] = $entity->getID();
+            }
+
+            $instanceList->addItem($this->_getDisplaySpecialEntities($this->_entitiesInstance->getServerEntityInstance(), $instanceIcon, array()));
+            $listOkEntities[$this->_entitiesInstance->getServerEntityEID()] = $this->_entitiesInstance->getServerEntityEID();
+
+            $listOkEntities[$this->_entitiesInstance->getConnectedEntityEID()] = $this->_entitiesInstance->getConnectedEntityEID();
+
+            $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
+            $instanceList->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
+            $instanceList->setEnableWarnIfEmpty(false);
+            $instanceList->setListSize(12);
+            $instanceList->display();
         }
-
-        foreach ($this->_authoritiesInstance->getCodeAuthoritiesInstance() as $entity) {
-            $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getCodeSignersInstance()));
-            $listOkEntities[$entity->getID()] = $entity->getID();
-        }
-
-        foreach ($this->_authoritiesInstance->getDirectoryAuthoritiesInstance() as $entity) {
-            $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getDirectorySignersInstance()));
-            $listOkEntities[$entity->getID()] = $entity->getID();
-        }
-
-        foreach ($this->_authoritiesInstance->getTimeAuthoritiesInstance() as $entity) {
-            $instanceList->addItem($this->_getDisplaySpecialEntities($entity, $instanceIcon, $this->_authoritiesInstance->getTimeSignersInstance()));
-            $listOkEntities[$entity->getID()] = $entity->getID();
-        }
-
-        $instanceList->addItem($this->_getDisplaySpecialEntities($this->_entitiesInstance->getServerEntityInstance(), $instanceIcon, array()));
-        $listOkEntities[$this->_entitiesInstance->getServerEntityEID()] = $this->_entitiesInstance->getServerEntityEID();
-
-        $listOkEntities[$this->_entitiesInstance->getConnectedEntityEID()] = $this->_entitiesInstance->getConnectedEntityEID();
-
-        $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
-        $instanceList->setRatio(\Nebule\Library\DisplayItem::RATIO_SHORT);
-        $instanceList->setEnableWarnIfEmpty(false);
-        $instanceList->setListSize(12);
-        $instanceList->display();
 
         if (($this->_authoritiesInstance->getIsPuppetMaster($this->_entitiesInstance->getConnectedEntityInstance())
-                        || $this->_configurationInstance->getOptionAsBoolean('permitActAsMaster'))
+                        || $actAsMaster)
                 && $this->_entitiesInstance->getConnectedEntityIsUnlocked()
         ) {
             $this->_displaySimpleTitle('::KnownEntitiesDesc', $this::MODULE_REGISTERED_ICONS[4]);
+            // En mode permitDefaultEntityAsMaster, le picker est rempli avec
+            // toutes les entités connues (hors désignations du ghost et entité
+            // en cours), avec les boutons d'assignation/révocation mais sans
+            // les états.
             $this->_displayEntitiesList($this->_entitiesInstance->getListEntitiesInstances(),
                     \Nebule\Library\DisplayItem::RATIO_SHORT,
                     $listOkEntities,
                     array(),
                     array(),
                     false,
-                    true,
+                    !$actAsMaster,
                     false,
                     '::DisplayAuthorityEntities');
         }
@@ -2475,6 +2624,8 @@ input {
             '::UnsetDirectoryMaster' => "Révoque entité maîtresse de l'annuaire",
             '::SetTimeMaster' => 'Promeut entité maîtresse du temps',
             '::UnsetTimeMaster' => 'Révoque entité maîtresse du temps',
+            '::DefaultEntityAsMasterMessage' => "Option permitDefaultEntityAsMaster active : l'entité par défaut %s se comporte comme un puppetmaster pour l'interface. Les maîtres affichés sont ceux désignés par le puppetmaster de la configuration, %s. Les liens de désignation écrits ici sont signés de %s et ne prennent effet que quand %s devient le puppetmaster de la configuration.",
+            '::PendingDesignations' => 'Désignations en attente',
             '::From' => 'De',
             '::To' => 'Pour',
             '::DisplayEntityMessages' => 'Liste des messages de %s',
@@ -2576,6 +2727,8 @@ input {
             '::UnsetDirectoryMaster' => 'Fire as master entity of directory',
             '::SetTimeMaster' => 'Promote as master entity of time',
             '::UnsetTimeMaster' => 'Fire as master entity of time',
+            '::DefaultEntityAsMasterMessage' => 'Option permitDefaultEntityAsMaster enabled: the default entity %s acts as a puppetmaster for the interface. The displayed masters are those designated by the configuration puppetmaster, %s. Designation links written here are signed by %s and take effect only when %s becomes the configuration puppetmaster.',
+            '::PendingDesignations' => 'Pending designations',
             '::From' => 'From',
             '::To' => 'To',
             '::DisplayEntityMessages' => 'List of messages for %s',
@@ -2677,6 +2830,8 @@ input {
             '::UnsetDirectoryMaster' => 'Destituir como entidad maestra de directorio',
             '::SetTimeMaster' => 'Promover como entidad maestra de tiempo',
             '::UnsetTimeMaster' => 'Destituir como entidad maestra de tiempo',
+            '::DefaultEntityAsMasterMessage' => 'Opción permitDefaultEntityAsMaster activada: la entidad por defecto %s actúa como puppetmaster para la interfaz. Los maestros mostrados son los designados por el puppetmaster de la configuración, %s. Los enlaces de designación escritos aquí están firmados por %s y solo surten efecto cuando %s se convierte en el puppetmaster de la configuración.',
+            '::PendingDesignations' => 'Designaciones pendientes',
             '::From' => 'De',
             '::To' => 'Para',
             '::DisplayEntityMessages' => 'Lista de mensajes para %s',

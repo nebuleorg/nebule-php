@@ -813,10 +813,16 @@ class ModuleManage extends Module
                 }
 
                 // Activation du module.
+                // Avec l'option permitDefaultEntityAsMaster, l'entité par défaut désignée
+                // code master par le puppetmaster de la configuration peut gérer le déploiement :
+                // un code master est une autorité locale forcée, ses liens d'activation
+                // sont validés à la lecture par getIsModuleActivated().
                 if ($this->_unlocked
                     && $this->_configurationInstance->getOptionAsBoolean('permitWrite')
                     && $this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
-                    && ($this->_entitiesInstance->getGhostEntityEID() == $this->_authoritiesInstance->getCodeMaster()
+                    && (($this->_entitiesInstance->getGhostEntityEID() == $this->_entitiesInstance->getDefaultEntityEID()
+                            && $this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsMaster')
+                            && $this->_authoritiesInstance->getIsCodeMasterEID($this->_entitiesInstance->getGhostEntityEID()))
                         || ($this->_entitiesInstance->getGhostEntityEID() == $this->_entitiesInstance->getDefaultEntityEID()
                             && $this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsAuthority') )
                         || ($this->_entitiesInstance->getGhostEntityEID() == $this->_entitiesInstance->getDefaultEntityEID()

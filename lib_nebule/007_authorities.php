@@ -87,22 +87,22 @@ class Authorities extends Functions
      * @return void
      */
     private function _findGlobalAuthorities(): void {
-        $this->_findEntityByType(References::RID_SECURITY_AUTHORITY,
+        $this->findEntityByType(References::RID_SECURITY_AUTHORITY,
             $this->_securityAuthoritiesID,
             $this->_securityAuthoritiesInstance,
             $this->_securitySignersInstance,
             'security');
-        $this->_findEntityByType(References::RID_CODE_AUTHORITY,
+        $this->findEntityByType(References::RID_CODE_AUTHORITY,
             $this->_codeAuthoritiesID,
             $this->_codeAuthoritiesInstance,
             $this->_codeSignersInstance,
             'code');
-        $this->_findEntityByType(References::RID_DIRECTORY_AUTHORITY,
+        $this->findEntityByType(References::RID_DIRECTORY_AUTHORITY,
             $this->_directoryAuthoritiesID,
             $this->_directoryAuthoritiesInstance,
             $this->_directorySignersInstance,
             'directory');
-        $this->_findEntityByType(References::RID_TIME_AUTHORITY,
+        $this->findEntityByType(References::RID_TIME_AUTHORITY,
             $this->_timeAuthoritiesID,
             $this->_timeAuthoritiesInstance,
             $this->_timeSignersInstance,
@@ -110,16 +110,28 @@ class Authorities extends Functions
     }
 
     /**
-     * Find authorities by their roles.
+     * Find authorities designated by the links of a signer, by their role.
+     *
+     * The designation links are 'l > rid > designated entity eid > rid' signed
+     * by the signer. With the default signer (empty), the puppetmaster of the
+     * configuration is used; if no designation link exists, the signer itself
+     * holds the role, unless fallbackOnSigner is false.
+     * Used by modules to compute the designations written by another entity
+     * than the puppetmaster, e.g. the pending designations of the permitDefaultEntityAsMaster mode.
      *
      * @param string $rid
      * @param array  $listEID
      * @param array  $listInstances
      * @param array  $signersInstances
      * @param string $name
+     * @param string $signerEID
+     * @param bool   $fallbackOnSigner
      * @return void
      */
-    private function _findEntityByType(string $rid, array &$listEID, array &$listInstances, array &$signersInstances, string $name): void {
+    public function findEntityByType(string $rid, array &$listEID, array &$listInstances, array &$signersInstances, string $name, string $signerEID = '', bool $fallbackOnSigner = true): void {
+        if ($signerEID === '') {
+            $signerEID = $this->_puppetmasterID;
+        }
         $instance = $this->_cacheInstance->newNodeByType($rid, Cache::TYPE_NODE);
         $links = array();
         $filter = array(
@@ -127,14 +139,17 @@ class Authorities extends Functions
             'bl/rl/nid1' => $rid,
             'bl/rl/nid3' => $rid,
             'bl/rl/nid4' => '',
-            'bs/rs1/eid' => $this->_puppetmasterID,
+            'bs/rs1/eid' => $signerEID,
         );
         $instance->getLinks($links, $filter, 'all', false);
 
         if (count($links) === 0) {
-            $listEID[$this->_puppetmasterID] = $this->_puppetmasterID;
-            $listInstances[$this->_puppetmasterID] = $this->_puppetmasterInstance;
-            $signersInstances[$this->_puppetmasterID] = $this->_puppetmasterInstance;
+            if ($fallbackOnSigner) {
+                $signerInstance = $this->_cacheInstance->newNodeByType($signerEID, Cache::TYPE_ENTITY);
+                $listEID[$signerEID] = $signerEID;
+                $listInstances[$signerEID] = $signerInstance;
+                $signersInstances[$signerEID] = $signerInstance;
+            }
             return;
         }
 
