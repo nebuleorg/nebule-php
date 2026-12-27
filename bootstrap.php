@@ -6072,12 +6072,12 @@ function bootstrap_displayApplicationFirst(): void {
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     // Ouvre la session PHP ici : l'affichage en flux du premier chargement
-    // envoie les en-têtes HTTP dès les premiers flush(), après quoi plus
-    // aucune session ne peut être ouverte. La session ouverte maintenant
-    // reste active pendant tout l'affichage, ce qui permet de persister
-    // l'entité instance du serveur déverrouillée à l'étape 10 : d'abord par
-    // écriture directe dans $_SESSION, puis par la première écriture de slot
-    // de la bibliothèque qui referme la session et persiste l'ensemble.
+    // envoie les en-têtes HTTP dès les premiers flush(). La session peut
+    // être refermée en cours d'affichage (session_abort() de
+    // bootstrap_findLibraryPOO() à l'étape 8) ; la persistance de l'entité
+    // instance du serveur déverrouillée à l'étape 10 passe donc par un
+    // cycle explicite d'ouverture, écriture, fermeture, qui ne dépend pas
+    // de la session restant active.
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
@@ -7042,18 +7042,28 @@ function bootstrap_firstDisplay10LocaleEntity(): bool {
                 log_add('error unlock new server entity', 'error', __FUNCTION__, '1f0e9d74');
                 echo '<span class="error">Unlock new server entity ERROR!</span><br />' . "\n";
             }
-            // Persiste le déverrouillage pendant que la session est encore
-            // active, ouverte au début du premier chargement : l'état de la
-            // bibliothèque porte l'entité déverrouillée, et les slots
-            // désignent l'entité comme fantôme et connectée. La première
-            // écriture de slot de la bibliothèque (setGhostEntity)
-            // referme la session et persiste l'ensemble ; les écritures de
-            // slots suivantes (setGhostEntityPassword) échouent alors sans
-            // gravité et l'appel garde son effet en mémoire pour la fin du
-            // premier chargement.
-            $_SESSION['bootstrapLibraryState'] = bootstrap_getLibraryPOOState();
-            $_SESSION['Options']['nebuleGhostEntityInstance'] = $nebuleGhostPublicEntity;
-            $_SESSION['Options']['nebuleConnectedEntityInstance'] = $nebuleGhostPublicEntity;
+            // Persiste le déverrouillage : l'état de la bibliothèque porte
+            // l'entité déverrouillée, et les slots désignent l'entité comme
+            // fantôme et connectée. La session ouverte au début du premier
+            // chargement a pu être refermée depuis par le session_abort() de
+            // bootstrap_findLibraryPOO() appelé à l'étape 8 : une écriture
+            // directe dans $_SESSION serait alors perdue à la réouverture
+            // suivante, qui relit le contenu sauvegardé. On passe donc par
+            // un cycle complet d'ouverture, écriture, fermeture. Avec
+            // session.use_cookies=0, l'ouverture ne transmet pas d'en-tête
+            // et réussit même après les flush() de l'affichage en flux.
+            $encodedLibraryState = bootstrap_getLibraryPOOState();
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
+            if (session_start()) {
+                $_SESSION['bootstrapLibraryState'] = $encodedLibraryState;
+                $_SESSION['Options']['nebuleGhostEntityInstance'] = $nebuleGhostPublicEntity;
+                $_SESSION['Options']['nebuleConnectedEntityInstance'] = $nebuleGhostPublicEntity;
+                session_write_close();
+            } else {
+                log_add('error persist library state on session', 'error', __FUNCTION__, '4e9f2d0e');
+            }
             $nebuleInstance->getEntitiesInstance()->setGhostEntity($ghost);
             $nebuleInstance->getEntitiesInstance()->setGhostEntityPassword($nebuleGhostPasswordEntity);
 
