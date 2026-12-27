@@ -182,7 +182,7 @@ class Configuration extends Functions
         'permitApplicationModulesExternal' => 'Applications',
         'permitApplicationModulesTranslate' => 'Applications',
         'permitActionWithoutToken' => 'Global',
-        'permitActAsMaster' => 'Global',
+        'permitActAsMaster' => 'Entities',
         'codeBranch' => 'Global',
         'logsLevel' => 'Logs',
         'modeRescue' => 'Global',
