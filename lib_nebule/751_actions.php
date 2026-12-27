@@ -150,9 +150,19 @@ abstract class Actions extends Functions implements ActionsInterface {
      * Traite les actions spéciales de chaque sous-classe d'actions.
      * Ces actions ne nécessitent pas d'entité déverrouillée : chaque
      * sous-classe fait ses propres vérifications de droits et de token.
+     * Si un ticket d'action est présent dans l'URL mais invalide, inconnu ou
+     * déjà utilisé, toutes les actions spéciales sont refusées : c'est un
+     * rejeu. Sans ticket, les actions spéciales restent permises selon leurs
+     * propres droits, pour les appels sans session comme la réplication.
      */
     public function specialActions(): void {
         $this->_metrologyInstance->addLog('call special actions', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '6f9dfb64');
+        if ($this->getHaveInput(References::COMMAND_TOKEN)
+            && !$this->_tokenizeInstance->checkActionToken()
+        ) {
+            $this->_metrologyInstance->addLog('special actions refused, invalid or replayed token', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e7a9c2f4');
+            return;
+        }
         try {
             $this->_metrologyInstance->addLog('call special actions links', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '435ee7f6');
             $this->_instanceActionsLinks->specialActions();
