@@ -4,4 +4,6 @@ o/
 l/
 stdioMcpServer
 AGENTS.md
+flush_php_sessions.sh
 .idea/
+prep_loop_code_master_php.sh
