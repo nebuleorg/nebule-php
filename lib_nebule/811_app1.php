@@ -176,7 +176,7 @@ class App1 extends App0 {
                 'bl/rl/nid4' => '',
             );
             $instance->getLinks($linksActive, $filterActive, 'authority');
-            if (sizeof($linksActive) == 0) {
+            if (count($linksActive) === 0) {
                 $nebuleInstance->getMetrologyInstance()->addLog('application not activated nid=' . $application, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '3d9f47a1');
                 continue;
             }

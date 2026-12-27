@@ -31,7 +31,7 @@ class App0 extends Functions {
         echo 'CHK';
         ob_end_clean();
 
-        $this->_htmlHeader( self::APPLICATION_NAME);
+        $this->_htmlHeader( $this::APPLICATION_NAME);
         $this->_htmlTop();
 
         echo '<div class="layout-main">' . "\n";
@@ -52,7 +52,7 @@ class App0 extends Functions {
         <html lang="">
     <head>
         <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
-        <title><?php echo self::APPLICATION_SURNAME;
+        <title><?php echo $this::APPLICATION_SURNAME;
             if ($title !== '') {
                 echo ' - ' . $title;
             }
@@ -583,7 +583,7 @@ class App0 extends Functions {
     <div class="layout-footer">
         <div class="footer-center">
             <p>
-                <?php echo self::APPLICATION_SURNAME; ?><br/>
+                <?php echo $this::APPLICATION_SURNAME; ?><br/>
                 <?php echo nebule::NEBULE_VERSION; ?><br/>
                 (c) <?php echo nebule::NEBULE_LICENCE . ' ' . nebule::NEBULE_AUTHOR; ?> - <a
                     href="<?php echo 'http' . '://' . nebule::NEBULE_WEBSITE; ?>" target="_blank"
@@ -607,7 +607,7 @@ class App0 extends Functions {
         if ($ok) {
             ?>
 
-            &gt; <a onclick="javascript:window.location.reload();">reloading <?php echo self::APPLICATION_SURNAME; ?></a> ...
+            &gt; <a onclick="javascript:window.location.reload();">reloading <?php echo $this::APPLICATION_SURNAME; ?></a> ...
             <script type="text/javascript">
                 <!--
                 setTimeout(function () {
@@ -620,7 +620,7 @@ class App0 extends Functions {
         ?>
 
             <button onclick="javascript:window.location.reload();">when ready,
-                reload <?php echo self::APPLICATION_SURNAME; ?></button>
+                reload <?php echo $this::APPLICATION_SURNAME; ?></button>
             <?php
         }
         echo "</div>\n";
