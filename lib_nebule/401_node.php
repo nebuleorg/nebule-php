@@ -410,7 +410,7 @@ class Node extends Functions implements nodeInterface {
      * @param string $socialClass
      * @param string $context
      */
-    private function _getLinksByNID3(array &$links, string $nid3, string $socialClass = '', string $context = ''): void {
+    private function _getLinksByNID3(array &$links, string $nid3, string $socialClass = '', string $context = '', bool $restricted = false): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $filter = array(
                 'bl/rl/req' => 'l',
@@ -418,7 +418,11 @@ class Node extends Functions implements nodeInterface {
                 'bl/rl/nid3' => $nid3,
                 'bl/rl/nid4' => $context,
         );
-        $this->getLinks($links, $filter, $socialClass, false);
+        if ($restricted) {
+            $this->getLinksRestricted($links, $filter, $socialClass, false);
+        } else {
+            $this->getLinks($links, $filter, $socialClass, false);
+        }
     }
 
     /**
@@ -430,7 +434,7 @@ class Node extends Functions implements nodeInterface {
      * @param string $context
      * @return array
      */
-    public function getPropertiesLinks(string $type, string $socialClass = '', string $context = ''): array {
+    public function getPropertiesLinks(string $type, string $socialClass = '', string $context = '', bool $restricted = false): array {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($type === '') {
             return array();
@@ -441,7 +445,7 @@ class Node extends Functions implements nodeInterface {
         }
 
         $links = array();
-        $this->_getLinksByNID3($links, $type, $socialClass, $context);
+        $this->_getLinksByNID3($links, $type, $socialClass, $context, $restricted);
 
         if (count($links) === 0) {
             return array();
@@ -476,15 +480,16 @@ class Node extends Functions implements nodeInterface {
      * @param string $type
      * @param string $socialClass
      * @param string $context
+     * @param bool   $restricted
      * @return linkInterface|null
      */
-    public function getPropertyLink(string $type, string $socialClass = '', string $context = ''): ?linkInterface {
+    public function getPropertyLink(string $type, string $socialClass = '', string $context = '', bool $restricted = false): ?linkInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($type === '') {
             return null;
         }
 
-        $links = $this->getPropertiesLinks($type, $socialClass, $context);
+        $links = $this->getPropertiesLinks($type, $socialClass, $context, $restricted);
 
         if (count($links) === 0) {
             return null;
@@ -568,15 +573,16 @@ class Node extends Functions implements nodeInterface {
      * @param string $type
      * @param string $socialClass
      * @param string $context
+     * @param bool   $restricted
      * @return string
      */
-    public function getProperty(string $type, string $socialClass = '', string $context = ''): string {
+    public function getProperty(string $type, string $socialClass = '', string $context = '', bool $restricted = false): string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($type === '') {
             return '';
         }
 
-        $link = $this->getPropertyLink($type, $socialClass, $context);
+        $link = $this->getPropertyLink($type, $socialClass, $context, $restricted);
 
         $property = '';
         if ($link !== null && $link instanceof \Nebule\Library\LinkRegister) {
@@ -2742,6 +2748,9 @@ class Node extends Functions implements nodeInterface {
 
     /**
      * Link - Read links, parse and filter each link.
+     * Normal read: a suppression link x signed by the ghost entity is taken
+     * into account, see _checkSignersEligibleToSuppress(). Reserved to the
+     * entity data reads; the instance resolution reads use getLinksRestricted().
      * @param array  $links
      * @param array  $filter
      * @param string $socialClass
@@ -2750,6 +2759,41 @@ class Node extends Functions implements nodeInterface {
      * @return void
      */
     public function getLinks(array &$links, array $filter, string $socialClass = '', bool $withInvalidLinks = false, bool $withLinkX = false): void {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_getLinks($links, $filter, $socialClass, $withInvalidLinks, $withLinkX, false);
+    }
+
+    /**
+     * Link - Read links in restricted mode, parse and filter each link.
+     * The ghost entity is not taken into account as suppressor of the links x:
+     * a suppression signed by the ghost entity never interferes with this
+     * read. Reserved to the instance resolution reads: authorities
+     * designations, options, code branch, applications activation, structural
+     * reads of the entities. The ghost entity suppression only masks a link
+     * for the entity data reads, see getLinks().
+     * @param array  $links
+     * @param array  $filter
+     * @param string $socialClass
+     * @param bool   $withInvalidLinks
+     * @param bool   $withLinkX
+     * @return void
+     */
+    public function getLinksRestricted(array &$links, array $filter, string $socialClass = '', bool $withInvalidLinks = false, bool $withLinkX = false): void {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $this->_getLinks($links, $filter, $socialClass, $withInvalidLinks, $withLinkX, true);
+    }
+
+    /**
+     * Link - Core of the links read used by getLinks() and getLinksRestricted().
+     * @param array  $links
+     * @param array  $filter
+     * @param string $socialClass
+     * @param bool   $withInvalidLinks
+     * @param bool   $withLinkX
+     * @param bool   $restricted
+     * @return void
+     */
+    private function _getLinks(array &$links, array $filter, string $socialClass, bool $withInvalidLinks, bool $withLinkX, bool $restricted): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($this->_id === '0'
                 || !$this->_ioInstance->checkLinkPresent($this->_id)
@@ -2778,41 +2822,69 @@ class Node extends Functions implements nodeInterface {
                 $this->_cacheInstance->unsetOnCache($line, Cache::TYPE_BLOCLINK);
             }
         }
-        $this->_filterLinksByX($links, $withLinkX);
+        $this->_filterLinksByX($links, $withLinkX, $restricted);
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
     }
 
     /**
      * Filter links when a newer same link in X exists.
      * The X link is only taken into account if its signer is allowed to suppress the target link,
-     * see _checkSignerEligibleToSuppress().
+     * see _checkSignersEligibleToSuppress().
+     * The links are grouped by logical link: same RL with same chronology, as carried by one or
+     * more block links. The signers of all the block instances of a logical link are aggregated,
+     * so the block links layout - split or merged blocks - never changes the suppression result.
+     * In restricted mode, the current ghost entity is not an allowed suppressor, see
+     * getLinksRestricted().
      * @param array $links
      * @param bool  $withLinkX
+     * @param bool  $restricted
      * @return void
      */
-    protected function _filterLinksByX(array &$links, bool $withLinkX = false): void {
+    protected function _filterLinksByX(array &$links, bool $withLinkX = false, bool $restricted = false): void {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        // Group the instances by logical link and aggregate their signers.
+        $logicalKeys = array();
+        $logicalSigners = array();
+        foreach ($links as $i => $link) {
+            $parsedBloc = $link->getBlocLink()->getParsed();
+            $key = $link->getParsed()['bl/rl'] . '|' . $parsedBloc['bl/rc/mod'] . '>' . $parsedBloc['bl/rc/chr'];
+            $logicalKeys[$i] = $key;
+            if (!isset($logicalSigners[$key])) {
+                $logicalSigners[$key] = array();
+            }
+            $logicalSigners[$key] = array_unique(array_merge($logicalSigners[$key], $link->getSignersEID()));
+        }
+
         // Remove a common link when a newer same link in X exists.
+        $suppressedKeys = array();
         foreach ($links as $i => $linkToCheck) {
             if ($linkToCheck->getParsed()['bl/rl/req'] === 'x') {
                 continue;
             }
-            foreach ($links as $linkToCompare) {
+            $parsedCheckBloc = $linkToCheck->getBlocLink()->getParsed();
+            foreach ($links as $j => $linkToCompare) {
                 if ($linkToCompare->getParsed()['bl/rl/req'] !== 'x') {
                     continue;
                 }
                 if (substr($linkToCheck->getParsed()['bl/rl'], 1) !== substr($linkToCompare->getParsed()['bl/rl'], 1)) {
                     continue;
                 }
+                $parsedCompareBloc = $linkToCompare->getBlocLink()->getParsed();
                 $compare = $this->dateCompare(
-                        $linkToCheck->getBlocLink()->getParsed()['bl/rc/mod'], $linkToCheck->getBlocLink()->getParsed()['bl/rc/chr'],
-                        $linkToCompare->getBlocLink()->getParsed()['bl/rc/mod'], $linkToCompare->getBlocLink()->getParsed()['bl/rc/chr']);
+                        $parsedCheckBloc['bl/rc/mod'], $parsedCheckBloc['bl/rc/chr'],
+                        $parsedCompareBloc['bl/rc/mod'], $parsedCompareBloc['bl/rc/chr']);
                 if ($compare >= 0) {
                     continue;
                 }
-                if (!$this->_checkSignerEligibleToSuppress($linkToCheck, $linkToCompare)) {
+                if (!$this->_checkSignersEligibleToSuppress($logicalSigners[$logicalKeys[$i]], $logicalSigners[$logicalKeys[$j]], $restricted)) {
                     continue;
                 }
+                $suppressedKeys[$logicalKeys[$i]] = true;
+                continue 2;
+            }
+        }
+        foreach ($links as $i => $link) {
+            if (isset($suppressedKeys[$logicalKeys[$i]])) {
                 unset($links[$i]);
             }
         }
@@ -2833,20 +2905,33 @@ class Node extends Functions implements nodeInterface {
      *   link can suppress its own link, and on a multi-signed original link the suppression
      *   requires that all its signers have also signed the X link;
      * - a local authority has signed the X link;
-     * - the current ghost entity has signed the X link.
+     * - the current ghost entity has signed the X link, only on normal (non restricted) reads.
      * The multi-signature of the X link has an OR semantic: one eligible signature is enough.
+     * The signers are the ones of the logical links: aggregated over the block links carriers.
      * @param LinkRegister $linkTarget
      * @param LinkRegister $linkX
+     * @param boolean $restricted
      * @return boolean
      */
-    protected function _checkSignerEligibleToSuppress(LinkRegister $linkTarget, LinkRegister $linkX): bool {
-        $xSigners = $linkX->getSignersEID();
+    protected function _checkSignerEligibleToSuppress(LinkRegister $linkTarget, LinkRegister $linkX, bool $restricted = false): bool {
+        return $this->_checkSignersEligibleToSuppress($linkTarget->getSignersEID(), $linkX->getSignersEID(), $restricted);
+    }
+
+    /**
+     * Check if the signers of a suppression link X are allowed to suppress a target link.
+     * Same eligibility rules as _checkSignerEligibleToSuppress(), applied on the signers
+     * of the logical links.
+     * @param array $targetSigners
+     * @param array $xSigners
+     * @param boolean $restricted
+     * @return boolean
+     */
+    protected function _checkSignersEligibleToSuppress(array $targetSigners, array $xSigners, bool $restricted = false): bool {
         if (count($xSigners) === 0) {
             return false;
         }
 
         // Case of the signers of the original link.
-        $targetSigners = $linkTarget->getSignersEID();
         if (count($targetSigners) !== 0
             && count(array_diff($targetSigners, $xSigners)) === 0
         ) {
@@ -2861,10 +2946,12 @@ class Node extends Functions implements nodeInterface {
             }
         }
 
-        // Case of the current ghost entity.
-        $ghostEID = $this->_entitiesInstance->getGhostEntityEID();
-        if ($ghostEID !== '' && in_array($ghostEID, $xSigners, true)) {
-            return true;
+        // Case of the current ghost entity, only on normal (non restricted) reads.
+        if (!$restricted) {
+            $ghostEID = $this->_entitiesInstance->getGhostEntityEID();
+            if ($ghostEID !== '' && in_array($ghostEID, $xSigners, true)) {
+                return true;
+            }
         }
 
         return false;
@@ -2955,6 +3042,45 @@ class Node extends Functions implements nodeInterface {
      */
     public function getLinksOnFields(string $eid = '', string $chr = '', string $req = '', string $nid1 = '', string $nid2 = '', string $nid3 = '', string $nid4 = '', string $socialClass = ''): array {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('get links for nid=' . $this->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        return $this->_getLinksOnFields($eid, $chr, $req, $nid1, $nid2, $nid3, $nid4, $socialClass, false);
+    }
+
+    /**
+     * Link - Read links on exact fields in restricted mode.
+     * Same fields filtering as getLinksOnFields(); the ghost entity is not
+     * taken into account as suppressor of the links x, see getLinksRestricted().
+     *
+     * @param string $eid
+     * @param string $chr
+     * @param string $req
+     * @param string $nid1
+     * @param string $nid2
+     * @param string $nid3
+     * @param string $nid4
+     * @param string $socialClass
+     * @return array:Link
+     */
+    public function getLinksOnFieldsRestricted(string $eid = '', string $chr = '', string $req = '', string $nid1 = '', string $nid2 = '', string $nid3 = '', string $nid4 = '', string $socialClass = ''): array {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('get links for nid=' . $this->getID(), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        return $this->_getLinksOnFields($eid, $chr, $req, $nid1, $nid2, $nid3, $nid4, $socialClass, true);
+    }
+
+    /**
+     * Link - Core of the links read on exact fields, used by getLinksOnFields()
+     * and getLinksOnFieldsRestricted().
+     *
+     * @param string $eid
+     * @param string $chr
+     * @param string $req
+     * @param string $nid1
+     * @param string $nid2
+     * @param string $nid3
+     * @param string $nid4
+     * @param string $socialClass
+     * @param bool   $restricted
+     * @return array:Link
+     */
+    private function _getLinksOnFields(string $eid, string $chr, string $req, string $nid1, string $nid2, string $nid3, string $nid4, string $socialClass, bool $restricted): array {
         if (!$this->_ioInstance->checkLinkPresent($this->_id)) {
             return array();
         }
@@ -2984,7 +3110,7 @@ class Node extends Functions implements nodeInterface {
             $filter['bl/rl/nid4'] = $nid4;
         }
 
-        $this->getLinks($links, $filter, $socialClass, false);
+        $this->_getLinks($links, $filter, $socialClass, false, false, $restricted);
         return $links;
     }
 

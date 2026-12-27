@@ -2620,6 +2620,15 @@ function blk_checkExist(string $link): bool {
 /**
  * Link - Test if link have been marked as suppressed with a link type x.
  *
+ * Les signataires d'un lien logique — même RL, même chronologie — porté par
+ * un ou plusieurs blocs de liens sont agrégés : la répartition en blocs,
+ * séparés ou fusionnés, ne change pas le résultat. Le signataire du lien x
+ * doit être habilité à supprimer le lien antérieur : un signataire du lien
+ * d'origine ou une autorité locale. La multi-signature d'un bloc n'est pas
+ * lue ici (BS limité à un registre de signature en procédural) et l'entité
+ * ghost n'est volontairement pas prise en compte dans les lectures
+ * procédurales.
+ *
  * @param array $link
  * @param array $lines
  * @return bool
@@ -2627,29 +2636,60 @@ function blk_checkExist(string $link): bool {
 function lnk_checkNotSuppressed(array &$link, array &$lines): bool {
     global $nebuleLocalAuthorities;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+    // Filtre rapide : la ligne doit porter la suite des NID du lien.
+    $nids = substr($link['bl/rl'], 1);
+
+    // Signataires logiques du lien cible : le sien plus ceux des blocs porteurs.
+    $targetSigners = array();
+    if ($link['bs/rs1/eid'] !== '') {
+        $targetSigners[] = $link['bs/rs1/eid'];
+    }
+    $xSignersList = array();
     foreach ($lines as $line) {
-        if (!str_contains($line, '/x>')) {
+        if (!str_contains($line, $nids)) {
+            continue;
+        }
+        $linkCompare = blk_parse($line);
+        // Instances du même lien logique que la cible : agrégation des signataires.
+        if ($linkCompare['bl/rl'] === $link['bl/rl']
+            && $linkCompare['bl/rc/mod'] === $link['bl/rc/mod']
+            && $linkCompare['bl/rc/chr'] === $link['bl/rc/chr']
+        ) {
+            if ($linkCompare['bs/rs1/eid'] !== '' && blk_verify($line)) {
+                $targetSigners[] = $linkCompare['bs/rs1/eid'];
+            }
+            continue;
+        }
+        // Liens de suppression x postérieurs au lien cible, avec le même miroir de NID.
+        if ($linkCompare['bl/rl/req'] !== 'x'
+            || substr($linkCompare['bl/rl'], 1) !== $nids
+            || lnk_dateCompare($link['bl/rc/mod'], $link['bl/rc/chr'], $linkCompare['bl/rc/mod'], $linkCompare['bl/rc/chr']) >= 0
+        ) {
             continue;
         }
         if (blk_verify($line)) {
-            $linkCompare = blk_parse($line);
-            if ($linkCompare['bl/rl/req'] === 'x'
-                && substr($linkCompare['bl/rl'], 1) === substr($link['bl/rl'], 1)
-                && lnk_dateCompare($link['bl/rc/mod'], $link['bl/rc/chr'], $linkCompare['bl/rc/mod'], $linkCompare['bl/rc/chr']) < 0
-            ) {
-                // Le signataire du lien X doit être habilité à supprimer le lien :
-                // le signataire du lien d'origine ou une autorité locale. La
-                // multi-signature n'est pas lue ici (BS limité à un RS en
-                // procédural) et l'entité ghost n'est volontairement pas prise
-                // en compte dans les lectures procédurales.
-                $suppressor = $linkCompare['bs/rs1/eid'];
-                if ($suppressor !== ''
-                    && ($suppressor === $link['bs/rs1/eid']
-                        || in_array($suppressor, $nebuleLocalAuthorities, true))
-                ) {
-                    return false;
-                }
+            $key = $linkCompare['bl/rl'] . '|' . $linkCompare['bl/rc/mod'] . '>' . $linkCompare['bl/rc/chr'];
+            if (!isset($xSignersList[$key])) {
+                $xSignersList[$key] = array();
             }
+            if ($linkCompare['bs/rs1/eid'] !== '') {
+                $xSignersList[$key][] = $linkCompare['bs/rs1/eid'];
+            }
+        }
+    }
+
+    $targetSigners = array_unique($targetSigners);
+    foreach ($xSignersList as $xSigners) {
+        $xSigners = array_unique($xSigners);
+        // Le signataire du lien X doit être habilité à supprimer le lien :
+        // tous les signataires du lien logique d'origine, ou une autorité locale.
+        if (count($targetSigners) !== 0
+            && count(array_diff($targetSigners, $xSigners)) === 0
+        ) {
+            return false;
+        }
+        if (count(array_intersect($xSigners, $nebuleLocalAuthorities)) > 0) {
+            return false;
         }
     }
     return true;

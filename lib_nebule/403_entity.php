@@ -297,14 +297,19 @@ class Entity extends Node implements nodeInterface {
         if ($this->_id == '0') {
             return '';
         }
-        return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_TYPE, 'all');
+        // Lecture structurelle de l'entité : mode restreint, une suppression
+        // signée de l'entité ghost ne peut pas masquer le type de l'entité.
+        return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_TYPE, 'all', '', true);
     }
 
     public function getKeyType(): string {
         if ($this->_id == '0') {
             return '';
         }
-        return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME, 'all');
+        // Lecture structurelle de l'entité : mode restreint, une suppression
+        // signée de l'entité ghost ne peut pas masquer l'algorithme de clé
+        // et bloquer les opérations cryptographiques de l'entité.
+        return $this->getProperty(References::REFERENCE_NEBULE_OBJET_ENTITE_ALGORITHME, 'all', '', true);
     }
 
     public function getTypeVerify(): bool {
@@ -388,7 +393,10 @@ class Entity extends Node implements nodeInterface {
                 'bl/rl/nid1' => $this->_id,
                 'bl/rl/nid3' => $oidPKey,
         );
-        $this->getLinks($links, $filter, 'self', false);
+        // Lecture structurelle de l'entité : mode restreint, une suppression
+        // signée de l'entité ghost ne peut pas masquer le lien vers la clé
+        // privée et bloquer le déverrouillage.
+        $this->getLinksRestricted($links, $filter, 'self', false);
         if (sizeof($links) == 0) {
             $this->_nebuleInstance->getMetrologyInstance()->addLog('no link to private key for eid=' . $this->_id, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'be65246d');
             return;

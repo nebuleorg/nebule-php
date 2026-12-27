@@ -618,10 +618,15 @@ abstract class HelpLinkRegister {
         <p>Supprime un ou plusieurs liens précédemment mis en place.</p>
         <p>Les liens concernés par la suppression sont les liens antérieurs de type <code>l</code>, <code>f</code>,
             <code>u</code>, <code>d</code>, <code>e</code>, <code>k</code> et <code>s</code>. Ils sont repérés par les
-            champs NID, c'est-à-dire sur <code>NID1>NID2>NID3</code>. Les champs nuls sont
-            strictement pris en compte.</p>
+            champs NID, c'est-à-dire sur <code>NID1>NID2>NID3</code>. La correspondance se fait sur la suite exacte
+            des champs NID : deux liens de suites différentes ne se correspondent pas.</p>
         <p>La chronologie portée par le bloc de liens conteneur permet de déterminer l’antériorité du lien et donc de
             déterminer sa suppression ou pas.</p>
+        <p>Un même lien, de même registre et de même chronologie, peut être porté par plusieurs blocs de liens,
+            signés d’entités différentes. La résolution de la suppression agrège les signataires de tous les blocs
+            porteurs d’un même lien : la répartition en blocs, séparés ou fusionnés, ne change pas le résultat. Un
+            lien ainsi multi-signé par plusieurs entités n’est supprimé par le premier cas d’habilitation que si
+            toutes ces entités ont aussi signé le lien <code>x</code>.</p>
         <p>La suppression n’est effective que si le signataire du lien <code>x</code> est habilité à supprimer le lien
             antérieur. Trois cas d’habilitation :</p>
         <ul>
@@ -629,19 +634,24 @@ abstract class HelpLinkRegister {
                 plusieurs signatures, la suppression n’est valide que si tous les signataires du lien d’origine ont
                 aussi signé le lien <code>x</code> ;</li>
             <li>une autorité locale de l’instance ;</li>
-            <li>l’entité en cours, dite entité fantôme, pour les lectures de la bibliothèque en PHP objet.</li>
+            <li>l’entité en cours, dite entité fantôme, pour les lectures de données de l’entité en PHP objet.</li>
         </ul>
         <p>La multi-signature du lien <code>x</code> suit la sémantique générale du bloc de signature : une seule
             signature habilitée parmi les registres de signature suffit à activer la suppression. La lecture de
             liens multi-signés en PHP objet requiert l’option <code>linkMaxRS</code> supérieure à un ; au-delà du
             maximum, le lien est ignoré.</p>
         <p>Ce filtre du signataire est appliqué avant le filtre social du lecteur : la suppression est un fait
-            sémantique du contenu, indépendant de la classe sociale de lecture. Le cas de l’entité fantôme rend
-            toutefois la suppression dépendante de l’entité connectée : il n’existe qu’une seule entité fantôme à la
-            fois par session, et chaque utilisateur voit déjà, par les filtres sociaux, des contenus différents dans
-            sa session propre. La bibliothèque nebule en PHP procédurale du bootstrap, qui sert la logique d’intégrité
-            de l’instance (amorçage, synchronisation, sécurité), ne prend volontairement pas en compte l’entité
-            fantôme : seuls les deux premiers cas d’habilitation y sont appliqués. Cette bibliothèque est par ailleurs
+            sémantique du contenu, indépendant de la classe sociale de lecture.</p>
+        <p>Deux modes de lecture se distinguent en PHP objet. Les lectures de données de l’entité — contenus,
+            groupes, applications — prennent en compte l’entité fantôme : une suppression signée de l’entité masque
+            le lien pour elle, sans l’impacter pour les autres entités ; c’est le masquage pour soi d’une
+            information dans la nebule de ses informations. Les lectures de résolution de l’instance — désignations
+            d’autorités, options, branche de code, activation des applications, lectures structurelles des
+            entités — se font en mode restreint : le cas de l’entité fantôme n’y est pas pris en compte, une
+            suppression signée de l’entité ne peut pas interférer avec la résolution de l’instance. La bibliothèque
+            nebule en PHP procédurale du bootstrap, qui sert la logique d’intégrité de l’instance (amorçage,
+            synchronisation, sécurité), s’apparente au mode restreint : seuls les deux premiers cas d’habilitation
+            y sont appliqués, l’entité fantôme n’y est jamais prise en compte. Cette bibliothèque est par ailleurs
             limitée à un registre de signature par lien, ce qui rend la condition du premier cas toujours
             vérifiée.</p>
         <p>C’est la seule action sur les liens et non sur les objets.</p>
@@ -654,6 +664,9 @@ abstract class HelpLinkRegister {
             l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
             ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
             de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
+        <p>Un champ d’un registre de lien ne peut pas être vide ni avoir la valeur
+            «&nbsp;0&nbsp;» : le registre se termine au dernier champ renseigné, et le champ
+            <code>NID1</code> est le seul obligatoire.</p>
 
 
         <?php Displays::docDispTitle(4, 'lrc2', 'Le champ <code>NID2</code>'); ?>
@@ -663,7 +676,7 @@ abstract class HelpLinkRegister {
             l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
             ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
             de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Il peut être nul, c'est-à-dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
+        <p>Il ne peut pas être vide ni avoir la valeur «&nbsp;0&nbsp;» : son absence termine le registre.</p>
 
 
         <?php Displays::docDispTitle(4, 'lrc3', 'Le champ <code>NID3</code>'); ?>
@@ -673,7 +686,7 @@ abstract class HelpLinkRegister {
             l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
             ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
             de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Il peut être nul, c'est-à-dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
+        <p>Il ne peut pas être vide ni avoir la valeur «&nbsp;0&nbsp;» : son absence termine le registre.</p>
 
 
         <?php Displays::docDispTitle(4, 'lrc4', 'Le champ <code>NID4</code>'); ?>
@@ -683,20 +696,20 @@ abstract class HelpLinkRegister {
             l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
             ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
             de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Il peut être nul, c'est-à-dire représenté par la valeur «&nbsp;0&nbsp;» sur un seul caractère.</p>
+        <p>Il ne peut pas être vide ni avoir la valeur «&nbsp;0&nbsp;» : son absence termine le registre.</p>
 
 
         <?php Displays::docDispTitle(2, 'l1', 'Lien simple'); ?>
-        <p>Le registre du lien simple a son champ <code>NID2</code> égal à «&nbsp;0&nbsp;».
+        <p>Le registre du lien simple n'a pas de champ <code>NID2</code>.
         </p>
         <p>Il ressemble à :</p>
-        <p class="pcenter"><code>REQ>NID1>0</code></p>
+        <p class="pcenter"><code>REQ>NID1</code></p>
 
 
         <?php Displays::docDispTitle(2, 'l2', 'Lien double'); ?>
-        <p>Le registre du lien double a son champ <code>NID3</code> égal à «&nbsp;0&nbsp;».</p>
+        <p>Le registre du lien double n'a pas de champ <code>NID3</code>.</p>
         <p>Il ressemble à :</p>
-        <p class="pcenter"><code>REQ>NID1>NID2>0</code></p>
+        <p class="pcenter"><code>REQ>NID1>NID2</code></p>
 
 
         <?php Displays::docDispTitle(2, 'l3', 'Lien triple'); ?>

@@ -141,7 +141,9 @@ class Authorities extends Functions
             'bl/rl/nid4' => '',
             'bs/rs1/eid' => $signerEID,
         );
-        $instance->getLinks($links, $filter, 'all', false);
+        // Lecture de résolution de l'instance : mode restreint, une
+        // suppression signée de l'entité ghost n'y est pas prise en compte.
+        $instance->getLinksRestricted($links, $filter, 'all', false);
 
         if (count($links) === 0) {
             if ($fallbackOnSigner) {
@@ -314,7 +316,9 @@ class Authorities extends Functions
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getServerEntityEID(),
             );
-            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'authority', false);
+            // Lecture de résolution de l'instance : mode restreint, une
+            // suppression signée de l'entité ghost n'y est pas prise en compte.
+            $entitiesInstance->getServerEntityInstance()->getLinksRestricted($list, $filter, 'authority', false);
         }
 
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority') && !$this->_rescueInstance->getModeRescue()) {
@@ -325,7 +329,9 @@ class Authorities extends Functions
                 'bl/rl/nid4' => '',
                 'bs/rs1/eid' => $entitiesInstance->getDefaultEntityEID(),
             );
-            $entitiesInstance->getServerEntityInstance()->getLinks($list, $filter, 'authority', false);
+            // Lecture de résolution de l'instance : mode restreint, une
+            // suppression signée de l'entité ghost n'y est pas prise en compte.
+            $entitiesInstance->getServerEntityInstance()->getLinksRestricted($list, $filter, 'authority', false);
         }
 
         foreach ($list as $link) {

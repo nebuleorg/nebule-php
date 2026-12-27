@@ -3,23 +3,30 @@ declare(strict_types=1);
 
 /*
  * Tests des règles d'habilitation du signataire d'un lien x de suppression
- * (point 34 de la todo) - lib_nebule/401_node.php (_filterLinksByX,
- * _checkSignerEligibleToSuppress, getLinks) et bootstrap.php
- * (lnk_checkNotSuppressed).
+ * (point 40 de la todo) - lib_nebule/401_node.php (getLinks/getLinksRestricted,
+ * _filterLinksByX, _checkSignerEligibleToSuppress, _checkSignersEligibleToSuppress)
+ * et bootstrap.php (lnk_checkNotSuppressed).
  *
  * Un lien x n'est pris en compte que si son signataire est habilité :
- *   1) un signataire du lien d'origine ; si le lien d'origine est
- *      multi-signé, tous ses signataires doivent avoir aussi signé le x ;
- *   2) une autorité locale ;
- *   3) l'entité ghost (entité en cours) — POO uniquement.
- * La multi-signature du x suit une sémantique OU : une signature
- * habilitée suffit. Le filtre du signataire passe avant le filtre social.
+ *   1) tous les signataires du lien d'origine ont aussi signé le x ;
+ *   2) une autorité locale a signé le x ;
+ *   3) l'entité ghost (entité en cours) a signé le x — lectures de données
+ *      de l'entité uniquement (mode normal), pas en mode restreint.
+ * La multi-signature du x suit une sémantique OU : une signature habilitée
+ * suffit. Le filtre du signataire passe avant le filtre social.
+ *
+ * Les liens sont résolus par lien logique — même RL, même chronologie — en
+ * agrégeant les signataires de tous les blocs porteurs : la répartition en
+ * blocs, séparés ou fusionnés, ne change pas le résultat.
  *
  * Couverture POO bout en bout (vraies signatures, liens écrits) :
  *   T1 - sans lien x, le lien cible est lu ;
  *   T2 - x signé d'une entité tierce : cible conservée ;
  *   T3 - x signé du signataire d'origine : cible supprimée ;
- *   T4 - x signé de l'entité ghost : cible supprimée.
+ *   T4 - x signé de l'entité ghost en lecture normale : cible supprimée ;
+ *   T5 - x signé de l'entité ghost en lecture restreinte : cible conservée ;
+ *   T6 - lien logique porté par deux blocs signés de deux entités :
+ *        x d'un seul porteur conservé, x des deux porteurs supprimé.
  *
  * Couverture POO par réflexion (signatures factices, comparaison d'EID) :
  *   R1 - cible mono-signée, x du signataire : habilité ;
@@ -28,7 +35,9 @@ declare(strict_types=1);
  *   R4 - cible multi-signée, x de tous les porteurs : habilité ;
  *   R5 - cible multi-signée, x de tous les porteurs plus un tiers : habilité ;
  *   R6 - x d'une autorité locale : habilité ;
- *   R7 - x multi-signé dont une autorité locale : habilité (OU).
+ *   R7 - x multi-signé dont une autorité locale : habilité (OU) ;
+ *   R8 - mode restreint : le cas des signataires d'origine reste actif ;
+ *   R9 - mode restreint : le cas de l'entité ghost est ignoré.
  *
  * Couverture procédurale (bootstrap.php, fonctions extraites par bornage) :
  *   P1 - x du signataire d'origine : cible supprimée ;
@@ -36,7 +45,9 @@ declare(strict_types=1);
  *   P3 - x d'une autorité locale : cible supprimée ;
  *   P4 - x de l'entité ghost : non pris en compte en procédural ;
  *   P5 - x antérieur à la cible : cible conservée ;
- *   P6 - x invalide (signature non vérifiée) : cible conservée.
+ *   P6 - x invalide (signature non vérifiée) : cible conservée ;
+ *   P7 - lien logique bi-signé sur deux blocs, x d'un seul porteur : conservée ;
+ *   P8 - lien logique bi-signé, x logique des deux porteurs : supprimée.
  *
  * Exécution : php tests/401_node/test_link_suppression.php
  */
@@ -95,13 +106,18 @@ function tls_write_signed_link(nebule $nebuleInstance, Entity $signer, string $r
 }
 
 /**
- * Compte les liens de type l lus sur le nœud $nid1.
+ * Compte les liens de type l lus sur le nœud $nid1, en lecture normale ou
+ * restreinte (getLinksRestricted).
  */
-function tls_count_l_links(nebule $nebuleInstance, string $nid1): int
+function tls_count_l_links(nebule $nebuleInstance, string $nid1, bool $restricted = false): int
 {
     $node = $nebuleInstance->getCacheInstance()->newNode($nid1);
     $links = array();
-    $node->getLinks($links, array('bl/rl/req' => 'l'), 'all');
+    if ($restricted) {
+        $node->getLinksRestricted($links, array('bl/rl/req' => 'l'), 'all');
+    } else {
+        $node->getLinks($links, array('bl/rl/req' => 'l'), 'all');
+    }
     return count($links);
 }
 
@@ -187,6 +203,30 @@ nt_check('T4 - écriture du lien x signé de B (ghost)',
 nt_check('T4 - x du ghost : la cible est supprimée',
     tls_count_l_links($nebuleInstance, $nid1) === 0);
 
+// T5 - Lien x signé de l'entité ghost : cible conservée en lecture restreinte.
+$nid1 = tls_nid('a5');
+tls_write_signed_link($nebuleInstance, $entityA, 'l', $nid1, $nid2, $nid3, $chrTarget);
+nt_check('T5 - écriture du lien x signé de B (ghost)',
+    tls_write_signed_link($nebuleInstance, $entityB, 'x', $nid1, $nid2, $nid3, $chrX));
+nt_check('T5 - lecture normale : la cible est supprimée',
+    tls_count_l_links($nebuleInstance, $nid1) === 0);
+nt_check('T5 - lecture restreinte : la cible est conservée',
+    tls_count_l_links($nebuleInstance, $nid1, true) === 1);
+
+// T6 - Lien logique porté par deux blocs signés de deux entités : les
+// signataires sont agrégés, la répartition en blocs ne change pas le résultat.
+$nid1 = tls_nid('a6');
+tls_write_signed_link($nebuleInstance, $entityA, 'l', $nid1, $nid2, $nid3, $chrTarget);
+tls_write_signed_link($nebuleInstance, $entityB, 'l', $nid1, $nid2, $nid3, $chrTarget);
+nt_check('T6 - écriture du lien x signé de A seul',
+    tls_write_signed_link($nebuleInstance, $entityA, 'x', $nid1, $nid2, $nid3, $chrX));
+nt_check('T6 - x d\'un seul porteur : les deux instances sont conservées',
+    tls_count_l_links($nebuleInstance, $nid1) === 2);
+nt_check('T6 - écriture du lien x signé de B',
+    tls_write_signed_link($nebuleInstance, $entityB, 'x', $nid1, $nid2, $nid3, $chrX));
+nt_check('T6 - x de tous les porteurs : le lien logique est supprimé',
+    tls_count_l_links($nebuleInstance, $nid1) === 0);
+
 // -------------------------------------------------------------------------------------------
 // POO par réflexion - _checkSignerEligibleToSuppress, signatures factices.
 // -------------------------------------------------------------------------------------------
@@ -222,6 +262,12 @@ nt_check('R6 - x d\'une autorité locale : habilité',
     $methodEligible->invoke($node, $targetSingle, tls_craft_link($nebuleInstance, 'x', tls_bs($eidAuthority))) === true);
 nt_check('R7 - x multi-signé dont une autorité locale : habilité (OU)',
     $methodEligible->invoke($node, $targetSingle, tls_craft_link($nebuleInstance, 'x', tls_bs($eidFakeB, $eidAuthority))) === true);
+nt_check('R8 - cible mono-signée, x du signataire, mode restreint : habilité',
+    $methodEligible->invoke($node, $targetSingle, tls_craft_link($nebuleInstance, 'x', tls_bs($eidFakeA)), true) === true);
+nt_check('R9 - x du ghost, mode restreint : non habilité',
+    $methodEligible->invoke($node, $targetSingle, tls_craft_link($nebuleInstance, 'x', tls_bs($eidB)), true) === false);
+nt_check('R9 - x du ghost, mode normal : habilité',
+    $methodEligible->invoke($node, $targetSingle, tls_craft_link($nebuleInstance, 'x', tls_bs($eidB)), false) === true);
 
 // -------------------------------------------------------------------------------------------
 // Procédural - bootstrap.php : extraction de lnk_checkNotSuppressed.
@@ -297,5 +343,27 @@ $GLOBALS['TLS']['verifyResult'] = false;
 $lines = array(tls_raw('x', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101010000', tls_bs($eidPA)));
 nt_check('P6 - x non vérifié : la cible est conservée',
     lnk_checkNotSuppressed($targetParsed, $lines) === true);
+
+// P7 - Lien logique bi-signé sur deux blocs, x d'un seul porteur : conservée.
+// Les signataires des blocs porteurs du même lien logique sont agrégés.
+$GLOBALS['TLS']['verifyResult'] = true;
+$targetLogical = blk_parse(tls_raw('l', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101000000', tls_bs($eidPA)));
+$lines = array(
+    tls_raw('l', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101000000', tls_bs($eidPA)),
+    tls_raw('l', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101000000', tls_bs($eidPB)),
+    tls_raw('x', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101010000', tls_bs($eidPA)),
+);
+nt_check('P7 - x du seul porteur d\'un lien logique bi-signé : la cible est conservée',
+    lnk_checkNotSuppressed($targetLogical, $lines) === true);
+
+// P8 - Le x logique porte les deux signataires sur deux blocs : cible supprimée.
+$lines = array(
+    tls_raw('l', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101000000', tls_bs($eidPA)),
+    tls_raw('l', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101000000', tls_bs($eidPB)),
+    tls_raw('x', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101010000', tls_bs($eidPA)),
+    tls_raw('x', tls_nid('aa'), tls_nid('bb'), tls_nid('cc'), '020260101010000', tls_bs($eidPB)),
+);
+nt_check('P8 - x logique des deux porteurs : la cible est supprimée',
+    lnk_checkNotSuppressed($targetLogical, $lines) === false);
 
 nt_finish();

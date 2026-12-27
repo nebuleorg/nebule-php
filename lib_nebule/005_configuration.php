@@ -1132,7 +1132,9 @@ class Configuration extends Functions
             && $subInstance->getID() != $localEID
             && is_a($localInstance, 'Nebule\Library\Entity')
         ) {
-            $linksList = $localInstance->getLinksOnFields($subInstance->getID(), '', 'l',
+            // Lecture de résolution de l'instance : mode restreint, une
+            // suppression signée de l'entité ghost n'y est pas prise en compte.
+            $linksList = $localInstance->getLinksOnFieldsRestricted($subInstance->getID(), '', 'l',
                 $localEID, '', $rid, '', 'all');
             $value = $this->_getNewestLinkContent($linksList);
         }
@@ -1142,7 +1144,9 @@ class Configuration extends Functions
         if ($value == ''
             && is_a($localInstance, 'Nebule\Library\Entity')
         ) {
-            $linksList = $localInstance->getLinksOnFields($localEID, '', 'l',
+            // Lecture de résolution de l'instance : mode restreint, une
+            // suppression signée de l'entité ghost n'y est pas prise en compte.
+            $linksList = $localInstance->getLinksOnFieldsRestricted($localEID, '', 'l',
                 $localEID, '', $rid, '', 'all');
             $value = $this->_getNewestLinkContent($linksList);
         }
