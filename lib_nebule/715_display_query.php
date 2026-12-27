@@ -208,7 +208,7 @@ class DisplayQuery extends DisplayInformation implements DisplayInterface {
                 break;
         }
         $rid = $this->_cacheInstance->newNodeByType($icon);
-        $this->_icon = $rid->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, $this->_social);
+        $this->_icon = $rid->getReferencedObjectInstanceBySocialClasses(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE);
     }
 
     public static function displayCSS(): void

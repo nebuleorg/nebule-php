@@ -318,7 +318,7 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
         // Recherche l'image de fond.
         $bgobj = $this->_cacheInstance->newNode($this::DEFAULT_CSS_BACKGROUND);
         if ($this->_nebuleInstance->getNodeIsRID($bgobj)) {
-            $bgobj = $bgobj->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
+            $bgobj = $bgobj->getReferencedObjectInstanceBySocialClasses(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE);
         }
         return $bgobj->getUpdateNID(true, true, 'self');
     }
@@ -2616,7 +2616,7 @@ input[type=password], input[type=text], input[type=email] {
         }
 
         if ($this->_nebuleInstance->getNodeIsRID($oid)) {
-            $oid = $oid->getReferencedObjectInstance(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
+            $oid = $oid->getReferencedObjectInstanceBySocialClasses(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE);
         }
 
         $uid = $this->_getImageUpdate($oid);
@@ -2922,6 +2922,7 @@ input[type=password], input[type=text], input[type=email] {
 
     /**
      * Recherche par référence une image.
+     * La recherche est faite en cascade sur les classes sociales : authority, puis myself, puis all.
      * Fait une mise en cache du résultat.
      *
      * @param Node    $rid
@@ -2942,13 +2943,7 @@ input[type=password], input[type=text], input[type=email] {
             return new Node($this->_nebuleInstance, $this->_cacheIconByReference[$rid->getID()]);
         }
 
-        $uid = $rid->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'myself');
-        if ($uid == $rid->getID()) {
-            $uid = $rid->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'authority');
-        }
-        if ($uid == $rid->getID()) {
-            $uid = $rid->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE, 'all'); // FIXME peut-être trop...
-        }
+        $uid = $rid->getReferencedObjectInstanceBySocialClasses(References::REFERENCE_NEBULE_OBJET_IMAGE_REFERENCE)->getID();
 
         if ($useBuffer) {
             $this->_cacheIconByReference[$rid->getID()] = $uid;

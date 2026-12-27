@@ -24,6 +24,7 @@ namespace Nebule\Library;
 class Node extends Functions implements nodeInterface {
     public const int CRYPTO_SESSION_KEY_SIZE = 117; // FIXME utilisé par setProtected(), à refaire pour le cas général.
     public const string DEFAULT_ICON_RID = '6e6562756c652f6f626a657400000000000000000000000000000000000000000000.none.272';
+    public const array REFERENCED_SEARCH_SOCIAL_CLASSES = array('authority', 'myself', 'all');
 
     public const array SESSION_SAVED_VARS = array(
             '_id',
@@ -3246,8 +3247,9 @@ class Node extends Functions implements nodeInterface {
             return '';
         }
 
-        $link = end($links);
-        if (!is_a($link, '\Nebule\Library\LinkRegister')) {
+        // Ne garde que le lien le plus récent.
+        $link = $this->getYoungestLink($links);
+        if ($link === null) {
             return '';
         }
         return $link->getParsed()['bl/rl/nid2'];
@@ -3305,6 +3307,28 @@ class Node extends Functions implements nodeInterface {
     public function getReferencedObjectInstance(string $reference = '', string $socialClass = ''): self {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ref=' . $reference, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         return $this->getTypedInstanceFromNID($this->getReferencedOrSelfNID($reference, $socialClass));
+    }
+
+    /**
+     * Cherche l'instance de l'objet référencé en cascade sur plusieurs classes sociales.
+     * Les classes sociales de $socialClasses sont essayées dans l'ordre jusqu'à trouver un lien de
+     * référence ; la première réponse trouvée est retournée. Si aucune classe ne trouve de lien,
+     * retourne l'instance de l'objet sur lequel s'effectue la recherche.
+     * Si le type de référence $reference n'est pas précisée, utilise References::REFERENCE_NEBULE_REFERENCE.
+     *
+     * @param string $reference
+     * @param array  $socialClasses
+     * @return Node
+     */
+    public function getReferencedObjectInstanceBySocialClasses(string $reference = '', array $socialClasses = self::REFERENCED_SEARCH_SOCIAL_CLASSES): self {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ref=' . $reference, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        foreach ($socialClasses as $socialClass) {
+            $nid = $this->getReferencedNID($reference, $socialClass);
+            if ($nid !== '') {
+                return $this->getTypedInstanceFromNID($nid);
+            }
+        }
+        return $this->getTypedInstanceFromNID($this->_id);
     }
 
     /**
@@ -4159,7 +4183,10 @@ abstract class HelpNode {
             poser un nouveau lien sur la référence — ni le code, ni les lecteurs ne changent. La résolution se
             fait par les méthodes <code>getReferencedOrSelfNID()</code> et
             <code>getReferencedObjectInstance()</code> de la classe <code>Node</code>, avec filtrage social
-            (cf <a href="#cs">CS</a>) ; à défaut d’objet référencé, la référence se résout en elle-même.</p>
+            (cf <a href=\"#cs\">CS</a>) ; pour les lectures d’affichage comme les icônes, la méthode
+            <code>getReferencedObjectInstanceBySocialClasses()</code> essaye les classes sociales en cascade
+            (authority, puis myself, puis all) ; à défaut d’objet référencé, la référence se résout en
+            elle-même.</p>
         <p>Trois usages concrets :</p>
         <ul>
             <li>les icônes de l’interface : <code>l > {RID de l’icône} > objet icône >
