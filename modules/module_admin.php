@@ -29,7 +29,7 @@ class ModuleAdmin extends Module
     public const string MODULE_COMMAND_NAME = 'adm';
     public const string MODULE_DEFAULT_VIEW = 'options';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261224';
+    public const string MODULE_VERSION = '020261228';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     public const string MODULE_LOGO = '1408c87c876ff05cb392b990fcc54ad46dbee69a45c07cdb1b60d6fe4b0a0ae3.sha2.256';
