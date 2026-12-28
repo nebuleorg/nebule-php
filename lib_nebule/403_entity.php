@@ -1033,7 +1033,7 @@ abstract class HelpEntity {
         <li><a href="#oe">OE / Entité</a>
             <ul>
                 <li><a href="#oea">OEA / Types d'entités</a></li>
-                <li><a href="#oen">OEM / Entités Maîtresses</a></li>
+                <li><a href="#oem">OEM / Entités Maîtresses</a></li>
                 <li><a href="#oen">OEN / Nommage</a></li>
                 <li><a href="#oep">OEP / Protection</a></li>
                 <li><a href="#oed">OED / Dissimulation</a></li>
