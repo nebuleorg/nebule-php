@@ -66,8 +66,9 @@ abstract class HelpSocial {
                 signataire du lien, c'est-à-dire des liens auto-signés.</li>
             <li><b>notself</b> : Classe de gestion du côté social des liens dont aucun champ ne référence leur
                 signataire, c'est-à-dire tout sauf les liens auto-signés.</li>
-            <li><b>authority</b> : Classe de gestion du côté social des liens générés par des autorités locales
-                et globales.</li>
+            <li><b>authority</b> : Classe de gestion du côté social des liens générés par des autorités locales.</li>
+            <li><b>code</b> : Classe de gestion du côté social des liens de résolution du code — branche de code,
+                interfaces, applications et modules — signés par les maîtres de code ou les autorités locales.</li>
             <li><b>all</b> : Classe de gestion du côté social des liens, garde tout.</li>
             <li><b>none</b> : Classe de gestion du côté social des liens, supprime tout.</li>
             <li><b>onlist</b> : Classe de gestion du côté social des liens par rapport à une liste d'ID.

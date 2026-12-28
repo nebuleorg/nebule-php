@@ -976,7 +976,7 @@ class ModuleOption extends Module {
         $appListed = array();
         $linksList = array();
         foreach ($this->_authoritiesInstance->getCodeAuthoritiesEID() as $eid) {
-            $linksList = $instanceAppsID->getLinksOnFields($eid, '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP);
+            $linksList = $instanceAppsID->getLinksOnFields($eid, '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP, '', 'code');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
                 if (isset($appListed[$hashTarget])) {
@@ -991,7 +991,7 @@ class ModuleOption extends Module {
         if ($this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsAuthority')
             && !$this->_rescueInstance->getModeRescue()
         ) {
-            $linksList = $instanceAppsID->getLinksOnFields($this->_entitiesInstance->getServerEntityEID(), '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP);
+            $linksList = $instanceAppsID->getLinksOnFields($this->_entitiesInstance->getServerEntityEID(), '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP, '', 'code');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
                 if (isset($appListed[$hashTarget])) {
@@ -1009,7 +1009,7 @@ class ModuleOption extends Module {
         if ($this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority')
             && !$this->_rescueInstance->getModeRescue()
         ) {
-            $linksList = $instanceAppsID->getLinksOnFields($this->_entitiesInstance->getDefaultEntityEID(), '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP);
+            $linksList = $instanceAppsID->getLinksOnFields($this->_entitiesInstance->getDefaultEntityEID(), '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP, '', 'code');
             foreach ($linksList as $link) {
                 $hashTarget = $link->getParsed()['bl/rl/nid2'];
                 if (isset($appListed[$hashTarget])) {
@@ -1033,7 +1033,7 @@ class ModuleOption extends Module {
                 ) {
                     continue; // Déjà listé ci-dessus.
                 }
-                $linksList = $instanceAppsID->getLinksOnFields($eid, '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP);
+                $linksList = $instanceAppsID->getLinksOnFields($eid, '', 'f', References::RID_INTERFACE_APPLICATIONS, '', $referencePHP, '', 'code');
                 foreach ($linksList as $link) {
                     $hashTarget = $link->getParsed()['bl/rl/nid2'];
                     if (isset($appListed[$hashTarget])) {
@@ -1893,8 +1893,8 @@ class ModuleOption extends Module {
     /**
      * Retourne l'état de préchargement d'une application.
      * Suit la sémantique du routeur (014_router.php::_getApplicationRelatedLink) :
-     * un lien l > IID > RID_INTERFACE_APPLICATIONS_DIRECT signé d'une autorité
-     * locale désigne une application sans préchargement.
+     * un lien l > IID > RID_INTERFACE_APPLICATIONS_DIRECT signé d'un maître
+     * de code ou d'une autorité locale désigne une application sans préchargement.
      *
      * @param string $application Empreinte de l'application.
      * @return \Nebule\Library\DisplayInformation
@@ -1909,7 +1909,7 @@ class ModuleOption extends Module {
             'bl/rl/nid3' => '',
             'bl/rl/nid4' => '',
         );
-        $instance->getLinks($linksList, $filter, 'authority');
+        $instance->getLinks($linksList, $filter, 'code');
         if (sizeof($linksList) > 0) {
             return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY, '::NoPreload', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Preload');
         }
@@ -1933,8 +1933,9 @@ class ModuleOption extends Module {
     /**
      * Retourne si l'application est activée par un lien signé d'une autorité.
      * Suit la sémantique du routeur (014_router.php::_getApplicationRelatedLink) :
-     * un lien l > IID > RID_INTERFACE_APPLICATIONS_ACTIVE signé d'une autorité
-     * locale active l'application ; sans lien, l'application n'est pas activée.
+     * un lien l > IID > RID_INTERFACE_APPLICATIONS_ACTIVE signé d'un maître
+     * de code ou d'une autorité locale active l'application ; sans lien,
+     * l'application n'est pas activée.
      *
      * @param string $application Empreinte de l'application.
      * @return boolean
@@ -1949,7 +1950,7 @@ class ModuleOption extends Module {
             'bl/rl/nid3' => '',
             'bl/rl/nid4' => '',
         );
-        $instance->getLinks($linksList, $filter, 'authority');
+        $instance->getLinks($linksList, $filter, 'code');
         return sizeof($linksList) > 0;
     }
 

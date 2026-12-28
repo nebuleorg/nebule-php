@@ -125,15 +125,22 @@ nt_check_same('T4 - une Entity sur NID invalide retombe sur l\'ID \'0\'',
 // T5 - getLinksOnFields : propagation de la classe sociale
 // ---------------------------------------------------------------------------
 
-// Noeud type de l'instance de test : porte des liens de type signés par une
-// autorité locale. Sert à vérifier que la classe sociale demandée est bien
-// utilisée pendant l'extraction des liens, et pas seulement après.
+// Noeud type de l'instance de test : porte des liens de type signés par
+// l'autorité de code. Le maître de code n'étant plus autorité locale (point
+// 38), ces liens portent la classe sociale 'code' et non plus 'authority'.
+// Sert à vérifier que la classe sociale demandée est bien utilisée pendant
+// l'extraction des liens, et pas seulement après.
 $typeNID = 'a9e420daf12bc21278317e180fd51460fa786f275a2923d7a7b0cb0ac9c1ee2f.sha2.256';
 $nodeType = $cache->newNode($typeNID);
 $linksDefault = $nodeType->getLinksOnFields('', '', 'l', '', $typeNID,
     \Nebule\Library\References::RID_OBJECT_TYPE, '');
-nt_check('T5 - getLinksOnFields sans classe trouve des liens de type',
-    count($linksDefault) > 0);
+nt_check('T5 - getLinksOnFields sans classe (authority) ignore les liens du maître de code',
+    count($linksDefault) === 0);
+
+$linksCode = $nodeType->getLinksOnFields('', '', 'l', '', $typeNID,
+    \Nebule\Library\References::RID_OBJECT_TYPE, '', 'code');
+nt_check('T5 - getLinksOnFields avec classe \'code\' trouve des liens de type',
+    count($linksCode) > 0);
 
 $linksNone = $nodeType->getLinksOnFields('', '', 'l', '', $typeNID,
     \Nebule\Library\References::RID_OBJECT_TYPE, '', 'none');
@@ -143,11 +150,11 @@ nt_check('T5 - getLinksOnFields avec classe \'none\' ne rend aucun lien',
 $linksAll = $nodeType->getLinksOnFields('', '', 'l', '', $typeNID,
     \Nebule\Library\References::RID_OBJECT_TYPE, '', 'all');
 nt_check_same('T5 - getLinksOnFields avec classe \'all\' rend tous les liens',
-    count($linksDefault), count($linksAll));
+    count($linksCode), count($linksAll));
 
 // Le routeur nebule propage aussi la classe : 'none' doit vider le résultat.
-nt_check('T5 - getListLinksByType sans classe trouve des liens',
-    count($nebuleInstance->getListLinksByType($typeNID, '', '')) > 0);
+nt_check('T5 - getListLinksByType avec classe \'code\' trouve des liens',
+    count($nebuleInstance->getListLinksByType($typeNID, '', 'code')) > 0);
 nt_check('T5 - getListLinksByType avec classe \'none\' ne rend aucun lien',
     count($nebuleInstance->getListLinksByType($typeNID, '', 'none')) === 0);
 

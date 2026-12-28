@@ -90,16 +90,17 @@ function nt_social_instance(nebule $nebuleInstance, string $class): Social
 
 // Acteurs : entité fantôme (= puppetmaster de l'instance de test),
 // une autorité locale distincte, une entité quelconque.
+// Les autorités de code ne sont plus des autorités locales (point 38) :
+// une autorité locale distincte est promue par le test.
 $ghost = $nebuleInstance->getEntitiesInstance()->getGhostEntityEID();
+$localAuthorityEntity = new \Nebule\Library\Entity($nebuleInstance, 'new');
+$localAuthorityEntity->createNewEntity('ed25519.256');
+$localAuthorityEntity->setCreateWrite();
+$localAuthorityEntity->setNewPrivateKeyPassword('motdepasse-social');
+$nebuleInstance->getAuthoritiesInstance()->setDefaultEntityAsAuthorities($localAuthorityEntity);
 $authorities = $nebuleInstance->getAuthoritiesInstance()->getLocalAuthoritiesID();
-$authority = '';
-foreach ($authorities as $candidate) {
-    if ($candidate != $ghost) {
-        $authority = $candidate;
-        break;
-    }
-}
-if ($authority === '') {
+$authority = $localAuthorityEntity->getID();
+if (!in_array($authority, $authorities, true)) {
     nt_abort('aucune autorité locale distincte de l\'entité fantôme.');
 }
 $other = str_repeat('dd', 32) . '.sha2.256';
@@ -285,9 +286,9 @@ $onlistReplace->unsetList();
 $router = $nebuleInstance->getSocialInstance();
 
 $names = $router->getSocialNames();
-nt_check_same('T3 - le routeur recense les 11 classes sociales', 11, count($names));
-nt_check('T3 - les types myself et authority sont enregistrés',
-    in_array('myself', $names, true) && in_array('authority', $names, true));
+nt_check_same('T3 - le routeur recense les 12 classes sociales', 12, count($names));
+nt_check('T3 - les types myself, authority et code sont enregistrés',
+    in_array('myself', $names, true) && in_array('authority', $names, true) && in_array('code', $names, true));
 
 $work = $links;
 $router->arraySocialFilter($work, 'myself');

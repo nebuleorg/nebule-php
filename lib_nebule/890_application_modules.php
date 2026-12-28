@@ -172,13 +172,13 @@ class ApplicationModules
 //        $this->_metrologyInstance->addLog('load external modules on NameSpace=' . $this->_applicationNamespace, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $instanceRID = $this->_cacheInstance->newNodeByType(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES);
-        $links = $instanceRID->getReferencedLinks(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'authority');
+        $links = $instanceRID->getReferencedLinks(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'code');
         foreach ($links as $link) {
             $moduleInstanceRID = $this->_cacheInstance->newNodeByType($link->getParsed()['bl/rl/nid2']);
             if ($moduleInstanceRID->getID() == '0') {
                 continue;
             }
-            $moduleInstanceOID = $this->_cacheInstance->newNodeByType($moduleInstanceRID->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES));
+            $moduleInstanceOID = $this->_cacheInstance->newNodeByType($moduleInstanceRID->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'code'));
             if ($moduleInstanceOID->getID() == '0'
                 || !$moduleInstanceOID->checkPresent()
             ) {
@@ -210,10 +210,10 @@ class ApplicationModules
 //        $this->_metrologyInstance->addLog('load translate modules on NameSpace=' . $this->_applicationNamespace, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
 
         $instanceRID = $this->_cacheInstance->newNodeByType(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES);
-        $links = $instanceRID->getReferencedLinks(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE, 'authority');
+        $links = $instanceRID->getReferencedLinks(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_TRANSLATE, 'code');
         foreach ($links as $link) {
             $moduleInstanceRID = $this->_cacheInstance->newNodeByType($link->getParsed()['bl/rl/nid2']);
-            $moduleInstanceOID = $this->_cacheInstance->newNodeByType($moduleInstanceRID->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES));
+            $moduleInstanceOID = $this->_cacheInstance->newNodeByType($moduleInstanceRID->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'code'));
             if ($moduleInstanceRID->getID() == '0'
                 || $moduleInstanceOID->getID() == '0'
                 || !$moduleInstanceOID->checkPresent()
@@ -250,12 +250,17 @@ class ApplicationModules
         $this->_metrologyInstance->addLog('Find option modules', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '226ce8be');
 
         $object = $this->_cacheInstance->newNodeByType($bootstrapApplicationIID);
-        $links = $object->getLinksOnFields('', '', 'f', $bootstrapApplicationIID, '', References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES);
+        $links = $object->getLinksOnFields('', '', 'f', $bootstrapApplicationIID, '', References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, '', 'code');
 
+        // Signataires de code reconnus : les maîtres de code et les autorités locales.
+        $codeSigners = $this->_authoritiesInstance->getCodeAuthoritiesEID();
+        foreach ($this->_authoritiesInstance->getLocalAuthoritiesID() as $authority) {
+            $codeSigners[$authority] = $authority;
+        }
         foreach ($links as $link) {
             $ok = false;
             $module = $link->getParsed()['bl/rl/nid2'];
-            foreach ($this->_authoritiesInstance->getLocalAuthoritiesID() as $authority) {
+            foreach ($codeSigners as $authority) {
                 if (isset($link->getParsed()['bs/rs1/eid'])
                     && $link->getParsed()['bs/rs1/eid'] == $authority
                     && $module != '0'
@@ -310,14 +315,14 @@ class ApplicationModules
             // Cherche une mise à jour.
             $updateModule = $moduleID;
             if ($okNotListed) {
-                $updateModule = $instanceModule->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'authority');
-                $updateSigner = $instanceModule->getReferencedSID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'authority');
+                $updateModule = $instanceModule->getReferencedOrSelfNID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'code');
+                $updateSigner = $instanceModule->getReferencedSID(References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES, 'code');
             }
             if ($updateModule != $moduleID
                 && $updateModule != '0'
             ) {
                 $instanceModule = $this->_cacheInstance->newNodeByType($updateModule);
-                if ($instanceModule->getType('authority') == References::REFERENCE_OBJECT_APP_PHP
+                if ($instanceModule->getType('code') == References::REFERENCE_OBJECT_APP_PHP
                     && $this->_nebuleInstance->getIoInstance()->checkObjectPresent($updateModule)
                 ) {
                     $this->_metrologyInstance->addLog('Find module update ' . $updateModule, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'cabf8ebd');
@@ -458,9 +463,11 @@ class ApplicationModules
 
     public function getIsModuleActivated(Node $module): bool {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        $linksList = $module->getLinksOnFields('', '', 'f', $module->getID(), References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE, $module->getID());
+        $linksList = $module->getLinksOnFields('', '', 'f', $module->getID(), References::REFERENCE_NEBULE_OBJET_INTERFACE_APP_MODULES_ACTIVE, $module->getID(), '', 'code');
         foreach ($linksList as $link) {
-            if ($this->_authoritiesInstance->getIsLocalAuthorityEID($link->getParsed()['bs/rs1/eid'])) {
+            if ($this->_authoritiesInstance->getIsLocalAuthorityEID($link->getParsed()['bs/rs1/eid'])
+                || $this->_authoritiesInstance->getIsCodeMasterEID($link->getParsed()['bs/rs1/eid'])
+            ) {
                 return true;
             }
         }

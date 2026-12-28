@@ -500,9 +500,12 @@ abstract class HelpCrypto {
             ou par l’entité par défaut, et ne sont lus que si l’option <code>permitLocalSecondaryAuthorities</code>
             est à vrai. Les autorités locales définies par la configuration sont dites forcées ; seules celles
             désignées par des liens peuvent être révoquées, par un lien de type <code>x</code>.</p>
-        <p>Le rôle concret des autorités passe par la classe sociale <code>authority</code> : tout lien signé par une
-            autorité locale porte cette classe, et c’est au travers de ces liens que sont résolus la branche de code,
-            les interfaces et les applications, et que l’activation des modules est validée. La classe sociale par
+        <p>Le rôle concret des autorités passe par les classes sociales <code>authority</code> et
+            <code>code</code> : tout lien signé par une autorité locale porte la classe <code>authority</code>, et
+            c’est au travers de ces liens que sont résolus la branche de code, les interfaces et les applications,
+            et que l’activation des modules est validée — la classe <code>code</code> y reconnaît en plus les liens
+            signés par les maîtres de code, qui ne sont pas des autorités locales (cf
+            <a href="#camc">CAMC</a>). La classe sociale par
             défaut d’affichage de la bibliothèque est <code>authority</code>, fixée par la constante
             <code>Social::DEFAULT_CLASS</code> (cf <a href="#cs">CS</a>).</p>
         <p>La restriction à cinq familles de maîtres est une facilité pour le développement aujourd’hui, mais ce n’est
@@ -604,11 +607,18 @@ abstract class HelpCrypto {
         <p>Le rôle de l'autorité du code est défini par l’objet réservé <code>nebule/objet/entite/maitre/code</code>,
             d’identifiant pré-calculé :<br />
             <code><?php echo \Nebule\Library\References::RID_CODE_AUTHORITY; ?></code>.</p>
-        <p>Les autorités de code sont aussi des autorités locales forcées, mémorisées comme désignées par le
-            puppetmaster. Tout lien signé par une autorité de code porte donc la classe sociale
-            <code>authority</code> : c’est le mécanisme par lequel le code exécutable — branche de code, interfaces,
-            applications — est résolu via des liens de confiance (cf <a href="#lv">LV</a> et <a href="#cc">CC</a>).
-            L’option <code>permitPublicUploadCodeAuthoritiesLink</code> autorise le dépôt de liens signés par une
+        <p>Les autorités de code sont des autorités globales et des entités spéciales, mais pas des autorités
+            locales : le rôle de signature du code ne requiert pas ce statut, qui porterait des pouvoirs plus larges —
+            visibilité sociale de tous les liens, habilitation générique à la suppression. Les liens de structure
+            logicielle — branche de code, interfaces, applications, activation des modules — sont résolus via la
+            classe sociale <code>code</code>, qui reconnaît les liens signés d’une autorité de code ou d’une
+            autorité locale : c’est le mécanisme par lequel le code exécutable est résolu via des liens de
+            confiance (cf <a href="#lv">LV</a>, <a href="#cc">CC</a> et <a href="#cs">CS</a>). Les autorités locales
+            restent habilitées à signer du code — c’est le mécanisme par lequel une instance adopte localement sa
+            structure logicielle. Quand aucun lien de désignation n’existe, le puppetmaster endosse le rôle de
+            maître de code : c’est un repli voulu, qui facilite le chargement du <i>bootstrap</i> et évite des
+            erreurs à gérer en cas de perte d’objets importants. L’option
+            <code>permitPublicUploadCodeAuthoritiesLink</code> autorise le dépôt de liens signés par une
             autorité de code.</p>
         <p>Cette option est activée par défaut et assumée comme telle : elle sert au dépannage et à
             l’accompagnement des mises à jour. Elle permet à l’outillage du maître du code de déposer sur
@@ -726,9 +736,9 @@ abstract class HelpCrypto {
             <a href="#cams">CAMS</a> à <a href="#camt">CAMT</a>). Plusieurs entités peuvent être désignées pour un même
             rôle ; sans lien de désignation, le puppetmaster endosse le rôle. La révocation d’une désignation se fait
             par un lien <code>x</code> miroir, signé du puppetmaster.</p>
-        <p>Viennent ensuite les liens qui font vivre la bibliothèque. Ils sont signés d’une autorité de code : les
-            autorités de code sont des autorités locales forcées, leurs liens portent donc la classe sociale
-            <code>authority</code> (cf <a href="#camc">CAMC</a>), et c’est par eux que l’instance résout son code (cf
+        <p>Viennent ensuite les liens qui font vivre la bibliothèque. Ils sont signés d’une autorité de code ou
+            d’une autorité locale : leurs liens de structure logicielle portent la classe sociale
+            <code>code</code> (cf <a href="#camc">CAMC</a>), et c’est par eux que l’instance résout son code (cf
             <a href="#lv">LV</a>) :</p>
         <ul>
             <li>l’ancrage de la branche de code :
@@ -1149,10 +1159,12 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
             jamais à partir du contenu des objets. Le filtrage s’applique à chaque lecture de liens, après
             la vérification cryptographique (cf <a href="#cl">CL</a> et <a href="#lv">LV</a>).</p>
         <p>Les classes implémentées — <b>myself</b>, <b>notmyself</b>, <b>self</b>, <b>notself</b>,
-            <b>authority</b>, <b>all</b>, <b>none</b>, <b>onlist</b>, <b>offlist</b>, <b>reputation</b>,
+            <b>authority</b>, <b>code</b>, <b>all</b>, <b>none</b>, <b>onlist</b>, <b>offlist</b>, <b>reputation</b>,
             <b>unreputation</b> — sont décrites avec leur usage en <a href="#s">S</a>. La classe par défaut
-            est <b>authority</b> : les liens signés par les autorités locales et globales sont retenus (cf
-            <a href="#ca">CA</a>). Certaines classes, comme <b>onlist</b> et <b>offlist</b>, se nourrissent
+            est <b>authority</b> : les liens signés par les autorités locales sont retenus (cf
+            <a href="#ca">CA</a>). La classe <b>code</b> reconnaît en plus les liens signés par les maîtres de
+            code, pour la résolution de la structure logicielle (cf <a href="#camc">CAMC</a>). Certaines classes,
+            comme <b>onlist</b> et <b>offlist</b>, se nourrissent
             d’une liste d’entités injectée avant le filtrage ; d’autres, comme <b>reputation</b> et
             <b>unreputation</b>, restent à implémenter.</p>
         <p>C’est par ce filtre que le relationnel entre les entités — donc entre les humains qui les

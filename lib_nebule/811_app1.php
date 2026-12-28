@@ -154,7 +154,7 @@ class App1 extends App0 {
             'bl/rl/nid4' => $this->_routerInstance->getCodeBranchNID(),
             'bl/rl/nid5' => '',
         );
-        $instanceRID->getLinks($links, $filter, 'authority');
+        $instanceRID->getLinks($links, $filter, 'code');
         $appList = array();
         foreach ($links as $i => $link) {
             if (isset($link->getParsed()['bl/rl/nid2'])) {
@@ -175,13 +175,13 @@ class App1 extends App0 {
                 'bl/rl/nid3' => '',
                 'bl/rl/nid4' => '',
             );
-            $instance->getLinks($linksActive, $filterActive, 'authority');
+            $instance->getLinks($linksActive, $filterActive, 'code');
             if (count($linksActive) === 0) {
                 $nebuleInstance->getMetrologyInstance()->addLog('application not activated nid=' . $application, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '3d9f47a1');
                 continue;
             }
             $color = '#' . substr($application . '000000', 0, 6);
-            $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'authority');
+            $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'code');
             if ($title === '') {
                 $title = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'self');
             }
@@ -191,7 +191,7 @@ class App1 extends App0 {
             if ($title === '') {
                 $title = $instance->getID();
             }
-            $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'authority');
+            $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'code');
             if ($shortName === '') {
                 $shortName = $instance->getProperty(References::REFERENCE_NEBULE_OBJET_SURNOM,'self');
             }

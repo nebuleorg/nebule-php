@@ -213,10 +213,6 @@ class Authorities extends Functions
             $this->_authoritiesID[$item] = $item;
             $this->_authoritiesInstances[$item] = $this->_codeAuthoritiesInstance[$item];
             $this->_specialEntitiesID[$item] = $item;
-            $this->_localAuthoritiesID[$item] = $item;
-            $this->_localAuthoritiesInstances[$item] =$this->_codeAuthoritiesInstance[$item];
-            $this->_localAuthoritiesForced[$item] = true;
-            $this->_localAuthoritiesSigners[$item] = $this->_puppetmasterID;
         }
         foreach ($this->_directoryAuthoritiesID as $item) {
             $this->_specialEntitiesID[$item] = $item;

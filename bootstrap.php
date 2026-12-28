@@ -1187,9 +1187,8 @@ function lib_init(): bool {
             }
         }
     }
-    foreach ($nebuleCodeAuthorities as $authority) {
-        $nebuleLocalAuthorities[] = $authority;
-    }
+    // Les autorités de code ne sont pas des autorités locales : leurs liens
+    // de code sont reconnus par leur rôle propre, via lib_getCodeSigners().
 
     $nebuleTimeAuthorities = ent_getTimeAuthorities(false);
     if (!ent_checkTimeAuthorities($nebuleTimeAuthorities)) {
@@ -2763,6 +2762,26 @@ function blk_filterStructure(array $block, array $filter): bool {
         }
     }
     return true;
+}
+
+/**
+ * List the signers recognized for the code structure links: the code
+ * authorities and the local authorities. The code master is not a local
+ * authority, its code links are recognized by its own role; the local
+ * authorities remain entitled to sign code, it is the mechanism by which
+ * an instance locally adopts its software structure.
+ *
+ * @return array
+ */
+function lib_getCodeSigners(): array {
+    global $nebuleLocalAuthorities, $nebuleCodeAuthorities;
+    log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
+
+    $signers = $nebuleCodeAuthorities;
+    foreach ($nebuleLocalAuthorities as $authority) {
+        $signers[] = $authority;
+    }
+    return $signers;
 }
 
 /**
@@ -4374,7 +4393,7 @@ function ent_checkIsPrivateKey(&$nid): bool {
  * @return bool
  */
 function app_getActivate(string $nid): bool {
-    global $nebuleLocalAuthorities;
+    global $nebuleCodeAuthorities;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     // Check for defaults app.
@@ -4393,9 +4412,10 @@ function app_getActivate(string $nid): bool {
         'bl/rl/nid3' => '',
         'bl/rl/nid4' => '',
     );
-    lnk_getList($nid, $links, $filter);
+    lnk_getList($nid, $links, $filter, false, $nebuleCodeAuthorities);
+    $codeSigners = lib_getCodeSigners();
     foreach ($links as $link) {
-        if (in_array($link['bs/rs1/eid'], $nebuleLocalAuthorities, true)) {
+        if (in_array($link['bs/rs1/eid'], $codeSigners, true)) {
             return true;
         }
     }
@@ -4418,7 +4438,7 @@ function app_getCodeBranchLinks(string $rid, array $signers): array {
         'bl/rl/nid3' => $rid,
         'bl/rl/nid4' => '',
     );
-    lnk_getList($rid, $links, $filter, false);
+    lnk_getList($rid, $links, $filter, false, $signers);
     blk_filterBySigners($links, $signers);
     return $links;
 }
@@ -4438,7 +4458,7 @@ function app_getNamedNodeLinks(string $nameRID, array $signers): array {
         'bl/rl/nid3' => obj_getNID('nebule/objet/nom', LIB_REF_CODE_ALGO),
         'bl/rl/nid4' => '',
     );
-    lnk_getList($nameRID, $links, $filter, false);
+    lnk_getList($nameRID, $links, $filter, false, $signers);
     blk_filterBySigners($links, $signers);
     return $links;
 }
@@ -4473,7 +4493,7 @@ function app_findMostRecentLink(array $links, array $validNIDs): string {
  * @return string The current code branch NID, or empty string if not found
  */
 function app_getCurrentBranch(): string {
-    global $nebuleLocalAuthorities, $codeBranchName, $codeBranchNameRID, $codeBranchRID, $codeBranchNID;
+    global $codeBranchName, $codeBranchNameRID, $codeBranchRID, $codeBranchNID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     // Return cached value if available
@@ -4507,7 +4527,7 @@ function app_getCurrentBranch(): string {
     $codeBranchRID = LIB_RID_CODE_BRANCH;
 
     // Get all code branch links
-    $bLinks = app_getCodeBranchLinks($codeBranchRID, $nebuleLocalAuthorities);
+    $bLinks = app_getCodeBranchLinks($codeBranchRID, lib_getCodeSigners());
 
     if (empty($bLinks)) {
         log_add('warning: no code branch links found', 'warning', __FUNCTION__, '83af258a');
@@ -4519,7 +4539,7 @@ function app_getCurrentBranch(): string {
     log_add('searching for branch with name RID: ' . $codeBranchNameRID, 'debug', __FUNCTION__, 'bfcb9967');
 
     // Get all nodes with the matching name
-    $nLinks = app_getNamedNodeLinks($codeBranchNameRID, $nebuleLocalAuthorities);
+    $nLinks = app_getNamedNodeLinks($codeBranchNameRID, lib_getCodeSigners());
 
     // Build map of valid NIDs for O(1) lookup
     $validNIDs = array();
@@ -4550,7 +4570,7 @@ function app_getCurrentBranch(): string {
  * @return string
  */
 function app_getByRef(string $rid): string {
-    global $nebuleLocalAuthorities, $codeBranchNID, $lastReferenceSID;
+    global $nebuleCodeAuthorities, $codeBranchNID, $lastReferenceSID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     if ($codeBranchNID === '') {
@@ -4567,8 +4587,8 @@ function app_getByRef(string $rid): string {
         'bl/rl/nid3' => $phpNID,
         'bl/rl/nid4' => $codeBranchNID,
     );
-    lnk_getList($rid, $links, $filter, false);
-    blk_filterBySigners($links, $nebuleLocalAuthorities);
+    lnk_getList($rid, $links, $filter, false, $nebuleCodeAuthorities);
+    blk_filterBySigners($links, lib_getCodeSigners());
 
     if (count($links) === 0) {
         return '';
@@ -4599,7 +4619,7 @@ function app_getByRef(string $rid): string {
  * @return array
  */
 function app_getList(string $rid, bool $activated = true, bool $allBranches=false): array {
-    global $nebuleLocalAuthorities, $codeBranchNID;
+    global $nebuleCodeAuthorities, $codeBranchNID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     if ($codeBranchNID === '') {
@@ -4618,8 +4638,8 @@ function app_getList(string $rid, bool $activated = true, bool $allBranches=fals
     if (!$allBranches) {
         $filter['bl/rl/nid4'] = $codeBranchNID;
     }
-    lnk_getList($rid, $links, $filter, false);
-    blk_filterBySigners($links, $nebuleLocalAuthorities);
+    lnk_getList($rid, $links, $filter, false, $nebuleCodeAuthorities);
+    blk_filterBySigners($links, lib_getCodeSigners());
 
     if (count($links) === 0) {
         return $links;
@@ -4643,7 +4663,7 @@ function app_getList(string $rid, bool $activated = true, bool $allBranches=fals
 }
 
 function app_getCodeList(string $iid, array &$links): void {
-    global $nebuleLocalAuthorities, $codeBranchNID;
+    global $nebuleCodeAuthorities, $codeBranchNID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     if ($codeBranchNID === '') {
@@ -4657,8 +4677,8 @@ function app_getCodeList(string $iid, array &$links): void {
         'bl/rl/nid3' => $codeBranchNID,
         'bl/rl/nid4' => '',
     );
-    lnk_getList($iid, $links, $filter, false);
-    blk_filterBySigners($links, $nebuleLocalAuthorities);
+    lnk_getList($iid, $links, $filter, false, $nebuleCodeAuthorities);
+    blk_filterBySigners($links, lib_getCodeSigners());
 }
 
 /**
@@ -5064,7 +5084,7 @@ function bootstrap_getInlineDisplay(): void {
 }
 
 function bootstrap_checkFingerprint(): bool {
-    global $nebuleLocalAuthorities, $codeBranchNID, $bootstrapCodeIID, $bootstrapCodeBID, $bootstrapCodeSID;
+    global $nebuleCodeAuthorities, $codeBranchNID, $bootstrapCodeIID, $bootstrapCodeBID, $bootstrapCodeSID;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     $data = file_get_contents(BOOTSTRAP_FILE_NAME);
@@ -5085,8 +5105,8 @@ function bootstrap_checkFingerprint(): bool {
         //'bl/rl/nid3' => $codeBranchNID,
         'bl/rl/nid4' => '',
     );
-    lnk_getList($hash, $links, $filter, false);
-    blk_filterBySigners($links, $nebuleLocalAuthorities);
+    lnk_getList($hash, $links, $filter, false, $nebuleCodeAuthorities);
+    blk_filterBySigners($links, lib_getCodeSigners());
 
     $result = false;
     foreach ($links as $link) {

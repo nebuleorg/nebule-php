@@ -166,7 +166,7 @@ class Router extends Functions
         );
         // Lecture de résolution de l'instance : mode restreint, une
         // suppression signée de l'entité ghost n'y est pas prise en compte.
-        $instance->getLinksRestricted($links, $filter, 'authority');
+        $instance->getLinksRestricted($links, $filter, 'code');
         if (count($links) === 0) {
             $this->_metrologyInstance->addLog('no definition link', Metrology::LOG_LEVEL_ERROR, __METHOD__, '081f9805');
             return '';
@@ -259,7 +259,7 @@ class Router extends Functions
         );
         // Lecture de résolution de l'instance : mode restreint, une
         // suppression signée de l'entité ghost n'y est pas prise en compte.
-        $instance->getLinksRestricted($links, $filter, 'authority');
+        $instance->getLinksRestricted($links, $filter, 'code');
         if (count($links) === 0) {
             $this->_metrologyInstance->addLog('no definition link', Metrology::LOG_LEVEL_ERROR, __METHOD__, '4df6e410');
             return '';
@@ -275,7 +275,7 @@ class Router extends Functions
         );
         // Lecture de résolution de l'instance : mode restreint, une
         // suppression signée de l'entité ghost n'y est pas prise en compte.
-        $instance->getLinksRestricted($links, $filter, 'authority');
+        $instance->getLinksRestricted($links, $filter, 'code');
         if (count($links) === 0) {
             $this->_metrologyInstance->addLog('no type link', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a52b9363');
             return '';
@@ -338,7 +338,7 @@ class Router extends Functions
         );
         // Lecture de résolution de l'instance : mode restreint, une
         // suppression signée de l'entité ghost n'y est pas prise en compte.
-        $instance->getLinksRestricted($links, $filter, 'authority');
+        $instance->getLinksRestricted($links, $filter, 'code');
         $resultLink = $this->getYoungestLink($links); // FIXME verify it's a PHP type mime
 
         $this->_applicationSID = array($resultLink->getParsed()['bs/rs1/eid']); // FIXME more than one
@@ -406,7 +406,7 @@ class Router extends Functions
         );
         // Lecture de résolution de l'instance : mode restreint, une
         // suppression signée de l'entité ghost n'y est pas prise en compte.
-        $instance->getLinksRestricted($links, $filter, 'authority');
+        $instance->getLinksRestricted($links, $filter, 'code');
         if (sizeof($links) > 0) {
             return true;
         }
