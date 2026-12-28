@@ -66,7 +66,7 @@ class Application extends Applications
     public const string APPLICATION_NAME = 'klicty';
     public const string APPLICATION_SURNAME = 'nebule/klicty';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261212';
+    public const string APPLICATION_VERSION = '020261228';
     public const string APPLICATION_LICENCE = 'GNU GPL v3 2015-2026';
     public const string APPLICATION_WEBSITE = 'www.klicty.org';
     public const string APPLICATION_NODE = 'd0b02052a575f63a4e87ff320df443a8b417be1b99e8e40592f8f98cbd1adc58c221d501.none.288';
@@ -3144,10 +3144,14 @@ html, body {
             $listOkEntities[$this->_entitiesInstance->getGhostEntityEID()] = true;
             $listOkEntities[$this->_entitiesInstance->getServerEntityEID()] = true;
             $listOkEntities[$this->_authoritiesInstance->getPuppetmasterEID()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getSecurityMaster()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getCodeMaster()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getDirectoryMaster()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getTimeMaster()] = true;
+            foreach (array_merge(
+                $this->_authoritiesInstance->getSecurityAuthoritiesEID(),
+                $this->_authoritiesInstance->getCodeAuthoritiesEID(),
+                $this->_authoritiesInstance->getDirectoryAuthoritiesEID(),
+                $this->_authoritiesInstance->getTimeAuthoritiesEID()
+            ) as $authorityEID) {
+                $listOkEntities[$authorityEID] = true;
+            }
             $listOkEntities[$this->_entitiesInstance->getGhostEntityEID()] = true;
 
             // Liste toutes les autres entités.

@@ -28,7 +28,7 @@ class ModuleObjects extends Module {
     public const string MODULE_COMMAND_NAME = 'obj';
     public const string MODULE_DEFAULT_VIEW = 'disp';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_VERSION = '020261228';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
@@ -1469,17 +1469,18 @@ class ModuleObjects extends Module {
             $listOkEntities[$this->_entitiesInstance->getGhostEntityEID()] = true;
             $listOkEntities[$this->_entitiesInstance->getServerEntityEID()] = true;
             $listOkEntities[$this->_authoritiesInstance->getPuppetmasterEID()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getSecurityMaster()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getCodeMaster()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getDirectoryMaster()] = true;
-            $listOkEntities[$this->_authoritiesInstance->getTimeMaster()] = true;
             $listOkGroups[$this->_entitiesInstance->getGhostEntityEID()] = true;
             $listOkGroups[$this->_entitiesInstance->getServerEntityEID()] = true;
             $listOkGroups[$this->_authoritiesInstance->getPuppetmasterEID()] = true;
-            $listOkGroups[$this->_authoritiesInstance->getSecurityMaster()] = true;
-            $listOkGroups[$this->_authoritiesInstance->getCodeMaster()] = true;
-            $listOkGroups[$this->_authoritiesInstance->getDirectoryMaster()] = true;
-            $listOkGroups[$this->_authoritiesInstance->getTimeMaster()] = true;
+            foreach (array_merge(
+                $this->_authoritiesInstance->getSecurityAuthoritiesEID(),
+                $this->_authoritiesInstance->getCodeAuthoritiesEID(),
+                $this->_authoritiesInstance->getDirectoryAuthoritiesEID(),
+                $this->_authoritiesInstance->getTimeAuthoritiesEID()
+            ) as $authorityEID) {
+                $listOkEntities[$authorityEID] = true;
+                $listOkGroups[$authorityEID] = true;
+            }
 
             // Ajout du message de protection.
             $list[0]['information'] = '::WarningSharedProtection';
