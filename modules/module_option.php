@@ -117,7 +117,7 @@ class ModuleOption extends Module {
         $this->_unlocked = $this->_entitiesInstance->getConnectedEntityIsUnlocked();
 
         // Vérifie les tests de sécurité. Pas d'affichage de la configuration si problème.
-        if ($this->_applicationInstance->getCheckSecurityAll() != 'OK') {
+        if ($this->_applicationInstance->getCheckSecurityAll() !== 'OK') {
             $this->_displayChecks();
             return;
         }
@@ -186,7 +186,7 @@ class ModuleOption extends Module {
 
         // Désignation d'une entité subordonnée par son empreinte.
         $this->_extractActionSubordinate();
-        if ($this->_actionSubordinateTarget != '')
+        if ($this->_actionSubordinateTarget !== '')
             $this->_actionSubordinate();
 
         if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))) {
@@ -194,7 +194,7 @@ class ModuleOption extends Module {
         }
 
         $this->_extractActionChangeOption();
-        if ($this->_actionOptionName != '')
+        if ($this->_actionOptionName !== '')
             $this->_actionChangeOption();
 
         $this->_metrologyInstance->addLog('generic actions end', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'bb221384');
@@ -217,14 +217,14 @@ class ModuleOption extends Module {
 
             $okOption = false;
             foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $option) {
-                if ($argName == $option) {
+                if ($argName === $option) {
                     $okOption = true;
                     break;
                 }
             }
 
-            if ($argName != ''
-                && $argValue != ''
+            if ($argName !== ''
+                && $argValue !== ''
                 && $okOption
                 && \Nebule\Library\Node::checkNID($argTarget, false, false)
             ) {
@@ -237,8 +237,8 @@ class ModuleOption extends Module {
 
 
     protected function _actionChangeOption(): void {
-        if ($this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))
-            && $this->_actionOptionName != ''
+        if ($this->_actionOptionName !== ''
+            && $this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink'))
             && $this->_entitiesInstance->getConnectedEntityIsUnlocked()
             && $this->_getConnectedEntityPermitChangeOptionOnTarget($this->_actionOptionTarget)
         ) {
@@ -247,21 +247,23 @@ class ModuleOption extends Module {
             $okOption = false;
             $okValue = '';
             $type = $listOptionsType[$this->_actionOptionName];
-            if ($type == 'string') {
+            if ($type === 'string') {
                 $okValue = $this->_actionOptionValue;
                 $okOption = true;
-            } elseif ($type == 'boolean') {
+            } elseif ($type === 'boolean') {
                 $okValue = 'false';
-                if ($this->_actionOptionValue == 'true')
+                if ($this->_actionOptionValue === 'true') {
                     $okValue = 'true';
+                }
                 $okOption = true;
-            } elseif ($type == 'integer' && is_numeric($this->_actionOptionValue)) {
+            } elseif ($type === 'integer' && is_numeric($this->_actionOptionValue)) {
                 $okValue = (string)$this->_actionOptionValue;
                 $okOption = true;
-            } else
+            } else {
                 $this->_metrologyInstance->addLog('action unknown option type', Metrology::LOG_LEVEL_ERROR, __METHOD__, '0db1fc8f');
+            }
 
-            if ($okOption && $okValue != '') {
+            if ($okOption && $okValue !== '') {
                 $this->_metrologyInstance->addLog('action change option ' . $this->_actionOptionName . ' = ' . $this->_actionOptionValue . ' on ' . ($this->_actionOptionTarget != '' ? $this->_actionOptionTarget : 'local entity'), Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'ae2be3f7');
                 $this->_configurationInstance->setOptionEnvironment($this->_actionOptionName, $okValue, null, $this->_actionOptionTarget);
             }
@@ -280,10 +282,10 @@ class ModuleOption extends Module {
      * subordonnée sélectionnée.
      */
     protected function _extractActionSyncOptions(): void {
-        if ($this->getFilterInput(self::COMMAND_SYNC_PULL, FILTER_FLAG_ENCODE_LOW) == 'y') {
+        if ($this->getFilterInput(self::COMMAND_SYNC_PULL, FILTER_FLAG_ENCODE_LOW) === 'y') {
             $this->_actionSyncOptionsPull = true;
         }
-        if ($this->getFilterInput(self::COMMAND_SYNC_PUSH, FILTER_FLAG_ENCODE_LOW) == 'y') {
+        if ($this->getFilterInput(self::COMMAND_SYNC_PUSH, FILTER_FLAG_ENCODE_LOW) === 'y') {
             $this->_actionSyncOptionsPush = true;
             $this->_actionSyncOptionsTarget = $this->getFilterInput(self::COMMAND_OPTION_TARGET, FILTER_FLAG_ENCODE_LOW);
         }
@@ -305,21 +307,21 @@ class ModuleOption extends Module {
         $this->_metrologyInstance->addLog('action sync options pull', Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'cb451a76');
 
         $subInstance = $this->_nebuleInstance->getSubordinationEntity();
-        if (!is_a($subInstance, 'Nebule\Library\Entity')
-            || $subInstance->getID() == '0'
+        if (!$subInstance instanceof \Nebule\Library\Entity
+            || $subInstance->getID() === '0'
         ) {
             $this->_actionSyncOptionsMessage = '::NoSubordinationEntity';
             return;
         }
 
         $locations = $subInstance->getLocations('all');
-        if (sizeof($locations) == 0) {
+        if (count($locations) === 0) {
             $this->_actionSyncOptionsMessage = '::SubordinationNoLocation';
             return;
         }
 
         $localInstance = $this->_entitiesInstance->getServerEntityInstance();
-        if (!is_a($localInstance, 'Nebule\Library\Entity')) {
+        if (!$localInstance instanceof \Nebule\Library\Entity) {
             return;
         }
 
@@ -337,7 +339,7 @@ class ModuleOption extends Module {
         $listMissingValueID = array();
         foreach ($linksList as $link) {
             $nid2 = $link->getParsed()['bl/rl/nid2'];
-            if ($nid2 != '' && $nid2 != '0'
+            if ($nid2 !== '' && $nid2 !== '0'
                 && !isset($listMissingValueID[$nid2])
                 && !$this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2)
             ) {
@@ -383,7 +385,7 @@ class ModuleOption extends Module {
 
         $targetInstance = $this->_cacheInstance->newEntity($target);
         $locations = $targetInstance->getLocations('all');
-        if (sizeof($locations) == 0) {
+        if (count($locations) === 0) {
             $this->_actionSyncOptionsMessage = '::SubordinatedNoLocation';
             return;
         }
@@ -399,7 +401,7 @@ class ModuleOption extends Module {
             'bs/rs1/eid' => $connectedEID,
         );
         $targetInstance->getLinks($linksList, $filter, 'all', false);
-        if (sizeof($linksList) == 0) {
+        if (count($linksList) === 0) {
             $this->_actionSyncOptionsMessage = '::PushNoLinksToSync';
             return;
         }
@@ -412,7 +414,7 @@ class ModuleOption extends Module {
         $count = 0;
         foreach ($listBlocs as $bloc => $nid2) {
             $value = '';
-            if ($nid2 != '' && $nid2 != '0'
+            if ($nid2 !== '' && $nid2 !== '0'
                 && $this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2)
             ) {
                 $valueInstance = new \Nebule\Library\Node($this->_nebuleInstance, $nid2);
@@ -425,7 +427,7 @@ class ModuleOption extends Module {
             }
         }
 
-        if ($count != 0) {
+        if ($count !== 0) {
             $this->_actionSyncOptionsMessage = '::SyncPushDone';
         } else {
             $this->_actionSyncOptionsMessage = '::SyncPushFail';
@@ -629,7 +631,7 @@ class ModuleOption extends Module {
         $this->_displaySubordinationsContext();
 
         foreach (\Nebule\Library\Configuration::OPTIONS_LIST as $optionName) {
-            if (\Nebule\Library\Configuration::OPTIONS_CATEGORY[$optionName] != $optionCategory) {
+            if (\Nebule\Library\Configuration::OPTIONS_CATEGORY[$optionName] !== $optionCategory) {
                 continue;
             }
             $this->_displayOneOption($optionName, $optionCategory);
@@ -662,7 +664,7 @@ class ModuleOption extends Module {
         // pilotée, la valeur du dernier lien d'option connu localement et
         // signé de l'entité connectée.
         $target = $this->_getSelectedOptionTarget();
-        if ($target == '') {
+        if ($target === '') {
             $currentValue = $this->_configurationInstance->getOptionAsString($optionName);
         } else {
             $currentValue = $this->_getOptionValueFromTarget($target, $optionName);
@@ -684,13 +686,13 @@ class ModuleOption extends Module {
 
         $instanceState = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
         $criticality = $this->_getTranslate('::optCrit' . ucfirst(\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName]));
-        if ($currentValue == \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
+        if ($currentValue === \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE[$optionName]) {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_OK);
             $instanceState->setMessage('::optStateDefault', $criticality);
-        } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] == 'critical') {
+        } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] === 'critical') {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
             $instanceState->setMessage('::optStateChanged', $criticality);
-        } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] == 'careful') {
+        } elseif (\Nebule\Library\Configuration::OPTIONS_CRITICALITY[$optionName] === 'careful') {
             $instanceState->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
             $instanceState->setMessage('::optStateChanged', $criticality);
         } else {
@@ -717,7 +719,7 @@ class ModuleOption extends Module {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
             $instanceQuery->setType(\Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
             $instanceQuery->setMessage('::optNotWriteable');
-        } elseif ($target == ''
+        } elseif ($target === ''
             && \Nebule\Library\Configuration::getOptionFromEnvironmentAsStringStatic($optionName) !== '' // FIXME ne fonctionne pas
         ) {
             $instanceQuery = new \Nebule\Library\DisplayInformation($this->_applicationInstance);
@@ -843,7 +845,7 @@ class ModuleOption extends Module {
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
             foreach ($this->_authoritiesInstance->getLocalAuthoritiesInstance() as $instance) {
                 if (!isset($listOkEntities[$instance->getID()])
-                    && $instance->getType('all') == \Nebule\Library\Entity::ENTITY_TYPE
+                    && $instance->getType('all') === \Nebule\Library\Entity::ENTITY_TYPE
                     && $instance->getIsPublicKey()
                 ) {
                     $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -859,11 +861,11 @@ class ModuleOption extends Module {
                     } else {
                         // Autorité locale désignée par un lien : supprimable.
                         $instanceEntity->setEnableRefs(true);
-                        if ($authoritySigner != '0') {
+                        if ($authoritySigner !== '0') {
                             $instanceEntity->setRefs(array($authoritySigner));
                         }
                         if ($this->_permitAction($instance)
-                            && $authoritySigner == $this->_entitiesInstance->getGhostEntityEID()
+                            && $authoritySigner === $this->_entitiesInstance->getGhostEntityEID()
                         ) {
                             $list = array();
                             $list[0]['name'] = '::Remove';
@@ -908,7 +910,7 @@ class ModuleOption extends Module {
             foreach ($listEntities as $instance) {
                 $id = $instance->getID();
                 if (!isset($listOkEntities[$id])
-                    && $instance->getType('all') == \Nebule\Library\Entity::ENTITY_TYPE
+                    && $instance->getType('all') === \Nebule\Library\Entity::ENTITY_TYPE
                     && $instance->getIsPublicKey()
                 ) {
                     $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -932,7 +934,7 @@ class ModuleOption extends Module {
                     $instanceList->addItem($instanceEntity);
                 }
             }
-            unset($instance, $id);
+            unset($id);
 
             if ($this->_unlocked) {
                 // Ajoute le message.
@@ -1027,9 +1029,9 @@ class ModuleOption extends Module {
         // Le routeur accepte leurs déclarations comme celles de toute autorité locale.
         if ($this->_configurationInstance->getOptionAsBoolean('permitLocalSecondaryAuthorities')) {
             foreach ($this->_authoritiesInstance->getLocalAuthoritiesID() as $eid) {
-                if (in_array($eid, $this->_authoritiesInstance->getCodeAuthoritiesEID())
-                    || $eid == $this->_entitiesInstance->getServerEntityEID()
-                    || $eid == $this->_entitiesInstance->getDefaultEntityEID()
+                if (in_array($eid, $this->_authoritiesInstance->getCodeAuthoritiesEID(), true)
+                    || $eid === $this->_entitiesInstance->getServerEntityEID()
+                    || $eid === $this->_entitiesInstance->getDefaultEntityEID()
                 ) {
                     continue; // Déjà listé ci-dessus.
                 }
@@ -1100,19 +1102,19 @@ class ModuleOption extends Module {
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
             foreach ($this->_recoveryInstance->getRecoveryEntitiesInstance() as $instance) {
                 if (!isset($listOkEntities[$instance->getID()])
-                    && $instance->getType('all') == \Nebule\Library\Entity::ENTITY_TYPE
+                    && $instance->getType('all') === \Nebule\Library\Entity::ENTITY_TYPE
                     && $instance->getIsPublicKey()
                 ) {
                     $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
                     $this->_setCommonEntityFlags($instanceEntity, $instance);
                     $instanceEntity->setFlagProtection(true);
                     $recoverySigner = $this->_recoveryInstance->getRecoveryEntitiesSigners()[$instance->getID()] ?? '0';
-                    if ($recoverySigner != '0') {
+                    if ($recoverySigner !== '0') {
                         $instanceEntity->setEnableRefs(true);
                         $instanceEntity->setRefs(array($recoverySigner));
                     }
                     if ($this->_permitAction($instance)
-                        && $recoverySigner == $this->_entitiesInstance->getGhostEntityEID()
+                        && $recoverySigner === $this->_entitiesInstance->getGhostEntityEID()
                     ) {
                         $list = array();
                         $list[0]['name'] = '::Remove';
@@ -1157,7 +1159,7 @@ class ModuleOption extends Module {
             foreach ($listEntities as $instance) {
                 $id = $instance->getID();
                 if (!isset($listOkEntities[$id])
-                    && $instance->getType('all') == \Nebule\Library\Entity::ENTITY_TYPE
+                    && $instance->getType('all') === \Nebule\Library\Entity::ENTITY_TYPE
                     && $instance->getIsPublicKey()
                 ) {
                     $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
@@ -1217,7 +1219,7 @@ class ModuleOption extends Module {
         $this->_displaySimpleTitle('::Subordinations');
 
         // Message de résultat d'une désignation.
-        if ($this->_actionSubordinateMessage != '') {
+        if ($this->_actionSubordinateMessage !== '') {
             $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
             $this->_addInfo($instanceList, $this->_actionSubordinateMessage, $this->_actionSubordinateMessageLevel);
             $instanceList->setOnePerLine();
@@ -1263,7 +1265,7 @@ class ModuleOption extends Module {
             }
             $instanceList->addItem($instanceEntity);
         }
-        unset($instance, $subEID);
+        unset($instance);
 
         $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
         $instanceList->setEnableWarnIfEmpty(true);
@@ -1281,7 +1283,7 @@ class ModuleOption extends Module {
             foreach ($listEntities as $instance) {
                 $id = $instance->getID();
                 if (isset($listSubordinated[$id])
-                    || $id == $connectedEID
+                    || $id === $connectedEID
                     || !$instance->getIsPublicKey()
                 ) {
                     continue;
@@ -1303,7 +1305,7 @@ class ModuleOption extends Module {
                 $listSubordinated[$id] = $id;
                 $instanceList->addItem($instanceEntity);
             }
-            unset($instance, $id, $listEntities);
+            unset($id, $listEntities);
 
             $instanceList->setSize(\Nebule\Library\DisplayItem::SIZE_MEDIUM);
             $instanceList->setEnableWarnIfEmpty(true);
@@ -1344,8 +1346,8 @@ class ModuleOption extends Module {
         // État de subordination de cette instance.
         $subInstance = $this->_nebuleInstance->getSubordinationEntity();
         $instanceList = new \Nebule\Library\DisplayList($this->_applicationInstance);
-        if (is_a($subInstance, 'Nebule\Library\Entity')
-            && $subInstance->getID() != '0'
+        if ($subInstance instanceof \Nebule\Library\Entity
+            && $subInstance->getID() !== '0'
         ) {
             $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $this->_setCommonEntityFlags($instanceEntity, $subInstance, false);
@@ -1381,14 +1383,14 @@ class ModuleOption extends Module {
         $instanceList->setPageColumns(2);
 
         // Message de résultat d'une synchronisation.
-        if ($this->_actionSyncOptionsMessage != '') {
+        if ($this->_actionSyncOptionsMessage !== '') {
             $this->_addInfo($instanceList, $this->_actionSyncOptionsMessage, \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
         }
 
         $target = $this->_getSelectedOptionTarget();
         $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
 
-        if ($target != '') {
+        if ($target !== '') {
             // Pilotage d'une entité subordonnée.
             $instanceEntity = new \Nebule\Library\DisplayObject($this->_applicationInstance);
             $targetInstance = $this->_cacheInstance->newEntity($target);
@@ -1473,10 +1475,10 @@ class ModuleOption extends Module {
             array($this->_applicationInstance->getCheckSecurityURL(), $this->_applicationInstance->getCheckSecurityURLMessage()),
         );
         foreach ($checks as $check) {
-            if ($check[0] == 'WARN') {
+            if ($check[0] === 'WARN') {
                 $this->_addInfo($instanceList, $check[1], \Nebule\Library\DisplayItemIconMessage::TYPE_WARN);
             }
-            if ($check[0] == 'ERROR') {
+            if ($check[0] === 'ERROR') {
                 $this->_addInfo($instanceList, $check[1], \Nebule\Library\DisplayItemIconMessage::TYPE_ERROR);
             }
         }
@@ -1506,6 +1508,12 @@ class ModuleOption extends Module {
 
         $instanceApplication = new \Nebule\Library\DisplayObject($this->_applicationInstance);
         $instanceApplication->setNID($hashTargetInstance);
+        // Les propriétés d'une application (nom, type, couleur) sont portées par
+        // des liens signés d'un maître de code ou d'une autorité locale, comme
+        // toute la structure de code ; la classe sociale par défaut 'authority'
+        // ne reconnaît plus les maîtres de code.
+        $instanceApplication->setSocial('code');
+        $instanceApplication->setName($hashTargetInstance->getProperty(References::REFERENCE_NEBULE_OBJET_NOM,'code'));
         $instanceApplication->setEnableNID(false);
         $instanceApplication->setEnableName(true);
         $instanceApplication->setEnableColor(true);
@@ -1603,9 +1611,9 @@ class ModuleOption extends Module {
             return true;
         }
         $subInstance = $this->_nebuleInstance->getSubordinationEntity();
-        return is_a($subInstance, 'Nebule\Library\Entity')
-            && $subInstance->getID() != '0'
-            && $connectedEID === $subInstance->getID();
+        return ($subInstance instanceof \Nebule\Library\Entity
+            && $subInstance->getID() !== '0'
+            && $connectedEID === $subInstance->getID());
     }
 
 
@@ -1637,7 +1645,7 @@ class ModuleOption extends Module {
      */
     private array $_subordinatedListCache = array();
     private function _getSubordinatedEntitiesID(string $pilotEID): array {
-        if ($pilotEID === '' || $pilotEID == '0') {
+        if ($pilotEID === '' || $pilotEID === '0') {
             return array();
         }
         if (isset($this->_subordinatedListCache[$pilotEID])) {
@@ -1646,13 +1654,13 @@ class ModuleOption extends Module {
 
         $list = array();
         $pilotInstance = $this->_cacheInstance->newEntity($pilotEID);
-        if (is_a($pilotInstance, 'Nebule\Library\Entity')) {
+        if ($pilotInstance instanceof \Nebule\Library\Entity) {
             $refSub = $this->getNidFromData(References::REFERENCE_NEBULE_OBJET_ENTITE_SUBORDINATION);
             $linksList = $pilotInstance->getLinksOnFields($pilotEID, '', 'f',
                 $pilotEID, '', $refSub, '', 'self');
             foreach ($linksList as $link) {
                 $nid2 = $link->getParsed()['bl/rl/nid2'];
-                if ($nid2 != '' && $nid2 != '0') {
+                if ($nid2 !== '' && $nid2 !== '0') {
                     $list[$nid2] = $nid2;
                 }
             }
@@ -1670,7 +1678,7 @@ class ModuleOption extends Module {
      */
     private function _getEntityIsSubordinatedByConnected(string $targetEID): bool {
         $connectedEID = $this->_entitiesInstance->getGhostEntityEID();
-        if ($connectedEID == '0') {
+        if ($connectedEID === '0') {
             return false;
         }
         $list = $this->_getSubordinatedEntitiesID($connectedEID);
@@ -1694,7 +1702,7 @@ class ModuleOption extends Module {
         $this->_selectedOptionTargetLoaded = true;
 
         $arg = $this->getFilterInput(self::COMMAND_OPTION_TARGET, FILTER_FLAG_ENCODE_LOW);
-        if ($arg != ''
+        if ($arg !== ''
             && \Nebule\Library\Node::checkNID($arg, false, false)
             && $this->_getEntityIsSubordinatedByConnected($arg)
         ) {
@@ -1711,7 +1719,7 @@ class ModuleOption extends Module {
      */
     private function _getTargetCommand(): string {
         $target = $this->_getSelectedOptionTarget();
-        if ($target == '') {
+        if ($target === '') {
             return '';
         }
         return '&' . self::COMMAND_OPTION_TARGET . '=' . $target;
@@ -1729,7 +1737,7 @@ class ModuleOption extends Module {
      */
     private function _getOptionValueFromTarget(string $targetEID, string $optionName): string {
         $targetInstance = $this->_cacheInstance->newEntity($targetEID);
-        if (!is_a($targetInstance, 'Nebule\Library\Entity')) {
+        if (!$targetInstance instanceof \Nebule\Library\Entity) {
             return '';
         }
         $rid = $this->getNidFromData(References::REFERENCE_NEBULE_OPTION . '/' . $optionName);
@@ -1783,11 +1791,11 @@ class ModuleOption extends Module {
     private function _permitAction(\Nebule\Library\Entity $eid): bool {
         if ($this->_unlocked
             && (
-                ($eid->getID() == $this->_entitiesInstance->getServerEntityEID()
+                ($eid->getID() === $this->_entitiesInstance->getServerEntityEID()
                     && $this->_configurationInstance->getOptionAsBoolean('permitServerEntityAsAuthority')
                 )
                 ||
-                ($eid->getID() == $this->_entitiesInstance->getDefaultEntityEID()
+                ($eid->getID() === $this->_entitiesInstance->getDefaultEntityEID()
                     && $this->_configurationInstance->getOptionAsBoolean('permitDefaultEntityAsAuthority')
                 )
             )
@@ -1877,11 +1885,11 @@ class ModuleOption extends Module {
      */
     private function _getIsInstanceOrDefault(\Nebule\Library\Entity $eid): string {
         $message = '';
-        if ($eid->getID() == $this->_entitiesInstance->getServerEntityEID()) {
+        if ($eid->getID() === $this->_entitiesInstance->getServerEntityEID()) {
             $message = $this->_getTranslate('::InstanceEntity');
         }
-        if ($eid->getID() == $this->_entitiesInstance->getDefaultEntityEID()) {
-            if ($message != '') {
+        if ($eid->getID() === $this->_entitiesInstance->getDefaultEntityEID()) {
+            if ($message !== '') {
                 $message .= ', ';
             }
             $message .= $this->_getTranslate('::DefaultEntity');
@@ -1910,7 +1918,7 @@ class ModuleOption extends Module {
             'bl/rl/nid4' => '',
         );
         $instance->getLinks($linksList, $filter, 'code');
-        if (sizeof($linksList) > 0) {
+        if (count($linksList) > 0) {
             return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_PLAY, '::NoPreload', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Preload');
         }
         return $this->_addInfoShort(\Nebule\Library\DisplayItemIconMessage::TYPE_INFORMATION, '::OkPreload', \Nebule\Library\DisplayItem::RATIO_SHORT, 'Preload');
@@ -1951,7 +1959,7 @@ class ModuleOption extends Module {
             'bl/rl/nid4' => '',
         );
         $instance->getLinks($linksList, $filter, 'code');
-        return sizeof($linksList) > 0;
+        return count($linksList) > 0;
     }
 
 

@@ -12,17 +12,22 @@ declare(strict_types=1);
  *
  * Couverture :
  *   T1 - les autorités de code sont résolues depuis les liens de désignation
- *        signés par le puppetmaster (ent_getCodeAuthorities) ;
+ *        signés par le puppetmaster (ent_getCodeAuthorities), conformes au
+ *        contenu brut des fichiers de liens ;
  *   T2 - lib_getCodeSigners() rend les autorités de code ET les autorités
  *        locales ;
  *   T3 - les liens de branche, signés par la seule autorité de code, ne sont
  *        pas visibles avec le filtre des autorités locales seules ;
- *   T4 - app_getCurrentBranch() résout la branche 'develop' dont toute la
- *        chaîne de liens est signée par l'autorité de code.
+ *   T4 - app_getCurrentBranch() résout la branche courante dont toute la
+ *        chaîne de liens est signée par une autorité de code.
  *
  * Le bootstrap ne peut pas être inclus tel quel : il exécute main(). Les
  * constantes et fonctions sont extraites de bootstrap.php et évaluées dans
  * le namespace Nebule\Bootstrap, comme l'assemblage réel.
+ *
+ * Les valeurs attendues sont dérivées du contenu brut de l'instance de test
+ * (liens désignation, ancre de branche, nom de branche), l'instance étant
+ * régénérée par firstboot et ses empreintes changeant à chaque fois.
  *
  * Exécution : php tests/900_bootstrap/test_code_master.php
  */
@@ -30,8 +35,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../harness.php';
 
 nt_init();
-
-use Nebule\Library\Entity;
 
 // ---------------------------------------------------------------------------
 // Extraction du bootstrap : constantes + fonctions, sans main().
@@ -72,16 +75,8 @@ $GLOBALS['nebuleTimeAuthorities'] = array();
 $nebuleInstance = nt_new_nebule();
 $GLOBALS['nebuleInstance'] = $nebuleInstance;
 
-// Valeurs attendues sur l'instance de test : le puppetmaster désigne deux
-// autorités de code, et la branche 'develop' est ancrée par un lien signé
-// par la première autorité de code.
-$puppetmasterExpected = 'b3fdd026ac7fb30695f8656e5e2ab5f98ad20d831aa426ae7a0108330de8921d.sha2.256';
-$codeAuthority1Expected = '69602d5ca7e1082c60a85b70b8963e435f41f7275014ff73bafe464c60420eba.sha2.256';
-$codeAuthority2Expected = '2b29bf356e13bf695c62d8b291a05dbb74c6257c03c6fe91939a151ceb0b0615.sha2.256';
-$developBranchNIDExpected = '81de9f10eb1479bbb219c166547b6d4eb690672feadf0f3841cacf58dbb21f537252b011.none.288';
-
 // ---------------------------------------------------------------------------
-// T1 - Résolution des autorités de code depuis le puppetmaster.
+// Valeurs attendues, dérivées du contenu brut de l'instance de test.
 // ---------------------------------------------------------------------------
 
 // Reproduit la phase de lib_init : seul le puppetmaster est autorité locale
@@ -89,18 +84,90 @@ $developBranchNIDExpected = '81de9f10eb1479bbb219c166547b6d4eb690672feadf0f3841c
 $puppetmaster = \Nebule\Bootstrap\lib_getOptionAsString('puppetmaster');
 $GLOBALS['nebuleLocalAuthorities'] = array($puppetmaster);
 
+// Autorités de code attendues : liens de désignation l>rid>eid>rid signés du
+// puppetmaster sur la référence du rôle.
+$expectedCodeAuthorities = array();
+$lines = array();
+\Nebule\Bootstrap\io_blockLinksRead(\Nebule\Bootstrap\LIB_RID_CODE_AUTHORITY, $lines);
+foreach ($lines as $line) {
+    $link = \Nebule\Bootstrap\blk_parse($line);
+    if ($link['bl/rl/req'] === 'l'
+        && $link['bl/rl/nid1'] === \Nebule\Bootstrap\LIB_RID_CODE_AUTHORITY
+        && $link['bl/rl/nid3'] === \Nebule\Bootstrap\LIB_RID_CODE_AUTHORITY
+        && $link['bl/rl/nid4'] === ''
+        && $link['bs/rs1/eid'] === $puppetmaster
+    ) {
+        $expectedCodeAuthorities[$link['bl/rl/nid2']] = true;
+    }
+}
+
+// Branche de code attendue : le lien d'ancre l>rid>nid>rid le plus récent
+// dont le nid porte un lien de nom de la branche courante.
+$branchName = \Nebule\Bootstrap\lib_getOptionAsString('codeBranch');
+if ($branchName === '') {
+    $branchName = \Nebule\Bootstrap\LIB_CONFIGURATIONS_DEFAULT['codeBranch'];
+}
+$branchNameRID = \Nebule\Bootstrap\obj_getNID($branchName, \Nebule\Bootstrap\LIB_REF_CODE_ALGO);
+$nameRID = \Nebule\Bootstrap\obj_getNID('nebule/objet/nom', \Nebule\Bootstrap\LIB_REF_CODE_ALGO);
+$branchRID = \Nebule\Bootstrap\LIB_RID_CODE_BRANCH;
+
+$validBranchNIDs = array();
+$lines = array();
+\Nebule\Bootstrap\io_blockLinksRead($branchNameRID, $lines);
+foreach ($lines as $line) {
+    $link = \Nebule\Bootstrap\blk_parse($line);
+    if ($link['bl/rl/req'] === 'l'
+        && $link['bl/rl/nid2'] === $branchNameRID
+        && $link['bl/rl/nid3'] === $nameRID
+        && $link['bl/rl/nid4'] === ''
+    ) {
+        $validBranchNIDs[$link['bl/rl/nid1']] = $link['bs/rs1/eid'];
+    }
+}
+
+$expectedBranchNID = '';
+$mostRecentMod = '0';
+$mostRecentChr = '0';
+$lines = array();
+\Nebule\Bootstrap\io_blockLinksRead($branchRID, $lines);
+foreach ($lines as $line) {
+    $link = \Nebule\Bootstrap\blk_parse($line);
+    if ($link['bl/rl/req'] !== 'l'
+        || $link['bl/rl/nid1'] !== $branchRID
+        || $link['bl/rl/nid3'] !== $branchRID
+        || $link['bl/rl/nid4'] !== ''
+        || !isset($validBranchNIDs[$link['bl/rl/nid2']])
+    ) {
+        continue;
+    }
+    if (\Nebule\Bootstrap\lnk_dateCompare($mostRecentMod, $mostRecentChr, $link['bl/rc/mod'], $link['bl/rc/chr']) < 0) {
+        $mostRecentMod = $link['bl/rc/mod'];
+        $mostRecentChr = $link['bl/rc/chr'];
+        $expectedBranchNID = $link['bl/rl/nid2'];
+    }
+}
+
+// ---------------------------------------------------------------------------
+// T1 - Résolution des autorités de code depuis le puppetmaster.
+// ---------------------------------------------------------------------------
+
 nt_check('T1 - le puppetmaster est lu depuis la configuration de l\'instance',
-    $puppetmaster === $puppetmasterExpected);
+    $puppetmaster !== '');
 nt_check('T1 - le puppetmaster est une clé publique présente',
     \Nebule\Bootstrap\ent_checkPuppetmaster($puppetmaster));
+nt_check('T1 - des autorités de code sont désignées par le puppetmaster',
+    count($expectedCodeAuthorities) > 0);
 
 $codeAuthorities = \Nebule\Bootstrap\ent_getCodeAuthorities(false);
-nt_check('T1 - deux autorités de code désignées par le puppetmaster',
-    count($codeAuthorities) === 2);
-nt_check('T1 - la première autorité de code est résolue',
-    in_array($codeAuthority1Expected, $codeAuthorities, true));
-nt_check('T1 - la seconde autorité de code est résolue',
-    in_array($codeAuthority2Expected, $codeAuthorities, true));
+nt_check('T1 - toutes les autorités de code désignées sont résolues',
+    count($codeAuthorities) === count($expectedCodeAuthorities));
+$allResolved = true;
+foreach (array_keys($expectedCodeAuthorities) as $eid) {
+    if (!in_array($eid, $codeAuthorities, true)) {
+        $allResolved = false;
+    }
+}
+nt_check('T1 - les autorités de code résolues sont celles des désignations', $allResolved);
 nt_check('T1 - les autorités de code sont des clés publiques vérifiables',
     \Nebule\Bootstrap\ent_checkCodeAuthorities($codeAuthorities));
 
@@ -109,18 +176,20 @@ nt_check('T1 - les autorités de code sont des clés publiques vérifiables',
 // ---------------------------------------------------------------------------
 
 $codeSigners = \Nebule\Bootstrap\lib_getCodeSigners();
-nt_check('T2 - lib_getCodeSigners rend les autorités de code',
-    in_array($codeAuthority1Expected, $codeSigners, true)
-    && in_array($codeAuthority2Expected, $codeSigners, true));
+$allCodeAuthoritiesInSigners = true;
+foreach (array_keys($expectedCodeAuthorities) as $eid) {
+    if (!in_array($eid, $codeSigners, true)) {
+        $allCodeAuthoritiesInSigners = false;
+    }
+}
+nt_check('T2 - lib_getCodeSigners rend les autorités de code', $allCodeAuthoritiesInSigners);
 nt_check('T2 - lib_getCodeSigners rend les autorités locales (puppetmaster)',
-    in_array($puppetmasterExpected, $codeSigners, true));
+    in_array($puppetmaster, $codeSigners, true));
 
 // ---------------------------------------------------------------------------
 // T3 - Les liens de branche signés par l'autorité de code ne sont pas
 //      visibles avec le seul filtre des autorités locales.
 // ---------------------------------------------------------------------------
-
-$branchRID = \Nebule\Bootstrap\LIB_RID_CODE_BRANCH;
 
 $linksFromLocal = \Nebule\Bootstrap\app_getCodeBranchLinks(
     $branchRID, $GLOBALS['nebuleLocalAuthorities']);
@@ -129,21 +198,22 @@ nt_check('T3 - aucun lien de branche visible avec les autorités locales seules'
 
 $linksFromCode = \Nebule\Bootstrap\app_getCodeBranchLinks($branchRID, $codeSigners);
 nt_check('T3 - le lien d\'ancre de branche est visible avec les signataires de code',
-    count($linksFromCode) === 1);
+    count($linksFromCode) > 0);
 
 // ---------------------------------------------------------------------------
 // T4 - Résolution de la branche courante via les signataires de code.
 // ---------------------------------------------------------------------------
 
 $branchNID = \Nebule\Bootstrap\app_getCurrentBranch();
-nt_check('T4 - app_getCurrentBranch résout la branche develop',
-    $branchNID === $developBranchNIDExpected);
+nt_check('T4 - la branche courante attendue existe dans l\'instance',
+    $expectedBranchNID !== '');
+nt_check('T4 - app_getCurrentBranch résout la branche courante',
+    $branchNID !== '' && $branchNID === $expectedBranchNID);
 
-// La chaîne complète de la branche (ancre + nom) est signée par la seule
-// autorité de code, non locale : la résolution passe bien par lib_getCodeSigners.
-$nameLinkFile = getcwd() . '/l/' . \Nebule\Bootstrap\obj_getNID('develop', \Nebule\Bootstrap\LIB_REF_CODE_ALGO);
-$nameLink = trim((string)file_get_contents($nameLinkFile));
-nt_check('T4 - le lien de nom develop est signé par l\'autorité de code',
-    str_contains($nameLink, $codeAuthority1Expected));
+// La chaîne complète de la branche (ancre + nom) est signée par une autorité
+// de code, non locale : la résolution passe bien par lib_getCodeSigners().
+nt_check('T4 - le lien de nom de la branche est signé par une autorité de code',
+    isset($validBranchNIDs[$branchNID])
+    && isset($expectedCodeAuthorities[$validBranchNIDs[$branchNID]]));
 
 nt_finish();
