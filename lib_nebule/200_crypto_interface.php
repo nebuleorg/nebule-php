@@ -278,11 +278,11 @@ abstract class HelpCrypto {
                 <li><a href="#coe">COE / Confiance dans l'Objet Entité</a></li>
                 <li><a href="#ca">CA / Autorités</a>
                     <ul>
-                        <li><a href="#cam">CAM / Autorité Maîtresse</a></li>
-                        <li><a href="#cams">CAMS / Autorité Maîtresse de la Sécurité</a></li>
-                        <li><a href="#camc">CAMC / Autorité Maîtresse du Code</a></li>
-                        <li><a href="#cama">CAMA / Autorité Maîtresse de l'Annuaire</a></li>
-                        <li><a href="#camt">CAMT / Autorité Maîtresse du Temps</a></li>
+                        <li><a href="#cam">CAM / Autorité du tout</a></li>
+                        <li><a href="#cams">CAMS / Autorité de la Sécurité</a></li>
+                        <li><a href="#camc">CAMC / Autorité du Code</a></li>
+                        <li><a href="#cama">CAMA / Autorité de l'Annuaire</a></li>
+                        <li><a href="#camt">CAMT / Autorité du Temps</a></li>
                     </ul>
                 </li>
                 <li><a href="#cc">CC / Configuration</a>
@@ -509,7 +509,7 @@ abstract class HelpCrypto {
         <p>Une piste complémentaire de prévention serait une politique de co-signature des actes sensibles par un ensemble
             d’entités tuteurs choisies par l’entité.</p>
 
-        <?php Displays::docDispTitle(3, 'cam', 'Autorité Maîtresse'); ?>
+        <?php Displays::docDispTitle(3, 'cam', 'Autorité du tout'); ?>
         <p>Autrement appelée puppetmaster ou entité maîtresse du tout, cette entité est la racine de la structure de
             confiance. Elle est la seule déclarée en dur dans la bibliothèque, par la valeur par défaut de l’option
             <code>puppetmaster</code>. Cette option est en lecture seule : elle ne peut être modifiée que dans le fichier
@@ -560,8 +560,8 @@ abstract class HelpCrypto {
             Son empreinte par défaut est :<br />
             <code><?php echo \Nebule\Library\Configuration::OPTIONS_DEFAULT_VALUE['puppetmaster']; ?></code>.</p>
 
-        <?php Displays::docDispTitle(4, 'cams', 'Autorité Maîtresse de la Sécurité'); ?>
-        <p>Le rôle de maître de la sécurité est défini par l’objet réservé
+        <?php Displays::docDispTitle(4, 'cams', 'Autorité de la Sécurité'); ?>
+        <p>Le rôle de l'autorité de la sécurité est défini par l’objet réservé
             <code>nebule/objet/entite/maitre/securite</code>, d’identifiant pré-calculé :<br />
             <code><?php echo \Nebule\Library\References::RID_SECURITY_AUTHORITY; ?></code>. :<br />
             Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
@@ -572,8 +572,8 @@ abstract class HelpCrypto {
             localisée en
             <a href="<?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?></a>.</p>
 
-        <?php Displays::docDispTitle(4, 'camc', 'Autorité Maîtresse du code'); ?>
-        <p>Le rôle de maître du code est défini par l’objet réservé <code>nebule/objet/entite/maitre/code</code>,
+        <?php Displays::docDispTitle(4, 'camc', 'Autorité du code'); ?>
+        <p>Le rôle de l'autorité du code est défini par l’objet réservé <code>nebule/objet/entite/maitre/code</code>,
             d’identifiant pré-calculé :<br />
             <code><?php echo \Nebule\Library\References::RID_CODE_AUTHORITY; ?></code>.</p>
         <p>Les autorités de code sont aussi des autorités locales forcées, mémorisées comme désignées par le
@@ -606,8 +606,8 @@ abstract class HelpCrypto {
             localisée en
             <a href="<?php echo \Nebule\Library\References::CODE_MASTER_URL; ?>"><?php echo \Nebule\Library\References::CODE_MASTER_URL; ?></a>.</p>
 
-        <?php Displays::docDispTitle(4, 'cama', "Autorité Maîtresse de l'annuaire"); ?>
-        <p>Le rôle de maître de l’annuaire est défini par l’objet réservé
+        <?php Displays::docDispTitle(4, 'cama', "Autorité de l'annuaire"); ?>
+        <p>Le rôle de l'autorité de l’annuaire est défini par l’objet réservé
             <code>nebule/objet/entite/maitre/annuaire</code>, d’identifiant pré-calculé :<br />
             <code><?php echo \Nebule\Library\References::RID_DIRECTORY_AUTHORITY; ?></code>.</p>
         <p>Les entités désignées sont aujourd’hui des entités spéciales, sans rôle supplémentaire implémenté dans la
@@ -616,8 +616,8 @@ abstract class HelpCrypto {
             localisée en
             <a href="<?php echo \Nebule\Library\References::DIRECTORY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::DIRECTORY_MASTER_URL; ?></a>.</p>
 
-        <?php Displays::docDispTitle(4, 'camt', 'Autorité Maîtresse du temps'); ?>
-        <p>Le rôle de maître du temps est défini par l’objet réservé <code>nebule/objet/entite/maitre/temps</code>,
+        <?php Displays::docDispTitle(4, 'camt', 'Autorité du temps'); ?>
+        <p>Le rôle de l'autorité du temps est défini par l’objet réservé <code>nebule/objet/entite/maitre/temps</code>,
             d’identifiant pré-calculé :<br />
             <code><?php echo \Nebule\Library\References::RID_TIME_AUTHORITY; ?></code>.</p>
         <p>Les entités désignées sont aujourd’hui des entités spéciales, sans rôle supplémentaire implémenté dans la
