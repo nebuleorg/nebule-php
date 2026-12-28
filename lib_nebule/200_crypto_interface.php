@@ -285,6 +285,12 @@ abstract class HelpCrypto {
                         <li><a href="#camt">CAMT / Autorité du Temps</a></li>
                     </ul>
                 </li>
+                <li><a href="#cac">CAC / Création d'un nouveau puppetmaster</a>
+                    <ul>
+                        <li><a href="#cacg">CACG / Création graphique via ModuleEntities</a></li>
+                        <li><a href="#cacl">CACL / Création par les liens</a></li>
+                    </ul>
+                </li>
                 <li><a href="#cc">CC / Configuration</a>
                     <ul>
                         <li><a href="#cco">CCO / Options</a>
@@ -625,6 +631,110 @@ abstract class HelpCrypto {
         <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::TIME_MASTER_NAME; ?></i> et est
             localisée en
             <a href="<?php echo \Nebule\Library\References::TIME_MASTER_URL; ?>"><?php echo \Nebule\Library\References::TIME_MASTER_URL; ?></a>.</p>
+
+        <?php Displays::docDispTitle(3, 'cac', "Création d'un nouveau puppetmaster"); ?>
+        <p>Créer un nouveau puppetmaster est une opération légitime : remplacement de l’ancien après perte ou compromission
+            de sa clé privée, réorganisation de la chaîne de confiance, rattachement à une autre entité. La création
+            déroule le mécanisme décrit en <a href="#cam">CAM</a> dans l’ordre de ses dépendances : le puppetmaster
+            lui-même n’est jamais désigné par un lien, mais par l’option <code>puppetmaster</code> du fichier de
+            configuration, en lecture seule pour les liens ; les autres autorités sont désignées par des liens signés du
+            puppetmaster, et la découverte ne prend en compte que les liens de désignation signés du puppetmaster de la
+            configuration.</p>
+        <p>La création se fait donc toujours en deux temps :</p>
+        <ul>
+            <li><b>préparer la branche</b> : créer ou choisir l’entité qui deviendra puppetmaster, et lui faire signer les
+                liens de désignation de ses autorités — ces liens restent en attente tant que l’entité n’est pas le
+                puppetmaster de la configuration ;</li>
+            <li><b>basculer l’option</b> : inscrire l’empreinte de l’entité dans l’option <code>puppetmaster</code> du
+                fichier de configuration ; à l’initialisation suivante, l’entité devient puppetmaster de la
+                configuration et ses liens de désignation en attente deviennent les autorités effectives.</li>
+        </ul>
+        <p>Deux voies complémentaires sont décrites : la voie graphique via le module ModuleEntities (cf
+            <a href="#cacg">CACG</a>), et la voie technique par les liens (cf <a href="#cacl">CACL</a>). Dans les deux
+            cas, les clés publiques des entités désignées doivent être présentes localement pour que leurs désignations
+            soient lues : une désignation d’entité dont la clé publique manque localement est écartée à la découverte.</p>
+
+        <?php Displays::docDispTitle(4, 'cacg', 'Création graphique via ModuleEntities'); ?>
+        <p>Le module d’entités ModuleEntities (vue <code>slst</code>, liste des entités spéciales) offre la voie
+            graphique. Elle repose sur l’option <code>permitDefaultEntityAsMaster</code> : l’entité par défaut de la
+            configuration (option <code>defaultEntity</code>), connectée et déverrouillée, se comporte comme un
+            puppetmaster pour l’interface seule. Le mode est actif quand l’option est à vrai, que l’entité de session est
+            l’entité par défaut, qu’elle est déverrouillée, et qu’elle n’est pas déjà le puppetmaster de la
+            configuration.</p>
+        <p>Dans ce mode, la vue <code>slst</code> affiche un message d’avertissement, puis le bloc des désignations en
+            attente — les liens de désignation signés de l’entité par défaut, sans effet pour l’instant —, puis le
+            sélecteur de toutes les entités connues, hors désignations en attente et entité en cours, avec les boutons
+            d’assignation et de révocation pour les quatre rôles : maîtres de la sécurité, du code, de l’annuaire et du
+            temps (cf <a href="#cams">CAMS</a> à <a href="#camt">CAMT</a>). Les maîtres désignés par le puppetmaster de la
+            configuration ne sont pas affichés — on n’agit pas sur les maîtres d’un autre puppetmaster — et l’état des
+            boutons reflète les désignations de l’entité par défaut, pas celles du puppetmaster en vigueur.</p>
+        <p>Les liens de désignation écrits ici sont signés de l’entité par défaut : la signature suffit, un lien signé
+            d’une entité ne devient une désignation effective que lorsque cette entité est le puppetmaster de la
+            configuration. La dernière étape est donc manuelle : inscrire l’empreinte de l’entité par défaut dans
+            l’option <code>puppetmaster</code> du fichier de configuration (cf <a href="#cam">CAM</a>).</p>
+        <p>Limites assumées : le mode n’ouvre que les désignations de l’interface ; il ne donne aucun des droits du
+            puppetmaster de la configuration tant que l’option n’est pas basculée. Une entité seulement désignée maître —
+            sécurité, code, annuaire ou temps — par le puppetmaster de la configuration n’a pas ce mode.</p>
+
+        <?php Displays::docDispTitle(4, 'cacl', 'Création par les liens'); ?>
+        <p>La voie technique décrit les liens à écrire, tels que les produit l’outillage du maître du code (script
+            <code>prep_loop_code_master_php.sh</code>). Les liens sont signés avec la clé du nouveau puppetmaster puis
+            déposés sur l’instance — par téléversement (cf <a href="#bt">BT</a> et <a href="#cems">CEMS</a>), par une
+            entité locale déverrouillée, ou par synchronisation (cf <a href="#oot">OOT</a>). Le puppetmaster et ses
+            autorités sont des entités comme les autres (cf <a href="#coe">COE</a>) : l’empreinte d’une entité est celle
+            de l’objet de sa clé publique, et cet objet doit être présent localement pour que l’entité soit lisible.</p>
+        <p>L’entité qui deviendra puppetmaster, comme chaque autorité qu’elle désignera, doit d’abord exister comme
+            entité. Les liens structurels, signés de l’entité elle-même :</p>
+        <ul>
+            <li><code>f>{EID}>{OID de la clé privée}>nebule/objet/entite/prive</code> : rattache la clé privée chiffrée
+                (cf <a href="#coe">COE</a>) ;</li>
+            <li><code>l>{EID}>{OID du type x-pem-file}>nebule/objet/type</code> : le type de l’objet de clé publique ;</li>
+            <li><code>l>{EID}>{OID de l’algorithme}>nebule/objet/entite/algorithme</code> : l’algorithme de signature ;</li>
+            <li><code>l>{EID}>{OID du nom}>nebule/objet/nom</code> : le nom de l’entité ;</li>
+            <li><code>l>{EID}>{OID de l’URL}>nebule/objet/entite/localisation</code> : la localisation de synchronisation
+                — indispensable pour que les autres instances puissent venir chercher la clé publique, les objets et les
+                liens.</li>
+        </ul>
+        <p>Les liens de désignation des autorités, signés du nouveau puppetmaster, reprennent la forme décrite en
+            <a href="#cam">CAM</a> :</p>
+        <p><code>l>{RID du rôle}>{EID de l’entité désignée}>{RID du rôle}</code></p>
+        <p>avec, pour les quatre rôles, les identifiants pré-calculés des objets réservés
+            <code>nebule/objet/entite/maitre/securite</code>, <code>nebule/objet/entite/maitre/code</code>,
+            <code>nebule/objet/entite/maitre/annuaire</code> et <code>nebule/objet/entite/maitre/temps</code> (cf
+            <a href="#cams">CAMS</a> à <a href="#camt">CAMT</a>). Plusieurs entités peuvent être désignées pour un même
+            rôle ; sans lien de désignation, le puppetmaster endosse le rôle. La révocation d’une désignation se fait
+            par un lien <code>x</code> miroir, signé du puppetmaster.</p>
+        <p>Viennent ensuite les liens qui font vivre la bibliothèque. Ils sont signés d’une autorité de code : les
+            autorités de code sont des autorités locales forcées, leurs liens portent donc la classe sociale
+            <code>authority</code> (cf <a href="#camc">CAMC</a>), et c’est par eux que l’instance résout son code (cf
+            <a href="#lv">LV</a>) :</p>
+        <ul>
+            <li>l’ancrage de la branche de code :
+                <code>l>{RID de la branche de code}>{NID de la branche}>{RID de la branche de code}</code> ;</li>
+            <li>l’interface du <i>bootstrap</i> :
+                <code>f>{RID de l’interface bootstrap}>{IID du bootstrap}>{OID du code php}>{NID de la branche de code}</code>
+                — c’est le lien d’intégrité vérifié à chaque démarrage (cf <a href="#oabb">OABB</a>) ;</li>
+            <li>l’interface de la bibliothèque : même forme, sur le RID de l’interface de la bibliothèque ; la résolution
+                de l’interface de bibliothèque au premier démarrage suit le processus du <i>firstboot</i> (cf
+                <a href="#oabf">OABF</a>).</li>
+        </ul>
+        <p>Puis les liens des applications, décrits en détail par ailleurs (cf <a href="#oaice">OAICE</a> et
+            <a href="#oail">OAIL</a>) :</p>
+        <ul>
+            <li>déclaration :
+                <code>f>{RID des applications déclarées}>{IID de l’application}>{OID du code php}>{NID de la branche de
+                code}</code>, signé d’une autorité de code ;</li>
+            <li>activation :
+                <code>l>{IID de l’application}>{RID des applications activées}</code>, signé d’une autorité locale,
+                révocable par un lien <code>x</code> équivalent plus récent ;</li>
+            <li>sans pré-chargement :
+                <code>l>{IID de l’application}>{RID des applications sans pré-chargement}</code> ;</li>
+            <li>nom, type et icône de l’application : mêmes formes que pour les entités ci-dessus.</li>
+        </ul>
+        <p>Les objets de code — <i>bootstrap</i>, bibliothèque, applications, modules — doivent être déposés sur
+            l’instance, dans l’arborescence <code>o/</code> sous leur empreinte, ou récupérables par synchronisation
+            depuis les localisations désignées. Les modules suivent le même mécanisme que les applications (cf
+            <a href="#oam">OAM</a>).</p>
 
         <?php Displays::docDispTitle(2, 'cc', 'Configuration'); ?>
         <p>La configuration est la politique de confiance de l’instance : elle ne change pas ce qui est
