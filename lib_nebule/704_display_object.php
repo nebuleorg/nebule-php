@@ -405,6 +405,8 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     protected bool $_displayFlagActivated = false;
     protected bool $_displayFlagForced = false;
     protected bool $_displayFlagState = false;
+    protected bool $_displayFlagMarkDanger = true;
+    protected bool $_displayFlagMarkWarning = true;
     protected bool $_displayStatus = false;
     protected bool $_displayContent = false;
     protected bool $_displayActions = false;
@@ -433,6 +435,10 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     protected string $_flagActivatedText = '::display:object:flag:unactivated';
     protected string $_flagState = '';
     protected ?Node $_flagStateIcon = null;
+    protected bool $_flagMarkDanger = false;
+    protected ?Node $_flagMarkDangerIcon = null;
+    protected bool $_flagMarkWarning = false;
+    protected ?Node $_flagMarkWarningIcon = null;
     protected string $_flagStateText = '';
     protected string $_flagMessage = '';
     protected array $_flagMessageList = array();
@@ -462,6 +468,12 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
         // FIXME
 
         $this->_solveConflicts();
+
+        // Prépare les flags de marques danger et warning si affichés.
+        if ($this->_displayFlags) {
+            $this->_setFlagMarkDanger();
+            $this->_setFlagMarkWarning();
+        }
 
         $titleMenuIcons = $this->_getObjectColorHTML() . $this->_getObjectIconHTML();
 
@@ -531,6 +543,32 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                         $this->_flagStateText,
                         '');
                     $menuContent .= $this->_translateInstance->getTranslate($this->_flagStateText);
+                    $menuContent .= '</div>' . "\n";
+                }
+                if ($this->_displayFlagMarkDanger
+                    && $this->_flagMarkDanger
+                    && $this->_flagMarkDangerIcon !== null
+                ) {
+                    $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsgError">';
+                    $menuContent .= $this->_getObjectFlagHTML(
+                        $this->_flagMarkDanger,
+                        $this->_flagMarkDangerIcon->getID(),
+                        '::display:content:errorBan',
+                        '::display:content:errorBan');
+                    $menuContent .= $this->_translateInstance->getTranslate('::display:content:errorBan');
+                    $menuContent .= '</div>' . "\n";
+                }
+                if ($this->_displayFlagMarkWarning
+                    && $this->_flagMarkWarning
+                    && $this->_flagMarkWarningIcon !== null
+                ) {
+                    $menuContent .= '   <div class="objectMenuContentMsg objectMenuContentMsgWarn">';
+                    $menuContent .= $this->_getObjectFlagHTML(
+                        $this->_flagMarkWarning,
+                        $this->_flagMarkWarningIcon->getID(),
+                        '::display:content:warningTaggedWarning',
+                        '::display:content:warningTaggedWarning');
+                    $menuContent .= $this->_translateInstance->getTranslate('::display:content:warningTaggedWarning');
                     $menuContent .= '</div>' . "\n";
                 }
                 if ($this->_displayFlagProtection) {
@@ -808,6 +846,26 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
                             $this->_flagStateIcon->getID(),
                             $this->_flagStateText,
                             '');
+                    }
+                    if ($this->_displayFlagMarkDanger
+                        && $this->_flagMarkDanger
+                        && $this->_flagMarkDangerIcon !== null
+                    ) {
+                        $titleFlagsContent .= $this->_getObjectFlagHTML(
+                            $this->_flagMarkDanger,
+                            $this->_flagMarkDangerIcon->getID(),
+                            '::display:content:errorBan',
+                            '::display:content:errorBan');
+                    }
+                    if ($this->_displayFlagMarkWarning
+                        && $this->_flagMarkWarning
+                        && $this->_flagMarkWarningIcon !== null
+                    ) {
+                        $titleFlagsContent .= $this->_getObjectFlagHTML(
+                            $this->_flagMarkWarning,
+                            $this->_flagMarkWarningIcon->getID(),
+                            '::display:content:warningTaggedWarning',
+                            '::display:content:warningTaggedWarning');
                     }
                     if ($this->_displayFlagProtection) {
                         if ($this->_flagProtectionLink != '') {
@@ -1440,6 +1498,36 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     public function setEnableFlagState(bool $enable = true): void {
         $this->_displayFlagState = $enable;
         $this->_setFlagState();
+    }
+
+    public function setEnableFlagMarkDanger(bool $enable = true): void {
+        $this->_displayFlagMarkDanger = $enable;
+    }
+
+    public function setFlagMarkDanger(bool $enable = true): void {
+        $this->_flagMarkDanger = $enable;
+    }
+
+    protected function _setFlagMarkDanger(): void {
+        if ($this->_nid !== null) {
+            $this->_flagMarkDanger = $this->_nid->getMarkDanger();
+        }
+        $this->_flagMarkDangerIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_INFO_ERROR));
+    }
+
+    public function setEnableFlagMarkWarning(bool $enable = true): void {
+        $this->_displayFlagMarkWarning = $enable;
+    }
+
+    public function setFlagMarkWarning(bool $enable = true): void {
+        $this->_flagMarkWarning = $enable;
+    }
+
+    protected function _setFlagMarkWarning(): void {
+        if ($this->_nid !== null) {
+            $this->_flagMarkWarning = $this->_nid->getMarkWarning();
+        }
+        $this->_flagMarkWarningIcon = $this->_displayInstance->getImageByReference($this->_cacheInstance->newNodeByType(Displays::REFERENCE_ICON_INFO_WARN));
     }
 
     protected function _setFlagState(): void {

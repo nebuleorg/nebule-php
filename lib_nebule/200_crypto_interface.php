@@ -404,6 +404,12 @@ abstract class HelpCrypto {
             <li><code>permitDeleteObjectOnUnknownHash</code> : si elle est fausse, le contenu n’est ni lu ni vérifié ;</li>
             <li><code>ioReadMaxData</code> : un contenu tronqué à cette taille limite n’est pas vérifié.</li>
         </ul>
+        <p>La confiance dans le contenu d’un objet ne repose pas que sur son empreinte : un objet peut aussi être marqué
+            comme dangereux ou d’avertissement par un signataire reconnu (cf <a href="#cams">CAMS</a>). Quand l’option
+            <code>permitDeleteContentOnMarkDanger</code> ou <code>permitDeleteContentOnMarkWarning</code> est active, le
+            contenu d’un objet ainsi marqué est supprimé du stockage local à sa lecture comme à son écriture, sans
+            générer de lien de suppression : l’objet reste référencé par ses liens, mais son contenu n’est plus servi
+            ni propagé, et la suppression est irréversible.</p>
 
         <?php Displays::docDispTitle(2, 'cl', 'Confiance dans le Lien'); ?>
         <p>L’intégrité des liens est garantie par les fonctions mathématiques utilisées par les algorithmes cryptographiques
@@ -572,8 +578,24 @@ abstract class HelpCrypto {
             <code><?php echo \Nebule\Library\References::RID_SECURITY_AUTHORITY; ?></code>. :<br />
             Voir <a href="#oor">OOR</a> et <a href="#oer">OER</a>.</p>
         <p>Les entités désignées par des liens portant ce RID sont des autorités globales et des entités spéciales.
-            Elles font partie de la liste des autorités au même titre que le puppetmaster, mais aucun usage spécifique
-            de ce rôle n’est encore implémenté dans la bibliothèque.</p>
+            Elles font partie de la liste des autorités au même titre que le puppetmaster.</p>
+        <p>Le rôle de l’autorité de la sécurité est de marquer les contenus problématiques. Deux niveaux existent :
+            danger et avertissement (warning). Une marque est un lien de groupe dont l’objet marqué est membre, de la
+            forme <code>l>{RID danger ou warning}>{ID de l’objet}>{RID danger ou warning}</code>
+            (cf <a href="#oop">OOP</a>). Dans le modèle ouvert des liens, tout le monde peut écrire une marque ; la
+            sémantique est imposée à la lecture en ne reconnaissant que les marques signées d’une autorité de la
+            sécurité, d’une autorité locale ou de l’entité fantôme. Une marque reconnue peut être retirée par un lien
+            de suppression signé d’un signataire habilité. Des sous-catégories d’avertissement sont à l’étude.</p>
+        <p>L’autorité de la sécurité n’est pas une autorité locale : le rôle de marquage ne requiert pas ce statut,
+            qui porterait des pouvoirs plus larges que le marquage — visibilité sociale de tous les liens, habilitation
+            à la suppression générique des liens. Les marques de l’autorité de la sécurité comptent par son rôle
+            propre. Le <i>bootstrap</i> procédural ne tient pas compte de l’entité fantôme pour les marques, pour ne
+            pas perturber le chargement de l’ensemble : seules les autorités de la sécurité et les autorités locales
+            y sont reconnues, et un contenu marqué dangereux n’y est pas synchronisé.</p>
+        <p>Les options <code>permitDeleteContentOnMarkDanger</code> et <code>permitDeleteContentOnMarkWarning</code>
+            suppriment, quand elles sont actives, le contenu d’un objet marqué — à sa lecture comme à son écriture,
+            sans générer de lien de suppression : la suppression est physique, locale et irréversible, et bloque la
+            propagation du contenu. Une marque retirée ensuite ne ressuscite pas un contenu déjà supprimé.</p>
         <p>L’instance actuelle s’appelle <i><?php echo \Nebule\Library\References::SECURITY_MASTER_NAME; ?></i> et est
             localisée en
             <a href="<?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?>"><?php echo \Nebule\Library\References::SECURITY_MASTER_URL; ?></a>.</p>

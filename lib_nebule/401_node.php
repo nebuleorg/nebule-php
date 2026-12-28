@@ -1211,9 +1211,10 @@ class Node extends Functions implements nodeInterface {
 
     /**
      * Lit les marques de Danger.
+     * La marque est un lien de groupe dont l'objet est membre : l>rid>node>rid.
+     * Seuls les signataires reconnus comptent, voir _getMark().
      *
      * @return boolean
-     * TODO
      */
     public function getMarkDanger(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -1222,33 +1223,11 @@ class Node extends Functions implements nodeInterface {
             return true;
         }
 
-        $list = array();
-        $filter = array(
-                'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $this->_id,
-                'bl/rl/nid2' => $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_DANGER),
-                'bl/rl/nid3' => '',
-        );
-        $this->getLinks($list, $filter, ''); // FIXME
+        // Cherche la marque et mémorise le résultat dans le cache.
+        $this->_cacheMarkDanger = $this->_getMark(References::REFERENCE_NEBULE_DANGER);
 
-        // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (count($list) === 0
-                && $this->_configurationInstance->getOptionAsBoolean('permitListOtherHash')
-        ) {
-            // TODO
-        }
-
-        // Si pas marqué, tout va bien. Résultat négatif.
-        if (count($list) === 0) {
-            return false;
-        }
-
-        // Sinon.
-        // Mémorise le résultat dans le cache.
-        $this->_cacheMarkDanger = true;
-
-        // Résultat positif.
-        return true;
+        // Résultat positif ou négatif.
+        return $this->_cacheMarkDanger;
     }
 
     /**
@@ -1267,9 +1246,9 @@ class Node extends Functions implements nodeInterface {
             return true;
         }
 
-        // Création lien de groupe.
-        $nid2 = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_DANGER);
-        $this->addLink('l>' . $this->_id . '>' . $nid2);
+        // Création du lien de groupe : le RID porte le groupe, l'objet en est membre.
+        $rid = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_DANGER);
+        $this->addLink('l>' . $rid . '>' . $this->_id . '>' . $rid);
 
         $this->_cacheMarkDanger = true;
         return true;
@@ -1277,9 +1256,10 @@ class Node extends Functions implements nodeInterface {
 
     /**
      * Lit les marques de Warning.
+     * La marque est un lien de groupe dont l'objet est membre : l>rid>node>rid.
+     * Seuls les signataires reconnus comptent, voir _getMark().
      *
      * @return boolean
-     * TODO
      */
     public function getMarkWarning(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
@@ -1288,33 +1268,11 @@ class Node extends Functions implements nodeInterface {
             return true;
         }
 
-        $list = array();
-        $filter = array(
-                'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $this->_id,
-                'bl/rl/nid2' => $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_WARNING),
-                'bl/rl/nid3' => '',
-        );
-        $this->getLinks($list, $filter, ''); // FIXME
+        // Cherche la marque et mémorise le résultat dans le cache.
+        $this->_cacheMarkWarning = $this->_getMark(References::REFERENCE_NEBULE_WARNING);
 
-        // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (count($list) === 0
-                && $this->_configurationInstance->getOptionAsBoolean('permitListOtherHash')
-        ) {
-            // TODO
-        }
-
-        // Si pas marqué, tout va bien. Résultat négatif.
-        if (count($list) === 0) {
-            return false;
-        }
-
-        // Sinon.
-        // Mémorise le résultat dans le cache.
-        $this->_cacheMarkWarning = true;
-
-        // Résultat positif.
-        return true;
+        // Résultat positif ou négatif.
+        return $this->_cacheMarkWarning;
     }
 
     /**
@@ -1333,12 +1291,113 @@ class Node extends Functions implements nodeInterface {
             return true;
         }
 
-        // Création lien de groupe.
-        $nid2 = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_WARNING);
-        $this->addLink('l>' . $this->_id . '>' . $nid2);
+        // Création du lien de groupe : le RID porte le groupe, l'objet en est membre.
+        $rid = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_WARNING);
+        $this->addLink('l>' . $rid . '>' . $this->_id . '>' . $rid);
 
         $this->_cacheMarkWarning = true;
         return true;
+    }
+
+    /**
+     * Cherche une marque de danger ou de warning sur l'objet.
+     * La marque est un lien de groupe l>rid>node>rid : le RID est le groupe,
+     * l'objet en est le membre. Dans le modèle ouvert des liens, tout le monde
+     * peut écrire une marque ; la sémantique est imposée à la lecture en ne
+     * reconnaissant que certains signataires, voir _getRecognizedMarkSigners().
+     *
+     * @param string $reference
+     * @return boolean
+     */
+    protected function _getMark(string $reference): bool {
+        $rid = $this->_nebuleInstance->getFromDataNID($reference);
+        if ($rid === '0' || $rid === '') {
+            return false;
+        }
+
+        $list = array();
+        $filter = array(
+                'bl/rl/req' => 'l',
+                'bl/rl/nid1' => $rid,
+                'bl/rl/nid2' => $this->_id,
+                'bl/rl/nid3' => $rid,
+                'bl/rl/nid4' => '',
+        );
+        // Lecture en classe sociale 'all' : le filtre des signataires reconnus
+        // est fait ici, pas par la classe sociale par défaut.
+        $this->getLinks($list, $filter, 'all');
+
+        $signersOK = $this->_getRecognizedMarkSigners();
+        foreach ($list as $link) {
+            $signers = array_intersect($link->getSignersEID(), $signersOK);
+            foreach ($signers as $signer) {
+                $this->_metrologyInstance->addLog('Node ' . $this->_id . ' marked ' . $reference . ' by ' . $signer, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'e5a2d7f0');
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Liste les signataires reconnus pour les marques de danger et de warning :
+     * les security masters, les autorités locales et l'entité ghost.
+     * Le security master n'est pas une autorité locale, ses marques comptent
+     * par son rôle propre. Le ghost marque pour l'auto-défense de l'instance.
+     *
+     * @return array
+     */
+    protected function _getRecognizedMarkSigners(): array {
+        $authorities = $this->_nebuleInstance->getAuthoritiesInstance();
+        $signers = $authorities->getSecurityAuthoritiesEID();
+        foreach ($authorities->getLocalAuthoritiesID() as $eid) {
+            $signers[$eid] = $eid;
+        }
+        $ghost = $this->_entitiesInstance->getGhostEntityEID();
+        if ($ghost !== '0' && $ghost !== '') {
+            $signers[$ghost] = $ghost;
+        }
+        return $signers;
+    }
+
+    /**
+     * Applique les options permitDeleteContentOnMarkDanger et
+     * permitDeleteContentOnMarkWarning : si l'objet est marqué et que
+     * l'option correspondante est active, supprime le contenu de l'objet du
+     * stockage local pour bloquer sa propagation, et retourne vrai pour
+     * bloquer sa lecture comme son écriture. Ne génère pas de lien x.
+     * La suppression est physique, locale et irréversible : une marque
+     * retirée ensuite ne ressuscite pas le contenu.
+     *
+     * @return boolean
+     */
+    protected function _checkDeleteContentOnMark(): bool {
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnMarkDanger')
+                && !$this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnMarkWarning')
+        ) {
+            return false;
+        }
+
+        if ($this->getMarkDanger()
+                && $this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnMarkDanger')
+        ) {
+            $this->_metrologyInstance->addLog('Delete content of object marked danger ' . $this->_id, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '1f9e3c8a');
+            $this->_ioInstance->unsetObject($this->_id);
+            $this->_data = null;
+            $this->_haveData = false;
+            return true;
+        }
+
+        if ($this->getMarkWarning()
+                && $this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnMarkWarning')
+        ) {
+            $this->_metrologyInstance->addLog('Delete content of object marked warning ' . $this->_id, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '2c8d41b9');
+            $this->_ioInstance->unsetObject($this->_id);
+            $this->_data = null;
+            $this->_haveData = false;
+            return true;
+        }
+
+        return false;
     }
 
 
@@ -2481,6 +2540,11 @@ class Node extends Functions implements nodeInterface {
      */
     public function getContent(int $limit = 0): ?string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ' . $this->_id, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        // Bloque la lecture si le contenu doit être supprimé sur marque.
+        if ($this->_checkDeleteContentOnMark()) {
+            return null;
+        }
+
         if ($this->_haveData) {
             return $this->_data; // FIXME gérer aussi la taille dans le cache !
         }
@@ -2508,6 +2572,11 @@ class Node extends Functions implements nodeInterface {
      */
     protected function _getUnprotectedContent(int $limit = 0): ?string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ' . $this->_id, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        // Bloque la lecture si le contenu doit être supprimé sur marque.
+        if ($this->_checkDeleteContentOnMark()) {
+            return null;
+        }
+
         if ($this->_haveData) {
             return $this->_data;
         }
@@ -3785,6 +3854,14 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
+        // Bloque l'écriture si le contenu doit être supprimé sur marque :
+        // la propagation du contenu marqué est stoppée à l'écriture.
+        if ($this->_checkDeleteContentOnMark()) {
+            $this->_metrologyInstance->addAction('addobj', $this->_id, false);
+            $this->_metrologyInstance->addLog('Write object refused, marked danger or warning ' . $this->_id, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '4b7e0d32');
+            return false;
+        }
+
         $ok = $this->_ioInstance->setObject($this->_id, $this->_data);
 
         // vide les données.
@@ -3948,6 +4025,23 @@ abstract class HelpNode {
         <p style="color: red; font-weight: bold">A revoir...</p>
         <p>La protection d'un objet va permettre de cacher le contenu de l'objet.</p>
         <p>A faire...</p>
+        <p>Les marques de danger (<code>nebule/danger</code>) et d'avertissement (<code>nebule/warning</code>)
+            sont des liens de groupe dont l'objet marqué est membre :</p>
+        <ul>
+            <li>action : <code>l</code> ;</li>
+            <li>nid1 et nid3 : ID de l'objet réservé de la marque (<code>nebule/danger</code> ou
+                <code>nebule/warning</code>) ;</li>
+            <li>nid2 : ID de l'objet marqué.</li>
+        </ul>
+        <p>Dans le modèle ouvert des liens, tout le monde peut écrire une marque ; la sémantique est
+            imposée à la lecture en ne reconnaissant que les marques signées d’un maître de sécurité
+            (cf <a href="#cams">CAMS</a>), d’une autorité locale ou de l’entité fantôme. Le maître de
+            sécurité n’est pas une autorité locale : ses marques comptent par son rôle propre. Une
+            marque peut être retirée par un lien <code>x</code> d’un signataire habilité. Les options
+            <code>permitDeleteContentOnMarkDanger</code> et <code>permitDeleteContentOnMarkWarning</code>
+            suppriment, quand actives, le contenu d’un objet marqué — à sa lecture comme à son écriture,
+            sans générer de lien <code>x</code> : la suppression est physique, locale et irréversible,
+            et bloque la propagation du contenu.</p>
 
         <?php Displays::docDispTitle(3, 'ood', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

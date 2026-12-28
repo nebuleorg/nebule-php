@@ -1175,10 +1175,6 @@ function lib_init(): bool {
             }
         }
     }
-    foreach ($nebuleSecurityAuthorities as $authority) {
-        $nebuleLocalAuthorities[] = $authority; // FIXME unused???
-    }
-
     $nebuleCodeAuthorities = ent_getCodeAuthorities(false);
     if (!ent_checkCodeAuthorities($nebuleCodeAuthorities)) {
         $nebuleCodeAuthorities = ent_getCodeAuthorities(true);
@@ -2555,7 +2551,7 @@ function blk_generateSign(string $rc, string $req, string $nid1, string $nid2 = 
  * @param string $addSigner
  * @return void
  */
-function lnk_getList(string $nid, array &$links, array $filter, bool $withInvalidLinks = false, string $addSigner = ''): void {
+function lnk_getList(string $nid, array &$links, array $filter, bool $withInvalidLinks = false, string|array $addSigner = ''): void {
     global $nebuleLocalAuthorities;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
@@ -2587,8 +2583,16 @@ function lnk_getList(string $nid, array &$links, array $filter, bool $withInvali
     }
 
     $validSigners = $nebuleLocalAuthorities;
-    if ($addSigner !== '' && nod_checkNID($addSigner, false)) {
-        $validSigners[] = $addSigner;
+    if (is_string($addSigner)) {
+        if ($addSigner !== '' && nod_checkNID($addSigner, false)) {
+            $validSigners[] = $addSigner;
+        }
+    } elseif (is_array($addSigner)) {
+        foreach ($addSigner as $signer) {
+            if (is_string($signer) && $signer !== '' && nod_checkNID($signer, false)) {
+                $validSigners[] = $signer;
+            }
+        }
     }
 
     // Social filter.
@@ -3664,14 +3668,15 @@ function nod_checkNID(string $nid, bool $permitNull = false): bool {
 
 /**
  * Object - Check with links if a node is marked as dangerous.
- * A node is marked as dangerous by a link with the danger reference,
- * only signed by the ghost public entity or a security authority.
+ * A node is marked as dangerous by a group link with the danger reference,
+ * l>rid>node>rid, only signed by a security authority or a local authority.
+ * The ghost entity is not taken into account to not disturb the instance loading.
  *
  * @param string $nid
  * @return boolean
  */
 function nod_checkBanned(string &$nid): bool {
-    global $nebuleGhostPublicEntity, $nebuleSecurityAuthorities, $nebuleCacheIsBanned;
+    global $nebuleSecurityAuthorities, $nebuleLocalAuthorities, $nebuleCacheIsBanned;
     log_add('track functions', 'debug', __FUNCTION__, '1111c0de');
 
     if ($nid === '0' || $nid === '') {
@@ -3688,18 +3693,19 @@ function nod_checkBanned(string &$nid): bool {
     $dangerNID = crypto_getDataHash($reference, $algo) . '.' . $algo;
 
     // Find the links that mark this node as dangerous.
+    // The mark is a group link: the RID is the group, the node is a member.
     $filter = array(
-        'bl/rl/req' => 'f',
+        'bl/rl/req' => 'l',
         'bl/rl/nid1' => $dangerNID,
         'bl/rl/nid2' => $nid,
-        'bl/rl/nid3' => '',
+        'bl/rl/nid3' => $dangerNID,
         'bl/rl/nid4' => '',
     );
     $links = array();
-    lnk_getList($nid, $links, $filter, false, $nebuleGhostPublicEntity);
+    lnk_getList($nid, $links, $filter, false, $nebuleSecurityAuthorities);
 
-    // Only the ghost public entity and the security authorities can mark a node as dangerous.
-    $markingEntities = array_merge(array($nebuleGhostPublicEntity), $nebuleSecurityAuthorities);
+    // Only the security authorities and the local authorities can mark a node as dangerous.
+    $markingEntities = array_merge($nebuleSecurityAuthorities, $nebuleLocalAuthorities);
     $ok = false;
     foreach ($links as $link) {
         if (in_array($link['bs/rs1/eid'], $markingEntities, true)) {
