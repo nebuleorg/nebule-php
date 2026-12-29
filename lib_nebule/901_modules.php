@@ -60,6 +60,15 @@ abstract class Module extends Functions implements ModuleInterface {
     public function getClassName(): string { return static::class; }
 
     /**
+     * Retourne l'élément courant du module : la conversation en cours dans la
+     * messagerie, le dossier en cours, la galerie en cours, l'article de blog
+     * en cours, etc. Retourne null s'il n'y a pas d'élément courant.
+     *
+     * @return ?\Nebule\Library\Group
+     */
+    public function getCurrentItemInstance(): ?\Nebule\Library\Group { return $this->_instanceCurrentItem; }
+
+    /**
      * Add functionalities by hooks on menu (by module) and nodes (by type).
      *  - On menu:
      *    - selfMenu: inside menu on current module, in white;

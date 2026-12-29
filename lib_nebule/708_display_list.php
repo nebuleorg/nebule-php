@@ -223,7 +223,7 @@ class DisplayList extends DisplayItem implements DisplayInterface {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $url = '?';
         foreach ($_GET as $key => $value) {
-            if (str_starts_with($key, 'action_') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE) {
+            if (str_starts_with($key, 'act') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE) {
                 continue;
             }
             if ($url != '?') {

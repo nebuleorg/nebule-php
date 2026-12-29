@@ -2154,8 +2154,12 @@ class Node extends Functions implements nodeInterface {
     /**
      * Lit la liste des entités qui ont marqué une émotion pour l'objet.
      * TODO hash alternatifs.
-     * Par défaut, le contexte de recherche est vide.
-     * Dans ce cas, on ne garde que les liens avec comme contexte l'entité qui a signé le lien.
+     * La marque d'une émotion est un lien de type l : l>émotion>objet>contexte,
+     * le contexte n'étant présent que s'il est défini.
+     * Le contexte sélectionne les émotions marquées dans ce contexte, comme
+     * une conversation. Les liens avec contexte sont pris en compte en
+     * priorité ; s'il n'y en a pas, les liens sans contexte sont pris en
+     * compte. Sans contexte demandé, seuls les liens sans contexte sont lus.
      *
      * @param string $emotion
      * @param string $socialClass
@@ -2175,8 +2179,7 @@ class Node extends Functions implements nodeInterface {
             $context = $context->getID();
         }
         if (!is_string($context)
-                || $context === '0'
-                || !ctype_xdigit($context)
+                || !self::checkNID($context)
         ) {
             $context = '';
         }
@@ -2196,16 +2199,25 @@ class Node extends Functions implements nodeInterface {
 
         $hashEmotion = $this->_nebuleInstance->getFromDataNID($emotion);
 
-        // Liste les liens à la recherche de la propriété.
+        // Liste les liens à la recherche de l'émotion dans le contexte.
         $list = array();
         $filter = array(
-                'bl/rl/req' => 'f',
-                'bl/rl/nid1' => $this->_id,
-                'bl/rl/nid2' => $hashEmotion,
+                'bl/rl/req' => 'l',
+                'bl/rl/nid1' => $hashEmotion,
+                'bl/rl/nid2' => $this->_id,
                 'bl/rl/nid3' => $context,
                 'bl/rl/nid4' => '',
         );
         $this->getLinks($list, $filter, $socialClass);
+
+        // Si un contexte est demandé et qu'il n'y a pas de lien avec contexte,
+        // retombe sur les liens sans contexte.
+        if ($context !== ''
+                && count($list) === 0
+        ) {
+            $filter['bl/rl/nid3'] = '';
+            $this->getLinks($list, $filter, $socialClass);
+        }
 
         // Nettoyage.
         foreach ($list as $i => $link) {
@@ -2263,138 +2275,130 @@ class Node extends Functions implements nodeInterface {
 
     /**
      * Ecrit une émotion pour l'objet.
-     * La marque d'un émotion sur l'objet est un lien de type f avec :
-     *  - nid1 : l'ID de l'objet
-     *  - nid2 : le hash de l'émotion
-     *  - nid3 : le signataire ou l'objet de contexte (conversation par exemple)
+     * La marque d'une émotion sur l'objet est un lien de type l avec :
+     *  - nid1 : la référence de l'émotion
+     *  - nid2 : l'ID de l'objet
+     *  - nid3 : l'objet de contexte (conversation par exemple), seulement si présent
+     * L'émotion se comporte comme un groupe dont l'objet marqué est membre.
      * Le lien peut être dissimulé.
-     * L'émotion peut être rattachée en contexte à
-     *  - une autre entité @param string $emotion
-     *   TODO à revoir...
-     *   - ou un objet particulier
-     *   Cela permet par défaut de discriminer précisément lorsque l'émotion concerne l'objet
-     *   ou si l'émotion se réfère à un contexte particulier de l'objet comme une conversation.
-     *   Par défaut le contexte est l'entité en cours, l'émotion est attaché à cet objet directement.
+     * Le contexte permet de discriminer précisément lorsque l'émotion concerne
+     * l'objet ou si l'émotion se réfère à un contexte particulier de l'objet
+     * comme une conversation. Sans contexte, l'émotion est attachée à
+     * l'objet directement.
      *
+     * @param string  $emotion
      * @param boolean $obfuscate
      * @param string  $context
      * @return boolean
      */
     public function setMarkEmotion(string $emotion, bool $obfuscate = false, string $context = ''): bool {
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink','unlocked'))) {
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
             return false;
         }
         // TODO exit if ask obfuscated but not authorized.
 
-        return false; // FIXME disabled
-
-//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Vérifie que l'émotion existe.
-        /*if ($emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_JOIE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_CONFIANCE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_PEUR
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_SURPRISE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_TRISTESSE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_DEGOUT
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_COLERE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_INTERET
+        if ($emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_JOIE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_CONFIANCE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_PEUR
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_SURPRISE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_TRISTESSE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_DEGOUT
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_COLERE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_INTERET
         ) {
             return false;
         }
 
-        // Nettoyage du contexte.
-        if (is_a($context, 'Nebule\Library\Entity')
-            || is_a($context, 'Nebule\Library\Node')
-            || is_a($context, 'Nebule\Library\Group')
-            #|| is_a($context, 'Nebule\Library\conversation')
+        // Nettoyage du contexte. Le contexte vide signifie sans contexte.
+        if (is_a($context, 'Nebule\\Library\\Entity')
+            || is_a($context, 'Nebule\\Library\\Node')
+            || is_a($context, 'Nebule\\Library\\Group')
+            #|| is_a($context, 'Nebule\\Library\\conversation')
         ) {
             $context = $context->getID();
         }
         if (!is_string($context)
-            || $context == '0'
-            || $context == ''
-            || !ctype_xdigit($context)
+            || !self::checkNID($context)
         ) {
-            $context = $this->_nebuleInstance->getCurrentEntity();
+            $context = '';
         }
 
-        // Création du lien.
-        $signer = $this->_nebuleInstance->getCurrentEntity();
-        $date = date(DATE_ATOM);
-        $req = 'f';
-        $nid1 = $this->_id;
-        $nid2 = $this->_nebuleInstance->getFromDataNID($emotion);
-        $nid3 = $context;
+        // Création du lien. Le contexte n'est présent que s'il est défini.
+        $nid1 = $this->_nebuleInstance->getFromDataNID($emotion);
+        $rl = 'l>' . $nid1 . '>' . $this->_id;
+        if ($context !== '') {
+            $rl .= '>' . $context;
+        }
         $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        $newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3);
-        $newLink->sign();
-        if ($obfuscate)
-            $newLink->setObfuscate();
-        $newLink->write();
-
-        return true;*/
+        if (!$newLink->addLink($rl, $obfuscate)) {
+            return false;
+        }
+        if (!$newLink->sign()) {
+            return false;
+        }
+        return $newLink->write();
     }
 
     /**
      * Supprime une émotion pour l'objet.
-     * Le lien de suppression peut être dissimulé et ainsi laisser publique l'émotion.
-     * L'émotion peut être rattachée à une autre entité.
+     * Le lien de suppression est le miroir du lien d'émotion : même structure,
+     * avec le contexte si présent. Le lien de suppression peut être dissimulé
+     * et ainsi laisser publique l'émotion.
      *
      * @param string  $emotion
      * @param boolean $obfuscate
-     * @param string  $entity
+     * @param string  $context
      * @return boolean
      */
-    public function unsetMarkEmotion(string $emotion, bool $obfuscate = false, string $entity = ''): bool {
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink','unlocked'))) {
+    public function unsetMarkEmotion(string $emotion, bool $obfuscate = false, string $context = ''): bool {
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
             return false;
         }
         // TODO exit if ask obfuscated but not authorized.
 
-        return false; // FIXME disabled
-
-//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Vérifie que l'émotion existe.
-        /*if ($emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_JOIE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_CONFIANCE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_PEUR
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_SURPRISE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_TRISTESSE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_DEGOUT
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_COLERE
-            && $emotion != References::REFERENCE_NEBULE_OBJET_EMOTION_INTERET
-        )
+        if ($emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_JOIE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_CONFIANCE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_PEUR
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_SURPRISE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_TRISTESSE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_DEGOUT
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_COLERE
+            && $emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_INTERET
+        ) {
             return false;
+        }
 
-        // Nettoyage de l'entité demandé.
-        if (is_a($context, 'Nebule\Library\Entity')
-            || is_a($context, 'Nebule\Library\Node')
-            || is_a($context, 'Nebule\Library\Group')
-            #|| is_a($context, 'Nebule\Library\conversation')
-        )
-            $entity = $entity->getID();
-        if (!is_string($entity)
-            || $entity == '0'
-            || $entity == ''
-            || !ctype_xdigit($entity)
-        )
-            $entity = $this->_nebuleInstance->getCurrentEntity();
+        // Nettoyage du contexte. Le contexte vide signifie sans contexte.
+        if (is_a($context, 'Nebule\\Library\\Entity')
+            || is_a($context, 'Nebule\\Library\\Node')
+            || is_a($context, 'Nebule\\Library\\Group')
+            #|| is_a($context, 'Nebule\\Library\\conversation')
+        ) {
+            $context = $context->getID();
+        }
+        if (!is_string($context)
+            || !self::checkNID($context)
+        ) {
+            $context = '';
+        }
 
-        // Création du lien.
-        $signer = $this->_nebuleInstance->getCurrentEntity();
-        $date = date(DATE_ATOM);
-        $req = 'x';
-        $nid1 = $this->_id;
-        $nid2 = $this->_nebuleInstance->getFromDataNID($emotion);
-        $nid3 = $entity;
+        // Création du lien d'annulation en miroir du lien d'émotion :
+        // même structure, avec le contexte si présent.
+        $nid1 = $this->_nebuleInstance->getFromDataNID($emotion);
+        $rl = 'x>' . $nid1 . '>' . $this->_id;
+        if ($context !== '') {
+            $rl .= '>' . $context;
+        }
         $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        $newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3);
-        $newLink->sign();
-        if ($obfuscate)
-            $newLink->setObfuscate();
-        $newLink->write();
-
-        return true;*/
+        if (!$newLink->addLink($rl, $obfuscate)) {
+            return false;
+        }
+        if (!$newLink->sign()) {
+            return false;
+        }
+        return $newLink->write();
     }
 
 

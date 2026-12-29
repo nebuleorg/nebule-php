@@ -430,6 +430,32 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
 
     public function getCurrentModuleInstance(): Module { return $this->_currentModuleInstance; }
 
+    /**
+     * Retourne l'OID du contexte des émotions pour l'affichage en cours.
+     * Le contexte est l'élément courant du module en cours : la conversation
+     * en cours dans la messagerie, le dossier en cours, la galerie en cours,
+     * l'article de blog en cours, etc. Le module des objets marque les
+     * émotions sans contexte, de même qu'un module sans élément courant ou
+     * l'absence de module.
+     *
+     * @return string
+     */
+    public function getEmotionsContextOID(): string {
+        if (!is_a($this->_currentModuleInstance, 'Nebule\\Library\\Module')) {
+            return '';
+        }
+        if (is_a($this->_currentModuleInstance, 'Nebule\\Application\\Modules\\ModuleObjects')) {
+            return '';
+        }
+        $item = $this->_currentModuleInstance->getCurrentItemInstance();
+        if (!is_a($item, 'Nebule\\Library\\Node')
+            || $item->getID() == '0'
+        ) {
+            return '';
+        }
+        return $item->getID();
+    }
+
     protected string $_currentDisplayView = '';
     protected array $_listDisplayViews = array();
 
@@ -590,7 +616,7 @@ PBlq09gLALSv711epojubK2YBxD3ioVOUF7z/cjo9g1Wc8wJ4bZhdSlfB++/ylGoAn4svKZUrjBjX6Bf
         //    . '&' . Displays::COMMAND_DISPLAY_VIEW . '=' . $this->_currentDisplayView;
         $url = '?';
         foreach ($_GET as $key => $value) {
-            if (str_starts_with($key, 'action_') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE) {
+            if (str_starts_with($key, 'act') || $key == References::COMMAND_TOKEN || $key == Displays::COMMAND_INLINE) {
                 continue;
             }
             if ($url != '?') {
@@ -3687,6 +3713,10 @@ input[type=password], input[type=text], input[type=email] {
             References::REFERENCE_NEBULE_OBJET_EMOTION_INTERET => Displays::REFERENCE_ICON_EMOTION_INTERET1,
         );
 
+        // Résout le contexte des émotions : l'élément courant du module en
+        // cours, sauf dans le module des objets où l'émotion est sans contexte.
+        $context = $this->getEmotionsContextOID();
+
         foreach ($listEmotions as $emotion) {
             // Génère la base du lien html pour revenir au bon endroit en toute situation.
             $httpLink = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayMode()
@@ -3696,21 +3726,31 @@ input[type=password], input[type=text], input[type=email] {
                 . '&' . References::COMMAND_SELECT_GROUP . '=' . $this->_nebuleInstance->getCurrentGroupOID()
                 . '&' . References::COMMAND_SELECT_CONVERSATION . '=' . $this->_nebuleInstance->getCurrentConversationOID();
 
-            // Préparation du lien.
-            $nid1 = $object->getID();
-            $nid2 = $this->getNidFromData($emotion);
-            $nid3 = $this->_entitiesInstance->getGhostEntityEID();
+            // Préparation du lien : l>émotion>objet>[contexte].
+            $nid1 = $this->getNidFromData($emotion);
+            $nid2 = $object->getID();
+            $nid3 = $context;
 
-            // Détermine si l'émotion a été marqué par l'entité en cours.
-            if ($object->getMarkEmotion($emotion, 'myself')) {
+            // Détermine si l'émotion a été marquée par l'entité en cours
+            // et retient le contexte du lien qui génère l'affichage.
+            $listMyEmotion = $object->getMarkEmotionList($emotion, 'myself', $context);
+            if (sizeof($listMyEmotion) > 0) {
+                $firstMyEmotion = reset($listMyEmotion);
+                $nid3 = $firstMyEmotion->getParsed()['bl/rl/nid3'] ?? '';
+                if ($nid3 === '0') {
+                    $nid3 = '';
+                }
                 $req = 'x';
                 $rid = $this->_cacheInstance->newNodeByType($listEmotions1[$emotion]);
             } else {
-                $req = 'f';
+                $req = 'l';
                 $rid = $this->_cacheInstance->newNodeByType($listEmotions0[$emotion]);
             }
-            $link = $req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3;
-            $httpLink .= '&' . ActionsLinks::SIGN1 . '=' . $link . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenValue();
+            $link = $req . '>' . $nid1 . '>' . $nid2;
+            if ($nid3 !== '') {
+                $link .= '>' . $nid3;
+            }
+            $httpLink .= '&' . ActionsLinks::SIGN1 . '=' . $link . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
             $icon = $this->convertReferenceImage($rid, $emotion, 'iconInlineDisplay');
 
             // Si connecté, l'icône est active.
@@ -3725,7 +3765,7 @@ input[type=password], input[type=text], input[type=email] {
 
             // Détermine le nombre d'entités qui ont marqué cette émotion.
             if ($counts) {
-                $count = $object->getMarkEmotionSize($emotion, 'all');
+                $count = $object->getMarkEmotionSize($emotion, 'all', $context);
                 if ($count > 0) {
                     $result .= $count . ' ';
                 }
@@ -5821,6 +5861,10 @@ input[type=password], input[type=text], input[type=email] {
             References::REFERENCE_NEBULE_OBJET_EMOTION_INTERET => Displays::REFERENCE_ICON_EMOTION_INTERET1,
         );
 
+        // Résout le contexte des émotions : l'élément courant du module en
+        // cours, sauf dans le module des objets où l'émotion est sans contexte.
+        $context = $this->getEmotionsContextOID();
+
         foreach ($listEmotions as $emotion) {
             // Génère la base du lien html pour revenir au bon endroit en toute situation.
             $htlink = '?' . Displays::COMMAND_DISPLAY_MODE . '=' . $this->_applicationInstance->getDisplayInstance()->getCurrentDisplayMode()
@@ -5830,25 +5874,39 @@ input[type=password], input[type=text], input[type=email] {
                 . '&' . References::COMMAND_SELECT_GROUP . '=' . $this->_nebuleInstance->getCurrentGroupOID()
                 . '&' . References::COMMAND_SELECT_CONVERSATION . '=' . $this->_nebuleInstance->getCurrentConversationOID();
 
-            // Préparation du lien.
-            $nid1 = $object->getID();
-            $nid2 = $this->getNidFromData($emotion);
-            $nid3 = $this->_entitiesInstance->getGhostEntityEID();
+            // Préparation du lien : l>émotion>objet>[contexte].
+            $nid1 = $this->getNidFromData($emotion);
+            $nid2 = $object->getID();
+            $nid3 = $context;
 
-            // Détermine si l'émotion a été marqué par l'entité en cours.
-            if ($object->getMarkEmotion($emotion, 'myself')) {
+            // Détermine si l'émotion a été marquée par l'entité en cours
+            // et retient le contexte du lien qui génère l'affichage.
+            $listMyEmotion = $object->getMarkEmotionList($emotion, 'myself', $context);
+            if (sizeof($listMyEmotion) > 0) {
+                $firstMyEmotion = reset($listMyEmotion);
+                $nid3 = $firstMyEmotion->getParsed()['bl/rl/nid3'] ?? '';
+                if ($nid3 === '0') {
+                    $nid3 = '';
+                }
+
                 // Création du lien.
                 $req = 'x';
-                $link = $req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3;
-                $htlink .= '&' . ActionsLinks::SIGN1 . '=' . $link . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenValue();
+                $link = $req . '>' . $nid1 . '>' . $nid2;
+                if ($nid3 !== '') {
+                    $link .= '>' . $nid3;
+                }
+                $htlink .= '&' . ActionsLinks::SIGN1 . '=' . $link . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
 
                 // Préparation de l'icône de l'émotion.
                 $icon = $this->convertReferenceImage($listEmotions1[$emotion], $emotion, 'iconInlineDisplay');
             } else {
                 // Création du lien.
-                $req = 'f';
-                $link = $req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3;
-                $htlink .= '&' . ActionsLinks::SIGN1 . '=' . $link . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenValue();
+                $req = 'l';
+                $link = $req . '>' . $nid1 . '>' . $nid2;
+                if ($nid3 !== '') {
+                    $link .= '>' . $nid3;
+                }
+                $htlink .= '&' . ActionsLinks::SIGN1 . '=' . $link . $this->_nebuleInstance->getTokenizeInstance()->getActionTokenCommand();
 
                 // Préparation de l'icône de l'émotion.
                 $icon = $this->convertReferenceImage($listEmotions0[$emotion], $emotion, 'iconInlineDisplay');
@@ -5865,7 +5923,7 @@ input[type=password], input[type=text], input[type=email] {
             }
 
             // Détermine le nombre d'entités qui ont marqué cette émotion.
-            $count = $object->getMarkEmotionSize($emotion, 'all');
+            $count = $object->getMarkEmotionSize($emotion, 'all', $context);
             if ($count > 0) {
                 $result .= $count . ' ';
             }

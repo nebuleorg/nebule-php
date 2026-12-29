@@ -80,6 +80,7 @@ class ModuleConversations extends Module {
         if (! is_a($this->_instanceCurrentConversation, 'Nebule\Library\Node') || $this->_instanceCurrentConversation->getID() == '0') {
             $this->_instanceCurrentConversation = null;
         }
+        $this->_instanceCurrentItem = $this->_instanceCurrentConversation;
         $this->_getCurrentItemFounders($this->_instanceCurrentConversation);
         $this->_getCurrentItemSocialList($this->_instanceCurrentConversation);
     }
