@@ -43,6 +43,7 @@ class Node extends Functions implements nodeInterface {
             '_idUnprotectedKey',
             '_idSuiteSymmetric',
             '_idSuiteAsymmetric',
+            '_idSignerProtected',
             '_markProtectedChecked',
             '_usedUpdate',
             '_isEntity',
@@ -72,6 +73,7 @@ class Node extends Functions implements nodeInterface {
     protected string $_idUnprotectedKey = '0';
     protected string $_idSuiteSymmetric = '0';
     protected string $_idSuiteAsymmetric = '0';
+    protected string $_idSignerProtected = '0';
     protected bool $_markProtectedChecked = false;
     protected ?string $_data = null;
     protected bool $_haveData = false;
@@ -1406,6 +1408,48 @@ class Node extends Functions implements nodeInterface {
         return false;
     }
 
+    /**
+     * Supprime le contenu clair résiduel d'un objet protégé.
+     * S'applique à la lecture : un objet marqué protégé par un registre cohérent
+     * ne doit pas servir ni propager son contenu clair. La suppression n'a lieu
+     * que si l'option permitDeleteContentOnProtected est active et si le
+     * signataire du registre de protection contrôle tous les liens de l'objet
+     * (usage préalable, même mécanisme que la suppression à la protection).
+     * Sans lien x : la suppression est physique, locale et irréversible.
+     *
+     * @return boolean vrai si un contenu clair a été supprimé.
+     */
+    protected function _checkDeleteContentOnProtected(): bool {
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnProtected')) {
+            return false;
+        }
+
+        // Sans marque de protection cohérente, rien à nettoyer.
+        if (!$this->_getMarkProtected()) {
+            return false;
+        }
+
+        // Sans contenu clair résiduel, en mémoire ou dans l'IO, rien à nettoyer.
+        if (!$this->_haveData
+            && !$this->_ioInstance->checkObjectPresent($this->_id)
+        ) {
+            return false;
+        }
+
+        // Le signataire du registre doit contrôler tous les liens de l'objet.
+        if ($this->_idSignerProtected === '0'
+            || !$this->_checkAllLinksSignedByEntity($this->_idSignerProtected)
+        ) {
+            return false;
+        }
+
+        $this->_metrologyInstance->addLog('Delete unprotected content of protected object ' . $this->_id, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'c71f9a3e');
+        $this->_ioInstance->unsetObject($this->_id);
+        $this->_data = null;
+        $this->_haveData = false;
+        return true;
+    }
+
 
     /**
      * Lit les marques de protection, c'est-à-dire un lien de chiffrement pour l'objet.
@@ -1506,6 +1550,7 @@ class Node extends Functions implements nodeInterface {
         $this->_idUnprotectedKey = '0';
         $this->_idSuiteSymmetric = '0';
         $this->_idSuiteAsymmetric = '0';
+        $this->_idSignerProtected = '0';
 
         if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
             return false;
@@ -1558,6 +1603,8 @@ class Node extends Functions implements nodeInterface {
         $this->_idProtected = $parsed['bl/rl/nid2'];
         $this->_idUnprotectedKey = $parsed['bl/rl/nid3'];
         $this->_idSuiteSymmetric = $parsed['bl/rl/nid4'] ?? '0';
+        $signersProtection = $linkProtection->getSignersEID();
+        $this->_idSignerProtected = $signersProtection[0] ?? '0';
         $this->_cacheMarkProtected = true;
         $this->_metrologyInstance->addLog('Object protected - id protected = ' . $this->_idProtected . ' key = ' . $this->_idUnprotectedKey, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'be8d3098');
 
@@ -1772,8 +1819,10 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        // Supprime l'objet en clair si aucun lien d'une autre entité ne l'utilise.
-        if (!$this->_haveData
+        // Supprime l'objet en clair si l'option l'autorise et si le signataire
+        // contrôle tous les liens de l'objet (usage préalable).
+        if ($this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnProtected')
+            && !$this->_haveData
             && $this->_checkAllLinksSignedByEntity($signerInstance->getID())
         ) {
             $this->addLink('d>' . $this->_id);
@@ -2038,8 +2087,10 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        // Supprime l'objet en clair si aucun lien d'une autre entité ne l'utilise.
-        if (!$this->_haveData
+        // Supprime l'objet en clair si l'option l'autorise et si le signataire
+        // contrôle tous les liens de l'objet (usage préalable).
+        if ($this->_configurationInstance->getOptionAsBoolean('permitDeleteContentOnProtected')
+            && !$this->_haveData
             && $this->_checkAllLinksSignedByEntity($signerInstance->getID())
         ) {
             $this->addLink('d>' . $this->_id);
@@ -2641,6 +2692,10 @@ class Node extends Functions implements nodeInterface {
             return null;
         }
 
+        // Supprime un contenu clair résiduel d'un objet protégé : non bloquant,
+        // la lecture suit son cours, déchiffrée ou vide.
+        $this->_checkDeleteContentOnProtected();
+
         if ($this->_haveData) {
             return $this->_data; // FIXME gérer aussi la taille dans le cache !
         }
@@ -2670,6 +2725,11 @@ class Node extends Functions implements nodeInterface {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions ' . $this->_id, Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Bloque la lecture si le contenu doit être supprimé sur marque.
         if ($this->_checkDeleteContentOnMark()) {
+            return null;
+        }
+
+        // Bloque la lecture du contenu clair d'un objet protégé, et le supprime.
+        if ($this->_checkDeleteContentOnProtected()) {
             return null;
         }
 
@@ -4148,9 +4208,58 @@ abstract class HelpNode {
         <p class="pcenter"><code>prénom préfixe/nom.suffixe surnom</code></p>
 
         <?php Displays::docDispTitle(3, 'oop', 'Protection'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>La protection d'un objet va permettre de cacher le contenu de l'objet.</p>
-        <p>A faire...</p>
+        <p>La protection d’un objet cache son contenu sans cacher l’objet : le chiffrement remplace le
+            contenu clair par un contenu chiffré dans le stockage, mais l’objet ancre conserve tous ses
+            liens — nom, type, dates, appartenance à un groupe ou à une conversation… L’objet reste
+            donc présent et décrit dans le graphe, seule la lecture de son contenu est conditionnée à
+            une capacité d’accès (cf <a href="#cko">CKO</a>).</p>
+        <p>La protection est portée par des liens <code>k</code> sous forme de deux registres
+            complémentaires, le registre de protection <code>k > OID > CID > VID > SUITE_SYM</code> et
+            le registre de délégation <code>k > VID > KID > EID > SUITE_ASYM</code>, articulés par le
+            nœud virtuel de clé VID (cf <a href="#lrak">LRAK</a>) :</p>
+        <ul>
+            <li>OID est l’ancre : l’objet en clair, dont le contenu est supprimé du stockage local une
+                fois protégé, si l’option <code>permitDeleteContentOnProtected</code> est active —
+                sans elle le clair reste servi localement et la protection ne borne que les
+                échanges ;</li>
+            <li>CID est l’objet chiffré : le contenu chiffré en symétrique avec une clé à usage
+                unique ;</li>
+            <li>KID est la clé symétrique, chiffrée en asymétrique avec la clé publique de l’entité
+                destinataire EID ;</li>
+            <li>le nid4 de chaque registre porte l’objet de suite : un objet texte dont le contenu est
+                le nom canonique de l’algorithme.</li>
+        </ul>
+        <p>Le vecteur initial n’est jamais écrit : il est dérivé de la clé et de l’identifiant de
+            l’objet par une fonction de dérivation à secret, ce qui évite de transporter une valeur
+            dont le format dépendrait de la suite (cf <a href="#ckoei">CKOEI</a>).</p>
+        <p>La marque de protection est un fait public : tout signataire peut déclarer la protection
+            d’un objet, et la lecture ne filtre pas socialement les registres. La marque n’est
+            toutefois retenue que si l’objet chiffré est présent localement, et en cas de registres
+            concurrents — une re-protection, une rotation de clé — le plus récent l’emporte. Un
+            objet protégé est présent si son objet chiffré est présent.</p>
+        <p>La capacité de lecture, elle, est un fait privé : le contenu n’est déchiffré que si l’entité
+            courante, déverrouillée, dispose d’un registre de délégation sur le VID — le sien propre
+            ou un qui lui a été partagé. Le partage de protection ne redistribue pas un secret
+            global : il rechiffre la clé symétrique pour la clé publique de l’entité bénéficiaire et
+            ajoute un registre de délégation ; le retrait ciblé d’un partage pose un lien
+            <code>x</code> sur le registre de délégation de cette entité, sans affecter les autres.
+            Une protection peut aussi être posée pour une autre entité sans que l’entité qui protège
+            ne garde l’accès pour elle-même. Les entités de recouvrement ne peuvent pas recevoir de
+            partage si l’option <code>permitRecoveryRemoveEntity</code> est inactive.</p>
+        <p>La déprotection déchiffre le contenu, réécrit l’objet clair dans le stockage et annule le
+            registre : l’objet redevient un objet ordinaire, lisible par toute instance qui le
+            détient. Le contenu protégé est servi à l’affichage par l’argument <code>o</code> du
+            routeur, qui déchiffre à la demande quand l’entité déverrouillée a la capacité d’accès ;
+            l’accès direct au dossier <code>o/</code> ne donne, lui, que des contenus clairs ou
+            chiffrés bruts.</p>
+        <p>La suppression du contenu clair est réglée par l’option
+            <code>permitDeleteContentOnProtected</code> : elle a lieu à la protection, puis à
+            chaque lecture d’un contenu clair résiduel — un clair revenu par un autre canal est
+            nettoyé à la première lecture, et sa lecture directe est refusée. Elle exige du
+            signataire du registre une preuve d’usage préalable de l’objet : tous ses liens
+            doivent être signés de lui seul. Ce garde-fou borne le risque de déni qu’il y a à
+            faire détruire un contenu sur une marque publique et non filtrée socialement ; ses
+            limites sont détaillées en <a href="#ckor">CKOR</a>.</p>
         <p>Les marques de danger (<code>nebule/danger</code>) et d'avertissement (<code>nebule/warning</code>)
             sont des liens de groupe dont l'objet marqué est membre :</p>
         <ul>
@@ -4439,9 +4548,11 @@ abstract class HelpNode {
             cet objet qui est affiché, avec son nom à lui (cf <a href="#oon">OON</a>).</p>
 
         <?php Displays::docDispTitle(3, 'orp', 'Protection'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Un objet de référence n’a pas de contenu à protéger : c’est l’objet réel qu’il désigne qui se
-            protège, comme tout objet (cf <a href="#oop">OOP</a>).</p>
+            protège, comme tout objet (cf <a href="#oop">OOP</a>). Le nœud virtuel de clé d’une
+            protection est lui-même un objet virtuel du même type (cf <a href="#ooa">OOA</a>), mais
+            d’usage ponctuel : il n’est pas gravé dans le code et n’a pas vocation à être résolu par
+            une référence.</p>
 
         <?php Displays::docDispTitle(3, 'ord', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

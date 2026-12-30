@@ -222,12 +222,18 @@ abstract class HelpApplications {
             caractères de l'IID (cf <a href="#oaicr">OAICR</a>).</p>
 
         <?php Displays::docDispTitle(3, 'oap', 'Protection'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Une application est du code exécuté localement : sa protection ne repose pas sur le chiffrement de
             l'objet de code (cf <a href="#oop">OOP</a>) mais sur le contrôle des liens qui le désignent. Le
             lien de code doit être signé d'une autorité locale, et c'est cette signature qui fait foi au
             chargement (cf <a href="#oaice">OAICE</a>). Un robot, dont l'entité est déverrouillée par défaut,
             peut renforcer la protection au déverrouillage.</p>
+        <p>L'objet de code peut techniquement être protégé comme tout objet, mais l'usage va à l'encontre
+            de la publication : le code doit être lisible par l'instance pour être exécuté, et le routeur
+            charge le code désigné sans contexte d'entité déléguée. Un code protégé ne se charge que
+            pour les entités déléguées, ce qui restreint l'application à un cercle privé — le contrôle
+            d'accès à une application se fait plus simplement par les liens d'activation et de
+            désactivation, signés des autorités locales (cf <a href="#oaice">OAICE</a>). La protection
+            d'objets reste pertinente pour les données manipulées par l'application, pas pour son code.</p>
 
         <?php Displays::docDispTitle(3, 'oad', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -367,12 +373,15 @@ abstract class HelpApplications {
             (cf <a href="#oan">OAN</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oaip', 'Protection'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Le code d'une application d'interface est un objet standard, protégé comme tout objet (cf
             <a href="#oop">OOP</a>). Sa disponibilité est contrôlée par le lien d'activation signé d'une
             autorité locale : sans lien d'activation valide, ou si un lien de désactivation plus récent
             l'a supprimé, l'application n'est pas sélectionnable (cf
             <a href="#oaice">OAICE</a>).</p>
+        <p>Comme pour toute application, protéger l'objet de code ne protège pas l'application : le
+            contrôle effectif est la signature du lien d'activation par une autorité locale. Un code
+            protégé ne serait lisible — donc exécutable — que des entités déléguées, ce qui est le
+            contraire de la vocation d'une interface publiée (cf <a href="#oap">OAP</a>).</p>
 
         <?php Displays::docDispTitle(4, 'oaid', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

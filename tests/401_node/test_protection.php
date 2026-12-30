@@ -29,7 +29,9 @@ declare(strict_types=1);
  *   T10 - setUnprotected réécrit l'objet clair et annule le registre ;
  *   T11 - cycle re-protection après déprotection (rotation) ;
  *   T12 - setProtectedTo protège pour une autre entité sans accès pour soi ;
- *   T13 - deriveIV : déterministe, sensible au contexte, taille du bloc.
+ *   T13 - deriveIV : déterministe, sensible au contexte, taille du bloc ;
+ *   T14 - permitDeleteContentOnProtected : suppression du clair à la protection,
+ *        à la lecture déchiffrée et à la lecture directe du clair.
  *
  * Exécution : php tests/401_node/test_protection.php
  */
@@ -232,5 +234,40 @@ nt_check('T13 - IV sensible au contexte (OID différent)', $iv1 !== $iv3 && $iv3
 nt_check('T13 - IV de la taille d\'un bloc AES', strlen($iv1) === 32);
 nt_check('T13 - IV différent pour une clé différente', $crypto->deriveIV('autre-cle', $oid) !== $iv1);
 nt_check('T13 - arguments invalides rejetés', $crypto->deriveIV('', $oid) === '' && $crypto->deriveIV($key, '') === '');
+
+// T14 - Option permitDeleteContentOnProtected : suppression du clair à la protection et à la lecture.
+$config = $nebuleInstance->getConfigurationInstance();
+nt_check('T14 - option active par défaut', $config->getOptionAsBoolean('permitDeleteContentOnProtected') === true);
+nt_check('T14 - option désactivable', $config->setOptionCache('permitDeleteContentOnProtected', 'false') === true);
+
+$oid3 = tp_write_object($nebuleInstance, 'Troisieme objet secret pour T14.');
+$node = tp_fresh_node($nebuleInstance, $oid3);
+nt_check('T14 - protection posée, option inactive', $node->setProtected() === true);
+nt_check('T14 - objet clair conservé quand l\'option est inactive', $nebuleInstance->getIoInstance()->checkObjectPresent($oid3) === true);
+$node = tp_fresh_node($nebuleInstance, $oid3);
+nt_check('T14 - marque protégé lue, option inactive', $node->getMarkProtected() === true);
+nt_check('T14 - contenu déchiffré servi, clair conservé', $node->getContent() === 'Troisieme objet secret pour T14.'
+    && $nebuleInstance->getIoInstance()->checkObjectPresent($oid3) === true);
+
+nt_check('T14 - option réactivée', $config->setOptionCache('permitDeleteContentOnProtected', 'true') === true);
+$node = tp_fresh_node($nebuleInstance, $oid3);
+nt_check('T14 - lecture déchiffrée après réactivation', $node->getContent() === 'Troisieme objet secret pour T14.');
+nt_check('T14 - clair résiduel supprimé à la lecture', $nebuleInstance->getIoInstance()->checkObjectPresent($oid3) === false);
+
+// T14 - Conflit : le clair revient par un autre canal, la lecture le supprime de nouveau.
+$clear = new Node($nebuleInstance, '0');
+$data3 = 'Troisieme objet secret pour T14.';
+nt_check('T14 - réécriture du clair (conflit de synchronisation)', $clear->setContent($data3) && $clear->write());
+nt_check('T14 - clair de nouveau présent', $nebuleInstance->getIoInstance()->checkObjectPresent($oid3) === true);
+$node = tp_fresh_node($nebuleInstance, $oid3);
+nt_check('T14 - lecture après conflit déchiffre', $node->getContent() === 'Troisieme objet secret pour T14.');
+nt_check('T14 - clair du conflit supprimé à la lecture', $nebuleInstance->getIoInstance()->checkObjectPresent($oid3) === false);
+
+// T14 - Lecture directe du clair d'un objet protégé : bloquée et supprimée.
+$clear = new Node($nebuleInstance, '0');
+nt_check('T14 - seconde réécriture du clair', $clear->setContent($data3) && $clear->write());
+$node = tp_fresh_node($nebuleInstance, $oid3);
+nt_check('T14 - lecture du clair bloquée et supprimée', $node->getContentAsUnprotected() === null
+    && $nebuleInstance->getIoInstance()->checkObjectPresent($oid3) === false);
 
 nt_finish();

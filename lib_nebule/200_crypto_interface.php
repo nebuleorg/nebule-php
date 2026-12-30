@@ -281,15 +281,18 @@ interface CryptoInterface extends CryptoBackendInterface
 
 
 abstract class HelpCrypto {
-    static public function echoDocumentationTitles() {
+    public static function echoDocumentationTitles(): void {
         ?>
 
         <li><a href="#c">C / Confiance</a>
             <ul>
                 <li><a href="#cfo">CFO / Fable des Origines</a></li>
-                <li><a href="#co">CO / Confiance dans l’Objet</a></li>
+                <li><a href="#co">CO / Confiance dans l’Objet</a>
+                    <ul>
+                        <li><a href="#coe">COE / Confiance dans l'Objet Entité</a></li>
+                    </ul>
+                </li>
                 <li><a href="#cl">CL / Confiance dans le Lien</a></li>
-                <li><a href="#coe">COE / Confiance dans l'Objet Entité</a></li>
                 <li><a href="#ca">CA / Autorités</a>
                     <ul>
                         <li><a href="#cam">CAM / Autorité du tout</a></li>
@@ -319,10 +322,14 @@ abstract class HelpCrypto {
                 </li>
                 <li><a href="#ce">CE / Confiance dans les Échanges</a>
                     <ul>
-                        <li><a href="#cems">CEMS / Moyens et Supports</a></li>
-                        <li><a href="#cecto">CECTO / Comportement au Téléchargement d’Objets</a></li>
-                        <li><a href="#cectl">CECTL / Comportement au Téléchargement de Liens</a></li>
-                        <li><a href="#cecte">CECTE / Comportement au Téléchargement d'Entités</a></li>
+                        <li><a href="#cem">CEM / Moyens et Supports</a></li>
+                        <li><a href="#cet">CEM / Comportement au Téléchargement</a>
+                            <ul>
+                                <li><a href="#ceto">CETO / Comportement au Téléchargement d’Objets</a></li>
+                                <li><a href="#cetl">CETL / Comportement au Téléchargement de Liens</a></li>
+                                <li><a href="#cete">CETE / Comportement au Téléchargement d'Entités</a></li>
+                            </ul>
+                        </li>
                     </ul>
                 </li>
                 <li><a href="#ck">CK / Cryptographie</a>
@@ -330,14 +337,17 @@ abstract class HelpCrypto {
                         <li><a href="#ckl">CKL / Cryptographie du Lien</a></li>
                         <li><a href="#cko">CKO / Cryptographie de l'Objet</a>
                             <ul>
-                                <li><a href="#ckode">CKODE / Cryptographie de l'Objet - Deux Étapes</a></li>
-                                <li><a href="#ckoecs">CKOECS / Cryptographie de l'Objet - Étape Chiffrement Symétrique</a></li>
-                                <li><a href="#ckoeca">CKOECA / Cryptographie de l'Objet - Étape Chiffrement Asymétrique</a></li>
-                                <li><a href="#ckoep">CKOEP / Cryptographie de l'Objet - Ensemble du Processus</a></li>
-                                <li><a href="#ckovi">CKOVI / Cryptographie de l'Objet - Vecteur Initial</a></li>
+                                <li><a href="#ckoe">CKOE / Cryptographie de l'Objet - Étapes</a>
+                                    <ul>
+                                        <li><a href="#ckoes">CKOES / Cryptographie de l'Objet - Étape Chiffrement Symétrique</a></li>
+                                        <li><a href="#ckoea">CKOEA / Cryptographie de l'Objet - Étape Chiffrement Asymétrique</a></li>
+                                        <li><a href="#ckoee">CKOEE / Cryptographie de l'Objet - Ensemble du Processus</a></li>
+                                        <li><a href="#ckoei">CKOEI / Cryptographie de l'Objet - Vecteur Initial</a></li>
+                                    </ul>
+                                </li>
                                 <li><a href="#ckoc">CKOC / Cryptographie de l'Objet - Compression</a></li>
-                                <li><a href="#ckotm">CKOTM / Cryptographie de l'Objet - Type Mime</a></li>
-                                <li><a href="#ckorc">CKORC / Cryptographie de l'Objet - Résolution de Conflits</a></li>
+                                <li><a href="#ckot">CKOT / Cryptographie de l'Objet - Type Mime</a></li>
+                                <li><a href="#ckor">CKOR / Cryptographie de l'Objet - Résolution de Conflits</a></li>
                             </ul>
                         </li>
                         <li><a href="#cka">CKA / Aléas cryptographiques</a></li>
@@ -350,7 +360,7 @@ abstract class HelpCrypto {
         <?php
     }
 
-    static public function echoDocumentationCore(): void {
+    public static function echoDocumentationCore(): void {
         ?>
 
         <?php Displays::docDispTitle(1, 'c', 'Confiance'); ?>
@@ -424,6 +434,45 @@ abstract class HelpCrypto {
             contenu d’un objet ainsi marqué est supprimé du stockage local à sa lecture comme à son écriture, sans
             générer de lien de suppression : l’objet reste référencé par ses liens, mais son contenu n’est plus servi
             ni propagé, et la suppression est irréversible.</p>
+        <p>La confidentialité d’un objet relève d’un autre mécanisme : sa protection par chiffrement
+            (cf <a href="#cko">CKO</a> et <a href="#oop">OOP</a>). Elle est orthogonale à la confiance dans
+            l’intégrité : l’objet chiffré est un objet comme un autre, vérifié par son empreinte, et la
+            marque de protection — portée par un registre signé — est un fait public que toute instance
+            peut lire. Ce qui reste privé, c'est la capacité de déchiffrement : elle est détenue par les
+            entités auxquelles la clé a été explicitement déléguée, et une instance qui ne détient que
+            la marque et le contenu chiffré ne peut rien déduire du contenu clair. La confiance dans
+            l’objet reste donc calculable localement — l’ancre, ses liens et la marque sont publics et
+            vérifiables — tandis que le contenu, lui, se partage par décision et non par défaut.
+            Comme pour les marques, la suppression du contenu clair qui l’accompagne est réglée par
+            une option, <code>permitDeleteContentOnProtected</code>, et reste conditionnée à une
+            preuve d’usage préalable de l’objet par le signataire du registre (cf
+            <a href="#ckor">CKOR</a>).</p>
+
+        <?php Displays::docDispTitle(3, 'coe', "Confiance dans l'Objet Entité"); ?>
+        <p>Une entité est d’abord un objet : l’intégrité de son contenu est garantie comme celle de tout objet (cf
+            <a href="#co">CO</a>). Ce contenu est la clé cryptographique publique de l’entité, au format PEM de type
+            <code>application/x-pem-file</code>. La nature et les types d’entités sont décrits en <a href="#oe">OE</a>.</p>
+        <p>L’empreinte d’entité <code>EID</code> est le NID de l’objet entité, c’est à dire l’empreinte de la clé publique
+            elle-même. La liaison entre l’identité et la clé est donc intrinsèque : toute modification de la clé change
+            l’empreinte de l’objet, donc l’<code>EID</code>. Il n’y a pas besoin d’un certificat extérieur,
+            l’identifiant tient lieu de certificat.</p>
+        <p>Un objet n’est chargé comme entité que s’il est présent avec ses liens : un objet sans lien ne peut pas être
+            chargé comme entité, même si son contenu est une clé publique valide.</p>
+        <p>La confiance dans les liens repose sur cette liaison : un registre de signature <code>RS</code> désigne un
+            signataire par son <code>EID</code>, et la signature est vérifiée avec la clé publique portée par l’objet entité
+            (cf <a href="#cl">CL</a>). Vérifier un lien, c’est vérifier l’intégrité de l’objet entité du signataire, puis la
+            signature avec sa clé publique.</p>
+        <p>La clé privée n’est pas dans l’objet entité. Elle est un objet distinct, référencé par un lien de type
+            <code>f</code> marqué par la référence <code>nebule/objet/entite/prive</code>, et stockée chiffrée, protégée par
+            un mot de passe et un sel. Une entité ne peut signer que déverrouillée, c’est à dire avec la valeur de sa clé
+            privée et son mot de passe.</p>
+        <p>La perte de la clé privée ne remet pas en cause l’objet entité ni les liens déjà signés, qui restent vérifiables
+            avec la clé publique. En revanche, une clé privée compromise permet de signer de nouveaux liens au nom de
+            l’entité ; il n’y a pas aujourd’hui de mécanisme de révocation (cf <a href="#ca">CA</a>).</p>
+        <p>Seuls les algorithmes asymétriques capables de signer sont acceptés pour une entité. L’algorithme par défaut est
+            défini par l’option <code>cryptoAsymmetricAlgorithm</code>.</p>
+        <p>La confiance accordée aux autorités repose sur le même mécanisme, complété par des liens de désignation (cf
+            <a href="#ca">CA</a>).</p>
 
         <?php Displays::docDispTitle(2, 'cl', 'Confiance dans le Lien'); ?>
         <p>L’intégrité des liens est garantie par les fonctions mathématiques utilisées par les algorithmes cryptographiques
@@ -468,32 +517,6 @@ abstract class HelpCrypto {
         <p>Un bloc de liens avec une signature invalide ou non vérifiable est ignoré : il n’est ni utilisé ni réécrit. La
             vérification de la validité des objets est complètement indépendante de celle des liens, et inversement (cf
             <a href="#lv">LV</a> et <a href="#oov">OOV</a>).</p>
-
-        <?php Displays::docDispTitle(3, 'coe', "Confiance dans l'Objet Entité"); ?>
-        <p>Une entité est d’abord un objet : l’intégrité de son contenu est garantie comme celle de tout objet (cf
-            <a href="#co">CO</a>). Ce contenu est la clé cryptographique publique de l’entité, au format PEM de type
-            <code>application/x-pem-file</code>. La nature et les types d’entités sont décrits en <a href="#oe">OE</a>.</p>
-        <p>L’empreinte d’entité <code>EID</code> est le NID de l’objet entité, c’est à dire l’empreinte de la clé publique
-            elle-même. La liaison entre l’identité et la clé est donc intrinsèque : toute modification de la clé change
-            l’empreinte de l’objet, donc l’<code>EID</code>. Il n’y a pas besoin d’un certificat extérieur,
-            l’identifiant tient lieu de certificat.</p>
-        <p>Un objet n’est chargé comme entité que s’il est présent avec ses liens : un objet sans lien ne peut pas être
-            chargé comme entité, même si son contenu est une clé publique valide.</p>
-        <p>La confiance dans les liens repose sur cette liaison : un registre de signature <code>RS</code> désigne un
-            signataire par son <code>EID</code>, et la signature est vérifiée avec la clé publique portée par l’objet entité
-            (cf <a href="#cl">CL</a>). Vérifier un lien, c’est vérifier l’intégrité de l’objet entité du signataire, puis la
-            signature avec sa clé publique.</p>
-        <p>La clé privée n’est pas dans l’objet entité. Elle est un objet distinct, référencé par un lien de type
-            <code>f</code> marqué par la référence <code>nebule/objet/entite/prive</code>, et stockée chiffrée, protégée par
-            un mot de passe et un sel. Une entité ne peut signer que déverrouillée, c’est à dire avec la valeur de sa clé
-            privée et son mot de passe.</p>
-        <p>La perte de la clé privée ne remet pas en cause l’objet entité ni les liens déjà signés, qui restent vérifiables
-            avec la clé publique. En revanche, une clé privée compromise permet de signer de nouveaux liens au nom de
-            l’entité ; il n’y a pas aujourd’hui de mécanisme de révocation (cf <a href="#ca">CA</a>).</p>
-        <p>Seuls les algorithmes asymétriques capables de signer sont acceptés pour une entité. L’algorithme par défaut est
-            défini par l’option <code>cryptoAsymmetricAlgorithm</code>.</p>
-        <p>La confiance accordée aux autorités repose sur le même mécanisme, complété par des liens de désignation (cf
-            <a href="#ca">CA</a>).</p>
 
         <?php Displays::docDispTitle(2, 'ca', 'Autorités'); ?>
         <p>Les autorités sont des entités qui structurent la confiance dans le code et dans son utilisation, au niveau
@@ -638,7 +661,7 @@ abstract class HelpCrypto {
             l’accompagnement des mises à jour. Elle permet à l’outillage du maître du code de déposer sur
             l’instance, sans qu’aucune entité locale ne soit connectée ni déverrouillée, les liens qui font
             vivre la branche de code — ancrages de code, interfaces, applications, activation de modules — par
-            les chemins de téléversement de liens (cf <a href="#bt">BT</a> et <a href="#cems">CEMS</a>). Elle est
+            les chemins de téléversement de liens (cf <a href="#bt">BT</a> et <a href="#cem">CEM</a>). Elle est
             aussi le chemin de réception du pilotage des options d’une instance subordonnée à une autorité de
             code (cf <a href="#ccos">CCOS</a>).</p>
         <p>Le risque est assumé et doit être pesé à l’installation : c’est une voie d’écriture publique, sans
@@ -725,7 +748,7 @@ abstract class HelpCrypto {
         <?php Displays::docDispTitle(4, 'cacl', 'Création par les liens'); ?>
         <p>La voie technique décrit les liens à écrire, tels que les produit l’outillage du maître du code (script
             <code>prep_loop_code_master_php.sh</code>). Les liens sont signés avec la clé du nouveau puppetmaster puis
-            déposés sur l’instance — par téléversement (cf <a href="#bt">BT</a> et <a href="#cems">CEMS</a>), par une
+            déposés sur l’instance — par téléversement (cf <a href="#bt">BT</a> et <a href="#cem">CEM</a>), par une
             entité locale déverrouillée, ou par synchronisation (cf <a href="#oot">OOT</a>). Le puppetmaster et ses
             autorités sont des entités comme les autres (cf <a href="#coe">COE</a>) : l’empreinte d’une entité est celle
             de l’objet de sa clé publique, et cet objet doit être présent localement pour que l’entité soit lisible.</p>
@@ -986,7 +1009,7 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
             chiffré, sur un canal sûr ou écouté, le contenu reçu est vérifié à l’arrivée. Un échange ne
             remplace jamais la vérification locale.</p>
 
-        <?php Displays::docDispTitle(4, 'cems', 'Moyens et Supports'); ?>
+        <?php Displays::docDispTitle(4, 'cem', 'Moyens et Supports'); ?>
         <p>Il est possible de télécharger des objets et des liens avec différents protocoles. Le plus simple
             étant le <i>http</i>, avec sa variante chiffrée <i>https</i>. Le protocole et le serveur distant
             doivent être capables de transmettre une requête et de renvoyer en sens inverse une réponse.</p>
@@ -1005,11 +1028,13 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
             ou une entité déverrouillée, au moins une active ; hors entité déverrouillée et
             <code>permitPublicUploadLink</code>, seuls les blocs signés des maîtres de code sont acceptés.
             L’écriture de l’objet valeur nécessite de plus <code>permitWrite</code> et
-            <code>permitWriteObject</code>. A faire : le téléversement générique d’objets et de liens
+            <code>permitWriteObject</code>.</p>
+        <p>À faire : le téléversement générique d’objets et de liens
             non signés à la volée, via une application ou une API, n’est pas implémenté.</p>
 
-        <?php Displays::docDispTitle(5, 'cecto', 'Comportement au Téléchargement d’Objets'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <?php Displays::docDispTitle(4, 'cet', 'Comportement au Téléchargement'); ?>
+
+        <?php Displays::docDispTitle(5, 'ceto', 'Comportement au Téléchargement d’Objets'); ?>
         <p>Comportement implémenté :</p>
         <ol>
             <li>Si l’objet est déjà présent localement, on quitte le processus de téléchargement.</li>
@@ -1023,18 +1048,18 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
                 de l’option <code>ioReadMaxData</code>, puis écriture dans le stockage local, un objet déjà
                 présent n’étant pas réécrit.</li>
             <li>Le contenu doit être vérifié : son empreinte est recalculée et comparée à son ID, et un
-                contenu qui ne correspond pas est supprimé. A faire : aujourd’hui, la vérification n’est
-                faite qu’à la première lecture du contenu (cf <a href="#oov">OOV</a>), pas à la
-                réception.</li>
+                contenu qui ne correspond pas est supprimé.</li>
         </ol>
-        <p>A faire : un objet n’a pas forcément de lien de localisation. Dans ce cas, il faudra aller le
+        <p>À faire : aujourd’hui, la vérification n’est faite qu’à la première lecture du contenu
+            (cf <a href="#oov">OOV</a>), pas à la réception.</p>
+        <p>À faire : un objet n’a pas forcément de lien de localisation. Dans ce cas, il faudra aller le
             chercher ailleurs : soit chez toutes les entités connues — ce qui suppose de bien gérer les
             timeouts et peut-être de faire un choix dans les localisations —, soit via une application de
             recherche récursive par rebond, qui reste à développer. Le processus de téléchargement est à
             repenser en conséquence ; les notions de comportement global et local ne sont plus
             pertinentes.</p>
 
-        <?php Displays::docDispTitle(5, 'cectl', 'Comportement au Téléchargement de Liens'); ?>
+        <?php Displays::docDispTitle(5, 'cetl', 'Comportement au Téléchargement de Liens'); ?>
         <p>Le téléchargement des liens suit le même schéma que celui des objets :</p>
         <ol>
             <li>Si les options <code>permitWrite</code>, <code>permitWriteLink</code> et
@@ -1049,11 +1074,11 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <p>Un garde-fou anti-boucle empêche qu’une instance ne resynchronise indéfiniment des liens qu’elle
             vient d’écrire.</p>
 
-        <?php Displays::docDispTitle(5, 'cecte', "Comportement au Téléchargement d'Entités"); ?>
+        <?php Displays::docDispTitle(5, 'cete', "Comportement au Téléchargement d'Entités"); ?>
         <p>Une entité se télécharge comme tout objet : sa clé publique est lue à l’adresse
             <code>{localisation}/o/{EID}</code> et vérifiée par son empreinte, et ses liens suivent le
             comportement des liens. La clé privée, elle, ne circule jamais (cf <a href="#oet">OET</a>).</p>
-        <p>A faire : les actions dédiées à la synchronisation d’entité sont désactivées en attente de
+        <p>À faire : les actions dédiées à la synchronisation d’entité sont désactivées en attente de
             refactoring ; le téléchargement d’une entité passe aujourd’hui par le comportement générique
             des objets et des liens.</p>
 
@@ -1090,70 +1115,62 @@ foreach ( \Nebule\Library\Configuration::OPTIONS_LIST as $option ) {
         <p>L'option <code>permitObfuscatedLink</code> permet de désactiver la dissimulation (offuscation) des liens des objets. Dans ce cas le lien de type <code>c</code> est aussi rejeté comme invalide (cf <a href="#lrac">LRAC</a>).</p>
 
         <?php Displays::docDispTitle(3, 'cko', "Cryptographie de l'Objet"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Le chiffrement permet de cacher le contenu des objets. Il est optionnel.</p>
-        <p>Ce chiffrement doit être résistant, c’est à dire correspondre à l’état de l’art en cryptographie appliquée. On doit être en mesure de parfaitement distinguer l’objet en clair de l’objet chiffré, même si le second est dérivé du premier.</p>
+        <p>Le chiffrement permet de cacher le contenu des objets. Il est optionnel : c’est la protection
+            des objets, posée par des liens <code>k</code> (cf <a href="#lrak">LRAK</a> et
+            <a href="#oop">OOP</a>).</p>
+        <p>Ce chiffrement doit être résistant, c’est à dire correspondre à l’état de l’art en cryptographie appliquée. On doit être en mesure de parfaitement distinguer l’objet en clair de l’objet chiffré, même si le second est dérivé du premier : l’objet chiffré est un objet à part entière, avec son propre identifiant, et l’ancre reste l’objet en clair.</p>
+        <p>Les suites employées sont les algorithmes canoniques de la bibliothèque (cf <a href="#ck">CK</a>) : une suite symétrique pour le contenu, une suite asymétrique pour la clé. Chaque suite est désignée dans les registres par l’identifiant d’un objet texte portant son nom canonique — l’empreinte du texte <code>aes.256.ctr</code> pour la suite symétrique, celle de <code>rsa.2048</code> pour la suite asymétrique — de sorte qu’un registre reste lisible même si une suite disparaît de la configuration locale.</p>
         <p>L'option <code>permitProtectedObject</code> permet de désactiver la protection (chiffrement) des objets. Dans ce cas le lien de type <code>k</code> est aussi rejeté comme invalide (cf <a href="#lrak">LRAK</a>).</p>
 
-        <?php Displays::docDispTitle(5, 'ckode', "Cryptographie de l'Objet - Deux Étapes"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <?php Displays::docDispTitle(4, 'ckoe', "Cryptographie de l'Objet - Étapes"); ?>
         <p>Les entités sont des objets contenant le matériel cryptographique nécessaire au chiffrement asymétrique. Cependant, le chiffrement asymétrique est très consommateur en ressources CPU (calcul). On peut l’utiliser directement pour chiffrer les objets avec la clé publique d’un correspondant, mais cela devient rapidement catastrophique en terme de performances et donc en expérience utilisateur. D’un autre côté, le chiffrement symétrique est beaucoup plus performant, mais sa gestion des clés de chiffrement est délicate. Pour améliorer l’ensemble, il faut mixer les deux pour profiter des avantages de chacun.</p>
-        <p>Ainsi, on va aborder le chiffrement en deux étapes distinctes.</p>
+        <p>Ainsi, le chiffrement d’un objet se fait en deux étapes distinctes : le contenu est chiffré en symétrique avec une clé à usage unique, puis cette clé est chiffrée en asymétrique pour chaque entité destinataire. C’est le schéma classique du chiffrement hybride, adapté aux objets et aux liens de nebule : la première étape produit l’objet chiffré et la seconde produit autant d’objets de clé qu’il y a d’entités destinataires.</p>
         <p>Pour la compréhension des schémas, ne pas oublier que les propriétés des objets sont elles-mêmes des objets…</p>
 
-        <?php Displays::docDispTitle(6, 'ckoecs', "Cryptographie de l'Objet - Étape Chiffrement Symétrique"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <?php Displays::docDispTitle(5, 'ckoes', "Cryptographie de l'Objet - Étape Chiffrement Symétrique"); ?>
         <p>Le chiffrement d’un objet peut prendre du temps, surtout si il est volumineux. On va donc privilégier le chiffrement symétrique qui est assez rapide. Nous avons besoin pour ce chiffrement de deux valeurs.</p>
-        <p>La première valeur est une clé de chiffrement. Elle est dite clé de session. La longueur de celle-ci dépend de l’algorithme de chiffrement utilisé. Par exemple, elle fait 128bits pour l’AES. Elle est générée aléatoirement. C’est cette valeur qui va permettre le déchiffrement de l’objet et doit donc rester secrète. Mais il faut pouvoir la partager avec ses correspondants, c’est ce que l’on verra dans la deuxième étape.</p>
-        <p>La seconde valeur est ce que l’on appelle une semence ou vecteur initial (IV = Initial Vector). Elle est utilisée dans la méthode de chiffrement sur plusieurs blocs, c’est à dire lorsque l’on chiffre un objet dont la taille dépasse le bloc, quantité de données que traite l’algorithme de chiffrement. Par exemple, le bloc fait 128bits pour l’AES, tout ce qui fait plus que cette taille doit être traité en plusieurs fois. Comme IV, je propose d’utiliser l’identifiant de l’objet à chiffrer, c’est à dire le hash de cet objet. Cela simplifie la diffusion de cette valeur qui n’a pas à être dissimulée.</p>
-        <p>L’objet source que l’on voulait à l’origine protéger peut maintenant être marqué à supprimer. Il pourra être restauré depuis l’objet dérivé chiffré et la clé de session.</p>
-        <p>Sur le schéma ci-dessous, la partie chiffrement symétrique est mise en valeur. On retrouve l’objet source en clair qui est ici une image de type JPEG. En chiffrant cet objet, cela génère un nouvel objet. Le chiffrement est matérialisé par un lien de type K. Ce lien associe aussi un objet contenant la clé de session. Le nouvel objet est de type AES-CTR, par exemple. Cela signifie qu’il est chiffré avec le protocole AES et la gestion des blocs CTR (CounTeR). L’objet contenant la clé de session est de type texte.</p>
+        <p>La première valeur est la clé de chiffrement, dite clé de session. Sa taille est celle qu’exige la suite symétrique — 32 octets pour <code>aes.256.ctr</code> par exemple — et elle est générée aléatoirement avec l’aléa fort de la bibliothèque. Elle est unique pour chaque objet protégé : une clé ne protège jamais deux objets. C’est cette valeur qui permet le déchiffrement de l’objet et elle ne doit jamais circuler en clair. Elle n’est pas un objet nébulisé : elle est gérée comme un objet virtuel (cf <a href="#ooa">OOA</a>), dont l’identifiant aléatoire sert de pivot aux registres de protection et de délégation (cf <a href="#lrak">LRAK</a>).</p>
+        <p>La seconde valeur est le vecteur initial (IV), nécessaire au chiffrement par blocs. Il n’est ni transporté ni dérivé de l’identifiant de l’objet : il est calculé localement par une fonction de dérivation à secret à partir de la clé et de l’objet (cf <a href="#ckoei">CKOEI</a>). Chaque entité qui détient la clé retrouve ainsi le même IV sans aucune donnée supplémentaire.</p>
+        <p>Le résultat du chiffrement est un objet à part entière, l’objet chiffré, avec son propre identifiant. Une fois le registre de protection écrit et signé, l’objet source en clair peut être marqué à supprimer : il pourra être restauré depuis l’objet chiffré et la clé de session, et il reste l’ancre de tous les liens qui décrivent l’objet.</p>
 
-        <?php Displays::docDispTitle(6, 'ckoeca', "Cryptographie de l'Objet - Étape Chiffrement Asymétrique"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Suite à la première étape de chiffrement, nous nous retrouvons avec un objet chiffré et un objet contenant la clé de session. Si le fichier chiffré est bien protégé (en principe) et peut donc être rendu public, l’objet avec la clé de session est au contraire bien embarrassant. C’est là qu’intervient le chiffrement asymétrique et les clés publiques/privées.</p>
-        <p>Le système de clés publiques/privées va permettre de chiffrer l’objet contenant la clé de session avec la clé publique d’une entité. Ainsi on permet à cette entité, c’est à dire le destinataire, de récupérer la clé de session avec sa clé privé et donc de lire l’objet source. Et plus encore, en re-chiffrant cette même clé de session avec d’autres clés publiques, ce qui génère autant d’objets de clés chiffrés, nous permettons à autant de nouvelles entités de lire l’objet source.</p>
-        <p>Le créateur de l’objet chiffré doit obligatoirement faire partie des entités destinataires si il souhaite pouvoir déchiffrer l’objet source plus tard. Sinon, il passe intégralement sous le contrôle d’une des entités destinataires.</p>
-        <p>Sur le schéma ci-dessous, la partie chiffrement asymétrique est mise en valeur. On retrouve l’objet en clair qui est ici la clé des session. En chiffrant cet objet, cela génère un nouvel objet. Le chiffrement est matérialisé par un lien de type K. Ce lien associe aussi un objet contenant la clé publique d’une entité. Le nouvel objet est de type RSA.</p>
+        <?php Displays::docDispTitle(5, 'ckoea', "Cryptographie de l'Objet - Étape Chiffrement Asymétrique"); ?>
+        <p>Suite à la première étape de chiffrement, nous nous retrouvons avec un objet chiffré et une clé de session. Si l’objet chiffré est protégé par les mathématiques et peut donc être rendu public, la clé de session est au contraire la valeur sensible. C’est là qu’intervient le chiffrement asymétrique et les clés publiques/privées.</p>
+        <p>La clé de session est chiffrée avec la clé publique d’une entité destinataire : le résultat est un objet à part entière, l’objet de clé chiffrée. Cette entité, avec sa clé privée, est la seule à pouvoir retrouver la clé de session et donc à lire l’objet source. En rechiffrant cette même clé de session avec d’autres clés publiques, ce qui génère autant d’objets de clé chiffrés, nous permettons à autant de nouvelles entités de lire l’objet source : chaque association d’une clé chiffrée à une entité destinataire est posée par un registre de délégation <code>k > VID > KID > EID > SUITE_ASYM</code> (cf <a href="#lrak">LRAK</a>).</p>
+        <p>Le créateur de l’objet chiffré doit obligatoirement faire partie des entités destinataires si il souhaite pouvoir déchiffrer l’objet source plus tard. Sinon, il passe intégralement sous le contrôle d’une des entités destinataires — c’est un usage possible et assumé, par exemple pour protéger un objet pour une autre entité sans en conserver l’accès.</p>
 
-        <?php Displays::docDispTitle(5, 'ckoep', "Cryptographie de l'Objet - Ensemble du Processus"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Évidemment, ce schéma de chiffrement ne ré-invente pas la roue. C’est une façon de faire assez commune, voire un cas d’école. Mais il est ici adapté au fonctionnement particulier de nebule et de ses objets.</p>
-        <p>Il y a deux points à vérifier : – Partager l’objet chiffré et permettre à une autre entité de le voir, c’est aussi lui donner accès à la clé de session. Rien n’empêche cette entité de rediffuser ensuite cette clé de session en clair ou re-chiffrée à d’autres entités. Cependant, la clé de session est unique et n’a pas de valeur en dehors de l’objet chiffré qu’elle protège. De même, l’objet source peut toujours être re-chiffré avec une nouvelle clé de session et d’autres clés publiques. On retombe sur un problème commun, insoluble et le même constat : on perd automatiquement le contrôle de toute information que l’on diffuse à autrui. – L’empreinte (hash) de la clé de session est publique. Peut-être que cela affaiblie le chiffrement et donc la solidité de la protection des objets. A voir…</p>
-        <p>Par commodité, je pense qu’il serait intéressant de lier explicitement l’entité destinataire et l’objet chiffré.</p>
+        <?php Displays::docDispTitle(5, 'ckoee', "Cryptographie de l'Objet - Ensemble du Processus"); ?>
+        <p>Évidemment, ce schéma de chiffrement ne ré-invente pas la roue. C’est une façon de faire assez commune, voire un cas d’école. Mais il est ici adapté au fonctionnement particulier de nebule et de ses objets : la clé de session est un objet virtuel pivot, les suites sont des objets texte, et les capacités d’accès sont des registres signés.</p>
+        <p>Deux constats sur le contrôle de l’information :</p>
+        <ul>
+            <li>partager l’objet chiffré avec une autre entité, c’est lui donner la capacité d’accès à la clé de session : cette entité peut ensuite rediffuser cette capacité vers d’autres entités, en rechiffrant la clé pour leurs clés publiques. Rien ne l’en empêche, et c’est le même constat pour tout ce qui est chiffré en symétrique : on perd automatiquement le contrôle de toute information que l’on diffuse à autrui. L’objet source peut toujours être reprotégé avec une nouvelle clé de session et de nouvelles clés publiques — une rotation qui ne retire pas les anciennes capacités déjà diffusées, mais rend caduques les futures ;</li>
+            <li>la clé de session n’est jamais un objet nébulisé : son empreinte n’est donc pas publique. Seul l’objet de clé chiffrée circule, et il ne révèle rien sans la clé privée d’une entité destinataire. Le nœud virtuel pivot, lui, est un identifiant aléatoire sans contenu, sans lien avec la valeur de la clé.</li>
+        </ul>
+        <p>Le lien explicite entre l’objet chiffré et chaque entité destinataire existe : c’est le registre de délégation <code>k > VID > KID > EID > SUITE_ASYM</code>, qui pose en un seul lien signé la capacité d’accès, la clé chiffrée pour le destinataire et la suite asymétrique employée (cf <a href="#lrak">LRAK</a>).</p>
 
-        <?php Displays::docDispTitle(5, 'ckovi', "Cryptographie de l'Objet - Vecteur Initial"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Pour la plupart des modes de chiffrements symétriques, un vecteur initial (semence ou IV) est nécessaire. Il est lié à l’objet chiffré pour permettre le déchiffrement de celui-ci. Par défaut, sa valeur est aléatoire.</p>
-        <p>Si pas précisé, il est égale à 0.</p>
-        <p>Du fait du fonctionnement du mode CTR (CounTeR), l’IV s’incrémente à chaque bloc chiffré.</p>
+        <?php Displays::docDispTitle(5, 'ckoei', "Cryptographie de l'Objet - Vecteur Initial"); ?>
+        <p>Pour la plupart des modes de chiffrement symétrique, un vecteur initial (semence ou IV) est nécessaire. Il est lié à l’objet chiffré pour permettre le déchiffrement de celui-ci.</p>
+        <p>L’IV n’est jamais transporté : aucune donnée dépendante de la suite — taille de bloc, format du compteur — ne circule dans les registres. Il est calculé localement à chaque chiffrement et à chaque déchiffrement par une fonction de dérivation à secret : un HMAC dont la clé est la clé de session et dont le message est un label de séparation de domaine, <code>nebule/objet/iv</code>, suivi de l’identifiant de l’objet à chiffrer. Le résultat est tronqué à la taille de bloc de la suite — 16 octets pour AES, tous modes.</p>
+        <p>Cette dérivation a trois vertus : toute entité qui détient la clé retrouve le même IV sans donnée supplémentaire ; l’IV dépend à la fois de la clé et de l’objet, de sorte que la même clé ne produirait pas le même flux de chiffrement sur deux objets différents ; et le mélange par HMAC ne révèle rien de la clé. Du fait du fonctionnement du mode CTR (CounTeR), l’IV s’incrémente à chaque bloc chiffré. Un champ nid5 est réservé dans le registre de protection pour une éventuelle valeur de salage, il n’est pas utilisé.</p>
 
         <?php Displays::docDispTitle(4, 'ckoc', "Cryptographie de l'Objet - Compression"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Il est préférable d’associer de la compression avec le chiffrement.</p>
         <p>La compression des données déjà chiffrées est impossible, non que l’on ne puisse le faire, mais le gain de compression sera nul. L’entropie détermine la limite théorique maximum vers laquelle un algorithme de compression sans pertes peut espérer compresser des données. Quelque soit l’entropie des données d’origine, une fois chiffrées leur entropie est maximale. Si un algorithme obtient une compression des données chiffrées, il faut sérieusement remettre en question la fiabilité de l’algorithme de chiffrement. CF <a class="external text" title="http://fr.wikipedia.org/wiki/Entropie_de_Shannon" href="http://fr.wikipedia.org/wiki/Entropie_de_Shannon" rel="nofollow">Wikipedia – Entropie de Shannon</a>.</p>
-        <p>A cause de l’entropie après chiffrement, si on veut compresser les données il est donc nécessaire de le faire avant le chiffrement.</p>
-        <p>Ensuite, il faut choisir l’algorithme de compression. On pourrait forcer par défaut cet algorithme, pour tout le monde. C’est notamment ce qui se passe pour le HTML5 avec le WebM ou le H.264… et c’est précisément ce qui pose problème. En dehors des problèmes de droits d’utilisation à s’acquitter, c’est une facilité pour l’implémentation de cette compression par défaut dans les programmes. Cela évite de devoir négocier préalablement l’algorithme de compression. Mais si il est difficile de présenter des vidéos en plusieurs formats à pré-négocier, ce n’est pas le cas de la plupart des données. On perd la capacité d’évolution que l’on a en acceptant de nouveaux algorithmes de compression. Et plus encore, on perd la capacité du choix de l’algorithme le plus adapté aux données à compresser. Il faut donc permettre l’utilisation de différents algorithmes de compression.</p>
-        <p>Cependant, si l’objet à chiffrer est déjà compressé en interne, comme le PNG ou OGG par exemple, la compression avant chiffrement est inutile. Ce serait une sur compression qui bien souvent n’apporte rien. Le chiffrement n’implique donc pas automatiquement une compression.</p>
-        <p>Lors du chiffrement, l’objet résultant chiffré est lié à l’objet source non chiffré par un lien <code>k</code>. Il est aussi marqué comme étant un objet de <i>type-mime</i> correspondant à l’algorithme de chiffrement, via un lien <code>l</code>. Pour marquer la compression avant chiffrement, un autre lien <code>l</code> est ajouté comme <i>type-mime</i> vers l’algorithme de compression utilisé. Ce lien n’est ajouté que dans le cas d’une compression réalisée en même temps que le chiffrement.</p>
-        <p>La seule contrainte, c’est l’obligation d’utiliser un algorithme de compression sans perte. L’objet, une fois décompressé doit être vérifiable par sa signature. Il doit donc être strictement identique, aucune modification ou perte n’est tolérée.</p>
+        <p>À cause de l’entropie après chiffrement, si on veut compresser les données, il est donc nécessaire de le faire avant le chiffrement.</p>
+        <p>Ensuite, il faut choisir l’algorithme de compression. On pourrait forcer par défaut cet algorithme, pour tout le monde. C’est notamment ce qui se passe pour le HTML5 avec le WebM ou le H.264… et c’est précisément ce qui pose un problème. En dehors des problèmes de droits d’utilisation à s’acquitter, c’est une facilité pour l’implémentation de cette compression par défaut dans les programmes. Cela évite de devoir négocier préalablement l’algorithme de compression. Mais s'il est difficile de présenter des vidéos en plusieurs formats à pré-négocier, ce n’est pas le cas de la plupart des données. On perd la capacité d’évolution que l’on a en acceptant de nouveaux algorithmes de compression. Et plus encore, on perd la capacité du choix de l’algorithme le plus adapté aux données à compresser. Il faut donc permettre l’utilisation de différents algorithmes de compression.</p>
+        <p>Cependant, si l’objet à chiffrer est déjà compressé en interne, comme le PNG ou OGG par exemple, la compression avant chiffrement est inutile. Ce serait une sur-compression qui bien souvent n’apporte rien. Le chiffrement n’implique donc pas automatiquement une compression.</p>
+        <p>La seule contrainte, c’est l’obligation d’utiliser un algorithme de compression sans perte. L’objet, une fois décompressé doit être vérifiable par son empreinte. Il doit donc être strictement identique, aucune modification ou perte n’est tolérée.</p>
+        <p>La protection des objets ne compresse pas aujourd’hui et n'est pas prévu.</p>
 
-        <?php Displays::docDispTitle(5, 'ckotm', "Cryptographie de l'Objet - Type Mime"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Il n’existe pas de type mime généralistes pour des fichiers chiffrés. Comme les objets chiffrés ne sont liés à aucune application en particulier.</p>
-        <p>Il faut aussi un moyen de préciser l’algorithme de chiffrement derrière. Une application aura besoin de connaître cet algorithme pour déchiffrer le <i>flux</i> d’octets. En suivant la <a class="external text" title="http://www.rfc-editor.org/rfc/rfc2046.txt" href="http://www.rfc-editor.org/rfc/rfc2046.txt" rel="nofollow">rfc2046</a>, il reste la possibilité de créer quelque chose en <code>application/x-...</code></p>
-        <p>Voici donc comment seront définis les objets chiffrés dans nebule :</p>
-        <ul>
-            <li><code>application/x-encrypted/aes.256.ctr</code></li>
-            <li><code>application/x-encrypted/aes.256.cbc</code></li>
-            <li><code>application/x-encrypted/rsa.2048</code></li>
-            <li>Etc…</li>
-        </ul>
-        <p>En fonction de l’algorithme invoqué, on sait si c’est du chiffrement symétrique ou asymétrique, et donc en principe si c’est pour une clé de session ou pas.</p>
+        <?php Displays::docDispTitle(4, 'ckot', "Cryptographie de l'Objet - Type Mime"); ?>
+        <p>Il n’existe pas de type mime généraliste pour des fichiers chiffrés, et les objets chiffrés ne sont liés à aucune application en particulier. Plutôt que d’encoder la suite de chiffrement dans un type mime, l’implémentation la porte dans les registres : le nid4 du registre de protection référence l’objet de suite symétrique, celui du registre de délégation l’objet de suite asymétrique — des objets texte dont le contenu est le nom canonique de la suite (cf <a href="#lrak">LRAK</a>).</p>
+        <p>Un objet chiffré n’a pas besoin d’être désigné par un type pour être déchiffré : l’ancre conserve le type mime du contenu clair, et c’est ce type qui est présenté à l’affichage une fois le contenu déchiffré. Le type <code>application/x-encrypted</code> est réservé pour marquer explicitement, à l’affichage, un objet dont le contenu est affiché chiffré — un avertissement de protection est alors présenté.</p>
 
-        <?php Displays::docDispTitle(5, 'ckorc', "Cryptographie de l'Objet - Résolution de Conflits"); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Comment se comporter face à un objet que l’on sait (lien k) chiffré dans un autre objet mais qui est disponible chez d’autres entités ? Si on est destinataire légitime de cet objet, on ne le propage pas en clair. On ne télécharge pas la version en clair. On garde la version chiffrée.</p>
+        <?php Displays::docDispTitle(4, 'ckor', "Cryptographie de l'Objet - Résolution de Conflits"); ?>
+        <p>Comment se comporter face à un objet que l’on sait chiffré (lien <code>k</code>) mais dont le contenu clair est disponible — chez d’autres entités, ou revenu localement par un autre canal ? Si on est destinataire légitime de cet objet, on ne le propage pas en clair. On ne télécharge pas la version en clair. On garde la version chiffrée : la marque de protection est un fait public, la capacité de déchiffrement une affaire privée, et détenir les deux ne donne pas le droit de publier le clair.</p>
+        <p>L’option <code>permitDeleteContentOnProtected</code> implémente ce comportement côté réception : à la protection d’abord, puis à chaque lecture, le contenu clair d’un objet marqué protégé est supprimé physiquement du stockage local, sans lien <code>x</code> — suppression locale, irréversible, qui bloque la propagation du clair. La lecture déchiffrée n’est pas affectée : elle sert le contenu depuis l’objet chiffré et la clé déléguée.</p>
+        <p>La suppression est volontairement conditionnée : le signataire du registre de protection doit contrôler l’objet, c’est-à-dire avoir signé tous ses liens — la même preuve d’usage préalable que la suppression locale à la protection (cf <a href="#oop">OOP</a>). Sans cette condition, la marque de protection serait un vecteur de déni : posée par n’importe quelle entité, lisible sans filtre social, et dont la cohérence — un objet chiffré présent — ne coûte rien à forger, elle offrirait à un tiers le moyen de faire détruire le contenu clair d’un objet arbitraire sur toutes les instances qui appliquent la règle.</p>
+        <p>Cette condition ne clôt pas le risque pour autant, et il doit être connu : sur un objet sans liens — un contenu nu que personne n’a encore décrit — la preuve d’usage préalable est trivialement satisfaite par le seul registre de l’attaquant, et la suppression s’applique. Le mécanisme actuel est un compromis assumé ; si ce déni se matérialise en usage réel, la piste est de n’agir que sur un registre signé de sa propre entité ou de son entité fantôme — la suppression n’exécuterait alors que des décisions locales, jamais celles d’un tiers.</p>
+        <p>A faire : la synchronisation ne détecte pas encore ce conflit en amont ; une instance qui télécharge le contenu clair d’un objet marqué protégé l’écrit comme un objet ordinaire, et le nettoyage n’a lieu qu’à la première lecture.</p>
 
         <?php Displays::docDispTitle(3, 'cka', 'Aléas cryptographiques'); ?>
         <p>L'aléa de qualité cryptographique est défini comme une suite de bits reconnue comme aléatoire, c'est à dire lorsque son état futur est parfaitement imprédictible, y compris en disposant de l'intégralité de l'aléa généré par la machine dans le passé. Elle est nécessaire à certains processus cryptographiques.</p>

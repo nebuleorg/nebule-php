@@ -594,8 +594,49 @@ abstract class HelpLinkRegister {
 
 
         <?php Displays::docDispTitle(4, 'lrak', 'Action <code>k</code> – Chiffrement d’objet'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Désigne la version chiffrée de l’objet (cf. <a href="#cko">CKO</a>).</p>
+        <p>Le lien de type <code>k</code> porte la protection des objets par chiffrement : il désigne la version
+            chiffrée d’un objet et matérialise la capacité d’accès au contenu clair (cf
+            <a href="#cko">CKO</a> et <a href="#oop">OOP</a>).</p>
+        <p>Le chiffrement d’un objet est hybride : le contenu est chiffré avec une clé symétrique à usage
+            unique, et cette clé est chiffrée avec la clé publique d’une entité destinataire. Le lien
+            <code>k</code> n’a donc pas une mais deux formes, deux registres complémentaires qui
+            s’articulent autour d’un objet virtuel pivot :</p>
+        <p class="pcenter"><code>k > OID > CID > VID > SUITE_SYM</code></p>
+        <p>Le registre de protection, signé de l’entité qui protège :</p>
+        <ul>
+            <li>nid1 : ID de l’objet ancre en clair (OID). Le contenu clair est supprimé du stockage
+                local après la protection, l’ancre ne porte plus que les liens qui décrivent l’objet :
+                nom, type, dates, appartenances… ;</li>
+            <li>nid2 : ID de l’objet chiffré (CID), présent dans le stockage ;</li>
+            <li>nid3 : ID du nœud virtuel de clé (VID), objet virtuel sans contenu qui sert de pivot
+                (cf <a href="#ooa">OOA</a>) ;</li>
+            <li>nid4 : ID de l’objet de suite symétrique, objet texte dont le contenu est le nom
+                canonique de l’algorithme (ex : <code>aes.256.ctr</code>), l’empreinte de ce texte
+                servant d’identifiant (cf <a href="#oor">OOR</a>).</li>
+        </ul>
+        <p class="pcenter"><code>k > VID > KID > EID > SUITE_ASYM</code></p>
+        <p>Le registre de délégation d’accès, signé de l’entité qui partage :</p>
+        <ul>
+            <li>nid1 : ID du nœud virtuel de clé (VID), le même que le nid3 du registre de protection —
+                c’est lui qui joint les deux registres ;</li>
+            <li>nid2 : ID de l’objet de clé chiffrée (KID) : la clé symétrique chiffrée avec la clé
+                publique de l’entité destinataire ;</li>
+            <li>nid3 : ID de l’entité destinataire (EID) ;</li>
+            <li>nid4 : ID de l’objet de suite asymétrique (ex : <code>rsa.2048</code>).</li>
+        </ul>
+        <p>Le vecteur initial du chiffrement symétrique n’est jamais transporté : il est dérivé
+            localement de la clé et de l’objet (cf <a href="#ckoei">CKOEI</a>). Un champ nid5 est
+            réservé pour une éventuelle valeur de salage, il n’est pas utilisé.</p>
+        <p>La lecture de la marque de protection est un fait public : tout registre de protection signé
+            de n’importe quelle entité est lu, sans filtre social. Le registre retenu est le plus
+            récent dont l’objet chiffré est présent localement — en cas de nouvelle protection d’un
+            même objet (rotation de clé), la chronologie tranche. La lecture des délégations, elle, se
+            fait sur le nœud VID et ne retient que les registres dont le nid3 est l’entité courante ou
+            l’entité fantôme de session : une entité sans délégation ne voit pas le contenu, même si
+            la marque de protection est publique.</p>
+        <p>Un registre de délégation est retiré par un lien <code>x</code> ciblé (cf
+            <a href="#lrax">LRAX</a>) : les autres délégations sur le même VID ne sont pas affectées.
+            Le retrait de la protection elle-même repasse par l’écriture de l’objet clair.</p>
         <p>L'option <code>permitProtectedObject</code> permet de désactiver la protection (chiffrement) des objets. Dans
             ce cas le lien de type <code>k</code> est rejeté comme invalide.</p>
 

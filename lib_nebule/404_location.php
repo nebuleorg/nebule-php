@@ -164,9 +164,20 @@ abstract class HelpLocalisation {
             <code>http</code> et <code>https</code> ; une adresse sans protocole reconnu est refusée.</p>
 
         <?php Displays::docDispTitle(3, 'olp', 'Protection'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Une localisation est un objet comme un autre : la protection d’une adresse est celle des objets
-            (cf <a href="#oop">OOP</a>).</p>
+            (cf <a href="#oop">OOP</a>). L’objet adresse peut être chiffré, et seules les entités disposant
+            d’une délégation d’accès retrouvent l’adresse en clair.</p>
+        <p>Le lien de localisation, lui, n’est pas un contenu mais un lien <code>l</code> : il reste
+            public et désigne l’objet adresse par son identifiant. Une localisation protégée masque donc
+            l’adresse, pas l’existence du lien — une entité sans délégation voit qu’un objet a une
+            localisation, sans savoir laquelle. Masquer le lien lui-même relève de la dissimulation
+            (cf <a href="#lsd">LSD</a>).</p>
+        <p>Cet usage a un coût direct : la synchronisation lit le contenu de l’objet adresse pour
+            joindre l’instance distante (cf <a href="#ceto">CETO</a>). Une localisation protégée n’est
+            suivable que par les entités déléguées ; pour les autres, l’objet annoncé ailleurs devient
+            introuvable. Protéger une localisation revient à ne publier l’objet que pour un cercle
+            d’entités : c’est un choix de visibilité, pas une anomalie, mais une instance qui veut
+            servir de relais public à des objets n’a pas intérêt à protéger ses localisations.</p>
 
         <?php Displays::docDispTitle(3, 'old', 'Dissimulation'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>

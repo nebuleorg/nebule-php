@@ -1648,7 +1648,22 @@ CPR:(c) nebule/qantion 2020
             vocation a être utilisée dans un affichage condensé.</p>
 
         <?php Displays::docDispTitle(3, 'omp', 'Protection'); ?>
-        <p>A faire...</p>
+        <p>Une monnaie, un sac de jetons, un jeton sont des objets : la protection par chiffrement
+            s'applique à eux comme à tout objet (cf <a href="#oop">OOP</a>). L'objet de monnaie porte
+            ses propriétés, les jetons portent leur contenu, les valeurs de propriétés sont des objets
+            texte — chacun peut être chiffré et sa lecture réservée aux entités déléguées.</p>
+        <p>L'usage monétaire fixe toutefois la limite : la valeur d'une monnaie repose sur la capacité
+            de n'importe quelle entité à la vérifier — lire les propriétés et leur héritage, compter
+            les jetons d'un sac, suivre les transactions. Une monnaie protégée n'est vérifiable que
+            du cercle des entités déléguées : ce n'est plus une monnaie publique, c'est une monnaie
+            privée qui ne circule qu'entre elles. Protéger un jeton le rend individuellement
+            invérifiable par les tiers, donc inéchangeable hors du cercle délégué ; protéger
+            l'objet de monnaie rompt l'héritage des propriétés pour toutes les entités non déléguées.</p>
+        <p>Les transactions, elles, ne sont pas des contenus mais des liens <code>l</code> : les
+            masquer ne relève pas de la protection des objets mais de la dissimulation des liens
+            (cf <a href="#lsd">LSD</a>). La protection des objets reste pertinente pour les données
+            attachées à un usage monétaire privé — descriptions, pièces jointes — pas pour ce qui
+            doit circuler.</p>
 
         <?php Displays::docDispTitle(3, 'omd', 'Dissimulation'); ?>
         <p>A faire...</p>
