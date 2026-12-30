@@ -28,7 +28,7 @@ class ModuleEntities extends Module {
     public const string MODULE_COMMAND_NAME = 'ent';
     public const string MODULE_DEFAULT_VIEW = 'disp';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261228';
+    public const string MODULE_VERSION = '020261230';
     public const string MODULE_AUTHOR = 'Project nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     public const string MODULE_LOGO = '94d5243e2b48bb89e91f2906bdd7f9006b1632203e831ff09615ad2ccaf20a60.sha2.256';

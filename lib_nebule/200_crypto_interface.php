@@ -244,6 +244,20 @@ interface CryptoInterface extends CryptoBackendInterface
     public function getReady(): bool;
 
     /**
+     * Derive a deterministic IV from the encryption key and a context (ex: the OID of the encrypted object).
+     * The derivation is a HMAC with a fixed label for domain separation, so the IV never needs
+     * to be transmitted: both parts can recompute it. The IV is unique per key and per context,
+     * and unpredictable without the key.
+     * If problem, return an empty string.
+     *
+     * @param string $key     Binary key material used as the HMAC secret key.
+     * @param string $context Context bound to the derivation, typically the OID of the protected object.
+     * @param integer $size   Size of the IV in octets. By default, the size of an AES block.
+     * @return string         The IV in hexadecimal.
+     */
+    public function deriveIV(string $key, string $context = '', int $size = 16): string;
+
+    /**
      * Retourne l'usage fusionné d'un algorithme asymétrique du registre :
      * 'sign', 'crypt', 'both', ou '' si l'algo n'y est pas.
      *

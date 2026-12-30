@@ -8,6 +8,7 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
         $this->_ratioCSS = 'Square'; // Forced here. TODO to remove.
         $this->setEnableJS();
         $this->setActionsID();
+        $this->_setFlagState();
     }
 
     public function getHTML(): string {
@@ -51,6 +52,7 @@ class DisplayObjectSquare extends DisplayObject implements DisplayInterface {
             $objectContent .= '<div class="objectSquareTitle">' . $this->_nid->getFullName() . '</div>';
         }
         if ($this->_displayFlags) {
+            $this->_setFlagProtectionFromMark();
             if ($this->_nid->getMarkDanger()) {
                 $objectContentFlag .= '<div class="objectMenuContentMsg objectMenuContentMsgError">';
                 $objectContentFlag .= $this->_translateInstance->getTranslate('::display:content:errorBan');

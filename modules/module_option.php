@@ -33,7 +33,7 @@ class ModuleOption extends Module {
     public const string MODULE_COMMAND_NAME = 'option';
     public const string MODULE_DEFAULT_VIEW = 'menu';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261226';
+    public const string MODULE_VERSION = '020261230';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GPL v3 2016-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';

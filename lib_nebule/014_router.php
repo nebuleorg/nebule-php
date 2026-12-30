@@ -529,6 +529,18 @@ class Router extends Functions
         if (file_exists(References::OBJECTS_FOLDER . '/' . $nid)) {
             $ioReadMaxData = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
             $content = (string)file_get_contents(References::OBJECTS_FOLDER . '/' . $nid, false, null, 0, $ioReadMaxData);
+        } elseif ($nid !== ''
+            && $this->_nebuleInstance !== null
+        ) {
+            // Objet protégé : le contenu clair est supprimé de l'IO.
+            // Sert le contenu déchiffré si l'entité déverrouillée a l'accès.
+            $instance = new Node($this->_nebuleInstance, $nid);
+            if ($instance->getMarkProtected()) {
+                $decrypted = $instance->getContent(0);
+                if (is_string($decrypted)) {
+                    $content = $decrypted;
+                }
+            }
         }
         echo $content;
     }

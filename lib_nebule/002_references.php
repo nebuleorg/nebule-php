@@ -73,6 +73,50 @@ class References {
     public const string REFERENCE_ENTITY_HEADER = '-----BEGIN PUBLIC KEY-----';
     public const string REFERENCE_PRIVATE_KEY = 'nebule/objet/entite/prive';
     public const string REFERENCE_CRYPTO_HASH_ALGORITHM = 'sha2.256';
+    public const string REFERENCE_DERIVE_IV = 'nebule/objet/iv';
+
+    // Les suites cryptographiques. Dans les liens k, la suite est référencée par le NID
+    // de l'objet texte portant le nom de la suite.
+    public const string REFERENCE_SUITE_AES_128_CBC = 'aes.128.cbc';
+    public const string REFERENCE_SUITE_AES_128_CTR = 'aes.128.ctr';
+    public const string REFERENCE_SUITE_AES_192_CBC = 'aes.192.cbc';
+    public const string REFERENCE_SUITE_AES_192_CTR = 'aes.192.ctr';
+    public const string REFERENCE_SUITE_AES_256_CBC = 'aes.256.cbc';
+    public const string REFERENCE_SUITE_AES_256_CTR = 'aes.256.ctr';
+    public const string RID_SUITE_AES_128_CBC = '2e1b6decae010d8728b9e6edada2ba1b56a811867d26f271c6ccc711622b6023.sha2.256';
+    public const string RID_SUITE_AES_128_CTR = 'e33390865a1a95e006c894c7237d92cc46e9522b58826fff55d09c60bf31a44e.sha2.256';
+    public const string RID_SUITE_AES_192_CBC = '4507b6a797089206ad263a1092c5c161402bfb87b2d6fdd20f3040ff78e517bd.sha2.256';
+    public const string RID_SUITE_AES_192_CTR = '3e73ca6877935ad200f8b63d7bc25bfa35340dcdd33a95e00dc17118631cb77d.sha2.256';
+    public const string RID_SUITE_AES_256_CBC = '7f3488298acedfabda7b02645c2d39c8ce4c78bf4f0ae0becd56f69cd74eb588.sha2.256';
+    public const string RID_SUITE_AES_256_CTR = '4ac3076e745a6ded4d5395b3362446628cbcbb986165950368c1d0fa0ceb131f.sha2.256';
+    public const string REFERENCE_SUITE_RSA_1024 = 'rsa.1024';
+    public const string REFERENCE_SUITE_RSA_2048 = 'rsa.2048';
+    public const string REFERENCE_SUITE_RSA_4096 = 'rsa.4096';
+    public const string REFERENCE_SUITE_DSA_2048 = 'dsa.2048';
+    public const string REFERENCE_SUITE_EC_256 = 'ec.256';
+    public const string REFERENCE_SUITE_EC_384 = 'ec.384';
+    public const string RID_SUITE_RSA_1024 = 'a78ca454713781f8d6fb62c82470f5669873a9e76bae700f3deec7a9b3f0d6cc.sha2.256';
+    public const string RID_SUITE_RSA_2048 = '2c2640f87e8bd6cc9631e27c77117e9c682f22f9c4800885c224a59d4755aa74.sha2.256';
+    public const string RID_SUITE_RSA_4096 = '403c366ab9334fb162516c364914eb20006fe49d678ed1a4e6177c9e90d996a9.sha2.256';
+    public const string RID_SUITE_DSA_2048 = '82374aaff1789a07318b617e428510e3350235c1a890f3a0d4afb312d0c746ab.sha2.256';
+    public const string RID_SUITE_EC_256 = '1215795a81f0bf90961fe3a7b25816318025d26ea780611410e0a1758a86dbea.sha2.256';
+    public const string RID_SUITE_EC_384 = '1accfef1b39aa85646bb6bd46ca9786199ba6eace2e59c6c1dc0ba008fe11ff0.sha2.256';
+    public const array SUITES_SYMMETRIC_NAME = array(
+        self::RID_SUITE_AES_128_CBC => self::REFERENCE_SUITE_AES_128_CBC,
+        self::RID_SUITE_AES_128_CTR => self::REFERENCE_SUITE_AES_128_CTR,
+        self::RID_SUITE_AES_192_CBC => self::REFERENCE_SUITE_AES_192_CBC,
+        self::RID_SUITE_AES_192_CTR => self::REFERENCE_SUITE_AES_192_CTR,
+        self::RID_SUITE_AES_256_CBC => self::REFERENCE_SUITE_AES_256_CBC,
+        self::RID_SUITE_AES_256_CTR => self::REFERENCE_SUITE_AES_256_CTR,
+    );
+    public const array SUITES_ASYMMETRIC_NAME = array(
+        self::RID_SUITE_RSA_1024 => self::REFERENCE_SUITE_RSA_1024,
+        self::RID_SUITE_RSA_2048 => self::REFERENCE_SUITE_RSA_2048,
+        self::RID_SUITE_RSA_4096 => self::REFERENCE_SUITE_RSA_4096,
+        self::RID_SUITE_DSA_2048 => self::REFERENCE_SUITE_DSA_2048,
+        self::RID_SUITE_EC_256 => self::REFERENCE_SUITE_EC_256,
+        self::RID_SUITE_EC_384 => self::REFERENCE_SUITE_EC_384,
+    );
     public const string RID_CODE_BRANCH = '50e1d0348892e7b8a555301983bccdb8a07871843ed8f392d539d3d90f37ea8c2a54d72a.none.288';
     public const string RID_SECURITY_AUTHORITY = 'a4b210d4fb820a5b715509e501e36873eb9e27dca1dd591a98a5fc264fd2238adf4b489d.none.288';
     public const string RID_CODE_AUTHORITY = '2b9dd679451eaca14a50e7a65352f959fc3ad55efc572dcd009c526bc01ab3fe304d8e69.none.288';
@@ -336,16 +380,23 @@ class References {
         self::REFERENCE_OBJECT_PROTECTED,
         self::REFERENCE_OBJECT_ENTITY,
         self::REFERENCE_PRIVATE_KEY,
+        self::REFERENCE_DERIVE_IV,
+        self::REFERENCE_SUITE_AES_128_CBC,
+        self::REFERENCE_SUITE_AES_128_CTR,
+        self::REFERENCE_SUITE_AES_192_CBC,
+        self::REFERENCE_SUITE_AES_192_CTR,
+        self::REFERENCE_SUITE_AES_256_CBC,
+        self::REFERENCE_SUITE_AES_256_CTR,
         'sha2.224',
         'sha2.256',
         'sha2.384',
         'sha2.512',
-        'rsa.1024',
-        'rsa.2048',
-        'rsa.4096',
-        'dsa.2048',
-        'ec.256',
-        'ec.384',
+        self::REFERENCE_SUITE_RSA_1024,
+        self::REFERENCE_SUITE_RSA_2048,
+        self::REFERENCE_SUITE_RSA_4096,
+        self::REFERENCE_SUITE_DSA_2048,
+        self::REFERENCE_SUITE_EC_256,
+        self::REFERENCE_SUITE_EC_384,
         'ec.521',
         'ed25519.256',
         'x25519.256',

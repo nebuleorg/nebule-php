@@ -635,13 +635,9 @@ $this->_metrologyInstance->addLog('DEBUGGING socialClass=' . $this->_socialClass
                 break;
             default:
                 $links = $this->_nebuleInstance->getListLinksByType(References::REFERENCE_NEBULE_OBJET_GROUPE, $this::RESTRICTED_CONTEXT, 'myself');
-$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_OWNER);
-$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_WRITER);
-$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 $this->_getListByRight($links, References::RID_FOLLOWER);
-$this->_metrologyInstance->addLog('DEBUGGING size links=' . count($links), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '000000000');
                 if ($this->_listOrder === 'invert') {
                     $links = array_reverse($links);
                 }

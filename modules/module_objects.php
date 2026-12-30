@@ -28,7 +28,7 @@ class ModuleObjects extends Module {
     public const string MODULE_COMMAND_NAME = 'obj';
     public const string MODULE_DEFAULT_VIEW = 'disp';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261228';
+    public const string MODULE_VERSION = '020261230';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';

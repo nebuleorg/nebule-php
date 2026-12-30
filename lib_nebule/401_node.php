@@ -22,7 +22,6 @@ namespace Nebule\Library;
  * ------------------------------------------------------------------------------------------
  */
 class Node extends Functions implements nodeInterface {
-    public const int CRYPTO_SESSION_KEY_SIZE = 117; // FIXME utilisé par setProtected(), à refaire pour le cas général.
     public const string DEFAULT_ICON_RID = '6e6562756c652f6f626a657400000000000000000000000000000000000000000000.none.272';
     public const array REFERENCED_SEARCH_SOCIAL_CLASSES = array('authority', 'myself', 'all');
 
@@ -42,6 +41,8 @@ class Node extends Functions implements nodeInterface {
             '_idUnprotected',
             '_idProtectedKey',
             '_idUnprotectedKey',
+            '_idSuiteSymmetric',
+            '_idSuiteAsymmetric',
             '_markProtectedChecked',
             '_usedUpdate',
             '_isEntity',
@@ -69,6 +70,8 @@ class Node extends Functions implements nodeInterface {
     protected string $_idUnprotected = '0';
     protected string $_idProtectedKey = '0';
     protected string $_idUnprotectedKey = '0';
+    protected string $_idSuiteSymmetric = '0';
+    protected string $_idSuiteAsymmetric = '0';
     protected bool $_markProtectedChecked = false;
     protected ?string $_data = null;
     protected bool $_haveData = false;
@@ -162,7 +165,6 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        // FIXME
         if ($protect) {
             $this->setProtected($obfuscated);
         } else {
@@ -392,10 +394,14 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        /*if ($this->_getMarkProtected())
+        // Si l'objet est protégé, l'ancre OID est sans contenu : teste la présence de l'objet chiffré.
+        if ($this->_getMarkProtected()
+            && $this->_idProtected !== '0'
+        ) {
             $result = $this->_nebuleInstance->getIoInstance()->checkObjectPresent($this->_idProtected);
-        else*/
-        $result = $this->_nebuleInstance->getIoInstance()->checkObjectPresent($this->_id);
+        } else {
+            $result = $this->_nebuleInstance->getIoInstance()->checkObjectPresent($this->_id);
+        }
         return $result;
     }
 
@@ -1413,14 +1419,13 @@ class Node extends Functions implements nodeInterface {
     }
 
     /**
-     * Lit les marques de protection, c'est-à-dire un lien de chiffrement pour l'objet.
+     * Lit les marques de protection, c'est-à-dire un registre de chiffrement pour l'objet.
      * Fait une recherche sommaire et rapide.
      *
      * @param string $socialClass
      * @return boolean
      */
     public function getMarkProtectedFast(string $socialClass = ''): bool {
-        // FIXME manage x links
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if ($this->_markProtectedChecked === true) {
             return $this->_cacheMarkProtected;
@@ -1430,25 +1435,21 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
 
-        // Liste les liens à la recherche de la propriété.
-        $listS = array();
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
+            return false;
+        }
+
+        // Liste les registres de protection : k > OID > CID > VID > ASSYM.
+        // Les registres annulés par un lien x sont filtrés par la lecture des liens.
+        $links = array();
         $filter = array(
-                'bl/rl/req' => 'k',
-                'bl/rl/nid1' => $this->_id,
-                'bl/rl/nid4' => '',
+            'bl/rl/req' => 'k',
+            'bl/rl/nid1' => $this->_id,
         );
-        $this->getLinks($listS, $filter, $socialClass, false);
-        $listT = array();
-        $filter = array(
-                'bl/rl/req' => 'k',
-                'bl/rl/nid2' => $this->_id,
-                'bl/rl/nid4' => '',
-        );
-        $this->getLinks($listT, $filter, $socialClass, false);
+        $this->getLinks($links, $filter, $socialClass !== '' ? $socialClass : 'all', false);
 
         // Si pas marqué, résultat négatif.
-        return !(count($listS) === 0
-                && count($listT) === 0);
+        return !(count($links) === 0);
     }
 
     /**
@@ -1466,6 +1467,8 @@ class Node extends Functions implements nodeInterface {
         $this->_idUnprotected = '0';
         $this->_idProtectedKey = '0';
         $this->_idUnprotectedKey = '0';
+        $this->_idSuiteSymmetric = '0';
+        $this->_idSuiteAsymmetric = '0';
 
         // Recherche.
         $this->_getMarkProtected();
@@ -1473,160 +1476,120 @@ class Node extends Functions implements nodeInterface {
     }
 
     /**
-     * Lit les marques de protection, c'est-à-dire un lien de chiffrement pour l'objet.
-     * Extrait toutes les valeurs nécéssaires au déchiffrement.
+     * Lit les marques de protection, c'est-à-dire un registre de lien de chiffrement pour l'objet.
+     * Extrait toutes les valeurs nécessaires au déchiffrement : l'objet chiffré, le NID virtuel
+     * de la clé de chiffrement symétrique et la suite symétrique. Si l'entité courante dispose
+     * d'une délégation d'accès, extrait aussi la clé chiffrée et la suite asymétrique.
+     * Registre de protection : k > OID > CID > VID > ASSYM > SALT?
+     * Registre de délégation : k > VID > KID > EID > ASASYM
+     * L'IV n'est pas transporté : il est dérivé de la clé et de l'OID (cf Crypto::deriveIV()).
      *
      * @param string $socialClass
      * @return boolean
-     * TODO
      */
     protected function _getMarkProtected(string $socialClass = ''): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        return false; // FIXME disabled!
+        if ($this->_id === '0') {
+            return false;
+        }
 
-        /*if ($this->_markProtectedChecked === true
-            && $this->_entitiesInstance->getCurrentEntityIsUnlocked() === $this->_nebuleInstance->getCurrentEntityUnlocked()
-        ) {
-            if ($this->_cacheMarkProtected === true) {
-                $this->_metrology->addLog('Object protected - cache - protected', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '83445a74');
-            } else {
-                $this->_metrology->addLog('Object protected - cache - not protected', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'f4fa20bd');
-            }
+        if ($this->_markProtectedChecked === true) {
             return $this->_cacheMarkProtected;
         }
 
-        if ($this->_id == '0') {
+        // Réinitialisation.
+        $this->_markProtectedChecked = true;
+        $this->_cacheMarkProtected = false;
+        $this->_idProtected = '0';
+        $this->_idUnprotected = $this->_id;
+        $this->_idProtectedKey = '0';
+        $this->_idUnprotectedKey = '0';
+        $this->_idSuiteSymmetric = '0';
+        $this->_idSuiteAsymmetric = '0';
+
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')) {
             return false;
         }
 
-        // Mémorise l'état de connexion de l'entité courante.
-        $this->_entitiesInstance->getCurrentEntityIsUnlocked() = $this->_nebuleInstance->getCurrentEntityUnlocked();
+        // La marque de protection est un fait public : lit tous les signataires.
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
 
-        // Liste les liens à la recherche de la propriété.
-        $listS = array();
-        $filter = array(
+        // Liste les registres de protection sur l'objet : k > OID > CID > VID > ASSYM.
+        $links = array();
+        $this->getLinks($links, array(
             'bl/rl/req' => 'k',
             'bl/rl/nid1' => $this->_id,
-            'bl/rl/nid4' => '',
-        );
-        $this->getLinks($listS, $filter, $socialClass, false);
-        $listT = array();
-        $filter = array(
-            'bl/rl/req' => 'k',
-            'bl/rl/nid2' => $this->_id,
-            'bl/rl/nid4' => '',
-        );
-        $this->getLinks($listT, $filter, $socialClass, false);
-
-        // Fait une recherche sur d'autres types de hash si celui par défaut ne renvoie rien.
-        if (sizeof($listS) == 0
-            && $this->_configuration->getOptionAsBoolean('permitListOtherHash')
-        ) {
-            // TODO
-        }
-        if (sizeof($listT) == 0
-            && $this->_configuration->getOptionAsBoolean('permitListOtherHash')
-        ) {
-            // TODO
-        }
+        ), $socialClass, false);
 
         // Si pas marqué, résultat négatif.
-        if (sizeof($listS) == 0
-            && sizeof($listT) == 0
-        ) {
-            $this->_cacheMarkProtected = false;
-            $this->_idProtected = '0';
-            $this->_idUnprotected = $this->_id;
-            $this->_idProtectedKey = '0';
-            $this->_idUnprotectedKey = '0';
-            $this->_metrology->addLog('Object protected - not protected', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1913eb68');
+        if (count($links) === 0) {
+            $this->_metrologyInstance->addLog('Object protected - not protected - ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '1913eb68');
             return false;
         }
 
-        // Sinon.
-        $this->_markProtectedChecked = true;
-        $result = false;
+        // Trie les registres par chronologie : le plus récent l'emporte (rotation de clé).
+        usort($links, function (LinkRegister $linkA, LinkRegister $linkB): int {
+            $parsedA = $linkA->getBlocLink()->getParsed();
+            $parsedB = $linkB->getBlocLink()->getParsed();
+            return $this->dateCompare($parsedB['bl/rc/mod'], $parsedB['bl/rc/chr'], $parsedA['bl/rc/mod'], $parsedA['bl/rc/chr']);
+        });
 
-        if (sizeof($listS) == 0) {
-            $this->_metrology->addLog('Object protected - id protected = ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'be8d3098');
-            $this->_idProtected = $this->_id;
-
-            // Recherche la clé utilisée pour l'entité en cours.
-            foreach ($listT as $linkSym) {
-                // Si lien de chiffrement et l'objet NID1 est l'objet en cours non protégé.
-                if ($linkSym->getParsed()['bl/rl/req'] == 'k'
-                    && $linkSym->getParsed()['bl/rl/nid2'] == $this->_idProtected
-                ) {
-                    // Lit l'objet de clé de chiffrement symétrique et ses liens.
-                    $instanceSym = $this->_cacheInstance->newNode($linkSym->getParsed()['bl/rl/nid3']);
-                    $linksAsym = array();
-                    $this->getLinks($linksAsym, array(), $socialClass, false);
-                    unset($instanceSym);
-                    foreach ($linksAsym as $linkAsym) {
-                        // Si lien de chiffrement.
-                        $nid2A = $linkAsym->getParsed()['bl/rl/nid2'];
-                        if ($linkAsym->getParsed()['bl/rl/req'] == 'k'
-                            && $linkAsym->getParsed()['bl/rl/nid2'] != $this->_idProtected
-                            && $this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2A)
-                        ) {
-                            $result = true;
-                            $this->_idUnprotected = $linkSym->getParsed()['bl/rl/nid1'];
-                            $this->_metrology->addLog('Object protected - id unprotected = ' . $this->_idUnprotected, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'bf78846c');
-                            $this->_idUnprotectedKey = $linkAsym->getParsed()['bl/rl/nid1'];
-                            if ($linkAsym->getParsed()['bl/rl/nid3'] == $this->_nebuleInstance->getCurrentEntity()) {
-                                $this->_idProtectedKey = $nid2A;
-                                break 2;
-                            }
-                        }
-                    }
-                    unset($linksAsym, $linkAsym);
-                }
+        // Retient le registre le plus récent et cohérent : l'objet chiffré doit être présent.
+        $linkProtection = null;
+        foreach ($links as $link) {
+            $parsed = $link->getParsed();
+            $cid = $parsed['bl/rl/nid2'];
+            if ($cid !== '0'
+                && $this->_ioInstance->checkObjectPresent($cid)
+            ) {
+                $linkProtection = $link;
+                break;
             }
-            unset($listT, $linkSym);
-        } else {
-            $this->_metrology->addLog('Object protected - id unprotected = ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '5c979fa2');
-            $this->_idUnprotected = $this->_id;
-
-            // Recherche la clé utilisée pour l'entité en cours.
-            foreach ($listS as $linkSym) {
-                $nid2S = $linkSym->getParsed()['bl/rl/nid2'];
-                // Si lien de chiffrement et l'objet NID1 est l'objet en cours non protégé.
-                if ($linkSym->getParsed()['bl/rl/req'] == 'k'
-                    && $linkSym->getParsed()['bl/rl/nid1'] == $this->_idUnprotected
-                    && $this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2S)
-                ) {
-                    // Lit l'objet de clé de chiffrement symétrique et ses liens.
-                    $instanceSym = $this->_cacheInstance->newNode($linkSym->getParsed()['bl/rl/nid3']);
-                    $linksAsym = array();
-                    $this->getLinks($linksAsym, array(), $socialClass, false);
-                    unset($instanceSym);
-                    foreach ($linksAsym as $linkAsym) {
-                        $nid2A = $linkAsym->getParsed()['bl/rl/nid2'];
-                        // Si lien de chiffrement.
-                        if ($linkAsym->getParsed()['bl/rl/req'] == 'k'
-                            && $linkAsym->getParsed()['bl/rl/nid1'] != $this->_idUnprotected
-                            && $linkAsym->getParsed()['bl/rl/nid3'] == $this->_nebuleInstance->getCurrentEntity()
-                            && $this->_nebuleInstance->getIoInstance()->checkObjectPresent($nid2A)
-                        ) {
-                            $result = true;
-                            $this->_idProtected = $nid2S;
-                            $this->_metrology->addLog('Object protected - id protected = ' . $this->_idProtected, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'cd9c4b1b');
-                            $this->_idUnprotectedKey = $linkAsym->getParsed()['bl/rl/nid1'];
-                            if ($linkAsym->getParsed()['bl/rl/nid3'] == $this->_nebuleInstance->getCurrentEntity()) {
-                                $this->_idProtectedKey = $nid2A;
-                                break 2;
-                            }
-                        }
-                    }
-                    unset($linksAsym, $linkAsym);
-                }
-            }
-            unset($listS, $linkSym);
+        }
+        if ($linkProtection === null) {
+            $this->_metrologyInstance->addLog('Object protected - no consistent register - ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'f0e3e61b');
+            return false;
         }
 
-        // Résultat.
-        $this->_cacheMarkProtected = $result;
-        return $result;*/
+        // Extrait les valeurs du registre de protection.
+        $parsed = $linkProtection->getParsed();
+        $this->_idProtected = $parsed['bl/rl/nid2'];
+        $this->_idUnprotectedKey = $parsed['bl/rl/nid3'];
+        $this->_idSuiteSymmetric = $parsed['bl/rl/nid4'] ?? '0';
+        $this->_cacheMarkProtected = true;
+        $this->_metrologyInstance->addLog('Object protected - id protected = ' . $this->_idProtected . ' key = ' . $this->_idUnprotectedKey, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'be8d3098');
+
+        // Cherche le registre de délégation de l'entité courante : k > VID > KID > EID > ASASYM.
+        // Les registres de délégation ne référencent pas l'objet : la lecture se fait sur le nœud VID.
+        // La cible peut être l'entité courante ou l'entité ghost de session.
+        $vidNode = $this->_cacheInstance->newNode($this->_idUnprotectedKey);
+        $grants = array();
+        $vidNode->getLinks($grants, array(
+            'bl/rl/req' => 'k',
+            'bl/rl/nid1' => $this->_idUnprotectedKey,
+            'bl/rl/nid3' => array($this->_nebuleInstance->getCurrentEntityEID(), $this->_entitiesInstance->getGhostEntityEID()),
+        ), $socialClass, false);
+        usort($grants, function (LinkRegister $linkA, LinkRegister $linkB): int {
+            $parsedA = $linkA->getBlocLink()->getParsed();
+            $parsedB = $linkB->getBlocLink()->getParsed();
+            return $this->dateCompare($parsedB['bl/rc/mod'], $parsedB['bl/rc/chr'], $parsedA['bl/rc/mod'], $parsedA['bl/rc/chr']);
+        });
+        foreach ($grants as $link) {
+            $parsed = $link->getParsed();
+            $kid = $parsed['bl/rl/nid2'];
+            if ($kid !== '0'
+                && $this->_ioInstance->checkObjectPresent($kid)
+            ) {
+                $this->_idProtectedKey = $kid;
+                $this->_idSuiteAsymmetric = $parsed['bl/rl/nid4'] ?? '0';
+                $this->_metrologyInstance->addLog('Object protected - key access = ' . $kid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'bf78846c');
+                break;
+            }
+        }
+
+        return $this->_cacheMarkProtected;
     }
 
     /**
@@ -1635,10 +1598,8 @@ class Node extends Functions implements nodeInterface {
      * @return string
      */
     public function getProtectedID(): string {
-        return ''; // FIXME disabled!
-
-        //$this->_getMarkProtected();
-        //return $this->_idProtected;
+        $this->_getMarkProtected();
+        return $this->_idProtected;
     }
 
     /**
@@ -1647,14 +1608,21 @@ class Node extends Functions implements nodeInterface {
      * @return string
      */
     public function getUnprotectedID(): string {
-        return ''; // FIXME disabled!
-
-        //$this->_getMarkProtected();
-        //return $this->_idUnprotected;
+        $this->_getMarkProtected();
+        return $this->_idUnprotected;
     }
 
     /**
-     * Protège l'objet.
+     * Protège l'objet : chiffre le contenu avec une clé symétrique à usage unique
+     * et délègue l'accès à la clé à l'entité courante par chiffrement asymétrique.
+     * Écrit deux registres de liens, chacun dans un bloc signé :
+     * - registre de protection : k > OID > CID > VID > ASSYM > SALT? ;
+     * - registre de délégation :  k > VID > KID > EID > ASASYM.
+     * OID est l'objet en clair (l'ancre, dont le contenu est supprimé), CID l'objet du
+     * contenu chiffré, VID le NID virtuel de la clé symétrique, KID l'objet de la clé
+     * chiffrée pour l'entité EID. L'IV n'est pas transporté : il est dérivé de la clé
+     * et de l'OID (cf Crypto::deriveIV()).
+     * L'objet en clair est supprimé de l'IO si aucun lien d'une autre entité ne l'utilise.
      *
      * @param boolean $obfuscated
      * @param string  $socialClass
@@ -1662,475 +1630,606 @@ class Node extends Functions implements nodeInterface {
      */
     public function setProtected(bool $obfuscated = false, string $socialClass = ''): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject', 'permitCreateObject', 'permitWriteLink', 'permitCreateLink', 'unlocked', 'permitProtectedObject'))) {
             return false;
         }
-        // TODO exit if ask obfuscated but not authorized.
 
-        return false; // FIXME disabled!
-
-        /*if ($this->_id == '0')
+        if ($this->_id === '0') {
             return false;
-        if (!$this->_io->checkObjectPresent($this->_id)
-            && !$this->_haveData
-        )
-            return false;
+        }
 
         // Vérifie si pas déjà protégé.
-        if ($this->_getMarkProtected())
-            return true;
-
-        $this->_metrology->addLog('Ask protect object ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '4f637f32');
-
-        // Vérifie que l'écriture d'objets et de liens est permise.
-        if ($this->_configuration->checkBooleanOptions(array('unlocked','permitWrite','permitWriteObject','permitWriteLink'))) {
-            // Génération de la clé de chiffrement.
-            // Doit être au maximum de la taille de la clé de l'entité destinataire (exprimé en bits) moins 11 octets.
-            // CF : http://php.net/manual/fr/function.openssl-public-encrypt.php
-            // TODO à faire pour le cas général.
-            $keySize = self::CRYPTO_SESSION_KEY_SIZE; // En octets.
-            $key = $this->_crypto->getRandom($keySize, Crypto::RANDOM_STRONG);
-            if (strlen($key) != $keySize)
-                return false;
-            $keyID = $this->_nebuleInstance->getFromDataNID($key);
-            $this->_metrology->addLog('Protect object, key : ' . $keyID, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '585b4766');
-
-            // Si des donnnées sont disponibles, on les lit.
-            if ($this->_haveData)
-                $data = $this->_data;
-            else {
-                // Sinon, on lit le contenu de l'objet. TODO à remplacer par getContent...
-                $limit = $this->_configuration->getOptionAsInteger('ioReadMaxData');
-                $data = $this->_nebuleInstance->getIoInstance()->getObject($this->_id, $limit);
-
-                // Vérification de quota de lecture. TODO à revoir...
-                if (strlen($data) >= $limit) {
-                    unset($data);
-                    $this->_haveData = false;
-                    $this->_data = null;
-                    return false;
-                }
-                unset($limit);
-
-                // Vérification de l'empreinte des données. Doit être identique à l'ID.
-                // A faire pour le cas général.
-                $hash = $this->_nebuleInstance->getFromDataNID($data);
-                if ($hash != $this->_id) {
-                    unset($data);
-                    $this->_haveData = false;
-                    $this->_data = null;
-                    return false;
-                }
-                unset($hash);
-            }
-
-            // Chiffrement (symétrique) du contenu.
-            $code = $this->_crypto->encrypt($data, $this->_configuration->getOptionAsString('cryptoSymmetricAlgorithm'), $key);
-            unset($data, $keySize);
-
-            // Vérification de bon chiffrement.
-            if ($code == '')
-                return false;
-
-            // Chiffrement (asymétrique) de la clé de chiffrement du contenu.
-            $codeKey = $this->_crypto->encryptTo($key, $this->_entitiesInstance->getCurrentEntityInstance()->getPublicKey());
-
-            // Vérification de bon chiffrement.
-            if ($codeKey === false)
-                return false;
-
-            // Ecrit le contenu chiffré.
-            $codeInstance = new Node($this->_nebuleInstance, '0');
-            $codeInstance->setContent($code, false);
-            $codeID = $codeInstance->getID();
-            $this->_metrology->addLog('Protect object, code : ' . $codeID, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '13ac7fd6');
-
-            // Vérification de bonne écriture.
-            if ($codeID == '0')
-                return false;
-
-            // Ecrit la clé de session chiffrée.
-            $codeKeyInstance = new Node($this->_nebuleInstance, '0');
-            $codeKeyInstance->setContent($codeKey, false);
-            $codeKeyID = $codeKeyInstance->getID();
-            $this->_metrology->addLog('Protect object, code key : ' . $codeKeyID, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'b17970cf');
-
-            // Vérification de bonne écriture.
-            if ($codeKeyID == '0')
-                return false;
-
-            $signer = $this->_nebuleInstance->getCurrentEntity();
-
-            // Crée le lien de type d'empreinte de la clé.
-            $nid2 = $this->_nebuleInstance->getFromDataNID($this->_configuration->getOptionAsString('cryptoHashAlgorithm'));
-            $nid3 = $this->_nebuleInstance->getFromDataNID('nebule/objet/hash');
-            $this->writeLink('l>' . $keyID . '>' . $nid2 . '>' . $nid3);
-
-            // Création du type mime des données chiffrées.
-            $text = 'application/x-encrypted/' . $this->_configuration->getOptionAsString('cryptoSymmetricAlgorithm');
-            $textID = $this->_nebuleInstance->createTextAsObject($text);
-            if ($textID != '') {
-                // Crée le lien de type d'empreinte.
-                $nid3 = $this->_nebuleInstance->getFromDataNID('nebule/objet/type');
-                $this->writeLink('l>' . $codeID . '>' . $textID . '>' . $nid3, $obfuscated);
-            }
-
-            // Création du type mime de la clé chiffrée.
-            $text = 'application/x-encrypted/' . $this->_configuration->getOptionAsString('cryptoAsymmetricAlgorithm');
-            $textID = $this->_nebuleInstance->createTextAsObject($text);
-            if ($textID != '') {
-                // Crée le lien de type d'empreinte.
-                $nid3 = $this->_nebuleInstance->getFromDataNID('nebule/objet/type');
-                $this->writeLink('l>' . $codeKeyID . '>' . $textID . '>' . $nid3, $obfuscated);
-            }
-
-            // Création du lien de chiffrement symétrique.
-            $this->writeLink('k>' . $this->_id . '>' . $codeID . '>' . $keyID, $obfuscated);
-
-            // Création du lien de chiffrement asymétrique.
-            $this->writeLink('k>' . $keyID . '>' . $codekeyID . '>' . $signer, $obfuscated);
-
-            // Supprime l'objet qui a été marqué protégé.
-            $this->_metrology->addLog('Delete unprotected object ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '0db13a8a');
-            $deleteObject = true;
-
-            // Création lien.
-            $this->writeLink('d>' . $this->_id);
-
-            // Lit les liens.
-            $links = array();
-            $this->getLinks($links, array(), $socialClass, false);
-            $entity = $this->_nebuleInstance->getCurrentEntity();
-            foreach ($links as $link) {
-                // Vérifie si l'entité signataire du lien est l'entité courante.
-                if ($link->getParsed()['bs/rs1/eid'] != $entity) {
-                    // Si ce n'est pas l'entité courante, quitte.
-                    $this->_metrology->addAction('delobj', $this->_id, false);
-                    $deleteObject = false;
-                }
-            }
-
-            if ($deleteObject) {
-                // Supprime l'objet.
-                $r = $this->_io->unsetObject($this->_id);
-
-                // Métrologie.
-                $this->_metrology->addAction('delobj', $this->_id, $r);
-            }
-
-            // Mémorisation de l'état de protection.
-            $this->_markProtectedChecked = true;
-            $this->_cacheMarkProtected = true;
-            $this->_idProtected = $codeID;
-            $this->_idUnprotected = $this->_id;
-            $this->_idProtectedKey = $codeKeyID;
-            $this->_idUnprotectedKey = $keyID;
-
-            // Si autorisé, partage la protection avec les entités de recouvrement.
-            if ($this->_configuration->getOptionAsBoolean('permitRecoveryEntities')) {
-                $listEntities = $this->_nebuleInstance->getRecoveryEntitiesInstance();
-                foreach ($listEntities as $entity) {
-                    if (is_a($entity, 'Nebule\Library\Entity')
-                        && $entity->getID() != '0'
-                        && $entity->getIsPublicKey()
-                        && $entity != $this->_nebuleInstance->getCurrentEntity()
-                    ) {
-                        // Chiffrement (asymétrique) de la clé de chiffrement du contenu.
-                        $codeKey = $this->_crypto->encryptTo($key, $entity->getPublicKey());
-
-                        // Vérification de bon chiffrement.
-                        if ($codeKey === false) {
-                            $this->_metrology->addLog('Error (1) share protection to recovery ' . $entity->getID(), Metrology::LOG_LEVEL_ERROR, __METHOD__, '89f1011d');
-                            continue;
-                        }
-
-                        // Ecrit la clé de session chiffrée.
-                        $codeKeyInstance = new Node($this->_nebuleInstance, '0');
-                        $codeKeyInstance->setContent($codeKey, false);
-                        $codeKeyID = $codeKeyInstance->getID();
-                        $this->_metrology->addLog('Protect object, code key : ' . $codeKeyID, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '9aa7e372');
-
-                        // Vérification de bonne écriture.
-                        if ($codeKeyID == '0') {
-                            $this->_metrology->addLog('Error (2) share protection to recovery ' . $entity->getID(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ee87339f');
-                            continue;
-                        }
-
-                        // Création du type mime de la clé chiffrée.
-                        $text = 'application/x-encrypted/' . $this->_configuration->getOptionAsString('cryptoAsymmetricAlgorithm');
-                        $textID = $this->_nebuleInstance->createTextAsObject($text);
-                        if ($textID != '') {
-                            // Crée le lien de type d'empreinte.
-                            $nid3 = $this->_nebuleInstance->getFromDataNID('nebule/objet/type');
-                            $this->writeLink('l>' . $codeKeyID . '>' . $textID . '>' . $nid3, $obfuscated);
-                        }
-
-                        // Création du lien de chiffrement asymétrique.
-                        $this->writeLink('k>' . $keyID . '>' . $codekeyID . '>' . $entity->getID(), $obfuscated);
-
-                        $this->_metrology->addLog('Set protection shared to recovery ' . $entity->getID(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '38f8aab6');
-                    }
-                }
-            }
-
+        if ($this->getMarkProtected()) {
             return true;
         }
-        return false;*/
+
+        $this->_metrologyInstance->addLog('Ask protect object ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '4f637f32');
+
+        // Lit le contenu en clair, depuis le cache mémoire ou l'IO.
+        $data = '';
+        $limit = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
+        if ($this->_haveData) {
+            $data = $this->_data;
+        } elseif ($this->_ioInstance->checkObjectPresent($this->_id)) {
+            $data = $this->_ioInstance->getObject($this->_id, $limit);
+            if ($data === false
+                || $data === ''
+                || strlen($data) >= $limit
+            ) {
+                $this->_metrologyInstance->addLog('Protect object, can not read content ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '47b8de0f');
+                return false;
+            }
+            $hash = $this->_nebuleInstance->getFromDataNID($data);
+            if ($hash !== $this->_id) {
+                $this->_metrologyInstance->addLog('Protect object, invalid content hash ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'a2516d9b');
+                return false;
+            }
+        } else {
+            return false;
+        }
+
+        // Génère la clé symétrique à usage unique pour cet objet.
+        $suiteSym = $this->_configurationInstance->getOptionAsString('cryptoSymmetricAlgorithm');
+        $suiteSymNID = $this->_nebuleInstance->getFromDataNID($suiteSym);
+        $keySize = $this->_getKeySizeFromSuite($suiteSym);
+        $key = $this->_cryptoInstance->getRandom($keySize, Crypto::RANDOM_STRONG);
+        if (strlen($key) !== $keySize) {
+            $this->_metrologyInstance->addLog('Protect object, can not generate key', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'a9a689be');
+            return false;
+        }
+        $hexKey = bin2hex($key);
+
+        // Chiffre le contenu. L'IV est dérivé de la clé et de l'objet, jamais transporté.
+        $hexIV = $this->_cryptoInstance->deriveIV($key, $this->_id);
+        if ($hexIV === '') {
+            $this->_metrologyInstance->addLog('Protect object, can not derive IV', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '64a31b17');
+            return false;
+        }
+        $code = $this->_cryptoInstance->encrypt($data, $suiteSym, $hexKey, $hexIV);
+        if ($code === '') {
+            $this->_metrologyInstance->addLog('Protect object, can not encrypt content', Metrology::LOG_LEVEL_DEBUG, __METHOD__, '8446971f');
+            return false;
+        }
+
+        // Chiffre la clé pour l'entité courante, avec repli sur l'entité ghost.
+        // Le registre de délégation porte l'entité cible en NID3, le bloc est signé du ghost.
+        $entityInstance = $this->_nebuleInstance->getCurrentEntityInstance();
+        if ($entityInstance === null
+            || !$entityInstance->getIsEntity()
+            || !$entityInstance->getIsPublicKey()
+        ) {
+            $entityInstance = $this->_entitiesInstance->getGhostEntityInstance();
+        }
+        if ($entityInstance === null
+            || !$entityInstance->getIsUnlocked()
+        ) {
+            $this->_metrologyInstance->addLog('Protect object, entity not available or locked', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'a5834388');
+            return false;
+        }
+        $suiteAsym = $this->_configurationInstance->getOptionAsString('cryptoAsymmetricAlgorithm');
+        $suiteAsymNID = $this->_nebuleInstance->getFromDataNID($suiteAsym);
+        $codeKey = $this->_cryptoInstance->encryptTo($key, $entityInstance->getPublicKey());
+        if ($codeKey === false
+            || $codeKey === ''
+        ) {
+            $this->_metrologyInstance->addLog('Protect object, can not encrypt key', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'a0c6db34');
+            return false;
+        }
+
+        // Écrit l'objet du contenu chiffré.
+        $codeInstance = new Node($this->_nebuleInstance, '0');
+        if (!$codeInstance->setContent($code)
+            || !$codeInstance->write()
+        ) {
+            $this->_metrologyInstance->addLog('Protect object, can not write encrypted content', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e0e814a4');
+            return false;
+        }
+        $cid = $codeInstance->getID();
+        if ($cid === '0') {
+            return false;
+        }
+        $this->_metrologyInstance->addLog('Protect object, code : ' . $cid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '13ac7fd6');
+
+        // Écrit l'objet de la clé chiffrée.
+        $codeKeyInstance = new Node($this->_nebuleInstance, '0');
+        if (!$codeKeyInstance->setContent($codeKey)
+            || !$codeKeyInstance->write()
+        ) {
+            $this->_metrologyInstance->addLog('Protect object, can not write encrypted key', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c36364b2');
+            return false;
+        }
+        $kid = $codeKeyInstance->getID();
+        if ($kid === '0') {
+            return false;
+        }
+        $this->_metrologyInstance->addLog('Protect object, code key : ' . $kid, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'b17970cf');
+
+        // Crée le NID virtuel de la clé, ancre sans contenu.
+        $vid = $this->_cacheInstance->newVirtualNode()->getID();
+
+        // Écrit le registre de protection, signé du ghost.
+        $entityID = $entityInstance->getID();
+        $signerInstance = $this->_entitiesInstance->getGhostEntityInstance();
+        if ($signerInstance === null
+            || !$signerInstance->getIsUnlocked()
+        ) {
+            $signerInstance = $entityInstance;
+        }
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        if (!$newBlockLink->addLink('k>' . $this->_id . '>' . $cid . '>' . $vid . '>' . $suiteSymNID, $obfuscated)
+            || !$newBlockLink->signWrite($signerInstance)
+        ) {
+            $this->_metrologyInstance->addLog('Protect object, can not write protection register', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd411e19c');
+            return false;
+        }
+
+        // Le registre de délégation peut aller dans le même bloc si la limite linkMaxRL le permet.
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        if (!$newBlockLink->addLink('k>' . $vid . '>' . $kid . '>' . $entityID . '>' . $suiteAsymNID, $obfuscated)
+            || !$newBlockLink->signWrite($signerInstance)
+        ) {
+            $this->_metrologyInstance->addLog('Protect object, can not write delegation register', Metrology::LOG_LEVEL_ERROR, __METHOD__, '5166c78a');
+            return false;
+        }
+
+        // Supprime l'objet en clair si aucun lien d'une autre entité ne l'utilise.
+        if (!$this->_haveData
+            && $this->_checkAllLinksSignedByEntity($signerInstance->getID())
+        ) {
+            $this->addLink('d>' . $this->_id);
+            $this->_ioInstance->unsetObject($this->_id);
+            $this->_metrologyInstance->addLog('Delete unprotected object ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '0db13a8a');
+        }
+
+        // Mémorisation de l'état de protection.
+        $this->_data = null;
+        $this->_haveData = false;
+        $this->_markProtectedChecked = true;
+        $this->_cacheMarkProtected = true;
+        $this->_idProtected = $cid;
+        $this->_idUnprotected = $this->_id;
+        $this->_idProtectedKey = $kid;
+        $this->_idUnprotectedKey = $vid;
+        $this->_idSuiteSymmetric = $suiteSymNID;
+        $this->_idSuiteAsymmetric = $suiteAsymNID;
+
+        return true;
     }
 
     /**
-     * Déprotège l'objet.
+     * Extrait la taille de clé symétrique, en octets, depuis le nom de la suite.
+     * Le nom de suite est de la forme famille.taille.mode, ex aes.256.ctr.
+     * Si la taille ne peut pas être extraite, retourne la taille d'une clé AES-256.
+     *
+     * @param string $suite
+     * @return integer
+     */
+    private function _getKeySizeFromSuite(string $suite): int {
+        $parts = explode('.', $suite);
+        if (count($parts) >= 2
+            && is_numeric($parts[1])
+        ) {
+            $bits = (int)$parts[1];
+            if ($bits >= 128
+                && $bits <= 512
+                && ($bits % 8) === 0
+            ) {
+                return intdiv($bits, 8);
+            }
+        }
+        return 32;
+    }
+
+    /**
+     * Vérifie que tous les liens sur l'objet sont signés de la seule entité donnée.
+     * Sert avant la suppression physique d'un objet lors d'une protection ou d'un
+     * retrait de délégation. Par défaut, vérifie les liens de l'objet en cours.
+     *
+     * @param string   $entityID
+     * @param Node|null $node
+     * @return boolean
+     */
+    private function _checkAllLinksSignedByEntity(string $entityID, ?Node $node = null): bool {
+        if ($node === null) {
+            $node = $this;
+        }
+        $links = array();
+        $node->getLinks($links, array(), 'all', false);
+        foreach ($links as $link) {
+            $signers = $link->getSignersEID();
+            if (count($signers) === 0
+                || !in_array($entityID, $signers, true)
+            ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Déprotège l'objet : déchiffre le contenu, réécrit l'objet en clair dans l'IO
+     * et annule le registre de protection par un lien x sur la suite exacte des NIDs.
      *
      * @return boolean
      */
     public function setUnprotected(): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject', 'permitCreateObject', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
             return false;
         }
-        // TODO exit if ask obfuscated but not authorized.
 
-        return false; // FIXME disabled!
-
-        /*// Vérifie que l'objet est protégé et que l'on peut y acceder.
+        // Vérifie que l'objet est protégé et que l'entité courante peut y accéder.
         if (!$this->_getMarkProtected()
-            || $this->_idProtected == '0'
-            || $this->_idUnprotected == '0'
-            || $this->_idProtectedKey == '0'
-            || $this->_idUnprotectedKey == '0'
-        )
+            || $this->_idProtected === '0'
+            || $this->_idUnprotected === '0'
+            || $this->_idUnprotectedKey === '0'
+            || $this->_idProtectedKey === '0'
+        ) {
             return false;
+        }
 
-        $this->_metrology->addLog('Set unprotected ' . $this->_id, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '229b08c9');
+        $this->_metrologyInstance->addLog('Set unprotected ' . $this->_id, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '229b08c9');
 
-        // TODO
+        // Déchiffre le contenu : la vérification d'empreinte finale est incluse.
+        $data = $this->_getProtectedContent();
+        if ($data === null) {
+            return false;
+        }
 
-        return false;*/
+        // Réécrit l'objet en clair dans l'IO.
+        $clearInstance = new Node($this->_nebuleInstance, '0');
+        if (!$clearInstance->setContent($data)
+            || !$clearInstance->write()
+        ) {
+            $this->_metrologyInstance->addLog('Set unprotected, can not write clear object', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e68733f4');
+            return false;
+        }
+
+        // Annule le registre de protection : x > OID > CID > VID > ASSYM.
+        $this->addLink('x>' . $this->_idUnprotected . '>' . $this->_idProtected . '>' . $this->_idUnprotectedKey . '>' . $this->_idSuiteSymmetric);
+
+        // Mémorisation de l'état.
+        $this->_markProtectedChecked = true;
+        $this->_cacheMarkProtected = false;
+        $this->_idProtected = '0';
+        $this->_idProtectedKey = '0';
+        $this->_idUnprotectedKey = '0';
+        $this->_idSuiteSymmetric = '0';
+        $this->_idSuiteAsymmetric = '0';
+        $this->_data = $data;
+        $this->_haveData = true;
+
+        return true;
     }
 
     /**
      * Protège l'objet pour une entité.
      * L'objet devient illisible en verrouillant l'entité courante !
+     * Même chiffrement que setProtected(), mais le registre de délégation désigne
+     * l'entité cible : l'entité courante n'obtient aucune capacité d'accès.
      *
-     * @param $entity string
+     * @param string $entity
      * @return boolean
      */
     public function setProtectedTo(string $entity): bool {
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject', 'permitCreateObject', 'permitWriteLink', 'permitCreateLink', 'unlocked', 'permitProtectedObject'))) {
             return false;
         }
-        // TODO exit if ask obfuscated but not authorized.
 
-        return false; // FIXME disabled!
+        if ($this->_id === '0'
+            || $entity === ''
+            || $entity === '0'
+        ) {
+            return false;
+        }
 
-        // TODO
-        //return false;
+        $entityInstance = $this->_cacheInstance->newNodeByType($entity, \Nebule\Library\Cache::TYPE_ENTITY);
+        if (!$entityInstance instanceof \Nebule\Library\Entity
+            || !$entityInstance->getIsPublicKey()
+        ) {
+            return false;
+        }
+
+        // Vérifie si pas déjà protégé.
+        if ($this->getMarkProtected()) {
+            return true;
+        }
+
+        $this->_metrologyInstance->addLog('Ask protect object ' . $this->_id . ' to ' . $entity, Metrology::LOG_LEVEL_DEBUG, __METHOD__, '5be4489e');
+
+        // Lit le contenu en clair, depuis le cache mémoire ou l'IO.
+        $data = '';
+        $limit = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
+        if ($this->_haveData) {
+            $data = $this->_data;
+        } elseif ($this->_ioInstance->checkObjectPresent($this->_id)) {
+            $data = $this->_ioInstance->getObject($this->_id, $limit);
+            if ($data === false
+                || $data === ''
+                || strlen($data) >= $limit
+            ) {
+                return false;
+            }
+            $hash = $this->_nebuleInstance->getFromDataNID($data);
+            if ($hash !== $this->_id) {
+                return false;
+            }
+        } else {
+            return false;
+        }
+
+        // Génère la clé symétrique à usage unique pour cet objet.
+        $suiteSym = $this->_configurationInstance->getOptionAsString('cryptoSymmetricAlgorithm');
+        $suiteSymNID = $this->_nebuleInstance->getFromDataNID($suiteSym);
+        $keySize = $this->_getKeySizeFromSuite($suiteSym);
+        $key = $this->_cryptoInstance->getRandom($keySize, Crypto::RANDOM_STRONG);
+        if (strlen($key) !== $keySize) {
+            return false;
+        }
+        $hexKey = bin2hex($key);
+
+        // Chiffre le contenu.
+        $hexIV = $this->_cryptoInstance->deriveIV($key, $this->_id);
+        if ($hexIV === '') {
+            return false;
+        }
+        $code = $this->_cryptoInstance->encrypt($data, $suiteSym, $hexKey, $hexIV);
+        if ($code === '') {
+            return false;
+        }
+
+        // Chiffre la clé pour l'entité cible.
+        $suiteAsym = $this->_configurationInstance->getOptionAsString('cryptoAsymmetricAlgorithm');
+        $suiteAsymNID = $this->_nebuleInstance->getFromDataNID($suiteAsym);
+        $codeKey = $this->_cryptoInstance->encryptTo($key, $entityInstance->getPublicKey());
+        if ($codeKey === false
+            || $codeKey === ''
+        ) {
+            return false;
+        }
+
+        // Écrit l'objet du contenu chiffré.
+        $codeInstance = new Node($this->_nebuleInstance, '0');
+        if (!$codeInstance->setContent($code)
+            || !$codeInstance->write()
+        ) {
+            return false;
+        }
+        $cid = $codeInstance->getID();
+        if ($cid === '0') {
+            return false;
+        }
+
+        // Écrit l'objet de la clé chiffrée.
+        $codeKeyInstance = new Node($this->_nebuleInstance, '0');
+        if (!$codeKeyInstance->setContent($codeKey)
+            || !$codeKeyInstance->write()
+        ) {
+            return false;
+        }
+        $kid = $codeKeyInstance->getID();
+        if ($kid === '0') {
+            return false;
+        }
+
+        // Crée le NID virtuel de la clé.
+        $vid = $this->_cacheInstance->newVirtualNode()->getID();
+
+        // Écrit le registre de protection, signé du ghost.
+        $signerInstance = $this->_entitiesInstance->getGhostEntityInstance();
+        if ($signerInstance === null
+            || !$signerInstance->getIsUnlocked()
+        ) {
+            return false;
+        }
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        if (!$newBlockLink->addLink('k>' . $this->_id . '>' . $cid . '>' . $vid . '>' . $suiteSymNID)
+            || !$newBlockLink->signWrite($signerInstance)
+        ) {
+            return false;
+        }
+
+        // Le registre de délégation peut aller dans le même bloc si la limite linkMaxRL le permet.
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        if (!$newBlockLink->addLink('k>' . $vid . '>' . $kid . '>' . $entity . '>' . $suiteAsymNID)
+            || !$newBlockLink->signWrite($signerInstance)
+        ) {
+            return false;
+        }
+
+        // Supprime l'objet en clair si aucun lien d'une autre entité ne l'utilise.
+        if (!$this->_haveData
+            && $this->_checkAllLinksSignedByEntity($signerInstance->getID())
+        ) {
+            $this->addLink('d>' . $this->_id);
+            $this->_ioInstance->unsetObject($this->_id);
+            $this->_metrologyInstance->addLog('Delete unprotected object ' . $this->_id, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'ef97e93c');
+        }
+
+        // Mémorisation de l'état de protection. Pas de clé d'accès pour l'entité courante.
+        $this->_data = null;
+        $this->_haveData = false;
+        $this->_markProtectedChecked = true;
+        $this->_cacheMarkProtected = true;
+        $this->_idProtected = $cid;
+        $this->_idUnprotected = $this->_id;
+        $this->_idProtectedKey = '0';
+        $this->_idUnprotectedKey = $vid;
+        $this->_idSuiteSymmetric = $suiteSymNID;
+        $this->_idSuiteAsymmetric = $suiteAsymNID;
+
+        return true;
     }
 
     /**
-     * Transmet la protection de l'objet à une entité.
+     * Transmet la protection de l'objet à une entité : rechiffre la clé symétrique
+     * pour la clé publique de l'entité cible et écrit un registre de délégation
+     * k > VID > KID > EID > ASASYM. Le VID est le pivot : l'entité cible obtient
+     * la même capacité d'accès, indépendamment des autres délégations.
      *
-     * @param $entity entity|string
+     * @param Entity $entity
      * @return boolean
      */
-    public function shareProtectionTo($entity): bool {
+    public function shareProtectionTo(Entity $entity): bool {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteObject', 'permitCreateObject', 'permitWriteLink', 'permitCreateLink', 'unlocked', 'permitProtectedObject'))) {
+            return false;
+        }
+
+        if (!$entity->getIsPublicKey()) {
+            return false;
+        }
+
+        // Vérifie que l'objet est protégé et que l'entité courante peut y accéder.
+        if (!$this->_getMarkProtected()
+            || $this->_idProtected === '0'
+            || $this->_idUnprotected === '0'
+            || $this->_idProtectedKey === '0'
+            || $this->_idUnprotectedKey === '0'
+        ) {
+            return false;
+        }
+
+        $this->_metrologyInstance->addLog('Set protected to ' . $entity->getID(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'eb194721');
+
+        // Lit la clé chiffrée pour l'entité courante.
+        $codeKey = $this->_ioInstance->getObject($this->_idProtectedKey, 0);
+        if ($codeKey === false
+            || $codeKey === ''
+        ) {
+            $this->_metrologyInstance->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, '21d5ead8');
+            return false;
+        }
+        $hash = $this->_nebuleInstance->getFromDataNID($codeKey);
+        if ($hash !== $this->_idProtectedKey) {
+            $this->_metrologyInstance->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ac1493b0');
+            $this->_metrologyInstance->addLog('Protected key content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, '0f7aa932');
+            return false;
+        }
+
+        // Déchiffre la clé symétrique via l'entité courante.
+        $ghost = $this->_entitiesInstance->getGhostEntityInstance();
+        if ($ghost === null
+            || !$ghost->getIsUnlocked()
+        ) {
+            return false;
+        }
+        $key = $ghost->decrypt($codeKey);
+        if ($key === '') {
+            $this->_metrologyInstance->addLog('Error decrypt protected key content', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'eda92467');
+            return false;
+        }
+
+        // Rechiffre la clé pour l'entité cible.
+        $codeKey = $this->_cryptoInstance->encryptTo($key, $entity->getPublicKey());
+        if ($codeKey === false
+            || $codeKey === ''
+        ) {
+            return false;
+        }
+
+        // Écrit l'objet de la clé chiffrée.
+        $codeKeyInstance = new Node($this->_nebuleInstance, '0');
+        if (!$codeKeyInstance->setContent($codeKey)
+            || !$codeKeyInstance->write()
+        ) {
+            return false;
+        }
+        $kid = $codeKeyInstance->getID();
+        if ($kid === '0') {
+            return false;
+        }
+        $this->_metrologyInstance->addLog('Protect object, code key : ' . $kid, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '80048058');
+
+        // Écrit le registre de délégation : k > VID > KID > EID > ASASYM.
+        // La suite asymétrique est celle de la clé publique de l'entité cible,
+        // par convention l'option de configuration de l'instance.
+        $suiteAsymNID = $this->_nebuleInstance->getFromDataNID($this->_configurationInstance->getOptionAsString('cryptoAsymmetricAlgorithm'));
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        if (!$newBlockLink->addLink('k>' . $this->_idUnprotectedKey . '>' . $kid . '>' . $entity->getID() . '>' . $suiteAsymNID)) {
+            return false;
+        }
+        if (!$newBlockLink->signWrite($ghost)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Retire le partage de la protection de l'objet à une entité.
+     * Écrit un lien x sur chaque registre de délégation k > VID > KID > EID > ASASYM
+     * de l'entité cible : le retrait est ciblé, les autres capacités d'accès ne sont
+     * pas affectées. Les objets de clé chiffrée devenus inutilisés sont supprimés si
+     * aucun lien d'une autre entité ne les référence.
+     *
+     * @param Entity $entity
+     * @param string $socialClass
+     * @return boolean
+     */
+    public function cancelShareProtectionTo(Entity $entity, string $socialClass = ''): bool {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
             return false;
         }
-        // TODO exit if ask obfuscated but not authorized.
-
-        return false; // FIXME disabled!
-
-        /*if (is_string($entity)) {
-            $entity = $this->_nebuleInstance->newNode($entity, \Nebule\Library\Cache::TYPE_ENTITY);
-        }
-        if (!is_a($entity, 'Nebule\Library\Entity'))
-            $entity = $this->_nebuleInstance->newNode($entity->getID(), \Nebule\Library\Cache::TYPE_ENTITY);
-        if (!$entity->getIsEntity('all'))
-            return false;
 
         // Vérifie que l'objet est protégé et que l'on peut y acceder.
         if (!$this->_getMarkProtected()
-            || $this->_idProtected == '0'
-            || $this->_idUnprotected == '0'
-            || $this->_idProtectedKey == '0'
-            || $this->_idUnprotectedKey == '0'
-        )
-            return false;
-
-        $this->_metrology->addLog('Set protected to ' . $entity->getID(), Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'eb194721');
-
-        // Lit la clé chiffrée. TODO à remplacer par getContent ...
-        $limit = $this->_configuration->getOptionUntyped('ioReadMaxData');
-        $codeKey = $this->_nebuleInstance->getIoInstance()->getObject($this->_idProtectedKey, $limit);
-        // Calcul l'empreinte de la clé chiffrée.
-        $hash = $this->_nebuleInstance->getFromDataNID($codeKey);
-        if ($hash != $this->_idProtectedKey) {
-            $this->_metrology->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'ac1493b0');
-            $this->_metrology->addLog('Protected key content hash : ' . $hash, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '0f7aa932');
+            || $this->_idUnprotectedKey === '0'
+        ) {
             return false;
         }
-
-        // Déchiffrement (asymétrique) de la clé de chiffrement du contenu.
-        $key = $this->_entitiesInstance->getCurrentEntityInstance()->decrypt($codeKey);
-        // Calcul l'empreinte de la clé.
-        $hash = $this->_nebuleInstance->getFromDataNID($key);
-        if ($hash != $this->_idUnprotectedKey) {
-            $this->_metrology->addLog('Error get unprotected key content : ' . $this->_idUnprotectedKey, Metrology::LOG_LEVEL_NORMAL, __METHOD__, 'eda92267');
-            $this->_metrology->addLog('Unprotected key content hash : ' . $hash, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '11b0f733');
-            return false;
-        }
-
-        // Chiffrement (asymétrique) de la clé de chiffrement du contenu.
-        $codeKey = $this->_crypto->encryptTo($key, $entity->getPublicKey());
-
-        // Vérification de bon chiffrement.
-        if ($codeKey == '')
-            return false;
-
-        // Ecrit la clé chiffrée.
-        $codeKeyInstance = new Node($this->_nebuleInstance, '0');
-        $codeKeyInstance->setContent($codeKey, false);
-        $codeKeyID = $codeKeyInstance->getID();
-        $this->_metrology->addLog('Protect object, code key : ' . $codeKeyID, Metrology::LOG_LEVEL_NORMAL, __METHOD__, '80048058');
-
-        // Vérification de bonne écriture.
-        if ($codeKeyID == '0')
-            return false;
-
-        $signer = $this->_nebuleInstance->getCurrentEntity();
-        $date = date(DATE_ATOM);
-
-        // Création du type mime de la clé chiffrée.
-        $text = 'application/x-encrypted/' . $this->_configuration->getOptionAsString('cryptoAsymmetricAlgorithm');
-        $textID = $this->_nebuleInstance->createTextAsObject($text);
-        if ($textID != '') {
-            // Crée le lien de type d'empreinte.
-            $req = 'l';
-            $nid1 = $codeKeyID;
-            $nid2 = $textID;
-            $nid3 = $this->_nebuleInstance->getFromDataNID('nebule/objet/type');
-            $newLink = new BlocLink($this->_nebuleInstance, 'new');
-            $newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3);
-            // Signe le lien.
-            $newLink->sign();
-            // Ecrit le lien.
-            $newLink->write();
-        }
-
-        // Création du lien de chiffrement asymétrique.
-        $req = 'k';
-        $nid1 = $this->_idUnprotectedKey;
-        $nid2 = $codeKeyID;
-        $nid3 = $entity->getID();
-        $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        $newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3);
-        // Signe le lien.
-        $newLink->sign();
-        // Ecrit le lien.
-        $newLink->write();
-
-        return true;*/
-    }
-
-    /**
-     * Transmet l'annulation de la protection de l'objet à une entité.
-     * Ne marche pas si il y a eu plusieurs protections/déprotections/protections/... !!!
-     *
-     * @param        $entity entity|string
-     * @param string $socialClass
-     * @return boolean
-     * TODO
-     */
-    public function cancelShareProtectionTo($entity, string $socialClass = ''): bool {
-//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
-            return false;
-        }
-        // TODO exit if ask obfuscated but not authorized.
-
-        return false; // FIXME disabled!
-
-        /*if (is_string($entity))
-            $entity = $this->_nebuleInstance->newNode($entity, \Nebule\Library\Cache::TYPE_ENTITY);
-        if (!is_a($entity, 'Nebule\Library\Entity'))
-            $entity = $this->_nebuleInstance->newNode($entity->getID(), \Nebule\Library\Cache::TYPE_ENTITY);
-        if (!$entity->getIsEntity('all'))
-            return false;
-
-        // Vérifie que l'objet est protégé et que l'on peut y acceder.
-        if (!$this->_getMarkProtected())
-            return false;
-        if ($this->_idProtected == '0')
-            return false;
-        if ($this->_idUnprotected == '0')
-            return false;
-        if ($this->_idProtectedKey == '0')
-            return false;
-        if ($this->_idUnprotectedKey == '0')
-            return false;
 
         // Vérifie que la protection n'est pas partagée à une entité de recouvrement.
-        if (!$this->_configuration->getOptionAsBoolean('permitRecoveryRemoveEntity')
-            && $this->_nebuleInstance->getIsRecoveryEntity($entity->getID())
-        )
+        $recovery = $this->_nebuleInstance->getRecoveryInstance();
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitRecoveryRemoveEntity')
+            && $recovery !== null
+            && $recovery->getIsRecoveryEntity($entity->getID())
+        ) {
             return false;
+        }
 
-        $this->_metrology->addLog('Cancel share protection to ' . $entity->getID(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '2bb8215d');
+        $this->_metrologyInstance->addLog('Cancel share protection to ' . $entity->getID(), Metrology::LOG_LEVEL_NORMAL, __METHOD__, '2bb8215d');
 
-        // Recherche l'objet de clé de chiffrement pour l'entité.
+        // Recherche les registres de délégation de l'entité : la lecture se fait sur le nœud VID.
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $vidNode = $this->_cacheInstance->newNode($this->_idUnprotectedKey);
         $links = array();
-        $filter = array(
+        $vidNode->getLinks($links, array(
             'bl/rl/req' => 'k',
             'bl/rl/nid1' => $this->_idUnprotectedKey,
             'bl/rl/nid3' => $entity->getID(),
-            'bl/rl/nid4' => '',
-        );
-        $this->getLinks($links, $filter, $socialClass, false);
+        ), $socialClass, false);
 
-        if (sizeof($links) == 0)
+        if (count($links) === 0) {
             return true;
+        }
 
-        foreach ($links as $item) {
-            $idKey = $item->getParsed()['bl/rl/nid1'];
-            $idProtectedKey = $item->getParsed()['bl/rl/nid2'];
-            if ($idKey != '0' && $idProtectedKey != '0') {
-                // Création du lien d'annulation de chiffrement asymétrique.
-                $signer = $this->_nebuleInstance->getCurrentEntity();
-                $date = date(DATE_ATOM);
-                $req = 'x';
-                $nid1 = $idKey;
-                $nid2 = $idProtectedKey;
-                $nid3 = $entity->getID();
-                $newLink = new BlocLink($this->_nebuleInstance, 'new');
-                $newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3);
-                // Signe le lien.
-                $newLink->sign();
-                // Ecrit le lien.
-                $newLink->write();
+        $signerID = $this->_nebuleInstance->getCurrentEntityEID();
+        foreach ($links as $link) {
+            $parsed = $link->getParsed();
+            $kid = $parsed['bl/rl/nid2'];
+            if ($kid === '0'
+                || $kid === ''
+            ) {
+                continue;
+            }
+            $suiteAsym = $parsed['bl/rl/nid4'] ?? '0';
 
-                // Suppression de la clé de chiffrement protégée.
-                $object = $this->_cacheInstance->newNode($idProtectedKey);
-                //$object->deleteObject();
-                $signerLinks = array();
-                $this->getLinks($signerLinks, array(), $socialClass, false);
-                $delete = true;
-                foreach ($signerLinks as $itemSigner) {
-                    // Si un lien a été généré par une autre entité, c'est que l'objet est encore utilisé.
-                    if ($itemSigner->getParsed()['bs/rs1/eid'] != $signer
-                        && $itemSigner->getParsed()['bs/rs1/eid'] != $this->_nebuleInstance->getCurrentEntity()
-                    )
-                        $delete = false;
-                }
-                if ($delete)
-                    $this->_io->unsetObject($idProtectedKey);
-                unset($object, $signerLinks, $itemSigner, $delete);
+            // Annule le registre de délégation : x > VID > KID > EID > ASASYM.
+            $this->addLink('x>' . $this->_idUnprotectedKey . '>' . $kid . '>' . $entity->getID() . '>' . $suiteAsym);
+
+            // Supprime l'objet de clé chiffrée si aucun lien d'une autre entité ne l'utilise.
+            $kidNode = $this->_cacheInstance->newNode($kid);
+            if ($this->_checkAllLinksSignedByEntity($signerID, $kidNode)) {
+                $this->_ioInstance->unsetObject($kid);
             }
         }
-        unset($links);
 
-        return true;*/
+        return true;
     }
 
 
@@ -2403,51 +2502,44 @@ class Node extends Functions implements nodeInterface {
 
 
     /**
-     * Lit à quelles entités à été transmis la protection de l'objet.
+     * Lit à quelles entités à été transmise la protection de l'objet.
+     * Chaque registre de délégation k > VID > KID > EID porte une entité destinataire.
+     * Les registres annulés par un lien x sont déjà filtrés à la lecture.
      *
+     * @param string $socialClass
      * @return array:string
      */
     public function getProtectedTo(string $socialClass = ''): array {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        return array(); // FIXME disabled!
-        // FIXME manage x links
-
         $result = array();
         if (!$this->_getMarkProtected()) {
             return $result;
         }
+        if ($this->_idUnprotectedKey === '0') {
+            return $result;
+        }
 
-        // Lit les liens de chiffrement de l'objet, chiffrement symétrique.
-        $linksSym = array();
-        $filter = array(
-                'bl/rl/req' => 'k',
-                'bl/rl/nid1' => $this->_idUnprotected,
-                'bl/rl/nid4' => '',
-        );
-        $this->getLinks($linksSym, $filter, $socialClass, false);
-        foreach ($linksSym as $linkSym) {
-            // Si lien de chiffrement.
-            if ($linkSym->getParsed()['bl/rl/nid3'] !== '0') {
-                // Lit l'objet de clé de chiffrement symétrique et ses liens.
-                $instanceSym = $this->_cacheInstance->newNodeByType($linkSym->getParsed()['bl/rl/nid3']);
-                $linksAsym = array();
-                $filter = array(
-                        'bl/rl/req' => 'k',
-                        'bl/rl/nid1' => $linkSym->getParsed()['bl/rl/nid3'],
-                        'bl/rl/nid4' => '',
-                );
-                $this->getLinks($linksAsym, $filter, $socialClass, false);
-                unset($instanceSym);
-                foreach ($linksAsym as $linkAsym) {
-                    // Si lien de chiffrement.
-                    if ($linkAsym->getParsed()['bl/rl/nid3'] !== '0') {
-                        $result[] = $linkAsym->getParsed()['bl/rl/nid3'];
-                    }
-                }
-                unset($linksAsym, $linkAsym);
+        // Les registres de délégation ne référencent pas l'objet : la lecture se fait sur le nœud VID.
+        if ($socialClass === '') {
+            $socialClass = 'all';
+        }
+        $vidNode = $this->_cacheInstance->newNode($this->_idUnprotectedKey);
+        $links = array();
+        $vidNode->getLinks($links, array(
+            'bl/rl/req' => 'k',
+            'bl/rl/nid1' => $this->_idUnprotectedKey,
+        ), $socialClass, false);
+
+        foreach ($links as $link) {
+            $eid = $link->getParsed()['bl/rl/nid3'];
+            if ($eid !== '0'
+                && $eid !== ''
+                && !in_array($eid, $result)
+            ) {
+                $result[] = $eid;
             }
         }
-        unset($linksSym, $linkSym);
+
         return $result;
     }
 
@@ -2553,9 +2645,9 @@ class Node extends Functions implements nodeInterface {
             return $this->_data; // FIXME gérer aussi la taille dans le cache !
         }
 
-        /*if ($this->_getMarkProtected())
+        if ($this->_getMarkProtected()) {
             return $this->_getProtectedContent($limit);
-        else*/
+        }
         return $this->_getUnprotectedContent($limit);
     }
 
@@ -2650,68 +2742,96 @@ class Node extends Functions implements nodeInterface {
 
     /**
      * Lit et déchiffre un contenu protégé.
+     * La clé symétrique est déchiffrée via l'entité courante, l'IV est dérivé de la
+     * clé et de l'objet, et la vérification finale porte sur l'empreinte du contenu
+     * en clair : H(clair) == OID. C'est la vérification ultime, le NID virtuel de la
+     * clé ne pouvant pas auto-vérifier le matériau de clé.
      *
      * @param integer $limit limite de lecture du contenu de l'objet.
      * @return string|null
-     * TODO à revoir en entier !
      */
     protected function _getProtectedContent(int $limit = 0): ?string {
 //        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        return null; // FIXME disabled!
-
         if ($this->_haveData) {
             return $this->_data;
         }
 
-        // Si non protégé, retourne le contenu de l'objet.
+        // Si non protégé, ou sans accès pour l'entité courante, retourne le contenu non déchiffré.
         if (!$this->_getMarkProtected()
-                || $this->_idProtected == '0'
-                || $this->_idUnprotected == '0'
-                || $this->_idProtectedKey == '0'
-                || $this->_idUnprotectedKey == '0'
+            || $this->_idProtected === '0'
+            || $this->_idUnprotected === '0'
+            || $this->_idProtectedKey === '0'
+            || $this->_idUnprotectedKey === '0'
         ) {
             return $this->_getUnprotectedContent($limit);
         }
 
-//		if ( $limit == 0 )
-//			$limit = $this->_configuration->getOptionAsString('ioReadMaxData');
-
-        $permitTroncate = false; // TODO à retirer.
-
         $this->_metrologyInstance->addLog('Get protected content : ' . $this->_idUnprotected, Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'f5b1872d');
 
-        // Lit la clé chiffrée.
+        // Lit la clé chiffrée pour l'entité courante.
         $codeKey = $this->_ioInstance->getObject($this->_idProtectedKey, 0);
-        // Calcul l'empreinte de la clé chiffrée.
+        if ($codeKey === false
+            || $codeKey === ''
+        ) {
+            $this->_metrologyInstance->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, '21d5ead8');
+            return null;
+        }
         $hash = $this->_nebuleInstance->getFromDataNID($codeKey);
         if ($hash !== $this->_idProtectedKey) {
-            $this->_metrologyInstance->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, '21d5ead8');
-            $this->_metrologyInstance->addLog('Protected key content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7f03457f');
+            $this->_metrologyInstance->addLog('Error get protected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7f03457f');
+            $this->_metrologyInstance->addLog('Protected key content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f41c378c');
             return null;
         }
 
         // Déchiffrement (asymétrique) de la clé de chiffrement du contenu.
-        $key = $this->_entitiesInstance->getGhostEntityInstance()->decrypt($codeKey);
-        // Calcul l'empreinte de la clé.
-        $hash = $this->_nebuleInstance->getFromDataNID($key);
-        if ($hash !== $this->_idUnprotectedKey) {
-            $this->_metrologyInstance->addLog('Error get unprotected key content : ' . $this->_idUnprotectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'daff00e0');
-            $this->_metrologyInstance->addLog('Unprotected key content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ee98026b');
+        $ghost = $this->_entitiesInstance->getGhostEntityInstance();
+        if ($ghost === null
+            || !$ghost->getIsUnlocked()
+        ) {
+            $this->_metrologyInstance->addLog('Error get protected content, entity locked', Metrology::LOG_LEVEL_NORMAL, __METHOD__, '528ea0da');
+            return null;
+        }
+        $key = $ghost->decrypt($codeKey);
+        if ($key === '') {
+            $this->_metrologyInstance->addLog('Error get unprotected key content : ' . $this->_idProtectedKey, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'daff00e0');
             return null;
         }
 
         // Lit l'objet chiffré.
+        $maxLimit = $this->_configurationInstance->getOptionAsInteger('ioReadMaxData');
+        if ($limit === 0 || $limit > $maxLimit) {
+            $limit = $maxLimit;
+        }
         $code = $this->_ioInstance->getObject($this->_idProtected, $limit);
-        // Calcul l'empreinte des données.
+        if ($code === false
+            || $code === ''
+        ) {
+            $this->_metrologyInstance->addLog('Error get protected data content : ' . $this->_idProtected, Metrology::LOG_LEVEL_ERROR, __METHOD__, '13f7b8f9');
+            return null;
+        }
         $hash = $this->_nebuleInstance->getFromDataNID($code);
         if ($hash !== $this->_idProtected) {
-            $this->_metrologyInstance->addLog('Error get protected data content : ' . $this->_idProtected, Metrology::LOG_LEVEL_ERROR, __METHOD__, '13f7b8f9');
-            $this->_metrologyInstance->addLog('Protected data content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, '3998a68d');
+            $this->_metrologyInstance->addLog('Error get protected data content : ' . $this->_idProtected, Metrology::LOG_LEVEL_ERROR, __METHOD__, '3998a68d');
+            $this->_metrologyInstance->addLog('Protected data content hash : ' . $hash, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a7f2b339');
             return null;
         }
 
-        $data = $this->_cryptoInstance->decrypt($code, $this->_configurationInstance->getOptionAsString('cryptoSymmetricAlgorithm'), $key);
-        // Calcul l'empreinte des données.
+        // Résout la suite symétrique portée par le registre de protection.
+        $suiteSym = References::SUITES_SYMMETRIC_NAME[$this->_idSuiteSymmetric] ?? '';
+        if ($suiteSym === '') {
+            $this->_metrologyInstance->addLog('Error get protected content, unknown symmetric suite : ' . $this->_idSuiteSymmetric, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'ee1d9b41');
+            return null;
+        }
+
+        // Déchiffre le contenu : l'IV est dérivé de la clé et de l'objet, jamais transporté.
+        $hexIV = $this->_cryptoInstance->deriveIV($key, $this->_idUnprotected);
+        $data = $this->_cryptoInstance->decrypt($code, $suiteSym, bin2hex($key), $hexIV);
+        if ($data === '') {
+            $this->_metrologyInstance->addLog('Error decrypt protected data content : ' . $this->_idProtected, Metrology::LOG_LEVEL_ERROR, __METHOD__, '573f0a5c');
+            return null;
+        }
+
+        // Calcul l'empreinte des données : vérification finale de la clé et du contenu.
         $hash = $this->_nebuleInstance->getFromDataNID($data);
         if ($hash != $this->_idUnprotected) {
             $this->_metrologyInstance->addLog('Error get unprotected data content : ' . $this->_idUnprotected, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f4e5015c');
@@ -2719,7 +2839,9 @@ class Node extends Functions implements nodeInterface {
             return null;
         }
 
-        unset($code, $key, $codeKey, $hash);
+        unset($code, $key, $hexIV, $codeKey, $hash);
+        $this->_data = $data;
+        $this->_haveData = true;
         return $data;
     }
 

@@ -212,7 +212,8 @@ class ActionsObjects extends Actions implements ActionsInterface {
         $this->_actionShareProtectObjectToEntity = $arg;
 
         // Demande de partage de la protection de l'objet.
-        $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($this->_actionShareProtectObjectToEntity);
+        $entity = $this->_cacheInstance->newNodeByType($this->_actionShareProtectObjectToEntity, \Nebule\Library\Cache::TYPE_ENTITY);
+        $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($entity);
     }
 
     protected string $_actionShareProtectObjectToGroupOpened = '';
@@ -238,7 +239,8 @@ class ActionsObjects extends Actions implements ActionsInterface {
         // Demande de partage de la protection de l'objet.
         $group = $this->_cacheInstance->newGroup($this->_actionShareProtectObjectToGroupOpened);
         foreach ($group->getListMembersID('myself') as $id) {
-            $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($id);
+            $entity = $this->_cacheInstance->newNodeByType($id, \Nebule\Library\Cache::TYPE_ENTITY);
+            $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($entity);
         }
         unset($group, $id);
     }
@@ -266,7 +268,8 @@ class ActionsObjects extends Actions implements ActionsInterface {
         // Demande de partage de la protection de l'objet.
         $group = $this->_cacheInstance->newGroup($this->_actionShareProtectObjectToGroupClosed);
         foreach ($group->getListMembersID('myself') as $id) {
-            $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($id);
+            $entity = $this->_cacheInstance->newNodeByType($id, \Nebule\Library\Cache::TYPE_ENTITY);
+            $this->_nebuleInstance->getCurrentObjectInstance()->shareProtectionTo($entity);
         }
         unset($group, $id);
     }
@@ -291,7 +294,8 @@ class ActionsObjects extends Actions implements ActionsInterface {
         $this->_actionCancelShareProtectObjectToEntity = $arg;
 
         // Demande d'annulation de partage de la protection de l'objet.
-        $this->_nebuleInstance->getCurrentObjectInstance()->cancelShareProtectionTo($this->_actionCancelShareProtectObjectToEntity);
+        $entity = $this->_cacheInstance->newNodeByType($this->_actionCancelShareProtectObjectToEntity, \Nebule\Library\Cache::TYPE_ENTITY);
+        $this->_nebuleInstance->getCurrentObjectInstance()->cancelShareProtectionTo($entity);
     }
 
     protected ?Node $_actionSynchronizeObjectInstance = null;

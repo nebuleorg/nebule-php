@@ -83,7 +83,7 @@ class ModuleGalleries extends Module {
     public const string MODULE_COMMAND_NAME = 'glr';
     public const string MODULE_DEFAULT_VIEW = 'galleries';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '0202612123';
+    public const string MODULE_VERSION = '020261230';
     public const string MODULE_AUTHOR = 'Projet nebule';
     public const string MODULE_LICENCE = 'GNU GLP v3 2025-2026';
     public const string MODULE_LOGO = '0390b7edb0dc9d36b9674c8eb045a75a7380844325be7e3b9557c031785bc6a2.sha2.256';

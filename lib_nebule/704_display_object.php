@@ -419,6 +419,7 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
     protected string $_name = '';
     protected string $_appShortname = '';
     protected bool $_flagProtection = false;
+    protected ?bool $_flagProtectionForced = null;
     protected ?Node $_flagProtectionIcon = null;
     protected string $_flagProtectionText = '::display:object:flag:unprotected';
     protected string $_flagProtectionLink = '';
@@ -473,6 +474,7 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
         if ($this->_displayFlags) {
             $this->_setFlagMarkDanger();
             $this->_setFlagMarkWarning();
+            $this->_setFlagProtectionFromMark();
         }
 
         $titleMenuIcons = $this->_getObjectColorHTML() . $this->_getObjectIconHTML();
@@ -1394,6 +1396,7 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
 
     public function setFlagProtection(bool $enable = true): void {
         $this->_flagProtection = $enable;
+        $this->_flagProtectionForced = $enable;
         $this->_setFlagProtection();
     }
 
@@ -1402,6 +1405,20 @@ class DisplayObject extends DisplayItemIconMessageSizeable implements DisplayInt
             $this->_flagProtectionText = '::display:object:flag:protected';
         } else {
             $this->_flagProtectionText = '::display:object:flag:unprotected';
+        }
+    }
+
+    /**
+     * Calcule le flag de protection depuis la marque de l'objet.
+     * Sans effet si le flag d'affichage est coupé ou si l'appelant a
+     * explicitement posé le flag par setFlagProtection().
+     */
+    protected function _setFlagProtectionFromMark(): void {
+        if ($this->_displayFlagProtection
+            && $this->_flagProtectionForced === null
+        ) {
+            $this->_flagProtection = $this->_nid->getMarkProtected();
+            $this->_setFlagProtection();
         }
     }
 

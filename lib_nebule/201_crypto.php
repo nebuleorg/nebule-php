@@ -688,6 +688,41 @@ class Crypto extends Functions implements CryptoInterface
 
     /**
      * {@inheritDoc}
+     * @see CryptoInterface::deriveIV()
+     */
+    public function deriveIV(string $key, string $context = '', int $size = 16): string
+    {
+        if ($key === ''
+            || $context === ''
+            || $size <= 0
+        ) {
+            $this->_metrologyInstance->addLog(
+                'Invalid argument to derive IV',
+                Metrology::LOG_LEVEL_ERROR,
+                __METHOD__,
+                '7a11e5f2'
+            );
+            return '';
+        }
+
+        $mac = hash_hmac('sha256', \Nebule\Library\References::REFERENCE_DERIVE_IV . $context, $key, true);
+        if ($mac === false) {
+            $this->_metrologyInstance->addLog(
+                'Error computing HMAC to derive IV',
+                Metrology::LOG_LEVEL_ERROR,
+                __METHOD__,
+                '9b32c8d4'
+            );
+            return '';
+        }
+
+        return substr(bin2hex($mac), 0, $size * 2);
+    }
+
+    // --------------------------------------------------------------------------------
+
+    /**
+     * {@inheritDoc}
      * @see CryptoInterface::decrypt()
      */
     public function decrypt(string $data, string $algo, string $hexKey, string $hexIV = ''): string
