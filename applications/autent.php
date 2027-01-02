@@ -63,8 +63,8 @@ class Application extends Applications
     public const string APPLICATION_NAME = 'autent';
     public const string APPLICATION_SURNAME = 'nebule/autent';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261129';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2023-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2023-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     public const string APPLICATION_NODE = '9020606a70985a00f1cf73e6aed5cfd46399868871bd26d6c0bd7a202e01759c3d91b97e.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';

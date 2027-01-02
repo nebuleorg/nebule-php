@@ -62,8 +62,8 @@ class Application extends Applications {
     public const string APPLICATION_NAME = 'portfolio';
     public const string APPLICATION_SURNAME = 'nebule/portfolio';
     public const string APPLICATION_AUTHOR = 'Project nebule';
-    public const string APPLICATION_VERSION = '020261212';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2025-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2025-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     public const string APPLICATION_NODE = '60004013fb89ff390da02a1ca427eded51f09d8f6ef4affc192ad8de265155aa8046da6e.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';
@@ -728,7 +728,7 @@ class Translate extends Translates {}
 
 class ModuleHelp extends \Nebule\Library\ModelModuleHelp {
     public const string MODULE_TYPE = 'Application';
-    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_VERSION = '020270102';
 
     public CONST array TRANSLATE_TABLE = [
             'fr-fr' => [

@@ -63,8 +63,8 @@ class Application extends Applications
     public const string APPLICATION_NAME = 'messae';
     public const string APPLICATION_SURNAME = 'nebule/messae';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261212';
-    public const string APPLICATION_LICENCE = 'GNU GPL 2016-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL 2016-2027';
     public const string APPLICATION_WEBSITE = 'www.messae.org';
     public const string APPLICATION_NODE = '2060a0d21853a42093f01d2e4809c2a5e9300b4ec31afbaf18af66ec65586d6c78b2823a.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';
@@ -795,7 +795,7 @@ class Translate extends Translates {}
 
 class ModuleHelp extends \Nebule\Library\ModelModuleHelp {
     public const string MODULE_TYPE = 'Application';
-    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_VERSION = '020270102';
 
     public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [

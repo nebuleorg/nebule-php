@@ -27,9 +27,9 @@ class ModuleTranslateESES extends ModuleTranslates
     public const string MODULE_NAME = '::translateModule:es-es:ModuleName';
     public const string MODULE_MENU_NAME = '::translateModule:es-es:MenuName';
     public const string MODULE_DESCRIPTION = '::translateModule:es-es:ModuleDescription';
-    public const string MODULE_VERSION = '020261218';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Projet nebule';
-    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2027';
     public const string MODULE_LOGO = '501a2e49c23fd101dd8ba361881c75e1fb5cdc061e0232148513aea162ff107b.sha2.256';
     public const string MODULE_INTERFACE = '3.0';
     public CONST array TRANSLATE_TABLE = [

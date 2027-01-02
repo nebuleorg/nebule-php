@@ -63,8 +63,8 @@ class Application extends Applications
     public const string APPLICATION_NAME = 'option';
     public const string APPLICATION_SURNAME = 'nebule/option';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261221';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2016-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2016-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     public const string APPLICATION_NODE = '555555712c23ff20740c50e6f15e275f695fe95728142c3f8ba2afa3b5a89b3cd0879211.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';

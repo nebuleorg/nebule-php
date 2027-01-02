@@ -62,8 +62,8 @@ class Application extends Applications {
     public const string APPLICATION_NAME = 'qantion';
     public const string APPLICATION_SURNAME = 'nebule/qantion';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261212';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2019-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2019-2027';
     public const string APPLICATION_WEBSITE = 'www.qantion.org';
     public const string APPLICATION_NODE = '20a04016698cd3c996fa69e90bbf3e804c582b8946a5d60e9880cdb24b36b5d376208939.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';
@@ -739,7 +739,7 @@ class Translate extends Translates {}
 
 class ModuleHelp extends ModelModuleHelp {
     public const string MODULE_TYPE = 'Application';
-    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_VERSION = '020270102';
 
     public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [

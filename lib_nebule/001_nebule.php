@@ -13,9 +13,9 @@ namespace Nebule\Library;
 class nebule {
     public const string NEBULE_NAME = 'library';
     public const string NEBULE_SURNAME = 'nebule/library';
-    public const string NEBULE_VERSION = '020261230';
+    public const string NEBULE_VERSION = '020270102';
     public const string NEBULE_AUTHOR = 'Project nebule';
-    public const string NEBULE_LICENCE = 'GNU GPL v3 2010-2026';
+    public const string NEBULE_LICENCE = 'GNU GPL v3 2010-2027';
     public const string NEBULE_WEBSITE = 'www.nebule.org';
     public const string NEBULE_CODING = 'application/x-httpd-php';
     public const string NEBULE_FUNCTION_VERSION = '020261212';

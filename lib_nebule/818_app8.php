@@ -25,8 +25,8 @@ class App8 extends App0 {
     public const string APPLICATION_NAME = 'gnav';
     public const string APPLICATION_SURNAME = 'nebule/gnav';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261218';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app8')
     public const string APPLICATION_NODE = '1111110833071175869d07f7446e0cf34a9fe8822261e90f8f613df9d43895af531ae7c5.none.288';

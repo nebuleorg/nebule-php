@@ -63,8 +63,8 @@ class Application extends Applications
     public const string APPLICATION_NAME = 'upload';
     public const string APPLICATION_SURNAME = 'nebule/upload';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261220';
-    public const string APPLICATION_LICENCE = 'GNU GPL 2016-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL 2016-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     public const string APPLICATION_NODE = '6666661d0923f08d50de4d70be7dc3014e73de3325b6c7b16efd1a6f5a12f5957b68336d.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';

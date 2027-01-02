@@ -19,9 +19,9 @@ class ModelModuleHelp extends \Nebule\Library\Module {
     public const string MODULE_COMMAND_NAME = 'hlp';
     public const string MODULE_DEFAULT_VIEW = '1st';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Projet nebule';
-    public const string MODULE_LICENCE = '(c) GLPv3 nebule 2013-2026';
+    public const string MODULE_LICENCE = '(c) GLPv3 nebule 2013-2027';
     public const string MODULE_LOGO = '5b3afdf2eb971ce185930ad4accda23942d4495a638c2bdf27ae3e8e4537c1434697.none.272';
     public const string MODULE_HELP = '::ModuleHelp';
     public const string MODULE_INTERFACE = '3.0';

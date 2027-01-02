@@ -62,8 +62,8 @@ class Application extends Applications {
     public const string APPLICATION_NAME = 'neblog';
     public const string APPLICATION_SURNAME = 'nebule/neblog';
     public const string APPLICATION_AUTHOR = 'Project nebule';
-    public const string APPLICATION_VERSION = '020261212';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2027';
     public const string APPLICATION_WEBSITE = 'www.neblog.org';
     public const string APPLICATION_NODE = '05c3dd94a9ae4795c888cb9a6995d1e5a23b43816e2e7fb908b6841694784bc3ecda8adf.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';
@@ -727,7 +727,7 @@ class Translate extends Translates {}
 
 class ModuleHelp extends \Nebule\Library\ModelModuleHelp {
     public const string MODULE_TYPE = 'Application';
-    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_VERSION = '020270102';
 
     public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [

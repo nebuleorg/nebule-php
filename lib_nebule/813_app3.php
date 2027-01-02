@@ -14,8 +14,8 @@ class App3 extends App0 {
     public const string APPLICATION_NAME = 'doctec';
     public const string APPLICATION_SURNAME = 'nebule/doctec';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261218';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app3')
     public const string APPLICATION_NODE = '11111103615312a49d964ef18d41dd748bdb18833fabee04076b5844b4e0a432d511dedb.none.288';

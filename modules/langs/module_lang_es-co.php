@@ -27,9 +27,9 @@ class ModuleTranslateESCO extends ModuleTranslates
     public const string MODULE_NAME = '::translateModule:es-co:ModuleName';
     public const string MODULE_MENU_NAME = '::translateModule:es-co:MenuName';
     public const string MODULE_DESCRIPTION = '::translateModule:es-co:ModuleDescription';
-    public const string MODULE_VERSION = '020261218';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Projet nebule';
-    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2027';
     public const string MODULE_LOGO = '7425a5a9dfdaaa084fba0dff69b3a6267a90ef42cb0fa093d5a4b47a8bc062dd.sha2.256';
     public const string MODULE_INTERFACE = '3.0';
     public CONST array TRANSLATE_TABLE = [

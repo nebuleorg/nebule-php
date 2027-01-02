@@ -15,8 +15,8 @@ class AppPreload extends App0
     public const string APPLICATION_NAME = 'preload';
     public const string APPLICATION_SURNAME = 'nebule/preload';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261218';
-    public const string APPLICATION_LICENCE = 'GNU GPL 2024-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL 2024-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/preload')
     public const string APPLICATION_NODE = '1111110e43998f266a41a57e0d358d1b934736cb0b0cc9c4c8ff8f9f287cf5139b75d272.none.288';

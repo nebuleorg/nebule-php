@@ -14,8 +14,8 @@ class App6 extends App0 {
     public const string APPLICATION_NAME = 'defolt';
     public const string APPLICATION_SURNAME = 'nebule/defolt';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261218';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app6')
     public const string APPLICATION_NODE = '111111063b78ac7577872b6b885896e9832327a931664291e7a814f67253561b38a5ef25.none.288';

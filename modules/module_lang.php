@@ -29,9 +29,9 @@ class ModuleLang extends Module
     public const string MODULE_COMMAND_NAME = 'lang';
     public const string MODULE_DEFAULT_VIEW = 'list';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261217';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Projet nebule';
-    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2027';
     public const string MODULE_LOGO = '3638230cde600865159d5b5f7993d8a3310deb35aa1f6f8f57429b16472e03d6.sha2.256';
     public const string MODULE_HELP = '::ModuleHelp';
     public const string MODULE_INTERFACE = '3.0';

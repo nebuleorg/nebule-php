@@ -32,9 +32,9 @@ class ModuleManage extends Module
     public const string MODULE_COMMAND_NAME = 'modmanager';
     public const string MODULE_DEFAULT_VIEW = 'disp';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261230';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Projet nebule';
-    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2027';
     public const string MODULE_LOGO = '8dc6a54b72778131a427e2b36df04d4a3fa036b1275868bd060e9dbf8b7493e4.sha2.256';
     public const string MODULE_HELP = '::ModuleHelp';
     public const string MODULE_INTERFACE = '3.0';

@@ -63,8 +63,8 @@ class Application extends Applications implements ApplicationInterface
     public const string APPLICATION_NAME = 'sylabe';
     public const string APPLICATION_SURNAME = 'nebule/sylabe';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261212';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2013-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2013-2027';
     public const string APPLICATION_WEBSITE = 'www.sylabe.org';
     public const string APPLICATION_NODE = 'c02030d3b77c52b3e18f36ee9035ed2f3ff68f66425f2960f973ea5cd1cc0240a4d28de1.none.288';
     public const string APPLICATION_CODING = 'application/x-httpd-php';
@@ -769,7 +769,7 @@ class Translate extends Translates {}
 
 class ModuleHelp extends ModelModuleHelp {
     public const string MODULE_TYPE = 'Application';
-    public const string MODULE_VERSION = '020261129';
+    public const string MODULE_VERSION = '020270102';
 
     public CONST array TRANSLATE_TABLE = [
         'fr-fr' => [

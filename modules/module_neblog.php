@@ -82,9 +82,9 @@ class ModuleNeblog extends Module
     public const string MODULE_COMMAND_NAME = 'blog';
     public const string MODULE_DEFAULT_VIEW = 'blog';
     public const string MODULE_DESCRIPTION = '::ModuleDescription';
-    public const string MODULE_VERSION = '020261230';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Project nebule';
-    public const string MODULE_LICENCE = 'GNU GLP v3 2024-2026';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2024-2027';
     public const string MODULE_LOGO = '26d3b259b94862aecac064628ec02a38e30e9da9b262a7307453046e242cc9ee.sha2.256';
     public const string MODULE_HELP = '::ModuleHelp';
     public const string MODULE_INTERFACE = '3.0';

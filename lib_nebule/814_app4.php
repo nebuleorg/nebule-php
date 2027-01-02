@@ -14,8 +14,8 @@ class App4 extends App0 {
     public const string APPLICATION_NAME = 'app4';
     public const string APPLICATION_SURNAME = 'nebule/app4';
     public const string APPLICATION_AUTHOR = 'Projet nebule';
-    public const string APPLICATION_VERSION = '020261218';
-    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2026';
+    public const string APPLICATION_VERSION = '020270102';
+    public const string APPLICATION_LICENCE = 'GNU GPL v3 2024-2027';
     public const string APPLICATION_WEBSITE = 'www.nebule.org';
     // RID unique : marqueur famille 111111 + index + sha256('nebule/objet/application/app4')
     public const string APPLICATION_NODE = '111111042a6be713be7cc5f7a12b57dda37cb2ff5ff7ce6d6e4a33fa143b79b35c6d0438.none.288';

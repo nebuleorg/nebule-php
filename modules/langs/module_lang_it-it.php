@@ -27,9 +27,9 @@ class ModuleTranslateITIT extends ModuleTranslates
     public const string MODULE_NAME = '::translateModule:it-it:ModuleName';
     public const string MODULE_MENU_NAME = '::translateModule:it-it:MenuName';
     public const string MODULE_DESCRIPTION = '::translateModule:it-it:ModuleDescription';
-    public const string MODULE_VERSION = '020261218';
+    public const string MODULE_VERSION = '020270102';
     public const string MODULE_AUTHOR = 'Projet nebule';
-    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2026';
+    public const string MODULE_LICENCE = 'GNU GLP v3 2013-2027';
     public const string MODULE_LOGO = '204ff03071481f222d9f801f7c2cd15a7a4c07162b6d911fbeccda6c7397b976.sha2.256';
     public const string MODULE_INTERFACE = '3.0';
     public CONST array TRANSLATE_TABLE = [
