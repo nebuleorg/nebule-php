@@ -453,15 +453,9 @@ abstract class HelpLinkRegister {
                                 <li><a href="#lrax">LRAX / Action <code>x</code> – Suppression de lien</a></li>
                             </ul>
                         </li>
-                        <li><a href="#lrc1">LRC1 / Le champ <code>NID1</code></a></li>
-                        <li><a href="#lrc2">LRC2 / Le champ <code>NID2</code></a></li>
-                        <li><a href="#lrc3">LRC3 / Le champ <code>NID3</code></a></li>
-                        <li><a href="#lrc4">LRC4 / Le champ <code>NID4</code></a></li>
+                        <li><a href="#lrn">LRN / Les champs <code>NID</code></a></li>
                     </ul>
                 </li>
-                <li><a href="#l1">L1 / Lien simple</a></li>
-                <li><a href="#l2">L2 / Lien double</a></li>
-                <li><a href="#l3">L3 / Lien triple</a></li>
                 <li><a href="#ls">LS / Stockage</a>
                     <ul>
                         <li><a href="#lsa">LSA / Arborescence</a></li>
@@ -792,65 +786,20 @@ abstract class HelpLinkRegister {
         <p>C’est la seule action sur les liens et non sur les objets.</p>
 
 
-        <?php Displays::docDispTitle(4, 'lrc1', 'Le champ <code>NID1</code>'); ?>
-        <p>Le champ <code>NID1</code> est le premier identifiant de nœud du registre. Il désigne l’objet de départ de
-            la relation.</p>
-        <p>Le champ <code>NID1</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
+        <?php Displays::docDispTitle(3, 'lrn', 'Les champs <code>NID</code>'); ?>
+        <p>Les champs <code>NID</code> sont les identifiants de nœuds du registre, placés après la requête d’action
+            <code>REQ</code> dans l’ordre d’usage du lien : le premier désigne l’objet de départ de la relation, le
+            second l’objet d’arrivée, les suivants la caractérisation puis la contextualisation de la relation.</p>
+        <p>Chaque champ <code>NID</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
             l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
             ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
             de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Un champ d’un registre de lien ne peut pas être vide ni avoir la valeur
-            «&nbsp;0&nbsp;» : le registre se termine au dernier champ renseigné, et le champ
-            <code>NID1</code> est le seul obligatoire.</p>
-
-
-        <?php Displays::docDispTitle(4, 'lrc2', 'Le champ <code>NID2</code>'); ?>
-        <p>Le champ <code>NID2</code> est le second identifiant de nœud du registre. Il désigne l’objet d’arrivée de
-            la relation.</p>
-        <p>Le champ <code>NID2</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
-            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
-            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
-            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Il ne peut pas être vide ni avoir la valeur «&nbsp;0&nbsp;» : son absence termine le registre.</p>
-
-
-        <?php Displays::docDispTitle(4, 'lrc3', 'Le champ <code>NID3</code>'); ?>
-        <p>Le champ <code>NID3</code> est le troisième identifiant de nœud du registre. Il désigne l’objet contenant
-            une caractérisation du lien entre l’objet NID1 et l’objet NID2.</p>
-        <p>Le champ <code>NID3</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
-            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
-            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
-            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Il ne peut pas être vide ni avoir la valeur «&nbsp;0&nbsp;» : son absence termine le registre.</p>
-
-
-        <?php Displays::docDispTitle(4, 'lrc4', 'Le champ <code>NID4</code>'); ?>
-        <p>Le champ <code>NID4</code> est le quatrième identifiant de nœud du registre. Il désigne l’objet contenant
-            une contextualisation du lien entre l’objet NID1 et l’objet NID2.</p>
-        <p>Le champ <code>NID4</code> contient un identifiant de nœud au format <code>hash.algo.size</code>, comme
-            l’empreinte hexadécimale d’un objet complétée par son algorithme et sa taille. La partie empreinte
-            ne contient que des caractères hexadécimaux, c'est-à-dire de «&nbsp;0&nbsp;» à «&nbsp;9&nbsp;» et
-            de «&nbsp;a&nbsp;» à «&nbsp;f&nbsp;» en minuscule.</p>
-        <p>Il ne peut pas être vide ni avoir la valeur «&nbsp;0&nbsp;» : son absence termine le registre.</p>
-
-
-        <?php Displays::docDispTitle(2, 'l1', 'Lien simple'); ?>
-        <p>Le registre du lien simple n'a pas de champ <code>NID2</code>.
-        </p>
-        <p>Il ressemble à :</p>
-        <p class="pcenter"><code>REQ>NID1</code></p>
-
-
-        <?php Displays::docDispTitle(2, 'l2', 'Lien double'); ?>
-        <p>Le registre du lien double n'a pas de champ <code>NID3</code>.</p>
-        <p>Il ressemble à :</p>
-        <p class="pcenter"><code>REQ>NID1>NID2</code></p>
-
-
-        <?php Displays::docDispTitle(2, 'l3', 'Lien triple'); ?>
-        <p>Le registre du lien triple est complètement utilisé.</p>
-        <p>Il ressemble à :</p>
-        <p class="pcenter"><code>REQ>NID1>NID2>NID3</code></p>
+        <p>Le nombre de champs <code>NID</code> est variable, limité par l’option <i>linkMaxUIDbyRL</i>. Le registre se
+            termine au dernier champ renseigné : un champ ne peut pas être vide ni avoir la valeur
+            «&nbsp;0&nbsp;», et seul le premier champ est obligatoire. Le nombre de champs présents détermine
+            l’arité du lien — un lien avec un seul <code>NID</code>, deux ou trois <code>NID</code> ressemble
+            respectivement à <code>REQ>NID1</code>, <code>REQ>NID1>NID2</code> et
+            <code>REQ>NID1>NID2>NID3</code>.</p>
 
 
         <?php Displays::docDispTitle(2, 'ls', 'Stockage'); ?>
