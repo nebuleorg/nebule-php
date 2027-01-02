@@ -18,17 +18,28 @@ class LinkRegister extends Functions implements linkInterface {
             '_parsedLink',
             '_parsedLinkObfuscated',
             '_obfuscated',
+            '_extracted',
             '_valid',
             '_validStructure',
             '_permitObfuscated',
             '_maxRLUID',
     );
 
+    /**
+     * Algorithme des pseudo-NID porteurs des données chiffrées d'un registre
+     * de dissimulation : les champs nid2 (registre dissimulé chiffré) et nid3
+     * (clé symétrique enveloppée) sont de la forme hexa.oc.taille. Ils n'ont
+     * pas de correspondance d'objet : l'empreinte y est un chiffré, pas un
+     * contenu adressable.
+     */
+    public const string NID_ALGO_CONCEALED = 'oc';
+
     protected ?BlocLink $_blocLink = null;
     protected string $_rawLink = '';
     protected array $_parsedLink = array();
     protected array $_parsedLinkObfuscated = array();
     protected bool $_obfuscated = false;
+    protected bool $_extracted = false;
     protected bool $_valid = false;
     protected bool $_validStructure = false;
     protected bool $_permitObfuscated = false;
@@ -69,10 +80,14 @@ class LinkRegister extends Functions implements linkInterface {
 
     protected function _initialisation(): void {
         $this->_permitObfuscated = $this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink');
-        $this->_obfuscated = false;
-        if ($this->_permitObfuscated && $this->_parsedLink['bl/rl/req'] == 'c') {
-            $this->_extractObfuscated();
-        }
+        // Un registre de dissimulation (type c) est une marque posée sur un
+        // node : l'état de dissimulation est public dès le parse, seule la
+        // charge est chiffrée. L'extraction, elle, est destinataire-dépendante
+        // et se fait par decrypt().
+        $this->_obfuscated = $this->_permitObfuscated
+            && $this->_validStructure
+            && isset($this->_parsedLink['bl/rl/req'])
+            && $this->_parsedLink['bl/rl/req'] === 'c';
     }
 
     /**
@@ -245,14 +260,156 @@ class LinkRegister extends Functions implements linkInterface {
     }
 
     /**
-     * Retourne si le lien est dissimulé.
-     * Dans ce cas les informations retournées sont les informations du lien non dissimulé.
+     * Retourne si le lien est un registre de dissimulation (type c).
+     * L'état de dissimulation est public : il indique qu'un node participe à
+     * des liens dissimulés, jamais le contenu de ceux-ci. Une fois le registre
+     * extrait par le destinataire, les informations retournées par getParsed()
+     * sont celles du registre dissimulé.
      *
      * @return boolean
      */
     public function getObfuscated(): bool {
 //        $this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         return $this->_obfuscated;
+    }
+
+    /**
+     * Retourne si le registre de dissimulation a été extrait : le registre
+     * dissimulé a été déchiffré et remplace le parse de la marque. Seul le
+     * destinataire atteint cet état.
+     *
+     * @return boolean
+     */
+    public function getExtracted(): bool {
+//        $this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        return $this->_extracted;
+    }
+
+    /**
+     * Extrait la partie hexadécimale d'un pseudo-NID porteur de chiffré.
+     * Le pseudo-NID est de la forme hexa.oc.taille : seule la partie empreinte
+     * est utile, l'extension est un habillage de format.
+     *
+     * @param string $nid
+     * @return string hexa du chiffré, vide si invalide.
+     */
+    protected function _getConcealedHexFromNID(string $nid): string {
+        $hex = strtok($nid, '.');
+        if ($hex === false
+            || $hex === ''
+            || !ctype_xdigit($hex)
+        ) {
+            return '';
+        }
+        $algo = strtok('.');
+        if ($algo !== self::NID_ALGO_CONCEALED) {
+            return '';
+        }
+        return $hex;
+    }
+
+    /**
+     * Déchiffre et extrait le registre dissimulé porté par un registre de
+     * dissimulation (type c), cf LSD. Le registre doit avoir la forme
+     * c > node > REGISTRE_CHIFFRE > CLE_ENVELOPPEE > DESTINATAIRE > SUITE_SYM.
+     * Le destinataire déchiffre la clé symétrique jetable avec sa clé privée,
+     * puis le registre dissimulé avec l'IV dérivé de la clé et du node marqué.
+     * Après extraction, getParsed() rend le registre dissimulé et le bloc
+     * conteneur porte toujours la chronologie et les signataires.
+     *
+     * @param Entity $recipient entité destinataire, déverrouillée.
+     * @return boolean
+     */
+    public function decrypt(Entity $recipient): bool {
+//        $this->_metrologyInstance->addLog('extract concealed register', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if ($this->_extracted
+            || !$this->_valid
+            || !$this->_obfuscated
+            || $this->_blocLink === null
+        ) {
+            return false;
+        }
+
+        $nodeID = $this->_parsedLink['bl/rl/nid1'] ?? '';
+        $payloadHex = $this->_getConcealedHexFromNID($this->_parsedLink['bl/rl/nid2'] ?? '');
+        $keyHex = $this->_getConcealedHexFromNID($this->_parsedLink['bl/rl/nid3'] ?? '');
+        $recipientEID = $this->_parsedLink['bl/rl/nid4'] ?? '';
+        $suiteNID = $this->_parsedLink['bl/rl/nid5'] ?? '';
+        if ($nodeID === ''
+            || $payloadHex === ''
+            || $keyHex === ''
+            || $recipientEID === ''
+            || $suiteNID === ''
+        ) {
+            $this->_metrologyInstance->addLog('invalid concealed register structure ' . substr($this->_rawLink, 0, 100), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c0de5a1f');
+            return false;
+        }
+
+        // Seul le destinataire désigné peut extraire le registre dissimulé.
+        if (!$recipient->getIsUnlocked()
+            || $recipient->getID() !== $recipientEID
+        ) {
+            return false;
+        }
+
+        // Résout la suite symétrique portée par le registre.
+        $suite = References::SUITES_SYMMETRIC_NAME[$suiteNID] ?? '';
+        if ($suite === '') {
+            $this->_metrologyInstance->addLog('unknown concealed register suite ' . $suiteNID, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'b1c2d3e4');
+            return false;
+        }
+
+        // Déchiffre la clé symétrique jetable avec la clé privée du destinataire.
+        $key = $recipient->decrypt(hex2bin($keyHex));
+        if ($key === '') {
+            $this->_metrologyInstance->addLog('can not decrypt concealed register key', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd4e5f6a7');
+            return false;
+        }
+
+        // L'IV n'est jamais transporté : dérivé de la clé et du node marqué.
+        $hexIV = $this->_cryptoInstance->deriveIV($key, $nodeID);
+        if ($hexIV === '') {
+            $this->_metrologyInstance->addLog('can not derive IV of concealed register', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e8f9a0b1');
+            unset($key);
+            return false;
+        }
+
+        $payload = $this->_cryptoInstance->decrypt(hex2bin($payloadHex), $suite, bin2hex($key), $hexIV);
+        unset($key, $hexIV);
+        if ($payload === '') {
+            $this->_metrologyInstance->addLog('can not decrypt concealed register payload', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f2a3b4c5');
+            return false;
+        }
+        $payload = rtrim($payload);
+        if ($payload === '') {
+            $this->_metrologyInstance->addLog('empty concealed register payload', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a5b6c7d8');
+            return false;
+        }
+
+        // Le registre dissimulé ne peut ni porter une dissimulation imbriquée
+        // ni être de type i : pas de transit du mécanisme sur les liens irrévocables.
+        $req = strtok($payload, '>');
+        if ($req === false
+            || $req === 'c'
+            || $req === 'i'
+        ) {
+            $this->_metrologyInstance->addLog('invalid concealed register type ' . (string)$req, Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c8d9e0f1');
+            return false;
+        }
+
+        // Re-parse le registre dissimulé extrait, comme un registre normal.
+        // Le parse de la marque est conservé dans _parsedLinkObfuscated.
+        $this->_parsedLinkObfuscated = $this->_parsedLink;
+        $this->_parsedLink = array();
+        $this->_valid = false;
+        $this->_validStructure = $this->_checkRL($payload);
+        if (!$this->_validStructure) {
+            $this->_metrologyInstance->addLog('invalid extracted concealed register ' . substr($payload, 0, 100), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd0e1f2a3');
+            return false;
+        }
+        $this->_valid = true;
+        $this->_extracted = true;
+        return true;
     }
 
     /**
@@ -263,78 +420,6 @@ class LinkRegister extends Functions implements linkInterface {
     public function getVersion(): string {
 //        $this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         return $this->_blocLink->getVersion();
-    }
-
-
-    /**
-     * Extraction de la partie dissimulée du lien.
-     * Ne vérifie pas la cohérence ou la validité des champs !
-     *
-     * @return boolean
-     */
-    protected function _extractObfuscated(): bool {
-//        $this->_metrologyInstance->addLog('extract obfuscated part', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        $this->_parsedLinkObfuscated = $this->_parsedLink;
-
-        // TODO
-
-        return false;
-    }
-
-
-    /**
-     * Offusque le lien. Ne pas oublier de l'écrire.
-     *
-     * @return boolean
-     * TODO
-     * Le lien à dissimuler est concaténé avec un bourrage (padding) d'espace de taille aléatoire compris entre 3 et 5 fois la taille du registre de lien.
-     */
-    public function setObfuscate(): bool {
-//        $this->_metrologyInstance->addLog('convert link to obfuscated', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        //$this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-        if (!$this->_obfuscated
-                && $this->_valid
-                && $this->_permitObfuscated
-        ) {
-            // TODO
-        }
-
-        return false;
-    }
-
-    /**
-     * Désoffusque le lien. Ne pas oublier de l'écrire.
-     *
-     * @return boolean
-     * TODO
-     */
-    public function unsetObfuscate(): bool {
-//        $this->_metrologyInstance->addLog('dis-obfuscate link', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        //$this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-        if ($this->_obfuscated
-                && $this->_valid
-        ) {
-            // TODO
-        }
-
-        return false;
-    }
-
-    /**
-     * Extrait le lien offusqué.
-     *
-     * @return boolean
-     * TODO
-     */
-    public function decrypt(): bool {
-//        $this->_metrologyInstance->addLog('unencrypt link', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
-        //$this->_metrologyInstance->addLog(substr($this->_rawLink, 0, 512), Metrology::LOG_LEVEL_DEBUG, __METHOD__, '00000000');
-        if ($this->_obfuscated
-                && $this->_valid
-        ) {
-            // TODO
-        }
-        return false;
     }
 }
 
@@ -385,12 +470,7 @@ abstract class HelpLinkRegister {
                                 <li><a href="#lsdrp">LSDRP / Registre public</a></li>
                                 <li><a href="#lsdrd">LSDRD / Registre dissimulé</a></li>
                                 <li><a href="#lsda">LSDA / Attaque sur la dissimulation</a></li>
-                                <li><a href="#lsds">LSDS / Stockage et transcodage</a>
-                                    <ul>
-                                        <li><a href="#lsdst">LSDST / Translation de lien</a></li>
-                                        <li><a href="#lsdsp">LSDSP / Protection de translation</a></li>
-                                    </ul>
-                                </li>
+                                <li><a href="#lsds">LSDS / Stockage</a></li>
                                 <li><a href="#lsdt">LSDT / Transfert et partage</a></li>
                                 <li><a href="#lsdc">LSDC / Compromission</a></li>
                             </ul>
@@ -570,27 +650,41 @@ abstract class HelpLinkRegister {
         <p>Définit des objets jugés équivalents, et donc interchangeables par exemple pour une traduction.</p>
 
         <?php Displays::docDispTitle(4, 'lrac', 'Action <code>c</code> – Chiffrement de lien'); ?>
-        <p>Ce lien de dissimulation contient un registre de lien dissimulé sans signature. Il permet d’offusquer des
-            liens entre objets et donc d’anonymiser certaines actions de l’entité (cf. <a href="#ckl">CKL</a>).</p>
-        <p>Le champ <code>NID1</code> fait référence à l’entité destinataire du lien, celle qui peut le
-            déchiffrer. À part l’entité signataire portée par le bloc de liens conteneur, c’est le seul champ qui fait
-            référence à un objet.</p>
-        <p>Le champ <code>NID2</code> ne contient pas la référence d’un objet, mais le registre de lien chiffré et
-            encodé en hexadécimal. Le chiffrement est de type symétrique avec la clé de session. Le lien offusqué n’a
-            pas grand intérêt en lui-même, c’est le lien déchiffré qui en a.</p>
-        <p>Le champ <code>NID3</code> ne contient pas la référence d’un objet, mais la clé de chiffrement du lien,
-            dite clé de session. Cette clé est chiffrée (asymétrique) pour l’entité destinataire et encodée en
-            hexadécimal. Chaque entité destinataire d'un lien dissimulé doit disposer d'un lien de dissimulation
-            qui lui est propre.</p>
-        <p>Lors du traitement des liens, si une entité est déverrouillée, les liens offusqués pour cette entité doivent
-            être déchiffrés et utilisés en remplacement des liens offusqués originels. Les liens offusqués doivent être
-            vérifiés avant déchiffrement. Les liens déchiffrés doivent être vérifiés avant exploitation.</p>
-        <p>Les liens de dissimulations posent un problème pour être efficacement utilisés par les entités émetteurs et
-            destinataires. Pour résoudre ce problème sans risquer de révéler les identifiants des objets utilisés dans
-            un lien dissimulé, les liens de dissimulation sont attachés à des objets virtuels translatés depuis les
-            identifiants des objets originaux (cf <a href="#ld">LD</a>).</p>
+        <p>Le lien de dissimulation, ou marque, contient un registre de lien dissimulé chiffré. Il permet d’offusquer des
+            liens entre objets et donc d’anonymiser certaines actions de l’entité (cf. <a href="#ckl">CKL</a> et
+            <a href="#lsd">LSD</a>).</p>
+        <p>La marque est auto-porteuse : la charge chiffrée et la clé voyagent dans le registre lui-même, sous forme de
+            pseudo-NID de la forme <code>hexa.oc.taille</code>. Aucun objet porteur n’est nécessaire, la transmission du
+            lien emporte tout. Le registre de la marque :</p>
+        <ul>
+            <li>req : <code>c</code> ;</li>
+            <li>nid1 : le node marqué — l’objet auquel le registre dissimulé s’applique. La marque est indexée sur ce
+                node comme un lien normal, ce qui la rend trouvable à la lecture sans balayage du corpus ;</li>
+            <li>nid2 : le registre dissimulé chiffré (symétrique, clé jetable propre à la marque, bourré à une taille
+                cible pour masquer la taille réelle du registre) ;</li>
+            <li>nid3 : la clé symétrique jetable, chiffrée (asymétrique) pour l’entité destinataire ;</li>
+            <li>nid4 : l’entité destinataire, seule à pouvoir extraire le registre dissimulé ;</li>
+            <li>nid5 : l’objet de suite symétrique (ex : <code>aes.256.ctr</code>), résolu par table interne.</li>
+        </ul>
+        <p>Par défaut la marque n’est posée que sur le nid1 du registre dissimulé ; l’option
+            <code>permitObfuscatedLinkOnAllNids</code> pose une marque sur chaque NID du registre. Le destinataire par
+            défaut est l’entité signataire de la marque ; les entités de recouvrement locales reçoivent aussi une marque
+            lorsque l’option <code>permitRecoveryEntities</code> est active. Chaque couple node-destinataire porte une clé
+            jetable distincte : deux marques ne partagent jamais de chiffré commun, y compris pour un même registre
+            dissimulé. Une marque par bloc de liens.</p>
+        <p>Lors du traitement des liens, si l’entité destinataire est déverrouillée, la marque est extraite : le registre
+            dissimulé remplace le parse de la marque, la chronologie et les signataires restant ceux du bloc conteneur.
+            Le registre extrait est vérifié comme un registre normal avant exploitation, puis passe les mêmes filtres
+            (suppression <code>x</code>, filtre social) que tout lien. Les marques destinées à d’autres entités restent
+            opaques : elles indiquent publiquement qu’un node participe à des liens dissimulés, sans rien livrer de leur
+            contenu. Les marques de l’entité courante non déchiffrables — entité verrouillée ou registre corrompu — sont
+            ignorées à la lecture.</p>
+        <p>Les registres de type <code>c</code> et <code>i</code> ne peuvent pas être dissimulés : pas de dissimulation
+            imbriquée, et le lien irrévocable des transactions reste public et vérifiable. La suppression d’un lien
+            dissimulé est un lien <code>x</code> miroir du registre dissimulé, qui peut être lui-même dissimulé.</p>
         <p>L'option <code>permitObfuscatedLink</code> permet de désactiver la dissimulation (offuscation) des liens des
-            objets. Dans ce cas le lien de type <code>c</code> est rejeté comme invalide.</p>
+            objets. Dans ce cas l'écriture des liens de type <code>c</code> est refusée et tous les registres
+            <code>c</code> lus sont ignorés comme invalides.</p>
 
 
         <?php Displays::docDispTitle(4, 'lrak', 'Action <code>k</code> – Chiffrement d’objet'); ?>
@@ -773,121 +867,113 @@ abstract class HelpLinkRegister {
         <p>A faire...</p>
 
         <?php Displays::docDispTitle(3, 'lsd', 'Dissimulation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Le lien de dissimulation, de type <code>c</code>, contient un lien dissimulé sans signature (cf <a
-                    href="#lrac">LRAC</a>). Il permet d’offusquer des liens entre objets et donc d’anonymiser certaines
-            actions de l’entité (cf <a href="#ckl">CKL</a>).</p>
+        <p>Le lien de dissimulation, de type <code>c</code>, est une marque auto-porteuse posée sur un node et portant
+            un registre de lien dissimulé chiffré (cf <a href="#lrac">LRAC</a>). Il permet d’offusquer des liens entre
+            objets et donc d’anonymiser certaines actions de l’entité (cf <a href="#ckl">CKL</a>). Le mécanisme est
+            implémenté : écriture par <code>Node::addLink()</code> avec demande de dissimulation, extraction à la
+            lecture par le destinataire.</p>
 
         <?php Displays::docDispTitle(5, 'lsdrp', 'Registre public'); ?>
-        <p>Le registre du lien de dissimulation, public par nature, est conforme au registre des autres liens (cf <a
+        <p>Le registre de la marque, public par nature, est conforme au registre des autres liens (cf <a
                     href="#lr">LR</a>). Si ce lien ne respectait pas cette structure, il serait automatiquement ignoré
-            ou rejeté. Son stockage et sa transmission ont cependant quelques particularités.</p>
+            ou rejeté.</p>
         <p>La protection du lien de dissimulation est portée par le bloc de liens conteneur (CF <a href="#lrsi">LRSI</a>
             et <a href="#lrusi">LRHSI</a>) : la signature et l’entité signataire font office d’émetteur du lien
             dissimulé.</p>
-        <p>La chronologie portée par le bloc de liens conteneur (CF <a href="#lrt">LRT</a>) a une valeur non
-            significative et surtout pas liée à la chronologie du lien dissimulé.</p>
+        <p>La chronologie portée par le bloc de liens conteneur (CF <a href="#lrt">LRT</a>) est celle du lien dissimulé :
+            la marque est écrite au moment même de la création du lien dissimulé, il n’y a pas de chronologie
+            propre.</p>
         <p>Le champ <code>REQ</code> (cf <a href="#lra">LRA</a>) du registre est de type <code>c</code> (CF <a
                     href="#lra">LRA</a> et <a href="#lrac">LRAC</a>).</p>
-        <p>Le champ <code>NID1</code> fait référence à l’entité destinataire du lien, celle qui peut le
-            déchiffrer. A part l’entité signataire portée par le bloc, c’est le seul champ qui fait référence à un
-            objet.</p>
-        <p>Le champ <code>NID2</code> ne contient pas la référence d’un objet mais le lien chiffré et encodé en
-            hexadécimal. Le chiffrement est de type symétrique avec la clé de session. Le lien offusqué n’a pas grand
-            intérêt en lui même, c’est le lien déchiffré qui en a.</p>
-        <p>Le champ <code>NID3</code> ne contient pas la référence d’un objet mais la clé de chiffrement du lien,
-            dite clé de session. Cette clé est chiffrée (asymétrique) pour l’entité destinataire et encodée en
-            hexadécimal. Chaque entité destinataire d'un lien dissimulé doit disposer d'un lien de dissimulation
-            qui lui est propre.</p>
-        <p>Le registre du lien de dissimulation :</p>
+        <p>Le registre de la marque :</p>
         <ul>
             <li>req : <code>c</code></li>
-            <li>nid1 : hash(destinataire)</li>
-            <li>nid2 : lien dissimulé chiffré</li>
-            <li>nid3 : clé de déchiffrement du lien, chiffrée pour le destinataire</li>
+            <li>nid1 : hash(node marqué)</li>
+            <li>nid2 : registre dissimulé chiffré, pseudo-NID <code>hexa.oc.taille</code></li>
+            <li>nid3 : clé symétrique jetable chiffrée pour le destinataire, pseudo-NID <code>hexa.oc.taille</code></li>
+            <li>nid4 : hash(entité destinataire)</li>
+            <li>nid5 : hash(objet de suite symétrique)</li>
         </ul>
+        <p>La marque est indexée sur le node marqué (nid1) comme un lien normal, et uniquement sur lui : les autres
+            champs ne référencent aucun objet adressable et ne créent aucun fichier de stockage. Un lecteur qui
+            interroge les liens d’un node trouve ses marques sans balayer le corpus de l’entité destinataire.</p>
+        <p>Exception de design : le lien de typage d’un groupe (<code>l > item > groupe > type</code>) porte une seconde
+            marque sur l’objet type public (nid2). Les listes d’éléments scannent cet objet (<code>getListLinksByType</code>)
+            et jamais l’item : sans cette seconde marque, un groupe dissimulé serait invisible des listes, même de son
+            propriétaire. La seconde marque reste opaque pour les tiers, elle ne révèle jamais le registre.</p>
 
         <?php Displays::docDispTitle(5, 'lsdrd', 'Registre dissimulé'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Le registre du lien dissimulé est la partie utile du lien qui est protégée dans le lien de dissimulation.</p>
-        <p>L'extraction du lien dissimulé se fait depuis le lien de dissimulation :</p>
+        <p>Le registre du lien dissimulé est la partie utile du lien qui est protégée dans la marque. Il est bourré
+            d’espaces à une taille cible avant chiffrement — nombre de champs NID autorisés multiplié par la taille de
+            hash par défaut, plus une marge fixe pour les extensions et un aléa — de sorte que la taille du chiffré ne
+            trahisse ni le nombre de champs ni leur taille.</p>
+        <p>L'extraction du registre dissimulé se fait depuis la marque :</p>
         <ol>
-            <li>L'entité destinataire vérifie que son identifiant est bien celui présenté par le champ
-                <code>NID1</code>.
+            <li>L'entité lectrice vérifie que son identifiant, ou celui de son entité fantôme, est bien celui présenté
+                par le champ <code>NID4</code>, et qu'elle est déverrouillée.
             </li>
             <li>Le champ <code>NID3</code> est déchiffré (asymétrique) avec la clé privée de l'entité destinataire
-                pour obtenir la clé de session.
+                pour obtenir la clé symétrique jetable.
             </li>
-            <li>Le champ <code>NID2</code> est déchiffré (symétrique) avec la clé de session pour obtenir le registre
-                de lien dissimulé.
+            <li>Le champ <code>NID2</code> est déchiffré (symétrique) avec la clé jetable et l'IV dérivé de la clé et
+                du node marqué — l'IV n'est jamais transporté — pour obtenir le registre dissimulé, débarrassé de son
+                bourrage.
             </li>
-            <li>Le registre de lien dissimulé obtenu ne porte ni signature ni signataire ni chronologie, mais on peut
-                garder ceux du lien de dissimulation 'pour affichage'.
+            <li>Le registre obtenu est re-parse et vérifié comme un registre normal. Il ne porte ni signature ni
+                signataire ni chronologie propres : ceux du bloc conteneur de la marque s'appliquent à lui.
             </li>
         </ol>
-        <p>A faire...</p>
+        <p>Après extraction, le registre dissimulé passe les mêmes filtres que tout lien : suppression
+            <code>x</code> miroir sur ses NID, filtre social sur les signataires du bloc conteneur. Plusieurs marques
+            d'un même registre dissimulé — rotation, doublon clair et dissimulé — sont dédoublonnées par lien logique :
+            la chronologie la plus récente l'emporte.</p>
         <p>Le registre du lien dissimulé :</p>
         <ul>
-            <li>req : tout sauf <code>c</code></li>
+            <li>req : tout sauf <code>c</code> et <code>i</code></li>
             <li>nid1 : hash(objet NID1)</li>
             <li>nid2 : hash(objet NID2)</li>
             <li>nid3 : hash(objet NID3)</li>
         </ul>
 
         <?php Displays::docDispTitle(4, 'lsda', 'Attaque sur la dissimulation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Le fait qu’une entité synchronise des liens dissimulés que d’autres entités partagent et les range dans des
-            fichiers transcodés peut révéler l’ID de l’objet transcodé. Et par tâtonnement on peut retourner ainsi le
-            transcodage de tous les objets.</p>
-        <p>Il suffit qu’une entité attaquante génère un lien dissimulé à destination d’une entité attaquée concernant un
-            objet en particulier. L’entité attaquée va alors ranger le lien dissimulé dans le fichier transcodé.
-            L’entité attaquante peut alors rechercher quel fichier transcodé contient sont lien dissimulé et en déduire
-            que ce fichier transcodé correspond à l’objet.</p>
-        <p>En plus, si le lien dissimulé n’a aucune action valable, il ne sera pas exploité, donc pas détecté par
-            l’entité attaquée.</p>
-        <p>La solution implémentée pour palier à ce problème c'est la méthode dite de translation des liens
-            dissimulés.</p>
+        <p>Aucune correspondance n’est inscrite nulle part entre les objets du lien dissimulé et le node marqué :
+            les fichiers de liens ne référencent jamais les objets du lien dissimulé, seulement le node marqué, et
+            chaque marque porte une clé jetable distincte : une sonde envoyée à une entité ne révèle aucune
+            correspondance réutilisable.</p>
+        <p>La divulgation résiduelle est assumée et inhérente à l’indexation par node : la marque publie que le node
+            marqué participe à des liens dissimulés pour l’entité destinataire, avec la suite symétrique employée.
+            Jamais les autres objets du lien dissimulé, ni le type de registre dissimulé, ni sa taille réelle.</p>
+        <p>Une corrélation reste possible entre les marques d’un même registre dissimulé posées sur plusieurs nodes :
+            elles partagent signataire, destinataire et suite. C’est pourquoi une seule marque est posée par défaut
+            (nid1 du registre dissimulé), et que l’option
+            <code>permitObfuscatedLinkOnAllNids</code> est désactivée par défaut. L’exception du lien de typage de
+            groupe pose une seconde marque sur l’objet type public : des marques opaques s’y accumulent pour toutes
+            les entités, révélant qu’elles ont des liens de groupe dissimulés — jamais lesquels, ni vers quels
+            objets.</p>
 
-        <?php Displays::docDispTitle(4, 'lsds', 'Stockage et transcodage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>Les liens dissimulés sont camouflés dans des liens de dissimulation, ils ne sont donc plus utilisables pour
-            assurer le transfert entre entités et le tri dans les fichiers de stockage des liens.</p>
-        <p>De plus, les liens de dissimulations ne doivent pas être stockés directement dans des fichiers de stockage
-            des liens directement rattachés aux objets concernés, comme les autres liens, sous peine de dévoiler assez
-            rapidement les identifiants des objets utilisés... et donc assez facilement le lien dissimulé correspondant.
-            Cela poserait en plus un problème lors du nettoyage des liens parce qu'il faut avoir accès aux liens
-            dissimulés pour correctement les ranger.</p>
-        <p>Le nommage des fichiers contenant ces liens doit aussi être différent des entités signataires et
-            destinataires des liens, et ce nommage peut par facilité faire référence simultanément à ces deux entités.
-            Ainsi ces fichiers sont stockés dans le dossier des liens. Cette organisation et cette séparation des liens
-            dans des fichiers clairement distincts répond au besoin d'utilisation. Et lors du nettoyage des liens, le
-            traitement peut être différencié par rapport à la structure du nom des fichiers.</p>
-
-        <?php Displays::docDispTitle(5, 'lsdst', 'Translation de lien'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>La répartition des liens de dissimulation dans des fichiers attachés à l'entité émettrice et l'entité
-            destinataire ne permet pas une exmploitation efficace et rapide des liens dissimulés. Il faut trouver un
-            moyen d'associer les liens de dissimulations aux objets concernés par les liens dissimulés sans révéler
-            publiquement ce lien. Une translation va permettre de camoufler cette association.</p>
-        <p>La translation des liens dissimulés signifie la dissimulation par translation des identifiants des objets
-            auxquels s'appliquent des liens dissimulés moyennant une clé de translation. Cette translation doit
-            permettre de préserver la dissociation entre l'identifiant d'un objet et l'identifiant 'virtuel' auquel sont
-            attachés les liens dissimulés.</p>
-        <p>Le système de translation est basé sur une clé unique de translation par entité. Cette translation doit être
-            une fonction à sens unique, donc à base de prise d’empreinte (hash). Elle doit maintenir la non association
-            entre identifiants virtuels et réels des objets, y compris lorsqu’une ou plusieurs translations sont
-            connues. Enfin, la translation doit être dépendante de l’entité qui les utilise, c’est à dire qu’une même
-            clé peut être commune à plusieurs entités sans donner les mêmes translations.</p>
-        <p>A faire...</p>
-
-        <?php Displays::docDispTitle(5, 'lsdsp', 'Protection de translation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <?php Displays::docDispTitle(4, 'lsds', 'Stockage'); ?>
+        <p>Les marques sont stockées dans les fichiers de liens normaux du node marqué, dans le dossier des liens.
+            Aucun fichier spécial n’existe : pas de fichier lié au couple signataire-destinataire. La marque voyage
+            avec les mécanismes de synchronisation des liens ordinaires, indexée sur son node.</p>
+        <p>Les champs nid2 et nid3 de la marque sont des pseudo-NID : la partie empreinte est un chiffré hexadécimal,
+            la partie extension masque le format. Ils ne correspondent à aucun objet et ne sont jamais utilisés comme
+            nom de fichier de liens.</p>
 
         <?php Displays::docDispTitle(4, 'lsdt', 'Transfert et partage'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La marque est auto-porteuse : sa transmission transmet tout. Le partage d’un lien dissimulé à une autre
+        entité se fait en écrivant une marque supplémentaire par destinataire, chacune avec sa propre clé enveloppée :
+        la charge n’est jamais dupliquée en clair, et les destinataires ne partagent aucun chiffré commun. Les
+        entités de recouvrement locales reçoivent ainsi leurs marques quand l’option
+        <code>permitRecoveryEntities</code> est active.</p>
+        <p>Le destinataire doit disposer d’une clé publique capable de chiffrement asymétrique (ex :
+        <code>rsa.2048</code>) : les clés de signature seules ne peuvent pas recevoir de marque.</p>
 
         <?php Displays::docDispTitle(4, 'lsdc', 'Compromission'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
+        <p>La compromission de la clé privée du destinataire expose tous les registres dissimulés qui lui sont
+        destinés : chaque marque est indépendante, mais toutes sont adressées à la même clé. La compromission d’une
+        marque ne révèle que son propre registre dissimulé — les clés jetables ne sont jamais partagées entre
+        marques. L’entité verrouillée ne voit pas ses liens dissimulés : sans clé privée déverrouillée, pas
+        d’extraction, les marques restent opaques pour elle-même.</p>
 
         <?php Displays::docDispTitle(2, 'lt', 'Transfert'); ?>
         <p style="color: red; font-weight: bold">A revoir...</p>
@@ -903,6 +989,14 @@ abstract class HelpLinkRegister {
             sont exclus des résultats et retirés du cache, mais ils ne sont pas supprimés du stockage.</p>
         <p>Avec l’option <code>permitListInvalidLinks</code> à vrai, les blocs structurellement valides mais non signés,
             ou à signature invalide, peuvent être listés ; à faux, ils sont ignorés.</p>
+        <p>La marque de dissimulation (type <code>c</code>) est vérifiée comme un registre normal : structure du
+            registre et validité des signatures du bloc conteneur. Sa charge chiffrée n’est ni vérifiable ni déchiffrée
+            hors du destinataire : c’est lui seul qui, après déchiffrement, re-parse le registre dissimulé comme un
+            registre normal — un registre dissimulé qui échoue à ce re-parse est ignoré pour ce lecteur. Le registre
+            dissimulé extrait ne porte ni signature ni chronologie propres : celles du bloc conteneur de la marque
+            s’appliquent à lui, et il passe les mêmes filtres que les liens clairs (cf <a href="#lsd">LSD</a>). Les
+            registres de protection d’objet (type <code>k</code>), publics par nature, sont vérifiés comme tout lien
+            (cf <a href="#oop">OOP</a>).</p>
         <p>Après la vérification, les listes de liens subissent deux filtres complémentaires :</p>
         <ul>
             <li>un lien commun masqué par un lien de type <code>x</code> plus récent n’est pas listé ;</li>

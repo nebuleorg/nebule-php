@@ -158,12 +158,15 @@ class ActionsLinks extends Actions implements ActionsInterface {
 
 
     protected ?BlocLink $_actionObfuscateLinkInstance = null;
+    protected bool $_actionObfuscateLinkError = false;
     /**
-     * Obfusque un lien signé.
-     * Lit l'ID du bloc de lien dans l'argument OBFUSCATE et dissimule le lien
-     * s'il est valide et signé. Nécessite l'option groupée GroupObfuscateLink
-     * et l'option permitObfuscatedLink.
-     * Le traitement est partiellement désactivé (FIXME).
+     * Dissimule les liens d'un bloc de liens signé.
+     * Lit l'ID du bloc de liens dans l'argument OBFUSCATE et réécrit chaque
+     * registre cachable via Node::addLink() en mode dissimulation : une marque
+     * 'c' est posée sur le nid1 du registre, chiffrée pour l'entité signataire
+     * (cf LSD). Les registres 'c' et 'i' ne sont pas dissimulables et sont
+     * ignorés. Nécessite l'option groupée GroupObfuscateLink, l'option
+     * permitObfuscatedLink et une entité déverrouillée.
      */
     protected function _obfuscateLink(): void
     {
@@ -182,13 +185,27 @@ class ActionsLinks extends Actions implements ActionsInterface {
         $this->_actionObfuscateLinkInstance = $this->_cacheInstance->newBlockLink($arg);
         if ($this->_actionObfuscateLinkInstance === null
             || !$this->_actionObfuscateLinkInstance->getValid()
-            || !$this->_actionObfuscateLinkInstance->getSigned() // FIXME
+            || !$this->_actionObfuscateLinkInstance->getSigned()
         ) {
             return;
         }
 
-        // On dissimule le lien.
-        //$this->_actionObfuscateLinkInstance->obfuscateWrite(); FIXME
+        // Réécrit chaque registre du bloc en mode dissimulation.
+        foreach ($this->_actionObfuscateLinkInstance->getLinks() as $link) {
+            $parsed = $link->getParsed();
+            if ($parsed['bl/rl/req'] === 'c' || $parsed['bl/rl/req'] === 'i') {
+                continue;
+            }
+            $node = $this->_cacheInstance->newNode($parsed['bl/rl/nid1']);
+            if ($node === null) {
+                $this->_actionObfuscateLinkError = true;
+                continue;
+            }
+            if (!$node->addLink($link->getRaw(), true)) {
+                $this->_metrologyInstance->addLog('action obfuscate link error RL=' . $link->getRaw(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e4a7c1d9');
+                $this->_actionObfuscateLinkError = true;
+            }
+        }
     }
 
     //protected string $_actionSignLinkInstance1 = '';
@@ -273,19 +290,36 @@ class ActionsLinks extends Actions implements ActionsInterface {
                     $obfuscate = $this->_nebuleInstance->getHaveInput($sign_obfuscate);
                 }
                 $blockLinkNew = new BlocLink($this->_nebuleInstance, 'new');
-                $valid = false;
-                foreach ($rls as $rl) {
-                    $instanceRL = new LinkRegister($this->_nebuleInstance, $rl, $blockLinkNew);
-                    if ($instanceRL->getValidStructure()) {
-                        $blockLinkNew->addLink($rl, $obfuscate);
-                        $valid = true;
+                if ($obfuscate) {
+                    // Dissimulation : chaque registre est réécrit via
+                    // Node::addLink(), qui pose les marques 'c' (cf LSD).
+                    $this->_metrologyInstance->addLog('sign arg=' . $sign . ' RL=' . $link . ' obfuscated', Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'be97740a');
+                    foreach ($rls as $rl) {
+                        $instanceRL = new LinkRegister($this->_nebuleInstance, $rl, $blockLinkNew);
+                        if ($instanceRL->getValidStructure()) {
+                            $parsedRL = $instanceRL->getParsed();
+                            $node = $this->_cacheInstance->newNode($parsedRL['bl/rl/nid1']);
+                            if ($node === null || !$node->addLink($rl, true)) {
+                                $this->_actionSignLinkError = true;
+                                break;
+                            }
+                        }
                     }
-                }
-                if ($valid) {
-                    $this->_metrologyInstance->addLog('sign arg=' . $sign . ' RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'be97740a');
-                    $this->_actionSignLinkError = !$blockLinkNew->signWrite();
                 } else {
-                    $this->_actionSignLinkError = true;
+                    $valid = false;
+                    foreach ($rls as $rl) {
+                        $instanceRL = new LinkRegister($this->_nebuleInstance, $rl, $blockLinkNew);
+                        if ($instanceRL->getValidStructure()) {
+                            $blockLinkNew->addLink($rl);
+                            $valid = true;
+                        }
+                    }
+                    if ($valid) {
+                        $this->_metrologyInstance->addLog('sign arg=' . $sign . ' RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'be97740a');
+                        $this->_actionSignLinkError = !$blockLinkNew->signWrite();
+                    } else {
+                        $this->_actionSignLinkError = true;
+                    }
                 }
             }
         } elseif ($this->_configurationInstance->getOptionAsBoolean('permitPublicUploadLink')) {
@@ -365,12 +399,20 @@ class ActionsLinks extends Actions implements ActionsInterface {
         }
 
         $link = $req . '>' . implode('>', $nids);
-        $blockLinkInstance = new BlocLink($this->_nebuleInstance, 'new');
         $obfuscate = false;
         if ($this->_configurationInstance->getOptionUntyped('defaultObfuscateLinks')) {
             $obfuscate = $this->_nebuleInstance->getHaveInput(self::SIGN_RL_OBFUSCATE);
         }
-        $blockLinkInstance->addLink($link, $obfuscate);
+        if ($obfuscate) {
+            // Dissimulation : réécrit le registre via Node::addLink(), qui
+            // pose les marques 'c' (cf LSD).
+            $this->_metrologyInstance->addLog('sign link parts RL=' . $link . ' obfuscated', Metrology::LOG_LEVEL_AUDIT, __METHOD__, '91b2f7e4');
+            $node = $this->_cacheInstance->newNode($nids[1]);
+            $this->_actionSignLinkError = ($node === null || !$node->addLink($link, true));
+            return;
+        }
+        $blockLinkInstance = new BlocLink($this->_nebuleInstance, 'new');
+        $blockLinkInstance->addLink($link);
         $this->_metrologyInstance->addLog('sign link parts RL=' . $link, Metrology::LOG_LEVEL_AUDIT, __METHOD__, '91b2f7e4');
         $this->_actionSignLinkError = !$blockLinkInstance->signWrite();
     }
@@ -766,8 +808,20 @@ class ActionsLinks extends Actions implements ActionsInterface {
             $this->createTextAsObject($value, $protected, $this->_actionAddPropertyObfuscateLinks);
         }
 
-        $instanceBL = new \Nebule\Library\BlocLink($this->_nebuleInstance, 'new');
-        $instanceBL->addLink('l>' . $objectID . '>' . $valueID . '>' . $propID);
-        $instanceBL->signWrite($this->_entitiesInstance->getGhostEntityInstance(), '');
+        $link = 'l>' . $objectID . '>' . $valueID . '>' . $propID;
+        if ($this->_actionAddPropertyObfuscateLinks
+            && $this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+        ) {
+            // Dissimulation : réécrit le registre via Node::addLink(), qui
+            // pose les marques 'c' (cf LSD).
+            $node = $this->_cacheInstance->newNode($objectID);
+            if ($node !== null) {
+                $node->addLink($link, true);
+            }
+        } else {
+            $instanceBL = new \Nebule\Library\BlocLink($this->_nebuleInstance, 'new');
+            $instanceBL->addLink($link);
+            $instanceBL->signWrite($this->_entitiesInstance->getGhostEntityInstance(), '');
+        }
     }
 }

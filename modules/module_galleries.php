@@ -700,11 +700,16 @@ class ModuleGalleries extends Module {
         $list = array();
         $this->_listSigners = array();
         $this->_listTypes = array();
+        $this->_listObfuscated = array();
         foreach ($memberLinks as $link) {
             $nid = $link->getParsed()['bl/rl/nid2'];
             $instance = $this->_cacheInstance->newNode($nid);
             $list[$nid] = $nid;
             $this->_listSigners[$nid] = $link->getSignersEID();
+            // Le lien d'appartenance dissimulé extrait porte le drapeau, cf LSD.
+            if ($link->getObfuscated()) {
+                $this->_listObfuscated[$nid] = true;
+            }
             $this->_socialInstance->setList($this->_currentItemWritersList, $this->_socialClass);
             if ($instance->getIsGroup($this->_socialClass, $this::FOLDER_CONTEXT)) {
                 $this->_listTypes[$nid] = 'folder';
@@ -952,6 +957,7 @@ class ModuleGalleries extends Module {
 //        $this->_metrologyInstance->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         $itemsNID = array();
         $this->_listSigners = array();
+        $this->_listObfuscated = array();
         if ($this->_socialClass === '') {
             $this->_socialClass = 'onlist';
         }

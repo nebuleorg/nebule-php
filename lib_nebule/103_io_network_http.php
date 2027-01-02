@@ -47,22 +47,6 @@ class ioNetworkHTTP extends io implements ioInterface {
 
     /**
      * {@inheritDoc}
-     * @see ioInterface::setFilesTranscodeKey()
-     */
-    public function setFilesTranscodeKey(string &$key): void { $this->_filesTrancodeKey = $key; }
-
-    /**
-     * {@inheritDoc}
-     * @see ioInterface::unsetFilesTranscodeKey()
-     */
-    public function unsetFilesTranscodeKey(): void {
-        /** @noinspection PhpFieldImmediatelyRewrittenInspection */
-        $this->_filesTrancodeKey = '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
-        $this->_filesTrancodeKey = '';
-    }
-
-    /**
-     * {@inheritDoc}
      * @see ioInterface::getLocation()
      */
     public function getLocation(): string {
@@ -212,12 +196,6 @@ class ioNetworkHTTP extends io implements ioInterface {
         unset($l, $k, $n);
         return $t;
     }
-
-    /**
-     * {@inheritDoc}
-     * @see ioInterface::getObfuscatedLinks()
-     */
-    public function getObfuscatedLinks(string $entity, string $signer = '0', string $url = ''): array { return array(); }
 
     /**
      * {@inheritDoc}

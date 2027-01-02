@@ -259,12 +259,10 @@ class Functions
         $propertyOID = $this->_nebuleInstance->getFromDataNID('text/plain');
         $propertyRID = $this->_nebuleInstance->getFromDataNID(References::REFERENCE_NEBULE_OBJET_TYPE);
         $link = 'l>' . $textOID . '>' . $propertyOID . '>' . $propertyRID;
-        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
-        $newLink = new LinkRegister($this->_nebuleInstance, $link, $newBlockLink);
-        if ($obfuscate && !$newLink->setObfuscate()) {
+        $instance = new Node($this->_nebuleInstance, $textOID);
+        if (!$instance->addLink($link, $obfuscate)) {
             return '';
         }
-        $newBlockLink->signwrite($this->_entitiesInstance->getGhostEntityInstance());
 
         return $textOID;
     }

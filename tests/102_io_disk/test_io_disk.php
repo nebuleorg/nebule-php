@@ -14,10 +14,10 @@ declare(strict_types=1);
  *   T3 - mode RO : écriture refusée quand un dossier est inaccessible ;
  *   T4 - aller-retour objets : setObject / getObject / checkObjectPresent,
  *        taille max, absence d'écrasement, unsetObject ;
- *   T5 - liens dissimulés : getObfuscatedLinks (clef de transcodage, fichiers
- *        {EID}-{SIGNER}, repli sur tous les signataires) ;
- *   T6 - flags de type REQ 'c' : le couple OID/NID-NID est refusé (état actuel,
- *        à arbitrer avec les points de conception) ;
+ *   T5 - liens dissimulés : l'ancienne API (clef de transcodage, fichiers
+ *        {EID}-{SIGNER}, getObfuscatedLinks) est retirée ;
+ *   T6 - liens de type 'c' : refus de l'OID en deux parts, aller-retour
+ *        d'un registre c sur un NID simple ;
  *   T7 - lecture : getList, checkLinksRead/Write, checkObjectsRead/Write,
  *        getInstanceEntityID.
  *
@@ -161,71 +161,41 @@ nt_check('T4 - unsetObject refuse un OID qui n\'est pas un NID',
     !$io->unsetObject('zz'));
 
 // ---------------------------------------------------------------------------
-// T5 - Liens dissimulés (obfusqués)
+// T5 - Liens dissimulés : l'ancienne API est retirée
 // ---------------------------------------------------------------------------
 
-$eid = str_repeat('cc', 32) . '.sha2.256';
-$signerA = str_repeat('dd', 32) . '.sha2.256';
-$signerB = str_repeat('ee', 32) . '.sha2.256';
-
-$obfLinkA1 = nt_build_raw_bloc_link('20260104000000');
-$obfLinkA2 = nt_build_raw_bloc_link('20260105000000');
-$obfLinkB1 = nt_build_raw_bloc_link('20260106000000');
-
-// Le fichier du destinataire {EID} doit exister (contrôle de getObfuscatedLinks).
-file_put_contents('l/' . $eid, $obfLinkA1 . "\n");
-// Fichiers des liens dissimulés {EID}-{SIGNER}.
-file_put_contents('l/' . $eid . '-' . $signerA, $obfLinkA1 . "\n" . $obfLinkA2 . "\n");
-file_put_contents('l/' . $eid . '-' . $signerB, $obfLinkB1 . "\n");
-// La lecture pour un signataire précis exige aussi son fichier de liens propre.
-file_put_contents('l/' . $signerA, $obfLinkA1 . "\n");
-
-nt_check_same('T5 - sans clef de transcodage, aucun lien dissimulé lu',
-    array(), $io->getObfuscatedLinks($eid));
-
-$key = 'clef-de-test';
-$io->setFilesTranscodeKey($key);
-
-nt_check_same('T5 - lecture des liens du signataire demandé',
-    array($obfLinkA1 . "\n", $obfLinkA2 . "\n"),
-    $io->getObfuscatedLinks($eid, $signerA));
-
-$allObf = $io->getObfuscatedLinks($eid);
-nt_check('T5 - sans signataire, tous les signataires sont lus (3 liens)',
-    count($allObf) === 3
-    && in_array($obfLinkA1 . "\n", $allObf, true)
-    && in_array($obfLinkA2 . "\n", $allObf, true)
-    && in_array($obfLinkB1 . "\n", $allObf, true));
-
-nt_check_same('T5 - signataire sans fichier de liens : repli sur tous les liens',
-    3, count($io->getObfuscatedLinks($eid, $signerMissing = str_repeat('ff', 32) . '.sha2.256')));
-
-nt_check_same('T5 - entité sans fichier rend un tableau vide',
-    array(), $io->getObfuscatedLinks($oidUnknown));
-
-$io->unsetFilesTranscodeKey();
-nt_check_same('T5 - après suppression de la clef, plus aucune lecture',
-    array(), $io->getObfuscatedLinks($eid, $signerA));
+// La dissimulation des liens repose désormais sur des marques de type 'c'
+// stockées comme des liens normaux, cf LSD. L'ancien mécanisme — clef de
+// transcodage des noms de fichiers, fichiers {EID}-{SIGNER}, lecture dédiée —
+// est retiré de l'interface d'entrées/sorties.
+nt_check('T5 - plus de lecture dédiée aux liens dissimulés',
+    !method_exists($io, 'getObfuscatedLinks'));
+nt_check('T5 - plus de clef de transcodage posable',
+    !method_exists($io, 'setFilesTranscodeKey'));
+nt_check('T5 - plus de clef de transcodage supprimable',
+    !method_exists($io, 'unsetFilesTranscodeKey'));
 
 // ---------------------------------------------------------------------------
-// T6 - Liens de type 'c' : couple OID sur les fichiers dissimulés
+// T6 - Liens de type 'c' : stockage comme un lien normal
 // ---------------------------------------------------------------------------
 
-// Un lien 'c' (chiffré) est censé vivre dans un fichier {EID}-{SIGNER}, donc
-// avec un OID en deux parts. Or setBlockLink exige d'abord un NID valide :
-// 'NID-NID' est rejeté avant même le contrôle _checkFileLink. Comportement
-// constaté, à arbitrer avec les points de conception (catégorie 3).
+// Une marque de dissimulation vit dans le fichier de liens du node marqué :
+// un NID simple, jamais un OID en deux parts « NID-NID ».
 $linkC = 'nebule:link/2:0'
     . '_0>20260107000000/c>' . $nidSign . '>' . $nidDest
     . '_' . $nidSign . '>00ff';
 
 $oidCouple = $nidSign . '-' . $nidDest;
-nt_check('T6 - setBlockLink refuse un OID en deux parts (état actuel)',
+nt_check('T6 - setBlockLink refuse un OID en deux parts',
     !$io->setBlockLink($oidCouple, $linkC));
-nt_check('T6 - setBlockLink refuse un lien \'c\' sur un OID simple',
-    !$io->setBlockLink($nidSign, $linkC));
 nt_check('T6 - aucun fichier {NID}-{NID} créé',
     !file_exists('l/' . $oidCouple));
+
+$nidMarked = str_repeat('77', 32) . '.sha2.256';
+nt_check('T6 - setBlockLink écrit un registre c sur un NID simple',
+    $io->setBlockLink($nidMarked, $linkC));
+nt_check('T6 - le bloc au registre c est relu tel quel',
+    in_array($linkC . "\n", $io->getBlockLinks($nidMarked), true));
 
 // ---------------------------------------------------------------------------
 // T7 - Points de lecture

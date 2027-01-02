@@ -25,25 +25,10 @@ class io extends Functions implements ioInterface {
     private array $_listLocalisations = array();
     private array $_listFilterStrings = array();
     private array $_listModes = array();
-    protected string $_filesTranscodeKey = '';
-
     // NOUVEAU: Gestion des stockages multiples
     private array $_storageInstances = [];
     private array $_storageConfig = [];
     private array $_storageInstancesByType = [];
-
-    public function __sleep() {
-        /** @noinspection PhpFieldImmediatelyRewrittenInspection */
-        $this->_filesTranscodeKey = '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
-        $this->_filesTranscodeKey = '';
-        return array();
-    }
-
-    public function __destruct() {
-        /** @noinspection PhpFieldImmediatelyRewrittenInspection */
-        $this->_filesTranscodeKey = '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
-        $this->_filesTranscodeKey = '';
-    }
 
     public function __toString(): string { return self::TYPE; }
 
@@ -139,26 +124,6 @@ class io extends Functions implements ioInterface {
 
     /**
      * {@inheritDoc}
-     * @see ioInterface::setFilesTranscodeKey()
-     */
-    public function setFilesTranscodeKey(string &$key): void {
-        foreach ($this->_listClasses as $instance) {
-            $instance->setFilesTranscodeKey($key);
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     * @see ioInterface::unsetFilesTranscodeKey()
-     */
-    public function unsetFilesTranscodeKey(): void {
-        foreach ($this->_listClasses as $instance) {
-            $instance->unsetFilesTranscodeKey();
-        }
-    }
-
-    /**
-     * {@inheritDoc}
      * @see ioInterface::getInstanceEntityID()
      */
     public function getInstanceEntityID(string $url = ''): string { return $this->_defaultInstance->getInstanceEntityID($url); }
@@ -216,12 +181,6 @@ class io extends Functions implements ioInterface {
      * @see ioInterface::getBlockLinks()
      */
     public function getBlockLinks(string $oid, string $url = '', int $offset = 0): array { return $this->_getInstanceByURL($url)->getBlockLinks($oid, $url, $offset); }
-
-    /**
-     * {@inheritDoc}
-     * @see ioInterface::getObfuscatedLinks()
-     */
-    public function getObfuscatedLinks(string $entity, string $signer = '0', string $url = ''): array { return $this->_getInstanceByURL($url)->getObfuscatedLinks($entity, $signer, $url); }
 
     /**
      * {@inheritDoc}

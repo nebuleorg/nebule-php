@@ -594,6 +594,7 @@ const LIB_CONFIGURATIONS_TYPE = array(
     'permitSynchronizeObject' => 'boolean',
     'permitWriteLink' => 'boolean',
     'permitSynchronizeLink' => 'boolean',
+    'permitObfuscatedLink' => 'boolean',
     'permitListInvalidLinks' => 'boolean',
     'permitHistoryLinksSign' => 'boolean',
     'permitServerEntityAsAuthority' => 'boolean',
@@ -628,6 +629,7 @@ const LIB_CONFIGURATIONS_DEFAULT = array(
     'permitSynchronizeObject' => 'true',
     'permitWriteLink' => 'true',
     'permitSynchronizeLink' => 'true',
+    'permitObfuscatedLink' => 'true',
     'permitListInvalidLinks' => 'false',
     'permitHistoryLinksSign' => 'false',
     'permitServerEntityAsAuthority' => 'false',
@@ -3464,15 +3466,26 @@ function blk_write($block): bool {
     $linkParsed = blk_parse($block);
 
     // Write link into parts files.
-    $result = io_blockLinkWrite($linkParsed['bl/rl/nid1'], $block);
-    if ($linkParsed['bl/rl/nid2'] != '') {
-        $result = io_blockLinkWrite($linkParsed['bl/rl/nid2'], $block) && $result;
-    }
-    if ($linkParsed['bl/rl/nid3'] != '') {
-        $result = io_blockLinkWrite($linkParsed['bl/rl/nid3'], $block) && $result;
-    }
-    if ($linkParsed['bl/rl/nid4'] != '') {
-        $result = io_blockLinkWrite($linkParsed['bl/rl/nid4'], $block) && $result;
+    if ($linkParsed['bl/rl/req'] == 'c') {
+        // Registre de dissimulation : refusé si l'option est inactive ; la
+        // marque est indexée sur son nid1 (le node marqué) uniquement, les
+        // autres champs sont des pseudo-NID sans fichier de liens.
+        if (!lib_getOptionAsBool('permitObfuscatedLink')) {
+            log_add('can not write concealed link, permitObfuscatedLink=false', 'error', __FUNCTION__, 'c5e8a3f1');
+            return false;
+        }
+        $result = io_blockLinkWrite($linkParsed['bl/rl/nid1'], $block);
+    } else {
+        $result = io_blockLinkWrite($linkParsed['bl/rl/nid1'], $block);
+        if ($linkParsed['bl/rl/nid2'] != '') {
+            $result = io_blockLinkWrite($linkParsed['bl/rl/nid2'], $block) && $result;
+        }
+        if ($linkParsed['bl/rl/nid3'] != '') {
+            $result = io_blockLinkWrite($linkParsed['bl/rl/nid3'], $block) && $result;
+        }
+        if ($linkParsed['bl/rl/nid4'] != '') {
+            $result = io_blockLinkWrite($linkParsed['bl/rl/nid4'], $block) && $result;
+        }
     }
 
     // Write link for signer if needed.

@@ -1378,7 +1378,9 @@ class Currency extends Node implements nodeInterface
     protected function _createLink(string $signer, string $req, string $nid1, string $nid2, string $nid3, bool $obfuscate = false): bool
     {
         $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        if (!$newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3, $obfuscate)) {
+        // La dissimulation n'est plus portée par le bloc de liens : le
+        // paramètre $obfuscate est conservé pour compatibilité et ignoré.
+        if (!$newLink->addLink($req . '>' . $nid1 . '>' . $nid2 . '>' . $nid3)) {
             return false;
         }
 

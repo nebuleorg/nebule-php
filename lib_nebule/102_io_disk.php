@@ -102,22 +102,6 @@ class ioDisk extends io implements ioInterface
 
     /**
      * {@inheritDoc}
-     * @see ioInterface::setFilesTranscodeKey()
-     */
-    public function setFilesTranscodeKey(string &$key): void { $this->_filesTranscodeKey = $key; }
-
-    /**
-     * {@inheritDoc}
-     * @see ioInterface::unsetFilesTranscodeKey()
-     */
-    public function unsetFilesTranscodeKey(): void {
-        /** @noinspection PhpFieldImmediatelyRewrittenInspection */
-        $this->_filesTranscodeKey = '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
-        $this->_filesTranscodeKey = '';
-    }
-
-    /**
-     * {@inheritDoc}
      * @see ioInterface::getLocation()
      */
     public function getLocation(): string { return self::LOCALISATION; }
@@ -303,83 +287,6 @@ class ioDisk extends io implements ioInterface
 
     /**
      * {@inheritDoc}
-     * @see ioInterface::getObfuscatedLinks()
-     */
-    public function getObfuscatedLinks(string $entity, string $signer = '0', string $url = ''): array {
-        $linksRead = 0;
-        $fileList = array();
-        $linksList = array();
-
-        // Check if there is a file name transcoding key.
-        if ($this->_filesTranscodeKey == '') {
-            return $linksList;
-        }
-
-        // Check the entity recipient of the hidden links.
-        if (!Node::checkNID($entity, false)
-            || !file_exists($this->_linksFolder . '/' . $entity)
-            || is_dir($this->_linksFolder . '/' . $entity)
-        ) {
-            return $linksList;
-        }
-
-        // Check the signing entity of the hidden links.
-        if (!is_string($signer)
-            || $signer === ''
-            || !file_exists($this->_linksFolder . '/' . $signer)
-            || is_dir($this->_linksFolder . '/' . $signer)
-        ) {
-            $signer = '0';
-        }
-
-        if ($signer === '0') {
-            // If no specific signer requested, read all link files attached to the recipient entity.
-            // glob() returns full paths while the reading loop prefixes the folder itself,
-            // so keep only the base names of files.
-            $globList = glob($this->_linksFolder . '/' . $entity . '-*', GLOB_NOSORT);
-            if ($globList === false) {
-                $globList = array();
-            }
-            $fileList = array_map('basename', $globList);
-
-            // Check the validity of file names.
-            /* TODO
-             * foreach ($list as $l) {
-             * if (preg_match("~^a+\.php$~",$file))
-             * $files[] = $l;
-             * }
-             */
-        } elseif (file_exists($this->_linksFolder . '/' . $entity . '-' . $signer)
-            && !is_dir($this->_linksFolder . '/' . $entity . '-' . $signer)
-        ) {
-            // If a specific signer is requested, only read the concerned link file.
-            $fileList[0] = $entity . '-' . $signer;
-        } else {
-            // Otherwise, there are no hidden links between these two entities.
-            return $linksList;
-        }
-
-        // For each file listed, reads the links.
-        foreach ($fileList as $filename) {
-            $file = file($this->_linksFolder . '/' . $filename);
-            foreach ($file as $link) {
-                // @todo verify with regex that the link is of type c ...
-                if (true) {
-                    $linksList[$linksRead] = $link;
-                }
-                // Check if the maximum number of links to read has not been exceeded.
-                $linksRead++;
-                if ($linksRead > $this->_maxLink) {
-                    break 1;
-                }
-            }
-        }
-
-        return $linksList;
-    }
-
-    /**
-     * {@inheritDoc}
      * @see ioInterface::getObject()
      */
     public function getObject(string $oid, int $maxsize = 0, string $url = ''): bool|string {
@@ -409,7 +316,6 @@ class ioDisk extends io implements ioInterface
     public function setBlockLink(string $oid, string &$link, string $url = ''): bool {
         if (!Node::checkNID($oid, false)
             || $link === ''
-            || !$this->_checkFileLink($oid, $link)
             || !$this->_configurationInstance->getOptionAsBoolean('permitWrite')
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
             || $this->getMode() != 'RW'
@@ -495,7 +401,6 @@ class ioDisk extends io implements ioInterface
      */
     public function unsetLink(string $oid, string &$link, string $url = ''): bool {
         if (!Node::checkNID($oid, false)
-            || !$this->_checkFileLink($oid, $link)
             || $link === ''
             || !$this->_configurationInstance->getOptionAsBoolean('permitWrite')
             || !$this->_configurationInstance->getOptionAsBoolean('permitWriteLink')
@@ -549,75 +454,4 @@ class ioDisk extends io implements ioInterface
      */
     public function getList(string $url = ''): array { return array_diff(scandir($this->_linksFolder . '/'), array('.', '..')); }
 
-    /**
-     * Returns a translated object identifier based on the translation key.
-     * Translation is done by hashing the concatenation of object ID, entity ID and translation key.
-     * The hash of just the object ID is already irreversible by itself.
-     * Even without a translation key, the translation varies from one entity to another. And it's the same if two entities use the same translation key.
-     * The returned value also depends on the algorithm used, which is the default one for hashing.
-     * The function is irreversible.
-     * TODO to review with addition of a TranslateLinkHashAlgorithm option
-     *
-     * @param string $id
-     * @return string
-     */
-    private function _getTranslateID(string $id): string { return $this->getNidFromData($id . $this->_entitiesInstance->getGhostEntityEID() . $this->_filesTranscodeKey); }
-
-    /**
-     * Checking the links file we need to use.
-     * If the link is type c, the file has the form "hash-hash".
-     * Otherwise it has the form "hash".
-     *
-     * @param string $oid
-     * @param string $link
-     * @return boolean
-     */
-    private function _checkFileLink(string &$oid, string &$link): bool {
-        $req = '';
-
-        // Extrait le REQ du premier registre de lien du bloc de liens : BH_BL_BS.
-        strtok(trim($link), '_'); // BH
-        $bl = strtok('_');        // BL
-        if ($bl === false) {
-            return false;
-        }
-
-        // BL = RC/RL1/RL2...
-        strtok($bl, '/');         // RC
-        $rl1 = strtok('/');
-        if ($rl1 === false) {
-            return false;
-        }
-
-        // RL1 = REQ>NID1>NID2>NID3...
-        $req = strtok($rl1, '>');
-
-        if ($req == 'c') {
-            $hashentsign = '';
-            $hashentdest = '';
-            $j = 1;
-            $e = strtok($oid, '-');
-            while ($e !== false) {
-                if ($j == 1) {
-                    $hashentsign = trim($e);
-                } else {
-                    $hashentdest = trim($e);
-                }
-                if ($j < 3) {
-                    $e = strtok('-');
-                } else {
-                    return false;
-                }
-                $j++;
-            }
-
-            if ($hashentsign == ''
-                || $hashentdest == ''
-                || $hashentsign . '-' . $hashentdest != $oid
-            ) {
-                return false;
-            }
-        }
-        return true;
-    }
 }

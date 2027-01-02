@@ -70,21 +70,6 @@ interface ioInterface
     public function getLocation(): string;
 
     /**
-     * Initialise la clé de transcodage des fichiers de liens dissimulés.
-     *
-     * @param string $key
-     * @return void
-     */
-    public function setFilesTranscodeKey(string &$key): void;
-
-    /**
-     * Supprime la clé de transcodage des fichiers de liens dissimulés.
-     *
-     * @return void
-     */
-    public function unsetFilesTranscodeKey(): void;
-
-    /**
      * Retourne l'ID de l'entité locale de l'instance.
      *
      * @param string $url
@@ -182,19 +167,6 @@ interface ioInterface
      * @return array
      */
     public function getBlockLinks(string $oid, string $url = '', int $offset = 0): array;
-
-    /**
-     * Lit les liens dissimulés de l'entité dite destinataire. Retourne un tableau des liens lus, même vide.
-     * Attend en entrée une chaine avec l'ID de l'entité et si besoin une chaine avec l'ID du signataire émetteur.
-     * Si le signataire n'est pas précisé, il doit être positionné à 0.
-     * Dans ce cas la recherche se fera sur tous les signataires qui ont générés des liens dissimulés pour l'entité destinataire.
-     *
-     * @param string $entity
-     * @param string $signer
-     * @param string $url
-     * @return array
-     */
-    public function getObfuscatedLinks(string $entity, string $signer = '0', string $url = ''): array;
 
     /**
      * Lit le contenu de l'objet. Retourne le contenu lu ou false si erreur.

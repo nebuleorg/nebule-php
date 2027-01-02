@@ -773,7 +773,6 @@ class Node extends Functions implements nodeInterface {
             return false;
         }
         // TODO exit if ask protected but not authorized.
-        // TODO exit if ask obfuscated but not authorized.
 
         if ($type === ''
                 || $property === ''
@@ -804,11 +803,20 @@ class Node extends Functions implements nodeInterface {
         if ($context !== '') {
             $link .= '>' . $context;
         }
-        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
-        $newBlockLink->addLink($link);
-        //if ($obfuscated && !$newLink->setObfuscate()) FIXME obfuscation
-        //    return false;
-        $newBlockLink->signwrite($signerInstance, '', $privateKey, $password);
+        if ($obfuscated) {
+            // Dissimulation : la marque 'c' est signée du fantôme, cf LSD.
+            // Un signataire personnalisé n'est pas dissimulable.
+            if (count($signer) !== 0) {
+                return false;
+            }
+            if (!$this->addLink($link, true)) {
+                return false;
+            }
+        } else {
+            $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+            $newBlockLink->addLink($link);
+            $newBlockLink->signwrite($signerInstance, '', $privateKey, $password);
+        }
 
         // Supprime le résultat dans le cache.
         /*		if ( isset($this->_cacheProperty[$type]) )
@@ -1803,7 +1811,9 @@ class Node extends Functions implements nodeInterface {
             $signerInstance = $entityInstance;
         }
         $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
-        if (!$newBlockLink->addLink('k>' . $this->_id . '>' . $cid . '>' . $vid . '>' . $suiteSymNID, $obfuscated)
+        // Les registres k restent publics : le paramètre $obfuscated est
+        // ignoré, la clé de protection doit rester adressable.
+        if (!$newBlockLink->addLink('k>' . $this->_id . '>' . $cid . '>' . $vid . '>' . $suiteSymNID)
             || !$newBlockLink->signWrite($signerInstance)
         ) {
             $this->_metrologyInstance->addLog('Protect object, can not write protection register', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd411e19c');
@@ -1812,7 +1822,7 @@ class Node extends Functions implements nodeInterface {
 
         // Le registre de délégation peut aller dans le même bloc si la limite linkMaxRL le permet.
         $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
-        if (!$newBlockLink->addLink('k>' . $vid . '>' . $kid . '>' . $entityID . '>' . $suiteAsymNID, $obfuscated)
+        if (!$newBlockLink->addLink('k>' . $vid . '>' . $kid . '>' . $entityID . '>' . $suiteAsymNID)
             || !$newBlockLink->signWrite($signerInstance)
         ) {
             $this->_metrologyInstance->addLog('Protect object, can not write delegation register', Metrology::LOG_LEVEL_ERROR, __METHOD__, '5166c78a');
@@ -2445,7 +2455,6 @@ class Node extends Functions implements nodeInterface {
         if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
             return false;
         }
-        // TODO exit if ask obfuscated but not authorized.
 
         // Vérifie que l'émotion existe.
         if ($emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_JOIE
@@ -2480,14 +2489,7 @@ class Node extends Functions implements nodeInterface {
         if ($context !== '') {
             $rl .= '>' . $context;
         }
-        $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        if (!$newLink->addLink($rl, $obfuscate)) {
-            return false;
-        }
-        if (!$newLink->sign()) {
-            return false;
-        }
-        return $newLink->write();
+        return $this->addLink($rl, $obfuscate);
     }
 
     /**
@@ -2505,7 +2507,6 @@ class Node extends Functions implements nodeInterface {
         if (!$this->_configurationInstance->checkBooleanOptions(array('permitWrite', 'permitWriteLink', 'permitCreateLink', 'unlocked'))) {
             return false;
         }
-        // TODO exit if ask obfuscated but not authorized.
 
         // Vérifie que l'émotion existe.
         if ($emotion !== References::REFERENCE_NEBULE_OBJET_EMOTION_JOIE
@@ -2541,14 +2542,7 @@ class Node extends Functions implements nodeInterface {
         if ($context !== '') {
             $rl .= '>' . $context;
         }
-        $newLink = new BlocLink($this->_nebuleInstance, 'new');
-        if (!$newLink->addLink($rl, $obfuscate)) {
-            return false;
-        }
-        if (!$newLink->sign()) {
-            return false;
-        }
-        return $newLink->write();
+        return $this->addLink($rl, $obfuscate);
     }
 
 
@@ -3066,20 +3060,165 @@ class Node extends Functions implements nodeInterface {
             $withInvalidLinks = false;
         }
 
+        $concealedExtracted = false;
         foreach ($lines as $line) {
             $bloc = $this->_cacheInstance->newBlockLink($line, Cache::TYPE_BLOCLINK);
             if ($bloc->getValidStructure()
                     && ($bloc->getValid() || $withInvalidLinks)
             ) {
-                $newLinks = $bloc->getLinks(); // FIXME
+                $newLinks = $bloc->getLinks();
+                if ($this->_extractConcealedLinks($newLinks)) {
+                    $concealedExtracted = true;
+                }
                 $this->_filterLinksByStructure($newLinks, $filter);
                 $links = array_merge($links, $newLinks);
             } else {
                 $this->_cacheInstance->unsetOnCache($line, Cache::TYPE_BLOCLINK);
             }
         }
+        // Dédoublonne après fusion de toutes les lignes : plusieurs marques
+        // d'un même registre dissimulé peuvent vivre dans des blocs distincts.
+        if ($concealedExtracted) {
+            $this->_dedupeConcealedLinks($links);
+        }
         $this->_filterLinksByX($links, $withLinkX, $restricted);
         $this->_socialInstance->arraySocialFilter($links, $socialClass);
+    }
+
+    /**
+     * Extrait les registres dissimulés portés par les marques de dissimulation (type c).
+     * Les marques destinées à l'entité courante ou au fantôme, si l'entité est
+     * déverrouillée, sont remplacées par le registre dissimulé qu'elles portent —
+     * le clone préserve l'instance de cache, qui reste une marque non extraite pour
+     * tout autre lecteur de la session. Les marques destinées à d'autres entités
+     * restent opaques : elles indiquent qu'un node participe à des liens
+     * dissimulés, sans rien livrer. Les marques de l'entité courante non
+     * déchiffrables — entité verrouillée ou registre corrompu — sont ignorées.
+     * L'option permitObfuscatedLink à faux ignore tous les registres c.
+     * Le dédoublonnage des registres extraits n'est pas fait ici : les marques
+     * d'un même registre peuvent être portées par des blocs distincts, il est
+     * fait par l'appelant sur l'ensemble des liens fusionnés (cf
+     * _dedupeConcealedLinks).
+     *
+     * @param array $links
+     * @return boolean au moins un registre dissimulé a été extrait
+     */
+    protected function _extractConcealedLinks(array &$links): bool {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (count($links) === 0) {
+            return false;
+        }
+        if (!$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) {
+            foreach ($links as $i => $link) {
+                if (($link->getParsed()['bl/rl/req'] ?? '') === 'c') {
+                    unset($links[$i]);
+                }
+            }
+            return false;
+        }
+
+        // Les entités lectrices candidates : courante puis fantôme, avec leur état.
+        $readerEIDs = array();
+        $readerInstances = array();
+        $current = $this->_nebuleInstance->getCurrentEntityInstance();
+        if ($current !== null) {
+            $readerEIDs[$current->getID()] = true;
+            if ($current->getIsUnlocked()) {
+                $readerInstances[$current->getID()] = $current;
+            }
+        }
+        $ghost = $this->_entitiesInstance->getGhostEntityInstance();
+        if ($ghost !== null) {
+            $readerEIDs[$ghost->getID()] = true;
+            if ($ghost->getIsUnlocked()) {
+                $readerInstances[$ghost->getID()] = $ghost;
+            }
+        }
+
+        $extracted = false;
+        foreach ($links as $i => $link) {
+            if (($link->getParsed()['bl/rl/req'] ?? '') !== 'c') {
+                continue;
+            }
+            $recipientEID = $link->getParsed()['bl/rl/nid4'] ?? '';
+            if (!isset($readerEIDs[$recipientEID])) {
+                // Marque destinée à une autre entité : reste opaque.
+                continue;
+            }
+            if (!isset($readerInstances[$recipientEID])) {
+                // Marque destinataire mais entité verrouillée : invisible.
+                unset($links[$i]);
+                continue;
+            }
+            // Clone l'instance de cache avant extraction : le registre extrait
+            // n'existe que pour ce lecteur, jamais pour la copie en cache.
+            $extractedLink = clone $link;
+            if (!$extractedLink->decrypt($readerInstances[$recipientEID])) {
+                // Destinataire mais registre corrompu : invisible.
+                unset($links[$i]);
+                continue;
+            }
+            $links[$i] = $extractedLink;
+            $extracted = true;
+        }
+
+        return $extracted;
+    }
+
+    /**
+     * Dédoublonne les registres dissimulés extraits d'un même registre de lien.
+     * Un même registre dissimulé peut être porté par plusieurs marques — rotation
+     * du masquage, doublon clair et dissimulé — : le plus récent par chronologie
+     * de bloc l'emporte, même règle que la rotation des registres de protection.
+     * Les groupes sans registre extrait ne sont pas touchés : le comportement des
+     * liens clairs multi-portés reste inchangé.
+     *
+     * @param array $links
+     * @return void
+     */
+    protected function _dedupeConcealedLinks(array &$links): void {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        $groups = array();
+        foreach ($links as $i => $link) {
+            $parsed = $link->getParsed();
+            $key = $parsed['bl/rl'] ?? '';
+            if ($key === '') {
+                continue;
+            }
+            $groups[$key][] = $i;
+        }
+        foreach ($groups as $group) {
+            if (count($group) < 2) {
+                continue;
+            }
+            $hasExtracted = false;
+            foreach ($group as $i) {
+                if ($links[$i]->getExtracted()) {
+                    $hasExtracted = true;
+                    break;
+                }
+            }
+            if (!$hasExtracted) {
+                continue;
+            }
+            $keep = $group[0];
+            $keepParsedBloc = $links[$keep]->getBlocLink()->getParsed();
+            foreach ($group as $i) {
+                $parsedBloc = $links[$i]->getBlocLink()->getParsed();
+                if ($this->dateCompare(
+                        $keepParsedBloc['bl/rc/mod'], $keepParsedBloc['bl/rc/chr'],
+                        $parsedBloc['bl/rc/mod'], $parsedBloc['bl/rc/chr']) < 0
+                ) {
+                    $keep = $i;
+                    $keepParsedBloc = $parsedBloc;
+                }
+            }
+            foreach ($group as $i) {
+                if ($i !== $keep) {
+                    unset($links[$i]);
+                }
+            }
+        }
     }
 
     /**
@@ -4076,13 +4215,228 @@ class Node extends Functions implements nodeInterface {
         if ($rl === '') {
             return false;
         }
+        if ($obfuscated) {
+            return $this->_setObfuscatedLink($rl, $date);
+        }
         $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
         if (!$newBlockLink->addLink($rl)) {
             return false;
         }
-        //if ($obfuscated && !$newLink->setObfuscate()) FIXME obfuscation
-        //    return false;
         return $newBlockLink->signwrite($this->_entitiesInstance->getGhostEntityInstance(), $date);
+    }
+
+    /**
+     * Écrit un registre de dissimulation portant le registre de lien $rl chiffré, cf LSD.
+     * La charge et la clé voyagent dans le registre de la marque sous forme de pseudo-NID :
+     *   c > node marqué > REGISTRE_CHIFFRE > CLE_ENVELOPPEE > DESTINATAIRE > SUITE_SYM
+     * Par défaut la marque est posée sur le nid1 du registre dissimulé ; l'option
+     * permitObfuscatedLinkOnAllNids la pose sur tous les NID du registre. Exception
+     * de design : un lien de typage de groupe (l > item > groupe > type) porte une
+     * seconde marque sur l'objet type public (nid2), le node scanné par les listes
+     * d'éléments, sinon le groupe dissimulé serait invisible des listes même de son
+     * propriétaire. Le destinataire par défaut est l'entité signataire (le fantôme) ;
+     * les entités de recouvrement locales reçoivent aussi une marque quand
+     * permitRecoveryEntities est active. Chaque marque porte une clé symétrique
+     * jetable propre.
+     *
+     * @param string  $rl registre de lien à dissimuler, tout type sauf c et i.
+     * @param string  $date chronologie imposée aux blocs écrits.
+     * @return boolean
+     */
+    protected function _setObfuscatedLink(string $rl, string $date = ''): bool {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+        if (!$this->_configurationInstance->checkBooleanOptions(array('permitCreateLink', 'permitObfuscatedLink'))) {
+            $this->_metrologyInstance->addLog('Write concealed link not authorized', Metrology::LOG_LEVEL_ERROR, __METHOD__, '3b6f8a2e');
+            return false;
+        }
+
+        // Valide le registre à dissimuler et son type : pas de dissimulation imbriquée,
+        // le lien irrévocable i reste public et vérifiable.
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        $register = new LinkRegister($this->_nebuleInstance, $rl, $newBlockLink);
+        if (!$register->getValidStructure()) {
+            $this->_metrologyInstance->addLog('Concealed link register invalid ' . substr($rl, 0, 100), Metrology::LOG_LEVEL_ERROR, __METHOD__, '5d1c3e9f');
+            return false;
+        }
+        $parsed = $register->getParsed();
+        $req = $parsed['bl/rl/req'];
+        if ($req === 'c' || $req === 'i') {
+            $this->_metrologyInstance->addLog('Concealed link register type not concealable ' . $req, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7e2a4b6d');
+            return false;
+        }
+
+        // Les nodes à marquer : nid1 du registre dissimulé par défaut, tous les NID sur option.
+        $nodes = array($parsed['bl/rl/nid1']);
+        if ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLinkOnAllNids')) {
+            $maxUID = $this->_configurationInstance->getOptionAsInteger('linkMaxUIDbyRL');
+            for ($i = 2; $i <= $maxUID; $i++) {
+                if (isset($parsed['bl/rl/nid' . $i])
+                    && $parsed['bl/rl/nid' . $i] !== ''
+                    && !in_array($parsed['bl/rl/nid' . $i], $nodes, true)
+                ) {
+                    $nodes[] = $parsed['bl/rl/nid' . $i];
+                }
+            }
+        } elseif ($req === 'l'
+            && ($parsed['bl/rl/nid2'] ?? '') === References::RID_OBJECT_GROUP
+            && ($parsed['bl/rl/nid3'] ?? '') === References::RID_OBJECT_TYPE
+        ) {
+            // Lien de typage d'un groupe : seconde marque sur l'objet type public
+            // (nid2), le node scanné par les listes d'éléments (getListLinksByType).
+            // Sans elle, le groupe dissimulé reste invisible des listes, même de son
+            // propriétaire. La marque reste opaque pour les tiers, cf LSDA.
+            $nodes[] = $parsed['bl/rl/nid2'];
+        }
+
+        // Les destinataires : l'entité signataire (le fantôme), et les entités de
+        // recouvrement locales si l'option les active.
+        $signer = $this->_entitiesInstance->getGhostEntityInstance();
+        if ($signer === null
+            || !$signer->getIsUnlocked()
+        ) {
+            $this->_metrologyInstance->addLog('Concealed link, signer entity not unlocked', Metrology::LOG_LEVEL_ERROR, __METHOD__, '9f4b7c1a');
+            return false;
+        }
+        $recipients = array($signer->getID() => $signer);
+        if ($this->_configurationInstance->getOptionAsBoolean('permitRecoveryEntities')) {
+            $recovery = $this->_nebuleInstance->getRecoveryInstance();
+            if ($recovery !== null) {
+                foreach ($recovery->getRecoveryEntitiesInstance() as $recoveryInstance) {
+                    if ($recoveryInstance instanceof Entity
+                        && $recoveryInstance->getIsPublicKey()
+                        && !isset($recipients[$recoveryInstance->getID()])
+                    ) {
+                        $recipients[$recoveryInstance->getID()] = $recoveryInstance;
+                    }
+                }
+            }
+        }
+
+        // Une marque par couple node-destinataire, une par bloc de liens.
+        foreach ($nodes as $nodeID) {
+            foreach ($recipients as $recipient) {
+                if (!$this->_writeObfuscatedRegister($rl, $nodeID, $recipient, $signer, $date)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Écrit une marque de dissimulation pour un node et un destinataire.
+     * La clé symétrique est jetable, propre à cette marque ; l'IV est dérivé de la
+     * clé et du node marqué, jamais transporté ; le registre dissimulé est bourré
+     * à une taille cible pour masquer sa forme avant chiffrement.
+     *
+     * @param string  $rl registre de lien à dissimuler.
+     * @param string  $nodeID node marqué, nid1 de la marque.
+     * @param Entity   $recipient entité destinataire.
+     * @param Entity   $signer entité signataire de la marque.
+     * @param string  $date chronologie imposée au bloc écrit.
+     * @return boolean
+     */
+    protected function _writeObfuscatedRegister(string $rl, string $nodeID, Entity $recipient, Entity $signer, string $date = ''): bool {
+//        $this->_nebuleInstance->getMetrologyInstance()->addLog('track functions', Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
+
+        // Génère la clé symétrique jetable de la marque.
+        $suiteSym = $this->_configurationInstance->getOptionAsString('cryptoSymmetricAlgorithm');
+        $suiteSymNID = $this->_nebuleInstance->getFromDataNID($suiteSym);
+        $keySize = $this->_getKeySizeFromSuite($suiteSym);
+        $key = $this->_cryptoInstance->getRandom($keySize, Crypto::RANDOM_STRONG);
+        if (strlen($key) !== $keySize) {
+            $this->_metrologyInstance->addLog('Concealed link, can not generate key', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a3b8d5c2');
+            return false;
+        }
+
+        // Bourre le registre à une taille cible, puis le chiffre.
+        $payload = $this->_padObfuscatedRegister($rl);
+        if ($payload === '') {
+            $this->_metrologyInstance->addLog('Concealed link, can not pad register', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'b7c1e4f9');
+            unset($key);
+            return false;
+        }
+        $hexIV = $this->_cryptoInstance->deriveIV($key, $nodeID);
+        if ($hexIV === '') {
+            $this->_metrologyInstance->addLog('Concealed link, can not derive IV', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'c9d2f6a3');
+            unset($key);
+            return false;
+        }
+        $code = $this->_cryptoInstance->encrypt($payload, $suiteSym, bin2hex($key), $hexIV);
+        unset($payload, $hexIV);
+        if ($code === '') {
+            $this->_metrologyInstance->addLog('Concealed link, can not encrypt register', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'd4e7a1b8');
+            unset($key);
+            return false;
+        }
+        $codeKey = $this->_cryptoInstance->encryptTo($key, $recipient->getPublicKey());
+        unset($key);
+        if ($codeKey === ''
+            || $codeKey === false
+        ) {
+            $this->_metrologyInstance->addLog('Concealed link, can not encrypt key for ' . $recipient->getID(), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'e5f8b2c6');
+            return false;
+        }
+
+        // Habille chiffré et clé enveloppée en pseudo-NID : hexa.oc.taille.
+        $codeHex = bin2hex($code);
+        $codeKeyHex = bin2hex($codeKey);
+        unset($code, $codeKey);
+        $registerNID = $codeHex . '.' . LinkRegister::NID_ALGO_CONCEALED . '.' . (string)(strlen($codeHex) * 4);
+        $keyNID = $codeKeyHex . '.' . LinkRegister::NID_ALGO_CONCEALED . '.' . (string)(strlen($codeKeyHex) * 4);
+        unset($codeHex, $codeKeyHex);
+        if (!Node::checkNID($registerNID)
+            || !Node::checkNID($keyNID)
+        ) {
+            $this->_metrologyInstance->addLog('Concealed link, pseudo NID invalid', Metrology::LOG_LEVEL_ERROR, __METHOD__, 'f1a6c9d4');
+            return false;
+        }
+
+        // Écrit la marque : c > node > registre chiffré > clé enveloppée > destinataire > suite.
+        $markRL = 'c>' . $nodeID . '>' . $registerNID . '>' . $keyNID . '>' . $recipient->getID() . '>' . $suiteSymNID;
+        $newBlockLink = new BlocLink($this->_nebuleInstance, 'new');
+        if (!$newBlockLink->addLink($markRL)
+            || !$newBlockLink->signwrite($signer, $date)
+        ) {
+            $this->_metrologyInstance->addLog('Concealed link, can not write mark on ' . substr($nodeID, 0, 32), Metrology::LOG_LEVEL_ERROR, __METHOD__, 'a2b7d9e5');
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Bourre un registre de lien à une taille cible avant chiffrement.
+     * La taille cible est le nombre de champs NID autorisés multiplié par la taille
+     * de hash par défaut, plus une marge fixe pour absorber les extensions des NID,
+     * plus un aléa : la taille du chiffré ne trahit ni le nombre de champs ni leur
+     * taille. Le bourrage est plafonné à ce qu'un pseudo-NID peut porter, et un
+     * registre trop long pour être porté est refusé. Le bourrage est retiré par
+     * rtrim à l'extraction : un registre ne peut donc pas se terminer par des
+     * espaces significatifs.
+     *
+     * @param string $rl
+     * @return string registre bourré d'espaces, vide si non portable.
+     */
+    protected function _padObfuscatedRegister(string $rl): string {
+        $sampleNID = $this->_nebuleInstance->getFromDataNID('x');
+        $sampleParts = explode('.', $sampleNID);
+        if (count($sampleParts) !== 3
+            || !ctype_digit($sampleParts[2])
+        ) {
+            return '';
+        }
+        $hashHexSize = (int)((int)$sampleParts[2] / 4);
+        $maxUID = $this->_configurationInstance->getOptionAsInteger('linkMaxUIDbyRL');
+        $target = $maxUID * $hashHexSize + 128 + random_int(0, 63);
+        if ($target > 1024) {
+            // Plafond : la partie empreinte d'un pseudo-NID est limitée à
+            // NID_MAX_HASH_SIZE bits, soit 2048 caractères hexa.
+            $target = 1024;
+        }
+        if (strlen($rl) >= $target) {
+            return '';
+        }
+        return str_pad($rl, $target, ' ');
     }
 }
 
@@ -4279,9 +4633,26 @@ abstract class HelpNode {
             et bloque la propagation du contenu.</p>
 
         <?php Displays::docDispTitle(3, 'ood', 'Dissimulation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
-        <p>La dissimulation des liens d'un objet va permettre de cacher la présence ou l'usage d'un objet.</p>
-        <p>A faire...</p>
+        <p>La dissimulation des liens est un mécanisme global des liens, décrit en <a href="#lsd">LSD</a> ; cette
+            section décrit ce qu’un objet en voit. Un objet peut participer à des liens dissimulés : les liens qui le
+            concernent ne portent alors son ID nulle part en clair, et l’objet ne présente à la lecture que les
+            marques de dissimulation, des liens de type <code>c</code> indexés sur lui (cf <a href="#lsdrp">LSDRP</a>).</p>
+        <p>Une marque posée sur un objet ne dit rien de la nature des liens dissimulés qu’elle porte : seuls la
+            révèlent l’entité destinataire de la marque et le signataire du bloc conteneur. Pour tout autre lecteur,
+            l’objet semble simplement porter des liens dissimulés à destination de cette entité. Les liens publics
+            normaux de l’objet restent inchangés et lisibles.</p>
+        <p>L’extraction est faite par l’entité destinataire à la lecture des liens de l’objet : si l’entité courante,
+            ou son entité fantôme, est destinataire et déverrouillée, les liens dissimulés portés par les marques
+            apparaissent dans la liste des liens de l’objet comme s’ils avaient été écrits en clair (cf <a
+                    href="#lsdrd">LSDRD</a>). Les liens extraits passent ensuite les mêmes filtres que les liens
+            normaux : suppression par un lien <code>x</code> miroir, filtre social sur les signataires. L’option
+            <code>permitObfuscatedLink</code> coupe l’ensemble du mécanisme : ni marque écrite, ni marque lue.</p>
+        <p>La marque est posée par défaut sur le nid1 du lien dissimulé, le premier objet qu’il décrit ; l’option
+            <code>permitObfuscatedLinkOnAllNids</code>, inactive par défaut, la pose sur tous les objets du lien
+            dissimulé. Exception : le lien de typage d’un groupe porte une seconde marque sur l’objet type public,
+            le node scanné par les listes d’éléments, pour que le groupe dissimulé reste visible de son propriétaire.
+            La divulgation résiduelle est assumée : l’objet marqué publie qu’il participe à des liens
+            dissimulés pour une entité, jamais lesquels (cf <a href="#lsda">LSDA</a>).</p>
 
         <?php Displays::docDispTitle(3, 'ool', 'Liens'); ?>
         <p>Un objet ne porte en lui-même aucun de ses qualificatifs : tout ce qui le décrit est porté par des liens,
@@ -4555,9 +4926,10 @@ abstract class HelpNode {
             une référence.</p>
 
         <?php Displays::docDispTitle(3, 'ord', 'Dissimulation'); ?>
-        <p style="color: red; font-weight: bold">A revoir...</p>
         <p>Un objet de référence n’a pas de contenu à dissimuler. La dissimulation est un mécanisme porté par
-            les liens, global à tous les liens (cf <a href="#lsd">LSD</a>).</p>
+            les liens, global à tous les liens (cf <a href="#lsd">LSD</a>) ; une référence peut apparaître comme
+            n’importe quel objet dans un lien dissimulé, et porter des marques de dissimulation comme tout objet
+            (cf <a href="#ood">OOD</a>).</p>
 
         <?php Displays::docDispTitle(3, 'orl', 'Liens'); ?>
         <p>Le lien de référence est un lien de propriété <code>l</code> portant la référence en premier

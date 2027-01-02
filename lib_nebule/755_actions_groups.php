@@ -113,8 +113,11 @@ class ActionsGroups extends Actions implements ActionsInterface {
             if ($context == '') {
                 $this->_metrologyInstance->addLog('create group context=' . $context, Metrology::LOG_LEVEL_AUDIT, __METHOD__, 'a4031625');
             }
-            $closed = $this->getHaveInput(self::CREATE_CLOSED);
-            $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink') && $this->getHaveInput(self::CREATE_OBFUSCATED));
+            // Les options sont des selects n/y : la valeur compte, pas la
+            // seule présence de l'argument, toujours soumis par le formulaire.
+            $closed = ($this->getFilterInput(self::CREATE_CLOSED, FILTER_FLAG_ENCODE_LOW) == 'y');
+            $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+                && $this->getFilterInput(self::CREATE_OBFUSCATED, FILTER_FLAG_ENCODE_LOW) == 'y');
             $content = $this->getHaveInput(self::CREATE_WITH_CONTENT);
             $nid = '';
             if ($content) {
@@ -234,7 +237,9 @@ class ActionsGroups extends Actions implements ActionsInterface {
             }
             $this->_actionAddMember = $this->getFilterInput(self::ADD_MEMBER, FILTER_FLAG_ENCODE_LOW);
             $typed = $this->getFilterInput(self::TYPED_MEMBER, FILTER_FLAG_ENCODE_LOW);
-            $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink') && $this->getHaveInput(self::ADD_MEMBER_OBFUSCATED));
+            // Select n/y : la valeur compte, pas la présence de l'argument.
+            $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+                && $this->getFilterInput(self::ADD_MEMBER_OBFUSCATED, FILTER_FLAG_ENCODE_LOW) == 'y');
             if ($typed == '') {
                 $this->_actionAddMemberError = (!$instance->setAsMemberNID($this->_actionAddMember, $obfuscated));
             } else {
@@ -308,8 +313,11 @@ class ActionsGroups extends Actions implements ActionsInterface {
             $this->_actionAddCreateMember = $this->getFilterInput(self::CREATE_MEMBER, FILTER_FLAG_ENCODE_LOW);
             $name = $this->getFilterInput(self::CREATE_MEMBER_NAME, FILTER_FLAG_NO_ENCODE_QUOTES);
             $context = $this->getFilterInput(self::CREATE_MEMBER_CONTEXT, FILTER_FLAG_NO_ENCODE_QUOTES);
-            $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink') && $this->getHaveInput(self::CREATE_MEMBER_OBFUSCATED));
-            $protected = ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject') && $this->getHaveInput(self::CREATE_MEMBER_PROTECTED));
+            // Selects n/y : la valeur compte, pas la présence des arguments.
+            $obfuscated = ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+                && $this->getFilterInput(self::CREATE_MEMBER_OBFUSCATED, FILTER_FLAG_ENCODE_LOW) == 'y');
+            $protected = ($this->_configurationInstance->getOptionAsBoolean('permitProtectedObject')
+                && $this->getFilterInput(self::CREATE_MEMBER_PROTECTED, FILTER_FLAG_ENCODE_LOW) == 'y');
 
             $isGroup = $this->getHaveInput(self::CREATE_MEMBER_IS_GROUP);
             $typed = $this->getFilterInput(self::CREATE_MEMBER_GROUP_TYPED, FILTER_FLAG_NO_ENCODE_QUOTES);

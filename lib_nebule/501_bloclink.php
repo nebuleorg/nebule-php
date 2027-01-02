@@ -846,10 +846,9 @@ class BlocLink extends Functions implements blocLinkInterface
      * Add a link (RL) on a new bloc of links (BL).
      *
      * @param string $rl
-     * @param bool   $obfuscate
      * @return bool
      */
-    public function addLink(string $rl, bool $obfuscate = false): bool
+    public function addLink(string $rl): bool
     {
 //        $this->_metrologyInstance->addLog('add RL=' . substr($rl, 0, 512), Metrology::LOG_LEVEL_FUNCTION, __METHOD__, '1111c0de');
         // Checks
@@ -868,9 +867,6 @@ class BlocLink extends Functions implements blocLinkInterface
 
         $instance = new LinkRegister($this->_nebuleInstance, $rl, $this);
         if ($instance->getValidStructure()) {
-            if ($obfuscate) {
-                $instance->setObfuscate();
-            }
             $this->_newBL .= '/' . $rl;
             $this->_newLinkCount++;
         }
@@ -1017,6 +1013,21 @@ class BlocLink extends Functions implements blocLinkInterface
             return false;
         }
 
+        // Dissimulation : un bloc porteur d'un registre de marque 'c' n'est
+        // pas du tout persisté quand l'option permitObfuscatedLink est
+        // désactivée. Le refus a lieu avant toute écriture de fichier.
+        for ($i = 0; $i < $this->_maxRL; $i++) {
+            if (isset($this->_parsed['bl/rl' . $i . '/req'])) {
+                if ($this->_parsed['bl/rl' . $i . '/req'] == 'c'
+                        && !$this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')
+                ) {
+                    $this->_metrologyInstance->addLog('can not write concealed link, permitObfuscatedLink=false ' . $this->_lid, Metrology::LOG_LEVEL_ERROR, __METHOD__, '7a3f1c8e');
+                    return false;
+                }
+            } else
+                break;
+        }
+
         $this->_metrologyInstance->addAction('addlnk', $this->_rawBlocLink, $this->_valid);
 
         // If needed, in history.
@@ -1042,13 +1053,14 @@ class BlocLink extends Functions implements blocLinkInterface
                             $this->_ioInstance->setBlockLink($this->_parsed['bl/rl' . $i . '/nid' . $j], $this->_rawBlocLink);
                         }
                     }
-                } elseif ($this->_configurationInstance->getOptionAsBoolean('permitObfuscatedLink')) { // TODO verify
-                    for ($j = 0; $j < $this->_maxRS; $j++) {
-                        if (isset($this->_parsed['bs/rs' . $j . '/eid'])) {
-                            $this->_ioInstance->setBlockLink($this->_parsed['bs/rs' . $j . '/eid'] . '-' . $this->_parsed['bl/rl' . $i . '/nid1'], $this->_rawBlocLink);
-                        } else {
-                            break;
-                        }
+                } else {
+                    // Registre de dissimulation : la marque est indexée sur
+                    // son nid1 (nid0 du parse), le node marqué, et rien
+                    // d'autre. Les autres champs sont des pseudo-NID sans
+                    // fichier de liens.
+                    if (isset($this->_parsed['bl/rl' . $i . '/nid0'])) {
+                        //$this->_metrologyInstance->addLog('add concealed link on bl/rl' . $i . '/nid0', Metrology::LOG_LEVEL_DEBUG, __METHOD__, 'c2b1d5ff');
+                        $this->_ioInstance->setBlockLink($this->_parsed['bl/rl' . $i . '/nid0'], $this->_rawBlocLink);
                     }
                 }
             } else
